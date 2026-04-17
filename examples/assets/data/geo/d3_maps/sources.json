@@ -1,0 +1,32 @@
+[
+  {
+    "file": "countries-50m.json",
+    "url": "https://static.observableusercontent.com/files/105124169f32536c2c86c7d6a237673814f21444a667f2cb8c4e2b3f7b3cfae56fac5346a6ac7fd5cc02b63fcda1b08ac4e86a7c86896e5eeb37b51ccceb8f69",
+    "notebook": "world"
+  },
+  {
+    "file": "hale.csv",
+    "url": "https://static.observableusercontent.com/files/b51e0b67725c9f4f6fad0318d640337b3451be7f9c7b8cee66e2cce64369444637402f13e2ce8a83ab013df9ece12f285d1cfd81c28faaaf7dad30f5eadda875",
+    "notebook": "world"
+  },
+  {
+    "file": "counties-albers-10m.json",
+    "url": "https://static.observableusercontent.com/files/6b1776f5a0a0e76e6428805c0074a8f262e3f34b1b50944da27903e014b409958dc29b03a1c9cc331949d6a2a404c19dfd0d9d36d9c32274e6ffbc07c11350ee",
+    "notebook": "county"
+  },
+  {
+    "file": "unemployment-x.csv",
+    "url": "https://static.observableusercontent.com/files/8a6057f29caa4e010854bfc31984511e074ff9042ec2a99f30924984821414fbaeb75e59654e9303db359dfa0c1052534691dac86017c4c2f992d23b874f9b6e",
+    "notebook": "county"
+  },
+  {
+    "file": "sfctmp.tiff",
+    "url": "https://static.observableusercontent.com/files/6954c8d84aa4a9b4de4dfcc4cbe86556571ecdcbbac8f587cc98207c9a613b03ad260859f796a61b2facf50b50038f113c8cd5f55c4fbe1e2c1bc785e8ac3805",
+    "notebook": "contours"
+  },
+  {
+    "file": "population.json",
+    "url": "https://static.observableusercontent.com/files/beb56a2d9534662123fa352ffff2db8472e481776fcc1608ee4adbd532ea9ccf2f1decc004d57adc76735478ee68c0fd18931ba01fc859ee4901deb1bee2ed1b",
+    "notebook": "bubble"
+  }
+]

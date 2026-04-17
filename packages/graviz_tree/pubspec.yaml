@@ -1,0 +1,36 @@
+name: graviz_tree
+resolution: workspace
+description: "Hierarchical data visualization for Graviz, including tree, treemap, sunburst, circle packing, and dendrogram layouts."
+version: 0.0.1
+homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_tree
+
+topics:
+  - flutter
+  - tree
+  - treemap
+  - sunburst
+  - visualization
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  collection: ^1.19.1
+  quiver: ^3.2.2
+  d_util: ^1.1.8
+  http: ^1.6.0
+
+  graviz:
+    path: ../graviz
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:

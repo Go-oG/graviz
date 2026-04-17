@@ -1,0 +1,26 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    use_super_parameters: ignore
+  exclude:
+    - build/**
+
+
+linter:
+  rules:
+    - cancel_subscriptions
+    - discarded_futures
+    - unawaited_futures
+    - close_sinks
+    - always_declare_return_types
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - directives_ordering
+
+formatter:
+  page_width: 120
+  trailing_commas: preserve
+
+# Additional information about this file can be found at
+# https://dart.dev/guides/language/analysis-options

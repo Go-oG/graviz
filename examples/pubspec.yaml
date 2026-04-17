@@ -1,0 +1,161 @@
+name: examples
+resolution: workspace
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.0
+  d_util: ^1.3.2
+  dart_dagre: ^1.0.0
+  graviz:
+    path: ../packages/graviz
+  graviz_constraint:
+    path: ../packages/graviz_constraint
+  graviz_geo:
+    path: ../packages/graviz_geo
+  graviz_graph:
+    path: ../packages/graviz_graph
+  graviz_lottie:
+    path: ../packages/graviz_lottie
+  graviz_tree:
+    path: ../packages/graviz_tree
+  graviz_venn:
+    path: ../packages/graviz_venn
+  graviz_word_cloud:
+    path: ../packages/graviz_word_cloud
+  go_router: ^18.1.3
+  cached_network_image: ^4.0.6
+  dart_style: ^3.1.14
+  analyzer: ^14.4.0
+  val_highlight: ^0.1.1
+  val_highlight_flutter: ^0.1.2
+
+dependency_overrides:
+  # d_util 仍依赖 equatable 2.x，与工作区内部分包声明的 3.x 约束不兼容
+  equatable: ^2.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/animations/
+    - assets/data/alipay/
+    - assets/data/antv/
+    - assets/data/github/
+    - assets/data/observable/
+    - assets/images/charts/image/
+    - assets/images/components/legend/
+    - assets/data/networks/
+    - assets/data/hierarchy/tree/
+    - assets/data/scene/horizon_chart/
+    - assets/data/treemap/tree_layouts/
+    - assets/data/geo/d3_maps/countries-50m.json
+    - assets/data/geo/d3_maps/counties-albers-10m.json
+    - assets/data/geo/d3_maps/hale.csv
+    - assets/data/geo/d3_maps/population.json
+    - assets/data/geo/d3_maps/sfctmp-contours.geojson
+    - assets/data/geo/d3_maps/unemployment-x.csv
+    - assets/data/geo/heatmap/
+    - assets/data/geo/hexbin_map/
+    - assets/previews/algorithms/classic/
+    - assets/previews/algorithms/graph/
+    - assets/previews/algorithms/numerical/
+    - assets/previews/algorithms/sort/
+    - assets/previews/algorithms/structure/
+    - assets/previews/analysis/bin/
+    - assets/previews/analysis/group/
+    - assets/previews/analysis/regression/
+    - assets/previews/animation/group/
+    - assets/previews/animation/keyframe/
+    - assets/previews/animation/lottie/
+    - assets/previews/animation/transition/
+    - assets/previews/annotations/connector/
+    - assets/previews/annotations/line/
+    - assets/previews/annotations/range/
+    - assets/previews/annotations/shape/
+    - assets/previews/annotations/text/
+    - assets/previews/charts/area/
+    - assets/previews/charts/bar/
+    - assets/previews/charts/beeswarm/
+    - assets/previews/charts/box/
+    - assets/previews/charts/bullet/
+    - assets/previews/charts/candlestick/
+    - assets/previews/charts/dual/
+    - assets/previews/charts/ema/
+    - assets/previews/charts/funnel/
+    - assets/previews/charts/gauge/
+    - assets/previews/charts/heatmap/
+    - assets/previews/charts/helix/
+    - assets/previews/charts/image/
+    - assets/previews/charts/line/
+    - assets/previews/charts/link/
+    - assets/previews/charts/liquid/
+    - assets/previews/charts/parallel/
+    - assets/previews/charts/pie/
+    - assets/previews/charts/point/
+    - assets/previews/charts/radar/
+    - assets/previews/charts/radial/
+    - assets/previews/charts/rose/
+    - assets/previews/charts/text/
+    - assets/previews/charts/timeline/
+    - assets/previews/charts/vector/
+    - assets/previews/charts/venn/
+    - assets/previews/charts/violin/
+    - assets/previews/charts/voronoi/
+    - assets/previews/components/axis/
+    - assets/previews/components/label/
+    - assets/previews/components/legend/
+    - assets/previews/components/scrollbar/
+    - assets/previews/components/slider/
+    - assets/previews/components/title/
+    - assets/previews/components/tooltip/
+    - assets/previews/creative/charts/
+    - assets/previews/creative/math/
+    - assets/previews/interaction/brush/
+    - assets/previews/interaction/component/
+    - assets/previews/interaction/data/
+    - assets/previews/interaction/element/
+    - assets/previews/interaction/event/
+    - assets/previews/interaction/other/
+    - assets/previews/maps/
+    - assets/previews/performance/
+    - assets/previews/relationships/flow/
+    - assets/previews/relationships/network/
+    - assets/previews/relationships/network/force/
+    - assets/previews/relationships/packing/
+    - assets/previews/relationships/sunburst/
+    - assets/previews/relationships/tree/
+    - assets/previews/relationships/treemap/
+    - assets/previews/scenes/
+    - assets/previews/style/graphic/
+    - assets/previews/style/pattern/
+    - assets/previews/style/rough/
+    - assets/previews/style/themes/
+    - assets/previews/views/facet/
+    - assets/previews/views/repeat/
+    - assets/previews/views/single/
+    - assets/previews/views/space/
+  licenses:
+    - assets/data/networks/LICENSE-D3-chord.txt
+    - assets/data/treemap/tree_layouts/LICENSE-D3.txt
+    - assets/data/treemap/tree_layouts/LICENSE-Tangled-Tree.txt
+    - assets/fonts/OFL-NotoSansSC.txt
+    - assets/fonts/OFL-Anton.txt
+  fonts:
+    - family: NotoSansSC
+      fonts:
+        - asset: assets/fonts/NotoSansSC-VariableFont_wght.ttf
+    - family: Anton
+      fonts:
+        - asset: assets/fonts/Anton-Regular.ttf

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+<module fileurl="file://$PROJECT_DIR$/examples/melos_examples.iml" filepath="$PROJECT_DIR$/examples/melos_examples.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz/melos_graviz.iml" filepath="$PROJECT_DIR$/packages/graviz/melos_graviz.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_constraint/melos_graviz_constraint.iml" filepath="$PROJECT_DIR$/packages/graviz_constraint/melos_graviz_constraint.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_geo/melos_graviz_geo.iml" filepath="$PROJECT_DIR$/packages/graviz_geo/melos_graviz_geo.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_graph/melos_graviz_graph.iml" filepath="$PROJECT_DIR$/packages/graviz_graph/melos_graviz_graph.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_lottie/melos_graviz_lottie.iml" filepath="$PROJECT_DIR$/packages/graviz_lottie/melos_graviz_lottie.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_op/melos_graviz_op.iml" filepath="$PROJECT_DIR$/packages/graviz_op/melos_graviz_op.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_scale/melos_graviz_scale.iml" filepath="$PROJECT_DIR$/packages/graviz_scale/melos_graviz_scale.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_svg/melos_graviz_svg.iml" filepath="$PROJECT_DIR$/packages/graviz_svg/melos_graviz_svg.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_tree/melos_graviz_tree.iml" filepath="$PROJECT_DIR$/packages/graviz_tree/melos_graviz_tree.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_venn/melos_graviz_venn.iml" filepath="$PROJECT_DIR$/packages/graviz_venn/melos_graviz_venn.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_word_cloud/melos_graviz_word_cloud.iml" filepath="$PROJECT_DIR$/packages/graviz_word_cloud/melos_graviz_word_cloud.iml"/>
+<module fileurl="file://$PROJECT_DIR$/melos__.iml" filepath="$PROJECT_DIR$/melos__.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_json/melos_graviz_json.iml" filepath="$PROJECT_DIR$/packages/graviz_json/melos_graviz_json.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_shape/melos_graviz_shape.iml" filepath="$PROJECT_DIR$/packages/graviz_shape/melos_graviz_shape.iml"/>
+<module fileurl="file://$PROJECT_DIR$/packages/graviz_curve/melos_graviz_curve.iml" filepath="$PROJECT_DIR$/packages/graviz_curve/melos_graviz_curve.iml"/>
+<module fileurl="file://$PROJECT_DIR$/.idea/graviz.iml" filepath="$PROJECT_DIR$/.idea/graviz.iml"/>
+    </modules>
+  </component>
+</project>

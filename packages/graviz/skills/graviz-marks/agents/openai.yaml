@@ -1,0 +1,4 @@
+interface:
+  display_name: "Graviz Marks"
+  short_description: "Build and debug Graviz marks"
+  default_prompt: "Use $graviz-marks to implement or debug a Graviz chart mark from the package source and examples."

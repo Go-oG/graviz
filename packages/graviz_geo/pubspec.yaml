@@ -1,0 +1,29 @@
+name: graviz_geo
+resolution: workspace
+description: "GeoJSON and TopoJSON map rendering and geographic projections for Flutter, integrated with Graviz charts and interactions."
+version: 0.0.1
+homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_geo
+
+topics:
+  - flutter
+  - maps
+  - geojson
+  - projection
+  - visualization
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  graviz:
+    path: ../graviz
+  geotypes: ^0.0.2
+  d4_geo: ^2.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

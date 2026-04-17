@@ -1,0 +1,32 @@
+name: graviz_word_cloud
+resolution: workspace
+description: "Word cloud layouts for Flutter with weighted words, configurable font sizes, rotation, and glyph collision detection."
+version: 0.0.1
+homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_word_cloud
+
+topics:
+  - flutter
+  - word-cloud
+  - text
+  - layout
+  - visualization
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  graviz:
+    path: ../graviz
+  graviz_graph:
+    path: ../graviz_graph
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:

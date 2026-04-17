@@ -1,0 +1,37 @@
+name: _
+repository: "https://github.com/Go-oG/graviz"
+workspace:
+  - packages/*
+  - examples
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+
+dev_dependencies:
+  melos: ^8.10.1
+  pub_semver: ^2.2.0
+  yaml_edit: ^2.2.4
+
+melos:
+  command:
+    version:
+      # Only allow versioning to happen on main branch.
+      branch: master
+      # Generates a link to a prefilled GitHub release creation page.
+      releaseUrl: true
+      includeCommitId: true
+      linkToCommits: false
+
+    bootstrap:
+      environment:
+        sdk: ">=3.11.0 <4.0.0"
+        flutter: ">=3.41.0"
+      dependencies:
+        meta: ^1.12.0
+        vector_math: ^2.2.0
+        collection: ^1.19.1
+
+      dev_dependencies:
+        dartdoc: ^9.0.0
+        mocktail: ^1.0.4
+        test: any

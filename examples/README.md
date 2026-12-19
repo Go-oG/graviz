@@ -45,6 +45,15 @@ flutter devices
 flutter run -t lib/app.dart
 ```
 
+### 单独运行 MotionLayout
+
+在「视图与布局 → 容器布局」中选择「MotionLayout 过渡动画」。横排和竖排之间的过渡定义了 50% 关键帧，点击该按钮可以停在中间帧。切换到环形时使用场景的默认过渡。要查看六种布局及 Graviz 图形联动，选择同组的「约束布局与关键帧」。
+
+```sh
+flutter run -t lib/src/examples/views/space/motion_layout.dart
+flutter test test/motion_layout_example_test.dart
+```
+
 ## 示例分类
 
 示例实现位于 [`lib/src/examples/`](lib/src/examples/)，一级目录对应导航分类。关系与层次使用 `relationships/`，视图与布局使用 `views/`，动画与叙事使用 `animation/`。缩略图在 `assets/previews/` 下镜像对应的示例路径。
@@ -56,7 +65,7 @@ flutter run -t lib/app.dart
 | 关系与层次 | 网络布局、弦图与流向、树布局、矩形树图与火焰图、圆形打包、旭日图 | [树布局对比](lib/src/examples/relationships/tree/tree_layouts.dart) |
 | 地理可视化 | 地图投影、分级设色、气泡地图、六边形分箱和等值线 | [世界分级设色地图](lib/src/examples/maps/choropleth_world.dart) |
 | 数据标注 | 文本、参考线、连接线、区间与图形标注 | [均值线标注](lib/src/examples/annotations/line/histogram_mean_line.dart) |
-| 视图与布局 | 单视图、容器布局、分面和重复视图 | [图表布局](lib/src/examples/views/single/chart_layout.dart) · [矩形分面](lib/src/examples/views/facet/rect.dart) |
+| 视图与布局 | 单视图、容器布局、分面和重复视图 | [图表布局](lib/src/examples/views/single/chart_layout.dart) · [约束布局与关键帧](lib/src/examples/views/space/constraint_layout.dart) · [MotionLayout 过渡动画](lib/src/examples/views/space/motion_layout.dart) · [矩形分面](lib/src/examples/views/facet/rect.dart) |
 | 组件 | 坐标轴、标题、图例、标签、提示框、缩略轴和滚动条 | [带概览的缩略轴](lib/src/examples/components/slider/focus_context.dart) |
 | 动画与叙事 | 入场过渡、分组动画、关键帧和 Lottie 动画 | [路径入场动画](lib/src/examples/animation/transition/path_in.dart) · [分面帧动画](lib/src/examples/animation/keyframe/facet_keyframe.dart) |
 | 交互 | 刷选、图元高亮与选择、数形交互、事件和截图 | [图表截图](lib/src/examples/interaction/other/chart_capture.dart) |

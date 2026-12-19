@@ -17,14 +17,7 @@ ExampleItem _pointRange() {
     'assets/previews/annotations/range/point_range.png',
     sourceCode: exampleSources['annotations/range/point_range.dart']!,
     option: ChartOption(
-      coord: [
-        Cartesian(
-          axisStyles: const [
-            AxisSpec.ofX(enable: false),
-            AxisSpec.ofY(enable: false),
-          ],
-        ),
-      ],
+      coord: [Cartesian.noAxes()],
       marks: [
         RangeMark<Map<String, Object?>>(
           id: 'quadrants',
@@ -39,13 +32,10 @@ ExampleItem _pointRange() {
               independent: true,
               scale: const ScaleSpec(domains: [0, 1]),
             ),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(
+            styleValue(const PaintStyle(
                 fillColor: Color(0x265b8ff9),
                 strokeColor: Color(0xff5b8ff9),
-              ),
-            ),
+              )),
           ],
           dataProvider: ConstDataProvider([
             {
@@ -60,13 +50,11 @@ ExampleItem _pointRange() {
         ),
         PointMark<Map<String, Object?>>(
           id: 'countries',
-          label: DataLabel(
-            text: (e) => LabelFormatters.ofDim(e, Dim.label),
-            position: (_) => LabelPosition.bottom,
-            offset: (_) => const Offset(0, 3),
-            style: (_) => const LabelStyle(
-              textStyle: TextStyle(fontSize: 10, color: Color(0xff1d2129)),
-            ),
+          label: DataLabel.fixed<Map<String, Object?>>(
+            dim: Dim.label,
+            position: LabelPosition.bottom,
+            offset: const Offset(0, 3),
+            style: LabelStyle.text(fontSize: 10, color: const Color(0xff1d2129)),
           ),
           encoders: [
             xField(
@@ -74,18 +62,14 @@ ExampleItem _pointRange() {
               scale: const ScaleSpec(domains: [137.5, 212], nice: false),
             ),
             yField('y', scale: const ScaleSpec(domains: [0, 80], nice: false)),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => e['name']),
-            Encoder.valueOf(dim: Dim.width, value: 7),
-            Encoder.valueOf(dim: Dim.height, value: 7),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(
+            shapeValue(ShapeSpec.circle),
+            labelOf((e) => e['name']),
+            ...sizeValue(7),
+            styleValue(const PaintStyle(
                 fillColor: Color(0xff5b8ff9),
                 strokeColor: Color(0xff5b8ff9),
                 strokeWidth: 2,
-              ),
-            ),
+              )),
           ],
           dataProvider: data,
         ),

@@ -11,7 +11,7 @@ final linesPatternExample = ExampleItem(
   'assets/previews/style/pattern/lines_pattern.png',
   sourceCode: exampleSources['style/pattern/lines_pattern.dart']!,
   option: ChartOption(
-    legend: const Legend(show: false),
+    legend: Legend.none,
     theme: ChartTheme.light.copyWith(
       palette: const [
         Color(0xffe8bf9e),
@@ -44,7 +44,7 @@ final linesPatternExample = ExampleItem(
         encoders: [
           yField('value', scale: const ScaleSpec(nice: false)),
           styleField('language'),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => row['language']),
+          labelOf((row) => row['language']),
         ],
         transforms: [const StackMarkTransform()],
         label: DataLabel.of(
@@ -67,7 +67,7 @@ final linesPatternExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 

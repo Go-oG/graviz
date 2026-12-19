@@ -27,7 +27,7 @@ class _MouseHeatmapState extends State<_MouseHeatmap> {
 
   late final _option = ChartOption(
     coord: [CustomCoord(id: 'mouse-heatmap')],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
     marks: [
       heatmapLayer(

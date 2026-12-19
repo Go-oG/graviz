@@ -18,16 +18,9 @@ ChartOption _barStackedDiverging() {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['question'],
-            scale: ScaleSpec(reverseDomain: true, sortDomain: true),
-          ),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => _signedPercentage(e)),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['type'],
-            scale: const ScaleSpec(
+          xOf((e) => e['question'], scale: ScaleSpec(reverseDomain: true, sortDomain: true)),
+          yOf((e) => _signedPercentage(e)),
+          styleOf((e) => e['type'], scale: const ScaleSpec(
               domains: [
                 'Strongly disagree',
                 'Disagree',
@@ -42,8 +35,7 @@ ChartOption _barStackedDiverging() {
                 Color(0xff94c6da),
                 Color(0xff1770ab),
               ],
-            ),
-          ),
+            )),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/82c97016-0f99-433b-ab21-9ecf14244610.csv',
@@ -52,7 +44,7 @@ ChartOption _barStackedDiverging() {
       ),
     ],
     coord: [Cartesian(transposed: true)],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 

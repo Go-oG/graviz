@@ -257,15 +257,3 @@ Tooltip sceneTooltip({
     }),
   );
 }
-
-/// 仅命中指定标记，避免装饰网格、连线和尾迹产生空白提示
-class SceneMarkTooltipInteraction extends TooltipInteraction {
-  SceneMarkTooltipInteraction(this.markId);
-
-  final String markId;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) {
-    return super.markViewsOfCoord(coord).where((view) => view.mark.id == markId);
-  }
-}

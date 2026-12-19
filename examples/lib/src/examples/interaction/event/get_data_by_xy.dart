@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart' hide Align;
 import 'package:graviz/graviz.dart';
 
@@ -81,26 +79,19 @@ class _ExampleState extends State<_Example> {
       yField('temperature', scale: const ScaleSpec(domains: [0, 30], nice: false, splitCount: 6)),
       styleField('city', scale: const ScaleSpec(ranges: [Color(0xFF2788FC), Color(0xFF22C5C7)])),
     ];
-    final marks = [
-      LineMark<Map<String, Object?>>(
-        dataProvider: data,
-        animation: AnimationSpec.none,
-        encoders: encoders,
-        lineStyle: const MonotoneXCurve(smooth: 0.55),
-      ),
-      PointMark<Map<String, Object?>>(
-        dataProvider: data,
-        animation: AnimationSpec.none,
-        encoders: [
-          ...encoders,
-          Encoder.valueOf(dim: Dim.width, value: 5),
-          Encoder.valueOf(dim: Dim.height, value: 5),
-        ],
-      ),
-    ];
+    final line = LineMark<Map<String, Object?>>(
+      dataProvider: data,
+      animation: AnimationSpec.none,
+      encoders: encoders,
+      lineStyle: const MonotoneXCurve(smooth: 0.55),
+    );
+    final points = PointMark<Map<String, Object?>>(
+      dataProvider: data,
+      animation: AnimationSpec.none,
+      encoders: [...encoders, ...sizeValue(5)],
+    );
     return ChartOption(
       padding: const EdgeInsets.fromLTRB(16, 10, 24, 14),
-
       coord: [
         Cartesian(
           axisStyles: [
@@ -113,11 +104,10 @@ class _ExampleState extends State<_Example> {
           ],
         ),
       ],
-      marks: marks,
+      marks: [line, points],
       toolTip: Tooltip(
         minWidth: 130,
         transitionDuration: Duration.zero,
-
         item: TooltipItemSpec.mapper((context, view, element, tooltip) {
           final leaf = element as LeafElement;
           final row = leaf.datum.origin as Map<String, Object?>;
@@ -135,60 +125,22 @@ class _ExampleState extends State<_Example> {
           );
         }),
       ),
-      interactions: [_InitialTooltip(marks.last, _readout)],
+      interactions: [
+        TooltipInteraction(
+          marks: [points],
+          shared: true,
+          crosshair: Crosshair.x,
+          showOnTap: true,
+          initialTarget: TooltipTarget.where(
+            (datum) => datum.rowDimData(Dim.x) == 'Jul' && datum.rowDimData(Dim.style) == 'Tokyo',
+          ),
+          onChange: (event) {
+            final rows = event.items.map((item) => item.element.datum.origin).toList();
+            _readout.value =
+                'X: ${event.position.dx.toStringAsFixed(2)}, Y: ${event.position.dy.toStringAsFixed(2)}\n\nEventData: ${jsonEncode(rows)}';
+          },
+        ),
+      ],
     );
   }
-}
-
-class _InitialTooltip extends TooltipInteraction {
-  _InitialTooltip(this.mark, this.readout)
-    : super(
-        shared: true,
-        crosshairsX: true,
-        disableAutoHide: false,
-        filter: (item) => identical(item.mark, mark),
-      );
-  final Mark mark;
-  final ValueNotifier<String> readout;
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<TooltipEvent>((event) {
-        if (event.items.isEmpty) return;
-        final rows = event.items.map((item) => item.element.datum.origin).toList();
-        readout.value =
-            'X: ${event.position.dx.toStringAsFixed(2)}, Y: ${event.position.dy.toStringAsFixed(2)}\n\nEventData: ${jsonEncode(rows)}';
-      }),
-    );
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        if (view == null) return;
-        final item = view
-            .getAllElements()
-            .whereType<LeafElement>()
-            .where((element) => element.datum.rowDimData(Dim.x) == 'Jul')
-            .firstOrNull;
-        if (item == null) return;
-        shown = true;
-        final position = view.localToGlobal(item.boundary.boxCenter, includeScroll: true);
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (!identical(contextOrNull, context) || context.isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-
-  @override
-  void onTap(Context context, GestureEvent event) => onHoverUpdate(context, event);
 }

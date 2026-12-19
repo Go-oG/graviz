@@ -15,8 +15,8 @@ final barFixedCorneredExample = ExampleItem(
           xField("name"),
           yField("value"),
           styleField('name'),
-       //   Encoder.valueOf(dim: Dim.shape, value: ShapeType.rrect),
-          Encoder.valueOf(dim: Dim.width, value: 80),
+       //   shapeValue(ShapeType.rrect),
+          widthValue(80),
         ],
         dataProvider: ConstDataProvider([
           {"name": "MODIFY", "value": 138, "washaway": 0.21014492753623193},

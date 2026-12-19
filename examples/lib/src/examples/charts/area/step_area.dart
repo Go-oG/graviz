@@ -43,10 +43,7 @@ ChartOption _buildStepArea() {
         lineStyle: const _MidpointStep(),
         encoders: [
           ...encoders,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x664091F7)),
-          ),
+          colorValue(Color(0x664091F7)),
         ],
         dataProvider: dp,
       ),
@@ -54,10 +51,7 @@ ChartOption _buildStepArea() {
         lineStyle: const _MidpointStep(),
         encoders: [
           ...encoders,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF4091F7)),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF4091F7))),
         ],
         dataProvider: dp,
       ),

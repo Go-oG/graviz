@@ -1,6 +1,8 @@
 import 'package:graviz/graviz.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../component/legend/legend_label.dart';
+
 class LegendPagerContext {
   final int pageIndex;
   final int pageCount;
@@ -83,7 +85,7 @@ class DefaultLegendPager implements LegendPager {
         child: nextIcon.icon,
       ),
     );
-    final page = _buildLabel(
+    final page = buildLegendLabel(
       '${details.pageIndex + 1}/${details.pageCount}',
       resolvedLabelStyle,
     );
@@ -100,51 +102,15 @@ class DefaultLegendPager implements LegendPager {
     }
     return Row(mainAxisSize: MainAxisSize.min, children: spaced);
   }
-
-  Widget _buildLabel(String text, LabelStyle style) {
-    Widget result = Text(
-      text,
-      style: style.textStyle,
-      maxLines: style.maxLines,
-      overflow: style.overFlow,
-      textAlign: style.textAlign,
-      textScaler: TextScaler.linear(style.textScale),
-    );
-    if (style.decoration != null ||
-        style.maxWidth != null ||
-        style.maxHeight != null) {
-      result = Container(
-        constraints: BoxConstraints(
-          maxWidth: style.maxWidth ?? double.infinity,
-          maxHeight: style.maxHeight ?? double.infinity,
-        ),
-        decoration: style.decoration,
-        child: result,
-      );
-    }
-    if (style.rotate.radians != 0) {
-      result = Transform.rotate(
-        angle: style.rotate.radians,
-        alignment: style.rotateAlign,
-        child: result,
-      );
-    }
-    return result;
-  }
 }
 
 class LegendPageIcon {
   final Widget icon;
   final double size;
 
-  const LegendPageIcon({required this.icon, this.size = 16})
-    : assert(size >= 0);
+  const LegendPageIcon({required this.icon, this.size = 16}) : assert(size >= 0);
 
-  const LegendPageIcon.prev()
-    : icon = const Icon(Icons.chevron_left),
-      size = 16;
+  const LegendPageIcon.prev() : icon = const Icon(Icons.chevron_left), size = 16;
 
-  const LegendPageIcon.next()
-    : icon = const Icon(Icons.chevron_right),
-      size = 16;
+  const LegendPageIcon.next() : icon = const Icon(Icons.chevron_right), size = 16;
 }

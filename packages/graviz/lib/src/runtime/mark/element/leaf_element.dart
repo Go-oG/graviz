@@ -3,6 +3,8 @@ import 'dart:ui';
 
 import 'package:flutter/rendering.dart';
 import 'package:graviz/graviz.dart';
+import 'package:graviz/src/interaction/tooltip/model.dart';
+import 'package:graviz/src/interaction/tooltip/tooltip_content_builder.dart';
 
 class LeafElement extends MarkElement {
   Datum datum;
@@ -51,7 +53,19 @@ class LeafElement extends MarkElement {
   @override
   TooltipItem? buildTooltipItem(MarkView view, Tooltip toolTip) {
     final spec = toolTip.item;
-    return spec.resolve(context, view, this, toolTip);
+    if (spec != null) {
+      return spec.resolve(context, view, this, toolTip);
+    }
+    const builder = TooltipContentBuilder(groupName: true);
+    final menu = builder.build(
+      context: context,
+      coord: view.coord,
+      menuTooltip: toolTip,
+      interactionTooltip: toolTip,
+      anchor: Offset.zero,
+      hits: [TooltipHit(view, this)],
+    );
+    return menu?.itemList.firstOrNull;
   }
 
   Size pickSize() {

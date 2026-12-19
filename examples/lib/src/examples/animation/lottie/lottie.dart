@@ -14,9 +14,9 @@ abstract final class LottieAnimations {
         marks: [
           IntervalMark<Map<String, Object>>(
             encoders: [
-              Encoder.of(dim: Dim.x, accessor: (e, _) => e['genre']),
-              Encoder.of(dim: Dim.y, accessor: (e, _) => e['sold']),
-              Encoder.of(dim: Dim.style, accessor: (e, _) => e['genre']),
+              xOf((e) => e['genre']),
+              yOf((e) => e['sold']),
+              styleOf((e) => e['genre']),
             ],
             dataProvider: ConstDataProvider([
               {'genre': 'Sports', 'sold': 275},
@@ -32,16 +32,12 @@ abstract final class LottieAnimations {
           ),
           PointMark<String>(
             encoders: [
-              Encoder.of(dim: Dim.x, accessor: (e, _) => 'Strategy'),
-              Encoder.of(dim: Dim.y, accessor: (e, _) => 250),
-              Encoder.valueOf(dim: Dim.width, value: 240),
-              Encoder.valueOf(dim: Dim.height, value: 240),
-              Encoder.valueOf(
-                dim: Dim.shape,
-                value: LottieShapeSpec.assets(
+              xOf((e) => 'Strategy'),
+              yOf((e) => 250),
+              ...sizeValue(240),
+              shapeValue(LottieShapeSpec.assets(
                   'assets/animations/lottie.json',
-                ),
-              ),
+                )),
             ],
             dataProvider: ConstDataProvider(['lottie']),
             animation: AnimationSpec.none,

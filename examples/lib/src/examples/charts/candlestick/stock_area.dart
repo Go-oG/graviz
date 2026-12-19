@@ -21,8 +21,8 @@ ChartOption _kAndArea() {
     marks: [
       AreaMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'date', accessor: (e, _) => e['date']),
-          Encoder.of(dim: Dim.y, fieldName: 'range', accessor: (e, _) => e['range']),
+          xOf((e) => e['date'], fieldName: 'date'),
+          yOf((e) => e['range'], fieldName: 'range'),
           Encoder.valueOf(
             dim: Dim.style,
             fieldName: '',
@@ -43,8 +43,8 @@ ChartOption _kAndArea() {
       ),
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'date', accessor: (e, _) => e['date']),
-          Encoder.of(dim: Dim.y, fieldName: 'mean', accessor: (e, _) => e['mean']),
+          xOf((e) => e['date'], fieldName: 'date'),
+          yOf((e) => e['mean'], fieldName: 'mean'),
           Encoder.valueOf(
             dim: Dim.style,
             fieldName: '',
@@ -55,7 +55,7 @@ ChartOption _kAndArea() {
       ),
     ],
     coord: [shared.stockCoord()],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true, crosshairs: true)],
+    interactions: Interactions.basic(crosshair: Crosshair.all),
     toolTip: Tooltip(confine: true),
   );
 }

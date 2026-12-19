@@ -4,7 +4,7 @@ import 'package:graviz/graviz.dart';
 
 ///样式通道，保留 Scale 输出的 Color 或 PaintStyle 类型
 ///只有在写入 Datum 时才根据 Mark 期望的样式类型将 Color 转为 PaintStyle
-final class StyleChannel extends Channel {
+final class StyleChannel extends Channel implements RangeFillChannel {
   StyleChannel(super.encoder);
 
   @override
@@ -28,41 +28,54 @@ final class StyleChannel extends Channel {
 
   @override
   void fillDatumAttr(Context context, Mark mark, List<Datum> datumList) {
+    _fill(context, mark, datumList, 0, datumList.length);
+  }
+
+  @override
+  void fillDatumAttrRanges(Context context, Mark mark, List<Datum> datumList, List<IntRange> ranges) {
+    for (final range in ranges) {
+      _fill(context, mark, datumList, range.start.clamp(0, datumList.length), range.end.clamp(0, datumList.length));
+    }
+  }
+
+  void _fill(Context context, Mark mark, List<Datum> rows, int start, int end) {
     final scale = scaleOf(context, mark);
-    for (final datum in datumList) {
+    final direct = !hasExplicitScale;
+    // 重复分类复用解析和样式创建结果，缓存仅在本次填充中有效，连续渐变不缓存。
+    final cache = scale is OrdinalScale && end - start > 1 ? <Object, PaintStyle>{} : null;
+    for (var i = start; i < end; i++) {
+      final datum = rows[i];
       final raw = pickChannelData(mark, datum);
-      Object? value;
-      if (!hasExplicitScale) {
-        value = _parseStyleValue(raw);
+      final cached = cache?[raw];
+      if (cached != null) {
+        datum.style = cached;
+        continue;
       }
+      Object? value = direct ? _parseStyleValue(raw) : null;
       if (value == null && raw != null && scale != null) {
         try {
-          value = scale.map(_scaleInput(raw, scale));
+          value = scale.map(Channel.scaleValue(raw, scale));
         } catch (e, s) {
           logW("解析错误:scale: $scale\n raw:$raw\nerror:$e", s);
         }
       }
-      datum.style = _toPaintStyle(mark, value);
+      final style = _toPaintStyle(mark, value);
+      datum.style = style;
+      if (cache != null && cache.length < 256 && raw != null && style != null) cache[raw] = style;
     }
   }
 
   @override
   bool shouldUseIndependentScaleKey(Mark mark) {
-    if (scaleSpec != null || encoder.scaleId != null || !hasDomainValues) {
+    if (hasExplicitScale || !hasDomainValues) {
       return false;
     }
-    var hasValue = false;
-    var valid = true;
-    visitsDomainValue((value) {
-      if (!valid) return;
-      hasValue = true;
-      valid = _parseStyleValue(value) != null;
-    });
-    return hasValue && valid;
+    return tracker.everyValue((value) => _parseStyleValue(value) != null);
   }
 
   List<Object>? _directRangeValues(ScaleSpec? spec, Iterable<Object> domainValues) {
-    if (spec != null && (spec.type != null || spec.domains.isNotEmpty || spec.ranges.isNotEmpty)) {
+    if (spec != null &&
+        (spec.type != null || spec.domains.isNotEmpty || spec.ranges.isNotEmpty || spec.colorInterpolator != null)) {
       return null;
     }
     final ranges = <Object>[];
@@ -104,16 +117,16 @@ final class StyleChannel extends Channel {
       return value;
     }
     if (value is String) {
-      return ColorUtil.fromStr(value);
+      // "#1"、"rgb(1)" 也可能是业务分类名，解析失败后交给分类比例尺。
+      try {
+        return ColorUtil.fromStr(value);
+      } on FormatException {
+        return null;
+      } on RangeError {
+        return null;
+      }
     }
     return null;
-  }
-
-  Object? _scaleInput(Object value, Scale scale) {
-    if (value is DateTime && scale.scaleType.isContinuous) {
-      return value.millisecondsSinceEpoch.toDouble();
-    }
-    return value;
   }
 
   PaintStyle? _toPaintStyle(Mark mark, Object? value) {

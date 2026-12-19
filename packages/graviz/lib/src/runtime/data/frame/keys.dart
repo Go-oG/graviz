@@ -7,9 +7,6 @@ extension DatumSeriesKeyExt on Datum {
     if (series != null) {
       return series!;
     }
-    if (spec == null || spec.isEmpty) {
-      spec = _defaultDims;
-    }
     for (final dim in const [Dim.style, Dim.shape]) {
       final attrValue = get(dim);
       if (attrValue == null) {
@@ -20,6 +17,12 @@ extension DatumSeriesKeyExt on Datum {
       }
     }
 
+    return rawSeriesKey(spec: spec);
+  }
+
+  /// 增量帧会同时包含已填充属性的旧行和刚编码的新行，图例需统一读取编码值。
+  SeriesKey rawSeriesKey({List<Dim>? spec}) {
+    if (spec == null || spec.isEmpty) spec = _defaultDims;
     for (final dim in spec) {
       final obj = rowDimData(dim);
       if (obj == null) {

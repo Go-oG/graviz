@@ -65,25 +65,17 @@ class _ChartState extends State<Chart> {
     final content = _buildContent(chartView, legendView);
     return ChartCaptureBoundary(
       key: _captureKey,
-      child: md.Stack(
+      child: md.Padding(
         key: rootKey,
-        fit: md.StackFit.expand,
-        children: [
-          md.Padding(
-            padding: option.padding,
-            child: md.Column(
-              mainAxisSize: md.MainAxisSize.max,
-              crossAxisAlignment: md.CrossAxisAlignment.stretch,
-              children: [
-                ?titleView,
-                md.Expanded(child: content),
-              ],
-            ),
-          ),
-          IgnorePointer(
-            child: TooltipWidget(option: option, controller: controller),
-          ),
-        ],
+        padding: option.padding,
+        child: md.Column(
+          mainAxisSize: md.MainAxisSize.max,
+          crossAxisAlignment: md.CrossAxisAlignment.stretch,
+          children: [
+            ?titleView,
+            md.Expanded(child: content),
+          ],
+        ),
       ),
     );
   }
@@ -258,6 +250,7 @@ class _InnerChartState extends State<_InnerChart> with TickerProviderStateMixin 
         child: _CanvasWidget(widget.option, widget.controller, this, widget.bridge),
       ),
     );
+
     wl.add(
       md.RepaintBoundary(
         child: ValueObsBuilder(
@@ -278,6 +271,19 @@ class _InnerChartState extends State<_InnerChart> with TickerProviderStateMixin 
         ),
       ),
     );
+
+    List<OverlayWidget> overList = [];
+    for (final interaction in widget.option.interactions) {
+      final overlay = interaction.buildOverlay(widget.option, widget.controller);
+      if (overlay != null) {
+        overList.add(overlay);
+      }
+    }
+    if (overList.isNotEmpty) {
+      // Stack 后绘制的子节点在上层，优先级高的浮层放在最后。
+      overList.sortBy((v) => v.level.value);
+      wl.addAll(overList.map((v) => IgnorePointer(child: v.widget)));
+    }
     return md.Stack(fit: StackFit.expand, children: wl);
   }
 }

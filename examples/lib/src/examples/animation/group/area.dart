@@ -15,14 +15,10 @@ ExampleItem _area() {
       marks: [
         AreaMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['Year']),
-            Encoder.of(
-              dim: Dim.y,
-              accessor: (e, _) => e['Share'],
-              scale: const ScaleSpec(nice: false),
-            ),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['OperatingSystem']),
-            Encoder.of(dim: Dim.series, accessor: (e, _) => e['OperatingSystem']),
+            xOf((e) => e['Year']),
+            yOf((e) => e['Share'], scale: const ScaleSpec(nice: false)),
+            styleOf((e) => e['OperatingSystem']),
+            seriesOf((e) => e['OperatingSystem']),
           ],
           dataProvider: AssetDataProvider(asset: 'assets/data/antv/os.json'),
           transforms: const [

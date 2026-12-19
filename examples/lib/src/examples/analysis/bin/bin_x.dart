@@ -25,10 +25,7 @@ ChartOption _binX() {
         encoders: [
           xField('rate', scale: const ScaleSpec(domains: [1.5, 26.5], interval: 5, nice: false, start0: false)),
           countEncoder(Dim.y, scale: const ScaleSpec(interval: 100, nice: false)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: binBlue),
-          ),
+          colorValue(binBlue),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/unemployment2.json'),
         shapeBuilder: binColumn,

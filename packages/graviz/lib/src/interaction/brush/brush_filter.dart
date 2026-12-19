@@ -1,11 +1,27 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:graviz/graviz.dart';
 
 class BrushFilterInteraction extends AbstractBrushInteraction {
-  BrushFilterInteraction({required super.brush, super.extentGetter, super.enable, super.events});
+  BrushFilterInteraction({
+    required super.brush,
+    super.extentGetter,
+    super.onBrushStart,
+    super.onBrushUpdate,
+    super.onBrushEnd,
+    super.onBrushRemove,
+    super.enable,
+    super.events,
+  });
 
   static const _selectionMapper = BrushSelectionMapper();
+
+  // 数据域筛选包括端点。按中心命中时，回调和筛选均容许坐标换算带来的舍入误差。
+  double get _tolerance => brush.strategy == BrushHitStrategy.center ? precisionErrorTolerance : 0;
+
+  @override
+  Rect hitRectOf(Rect selection) => _tolerance == 0 ? selection : selection.inflate(_tolerance);
 
   @override
   void didUpdateBrush(Context c, CoordView coord, Rect rect) {
@@ -35,24 +51,22 @@ class BrushFilterInteraction extends AbstractBrushInteraction {
   }
 
   @override
-  void willDisposeBrush(CoordView? coord) {
-    if (hasContext && !context.actionDispatcher.isDisposed) {
-      _clearFilter();
-    }
-  }
+  void willDisposeBrush(CoordView? coord) => _clearFilter();
 
   void _applyFilter(Context c, CoordView coord, Rect rect) {
-    final selection = _selectionMapper.selectionOf(c, coord, rect);
-    final marks = Set<Mark>.identity();
-    final markScales = Map<Mark, (Scale?, Scale?)>.identity();
-    for (final mark in c.marks) {
-      if (identical(c.viewManager.coordViewOfMark(mark), coord) && _supportsPosition(c, mark)) {
-        marks.add(mark);
-        markScales[mark] = (
-          brush.mode == BrushMode.y ? null : c.scaleOf(mark, Dim.x),
-          brush.mode == BrushMode.x ? null : c.scaleOf(mark, Dim.y),
-        );
-      }
+    // BrushMode 沿屏幕方向定义。反算每个图层自己的数据轴，不重复反转连续 Y。
+    final useX = brush.mode == BrushMode.xy || coord.visualAxisOf(AxisDim.x).isX == (brush.mode == BrushMode.x);
+    final useY = brush.mode == BrushMode.xy || !useX;
+    final selections = Map<Mark, DomainRangeSelection>.identity();
+    for (final view in coord.markViews) {
+      if ((useX && view.xBinding == null) || (useY && view.yBinding == null)) continue;
+      selections[view.mark] = _selectionMapper.selectionOf(c, coord, rect, view: view);
+    }
+    final marks = selections.keys;
+    bool matches(Context context, Mark mark, Datum datum) {
+      final selection = selections[mark]!;
+      return (!useX || _matchesAxis(datum, context.scaleOf(mark, Dim.x), selection.domainX, isX: true)) &&
+          (!useY || _matchesAxis(datum, context.scaleOf(mark, Dim.y), selection.domainY, isX: false));
     }
 
     if (marks.isEmpty) {
@@ -65,24 +79,18 @@ class BrushFilterInteraction extends AbstractBrushInteraction {
         SetFilterAction(
           filterId: this,
           marks: marks,
-          filter: (context, mark, datum) {
-            final scales = markScales[mark];
-            final xScale = scales != null ? scales.$1 : context.scaleOf(mark, Dim.x);
-            final yScale = scales != null ? scales.$2 : context.scaleOf(mark, Dim.y);
-            return _matchesDatum(datum, selection, xScale: xScale, yScale: yScale);
-          },
+          filter: matches,
         ),
       );
       return;
     }
 
-    final selectedSeries = Map<Mark, Set<_BrushSeriesKey>>.identity();
+    final selectedSeries = Map<Mark, Set<({Dim dim, Object value})>>.identity();
     for (final mark in marks) {
-      final scales = markScales[mark]!;
-      final keys = <_BrushSeriesKey>{};
+      final keys = <({Dim dim, Object value})>{};
       for (final datum in c.dataManager.allMarkDatums(mark)) {
-        if (_matchesDatum(datum, selection, xScale: scales.$1, yScale: scales.$2)) {
-          keys.add(_seriesKeyOf(datum));
+        if (matches(c, mark, datum)) {
+          keys.add(InteractionUtil.seriesIdentityOfDatum(datum));
         }
       }
       selectedSeries[mark] = keys;
@@ -91,25 +99,9 @@ class BrushFilterInteraction extends AbstractBrushInteraction {
       SetFilterAction(
         filterId: this,
         marks: marks,
-        filter: (_, mark, datum) => selectedSeries[mark]?.contains(_seriesKeyOf(datum)) ?? false,
+        filter: (_, mark, datum) => selectedSeries[mark]?.contains(InteractionUtil.seriesIdentityOfDatum(datum)) ?? false,
       ),
     );
-  }
-
-  bool _supportsPosition(Context context, Mark mark) {
-    return switch (brush.mode) {
-      BrushMode.x => context.encoderOf(mark, Dim.x) != null,
-      BrushMode.y => context.encoderOf(mark, Dim.y) != null,
-      BrushMode.xy => context.encoderOf(mark, Dim.x) != null && context.encoderOf(mark, Dim.y) != null,
-    };
-  }
-
-  bool _matchesDatum(Datum datum, DomainRangeSelection selection, {required Scale? xScale, required Scale? yScale}) {
-    final matchesX = brush.mode == BrushMode.y || _matchesAxis(datum, xScale, selection.domainX, isX: true);
-    if (!matchesX) {
-      return false;
-    }
-    return brush.mode == BrushMode.x || _matchesAxis(datum, yScale, selection.domainY, isX: false);
   }
 
   bool _matchesAxis(
@@ -123,48 +115,16 @@ class BrushFilterInteraction extends AbstractBrushInteraction {
       return false;
     }
 
-    final datumStart = datumRange.minValue.value;
-    final datumEnd = datumRange.maxValue.value;
-    final selectionStart = selection.minValue.value;
-    final selectionEnd = selection.maxValue.value;
-    return switch (brush.strategy) {
-      BrushHitStrategy.intersect => datumEnd >= selectionStart && datumStart <= selectionEnd,
-      BrushHitStrategy.contain => datumStart >= selectionStart && datumEnd <= selectionEnd,
-      BrushHitStrategy.center =>
-        (datumStart + datumEnd) / 2 >= selectionStart && (datumStart + datumEnd) / 2 <= selectionEnd,
-    };
-  }
-
-  _BrushSeriesKey _seriesKeyOf(Datum datum) {
-    for (final dim in const [Dim.series, Dim.style, Dim.shape]) {
-      final value = datum.rowDimData(dim);
-      if (value is SeriesKey) {
-        return _BrushSeriesKey(value.dim, value.value);
-      }
-      if (value != null) {
-        return _BrushSeriesKey(dim, value);
-      }
-    }
-    final key = datum.series;
-    return key == null ? const _BrushSeriesKey(Dim.series, '') : _BrushSeriesKey(key.dim, key.value);
+    return BrushUtil.matchesRange(
+      datumRange.minValue.value,
+      datumRange.maxValue.value,
+      selection.minValue.value - _tolerance,
+      selection.maxValue.value + _tolerance,
+      brush.strategy,
+    );
   }
 
   void _clearFilter() {
     dispatchAction(ClearFilterAction(filterId: this));
   }
-}
-
-final class _BrushSeriesKey {
-  final Dim dim;
-  final Object value;
-
-  const _BrushSeriesKey(this.dim, this.value);
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) || other is _BrushSeriesKey && dim == other.dim && value == other.value;
-  }
-
-  @override
-  int get hashCode => Object.hash(dim, value);
 }

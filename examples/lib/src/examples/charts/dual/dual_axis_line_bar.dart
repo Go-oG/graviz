@@ -49,6 +49,6 @@ ChartOption _build() {
         dataProvider: data,
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }

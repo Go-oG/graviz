@@ -21,7 +21,19 @@ class ConstraintNode {
 
   SizeMode widthMode;
   SizeMode heightMode;
-  Visibility nodeVisibility = Visibility.visible;
+  Visibility _declaredVisibility = Visibility.visible;
+  Visibility _resolvedVisibility = Visibility.visible;
+
+  Visibility get nodeVisibility => _resolvedVisibility;
+  set nodeVisibility(Visibility value) {
+    _declaredVisibility = _resolvedVisibility = value;
+  }
+
+  // 组和占位符的结果仅对一次求解有效，不能反写为下一轮的初始状态。
+  @internal
+  void resolveVisibility([Visibility? value]) {
+    _resolvedVisibility = value ?? _declaredVisibility;
+  }
 
   ConstraintNode({
     required this.id,
@@ -49,14 +61,8 @@ class ConstraintNode {
          heightMode: heightMode,
        );
 
-  ConstraintNode.virtual(String id)
-    : this(
-        id: id,
-        intrinsicSize: Size.zero,
-        isVirtual: true,
-        widthMode: SizeMode.fixed,
-        heightMode: SizeMode.fixed,
-      );
+  /// 普通辅助线等无内容对象仍为零尺寸，Flow 和占位符默认包裹其内容。
+  ConstraintNode.virtual(String id) : this(id: id, isVirtual: true);
 
   Iterable<NodeConstraint> get constraintList =>
       List.unmodifiable(_constraintList);
@@ -123,6 +129,41 @@ class ConstraintNode {
   /// 为布局创建的节点配置辅助线或其它声明式约束
   ConstraintNode constrain(NodeConstraint constraint) {
     addConstraint(constraint);
+    return this;
+  }
+
+  /// 清除指定源锚点的所有连接，包含被后续连接覆盖的旧声明。
+  ConstraintNode clearAnchor(Anchor anchor) {
+    _constraintList.removeWhere(
+      (c) => c is AnchorLinkConstraint && c.sourceAnchor == anchor,
+    );
+    return this;
+  }
+
+  /// 清除定位，保留尺寸、可见性、链配置和辅助对象。
+  ConstraintNode clearPosition({AxisDir? axis}) {
+    _constraintList.removeWhere((c) {
+      if (c is CircularConstraint) return true;
+      if (c is! AnchorLinkConstraint) return false;
+      if (axis == null) return true;
+      final horizontal = switch (c.sourceAnchor) {
+        Anchor.left ||
+        Anchor.right ||
+        Anchor.start ||
+        Anchor.end ||
+        Anchor.centerX => true,
+        _ => false,
+      };
+      return horizontal == (axis == AxisDir.horizontal);
+    });
+    return this;
+  }
+
+  /// 重置为固有尺寸和默认可见性，保留 ID、原始数据和测量信息。
+  ConstraintNode clearConstraints() {
+    _constraintList.clear();
+    widthMode = heightMode = SizeMode.wrap;
+    nodeVisibility = Visibility.visible;
     return this;
   }
 
@@ -418,6 +459,12 @@ class ConstraintNode {
 
   ConstraintNode wrapContent() => wrapWidth().wrapHeight();
 
+  /// 仅控制父容器的包裹测量，不改变可见性和对外锚点。
+  ConstraintNode wrapBehaviorInParent(WrapBehavior behavior) {
+    addConstraint(WrapBehaviorConstraint(behavior));
+    return this;
+  }
+
   ConstraintNode sizeWrapContent() => wrapContent();
 
   ConstraintNode matchParentWidth() {
@@ -676,7 +723,7 @@ class ConstraintNode {
       widthMode: widthMode,
       heightMode: heightMode,
     );
-    copy.nodeVisibility = nodeVisibility;
+    copy.nodeVisibility = _declaredVisibility;
     copy._constraintList.addAll(_constraintList);
     return copy;
   }

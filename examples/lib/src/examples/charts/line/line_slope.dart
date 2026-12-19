@@ -17,12 +17,7 @@ final lineSlopeExample = ExampleItem(
 ChartOption _buildSlope() {
   final provider = AssetDataProvider(asset: 'assets/data/alipay/f0bbdcaa-9dbf-4d44-95c1-ac2e26765023.csv');
   final positions = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'year',
-      accessor: (row, _) => row['year'],
-      scale: const ScaleSpec(domains: [1967.7, 1981.4], nice: false, tickMethod: _YearTicks()),
-    ),
+    xOf((row) => row['year'], fieldName: 'year', scale: const ScaleSpec(domains: [1967.7, 1981.4], nice: false, tickMethod: _YearTicks())),
     yField(
       'receipts',
       scale: const ScaleSpec(domains: [19.9, 58.2], nice: false, tickMethod: LineIntervalTicks(10)),
@@ -45,7 +40,7 @@ ChartOption _buildSlope() {
       LineMark<Map<String, Object?>>(
         encoders: [
           ...positions,
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF111111)),
+          styleValue(const Color(0xFF111111)),
           seriesField('country'),
         ],
         dataProvider: provider,
@@ -54,12 +49,9 @@ ChartOption _buildSlope() {
         clip: false,
         encoders: [
           ...positions,
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-          Encoder.of(
-            dim: Dim.label,
-            accessor: (row, _) =>
-                row['year'] == 1970 ? "${row['country']} ${row['receipts']}" : "${row['receipts']} ${row['country']}",
-          ),
+          styleValue(PaintStyle.empty),
+          labelOf((row) =>
+                row['year'] == 1970 ? "${row['country']} ${row['receipts']}" : "${row['receipts']} ${row['country']}"),
         ],
         dataProvider: provider,
         label: DataLabel.of(

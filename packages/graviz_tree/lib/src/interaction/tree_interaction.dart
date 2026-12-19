@@ -15,6 +15,7 @@ abstract class TreeInteraction<D> extends Interaction {
   final TreeHitStrategy hitStrategy;
   final TreeSelectionModel<D>? selection;
   Context? _boundContext;
+  late final _hitTester = TreeHitTester<D>(markId: markId, strategy: hitStrategy);
   final _viewListeners = <BaseTreeView<D, BaseTreeMark<D>>, VoidCallback>{};
 
   TreeInteraction({
@@ -46,10 +47,7 @@ abstract class TreeInteraction<D> extends Interaction {
   @protected
   TreeNodeHitResult<D>? hitNode(Context c, Offset position) {
     _bindViews(c);
-    return TreeHitTester<D>(
-      markId: markId,
-      strategy: hitStrategy,
-    ).hitTestAll(treeViews(c), position).whereType<TreeNodeHitResult<D>>().firstOrNull;
+    return _hitTester.hitTest(_viewListeners.keys, position) as TreeNodeHitResult<D>?;
   }
 
   @override
@@ -67,11 +65,26 @@ abstract class TreeInteraction<D> extends Interaction {
   }
 
   void _bindViews(Context c) {
-    for (final view in treeViews(c).toList()) {
+    final registry = c.viewManager.markViewMap;
+    if (_viewListeners.length == 1 && registry.length == 1) {
+      final view = _viewListeners.keys.first;
+      if (!view.isDisposed && identical(registry[view.mark], view)) return;
+    }
+    _viewListeners.removeWhere((view, listener) {
+      if (identical(registry[view.mark], view) && !view.isDisposed) return false;
+      view.layoutChanges.removeListener(listener);
+      return true;
+    });
+    for (final view in treeViews(c)) {
       if (_viewListeners.containsKey(view)) continue;
       void listener() {
-        if (!view.isDisposed && selection != null && view.renderData != null) {
-          selection!.bindTree(view.renderData!.data);
+        if (view.isDisposed) {
+          _viewListeners.remove(view);
+        } else if (selection != null && view.renderData != null) {
+          selection!.bindTree(
+            view.renderData!.data,
+            revision: (view.mark.dataProvider as TreeDataProvider<D>).revision,
+          );
         }
         onTreeLayoutChanged(view);
       }

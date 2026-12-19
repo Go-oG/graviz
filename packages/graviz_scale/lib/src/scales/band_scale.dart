@@ -1,10 +1,12 @@
+import 'dart:collection';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:d_util/d_util.dart' hide asNum;
 import 'package:graviz_scale/graviz_scale.dart';
 
 /// 将离散分类映射到连续带状区间的尺度
-class BandScale<D> extends OrdinalScale<D, num> {
+class BandScale<D> extends OrdinalScale<D, num> implements ScaleIndexQuery {
   final LabelAlign labelAlign;
   final BandMode axisMode;
 
@@ -15,9 +17,15 @@ class BandScale<D> extends OrdinalScale<D, num> {
   num padding;
   List<num> flex;
 
-  late List<num> adjustedRange;
-  Object? _valueBandWidth;
-  Object? _valueStep;
+  late List<num> _positions;
+  List<num> get adjustedRange => _positions;
+  double _step = 1;
+  double _width = 1;
+  Float64List? _steps;
+  Float64List? _widths;
+  bool get _boundaries => axisMode == BandMode.bb;
+  int get _bandCount =>
+      _boundaries ? math.max(0, domain.length - 1) : domain.length;
 
   BandScale({
     required super.domain,
@@ -29,42 +37,41 @@ class BandScale<D> extends OrdinalScale<D, num> {
     this.paddingInner = 0,
     this.paddingOuter = 0,
     this.padding = 0,
-    this.flex = const [],
+    List<num> flex = const [],
     super.compare,
     Object? unknown,
-  }) : super(unknown: unknown ?? defaultUnknown) {
+  }) : flex = List.unmodifiable(flex),
+       super(unknown: unknown ?? defaultUnknown) {
     _rescale();
   }
 
-  /// 获取指定 domain 值对应的步长
-  num getStep([Object? x]) {
-    if (_valueStep == null) return 1;
-    if (_valueStep is num) return _valueStep as num;
-    final m = _valueStep as Map<String, num>;
-    return x == null ? m.values.first : m[OrdinalScale.keyOf(x)] ?? 1;
+  num getStep([Object? x]) => _metric(_steps, _step, x);
+
+  num getBandWidth([Object? x]) => _metric(_widths, _width, x);
+
+  num _metric(Float64List? values, double fallback, Object? x) {
+    if (values == null) return fallback;
+    final index = x == null ? 0 : indexOfDomain(x);
+    return index < 0 || index >= values.length ? 1 : values[index];
   }
 
-  /// 获取指定 domain 值对应的 band 宽度
-  num getBandWidth([Object? x]) {
-    if (_valueBandWidth == null) return 1;
-    if (_valueBandWidth is num) return _valueBandWidth as num;
-    final m = _valueBandWidth as Map<String, num>;
-    return x == null ? m.values.first : m[OrdinalScale.keyOf(x)] ?? 1;
-  }
+  double _widthAt(int index) => _widths?[index] ?? _width;
 
-  /// 获取指定 domain 值的索引
-  int indexOfDomain(Object? x) {
-    if (domainIndexMap.isEmpty) {
-      for (var i = 0; i < domain.length; i += 1) {
-        domainIndexMap.putIfAbsent(OrdinalScale.keyOf(domain[i]), () => i);
-      }
-    }
-    return domainIndexMap[OrdinalScale.keyOf(x)] ?? -1;
-  }
+  double _stepAt(int index) => _steps?[index] ?? _step;
 
-  /// 获取经过 padding 和 flex 调整后的 range
+  // 仅限制归一化轴的边界，保留像素等任意坐标范围
+  bool _normalized = false;
+
+  double _position(double value) => _normalized ? value.clamp(0.0, 1.0) : value;
+
+  double _start(int index) => _position(_positions[index].toDouble());
+
+  double _end(int index) => _boundaries
+      ? _start(index + 1)
+      : _position(_positions[index].toDouble() + _widthAt(index));
+
   @override
-  List<num> getRange() => adjustedRange;
+  List<num> getRange() => _positions;
 
   /// 获取实际使用的内部间距比例
   num getPaddingInner() => padding > 0 ? padding : paddingInner;
@@ -74,20 +81,73 @@ class BandScale<D> extends OrdinalScale<D, num> {
 
   /// 根据当前配置重新计算 band 布局
   void _rescale() {
-    final state = _computeBandState(
-      domain: domain,
-      range: range.cast<num>(),
-      round: round,
-      flex: flex,
-      paddingInner: getPaddingInner(),
-      paddingOuter: getPaddingOuter(),
-      align: align,
-    );
-    _valueStep = state.valueStep;
-    _valueBandWidth = state.valueBandWidth;
-    adjustedRange = state.adjustedRange;
-    domainIndexMap.clear();
-    rangeIndexMap.clear();
+    _steps = _widths = null;
+    final count = domain.length;
+    if (count == 0) {
+      _step = _width = 1;
+      _positions = const [];
+      return;
+    }
+    final first = range.first.toDouble();
+    final last = range.last.toDouble();
+    _normalized = first >= 0 && first <= 1 && last >= 0 && last <= 1;
+    final delta = last - first;
+    final n = _bandCount;
+    if (n == 0) {
+      _width = _step = 0;
+      _positions = _UniformPositions(1, (first + last) / 2, 0);
+      return;
+    }
+    final inner = _boundaries ? 0.0 : getPaddingInner().toDouble();
+    final outer = getPaddingOuter().toDouble();
+    final alignment = _boundaries ? 0.5 : align.toDouble();
+    final unit = delta / math.max(1.0, 2 * outer + n - inner);
+    if (flex.isEmpty) {
+      _step = round ? unit.truncateToDouble() : unit;
+      final origin = first + (delta - _step * (n - inner)) * alignment;
+      _width = _step * (1 - inner);
+      if (round) _width = _width.roundToDouble();
+      _positions = _UniformPositions(
+        count,
+        round ? origin.roundToDouble() : origin,
+        _step,
+      );
+      return;
+    }
+
+    // flex 只对可用带宽加权，内部间距相等。
+    var total = 0.0;
+    for (var i = 0; i < n; i++) {
+      final weight = i < flex.length ? flex[i] : 1;
+      if (!weight.isFinite || weight < 0)
+        throw ArgumentError.value(weight, 'flex');
+      total += weight;
+    }
+    if (total == 0)
+      throw ArgumentError.value(
+        flex,
+        'flex',
+        'At least one weight must be positive',
+      );
+    final perWeight = unit * n * (1 - inner) / total;
+    final gap = unit * inner;
+    final steps = _steps = Float64List(n);
+    final widths = _widths = Float64List(n);
+    var used = 0.0;
+    for (var i = 0; i < n; i++) {
+      final width = perWeight * (i < flex.length ? flex[i] : 1);
+      widths[i] = round ? width.truncateToDouble() : width;
+      steps[i] = round ? (width + gap).truncateToDouble() : width + gap;
+      used += i == n - 1 ? widths[i] : steps[i];
+    }
+    var position = first + (delta - used) * alignment;
+    if (round) position = position.roundToDouble();
+    final positions = Float64List(count);
+    for (var i = 0; i < count; i++) {
+      positions[i] = ScaleUtils.round12(position).toDouble();
+      if (i < n) position += steps[i];
+    }
+    _positions = positions.asUnmodifiableView();
   }
 
   /// domain 被隐式扩展后重新计算 band 布局
@@ -107,122 +167,183 @@ class BandScale<D> extends OrdinalScale<D, num> {
     num? padding,
     List<num>? flex,
   }) {
-    super.update(domain: domain, range: range, unknown: unknown, compare: compare);
+    super.update(
+      domain: domain,
+      range: range,
+      unknown: unknown,
+      compare: compare,
+    );
     if (align != null) this.align = align;
     if (round != null) this.round = round;
     if (paddingInner != null) this.paddingInner = paddingInner;
     if (paddingOuter != null) this.paddingOuter = paddingOuter;
     if (padding != null) this.padding = padding;
-    if (flex != null) this.flex = flex;
+    if (flex != null) this.flex = List.unmodifiable(flex);
     _rescale();
   }
 
   @override
-  AxisShowData computeShowData(AxisComputeOption options) {
-    final queryRange = options.visibleRange;
-    final visibleBands = ScaleAdapter.bandsOf(this, queryRange.begin, queryRange.end);
-    if (axisMode == BandMode.cb) {
-      return _calculateCenterBoundaryAxis(options, queryRange, visibleBands);
-    }
-    if (axisMode == BandMode.bb) {
-      return _calculateBoundaryAxis(options, queryRange, visibleBands);
-    }
+  double? mapDomainPosition(Object? value) {
+    final index = indexOfDomain(value);
+    return index < 0 ? null : positionAt(index);
+  }
 
-    final data = <ScaleData>[];
-    for (final band in visibleBands) {
-      final index = band.index;
-      if (index < 0 || index >= domain.length) continue;
-      data.add(ScaleData(index: index, allIndex: domain.length, pos: band.center, band: band, value: domain[index]));
-    }
+  double positionAt(int index) =>
+      _boundaries ? _start(index) : (_start(index) + _end(index)) / 2;
 
-    return indexedAxisResult(options, queryRange: queryRange, data: data, bands: visibleBands);
+  ScaleBand bandAt(int index) {
+    final a = _start(index);
+    final b = _end(index);
+    return ScaleBand(
+      index: index,
+      allBandCount: _bandCount,
+      start: math.min(a, b),
+      end: math.max(a, b),
+      innerPadding: _boundaries
+          ? 0
+          : math.max(0.0, _stepAt(index).abs() - _widthAt(index).abs()),
+    );
+  }
+
+  /// 以 domain 顺序比较起点或终点，降序 range 也能二分
+  int _lowerBound(
+    double pos,
+    int count, {
+    required bool ends,
+    required bool strict,
+  }) {
+    final descending = range.first > range.last;
+    var lo = 0;
+    var hi = count;
+    while (lo < hi) {
+      final mid = (lo + hi) >> 1;
+      final value = ends ? _end(mid) : _start(mid);
+      final before = descending ? value > pos : value < pos;
+      if (before || (strict && value == pos)) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    return lo;
+  }
+
+  List<ScaleBand> visibleBands(double start, double end) {
+    final count = _bandCount;
+    if (count == 0) return const [];
+    final reversed = (start > end) != (range.first > range.last);
+    final first = _lowerBound(
+      reversed ? end : start,
+      count,
+      ends: true,
+      strict: false,
+    );
+    final stop = _lowerBound(
+      reversed ? start : end,
+      count,
+      ends: false,
+      strict: true,
+    );
+    return [for (var i = first; i < stop; i++) bandAt(i)];
+  }
+
+  /// 分类带内返回所属项，间距内取最近一侧。边界轴和点轴取最近的点
+  int _indexAt(double pos) {
+    final count = domain.length;
+    if (count == 0 ||
+        !pos.isFinite ||
+        pos < math.min(range.first, range.last) ||
+        pos > math.max(range.first, range.last)) {
+      return -1;
+    }
+    if (count == 1) return 0;
+    int index;
+    if (_steps == null) {
+      if (_step == 0) return 0;
+      index = ((pos - _start(0)) / _step).floor().clamp(0, count - 1);
+    } else {
+      index = _lowerBound(pos, count, ends: false, strict: true) - 1;
+      if (index < 0) return 0;
+    }
+    if (index == count - 1) return index;
+    final edge = _boundaries ? _start(index) : _end(index);
+    final next = _start(index + 1);
+    if (pos == next && next != _start(index)) return index + 1;
+    if (range.first > range.last ? pos >= edge : pos <= edge) return index;
+    return (pos - edge).abs() <= (next - pos).abs() ? index : index + 1;
+  }
+
+  @override
+  D? invert(num y) {
+    final index = _indexAt(y.toDouble());
+    return index < 0 ? null : getDomain()[index];
   }
 
   @override
   ScaleData? labelAtPosition(Normalized pos) {
-    if (domain.isEmpty) {
-      return null;
-    }
-    final value = invert(pos.value);
-    final band = ScaleAdapter.bandOf(this, value);
-    final index = band == null ? domain.indexWhere((e) => value == e) : band.index;
-    if (index < 0) {
-      return null;
-    }
-    final mappedPos = mapDomainPosition(value);
-    final labelPos = axisMode == BandMode.bb
-        ? Normalized(mappedPos?.clamp(0.0, 1.0) ?? pos.value)
-        : band?.center ?? Normalized(mappedPos?.clamp(0.0, 1.0) ?? pos.value);
-    return ScaleData(index: index, allIndex: domain.length, pos: labelPos, band: band, value: value);
+    final index = _indexAt(pos.value);
+    return index < 0 ? null : labelAt(index);
   }
 
-  /// 计算标签在中心、刻度在边界的轴结果
-  AxisShowData _calculateCenterBoundaryAxis(
-    AxisComputeOption options,
-    NormalizedRange queryRange,
-    List<ScaleBand> visibleBands,
-  ) {
+  @override
+  ScaleData labelAt(int index) =>
+      _label(index, index < _bandCount ? bandAt(index) : null);
+
+  ScaleData _label(int index, ScaleBand? band) => ScaleData(
+    index: index,
+    allIndex: domain.length,
+    pos: _boundaries ? Normalized(_start(index)) : band!.center,
+    band: band,
+    value: getDomain()[index],
+  );
+
+  @override
+  ScaleData tickAt(int index) {
+    if (axisMode != BandMode.cb) return labelAt(index);
+    return _boundaryTick(index, index < domain.length ? bandAt(index) : null);
+  }
+
+  ScaleData _boundaryTick(int index, ScaleBand? band) {
+    final terminal = index == domain.length;
+    return ScaleData(
+      index: index,
+      allIndex: domain.length + 1,
+      pos: Normalized(terminal ? _end(index - 1) : _start(index)),
+      band: band,
+      value: terminal ? null : getDomain()[index],
+    );
+  }
+
+  @override
+  AxisShowData computeShowData(AxisComputeOption options) {
+    final query = options.visibleRange;
+    final bands = visibleBands(query.begin, query.end);
     final labels = <ScaleData>[];
-    for (final band in visibleBands) {
+    final ticks = axisMode == BandMode.cb ? <ScaleData>[] : labels;
+    for (final band in bands) {
       final index = band.index;
-      if (index < 0 || index >= domain.length) continue;
-      labels.add(ScaleData(index: index, allIndex: domain.length, pos: band.center, band: band, value: domain[index]));
-    }
-
-    final ticks = <ScaleData>[];
-    final boundaries = _visibleBandBoundaries(queryRange);
-    for (final item in boundaries) {
-      final band = item.index < domain.length ? ScaleAdapter.bandAt(this, item.index) : null;
-      final value = item.index < domain.length ? domain[item.index] : null;
-      ticks.add(
-        ScaleData(index: item.index, allIndex: domain.length + 1, pos: Normalized(item.pos), band: band, value: value),
-      );
-    }
-
-    return buildAxisResult(options, queryRange: queryRange, ticks: ticks, domains: labels, bands: visibleBands);
-  }
-
-  /// 计算标签和刻度都在边界的轴结果
-  AxisShowData _calculateBoundaryAxis(
-    AxisComputeOption options,
-    NormalizedRange queryRange,
-    List<ScaleBand> visibleBands,
-  ) {
-    final data = <ScaleData>[];
-    for (var index = 0; index < domain.length; index++) {
-      final pos = mapDomainPosition(domain[index]);
-      if (pos == null || !isNearRange(pos, queryRange)) continue;
-      data.add(
-        ScaleData(
-          index: index,
-          allIndex: domain.length,
-          pos: Normalized(pos.clamp(0.0, 1.0)),
-          band: index < domain.length ? ScaleAdapter.bandAt(this, index) : null,
-          value: domain[index],
-        ),
-      );
-    }
-
-    return buildAxisResult(options, queryRange: queryRange, ticks: data, domains: data, bands: visibleBands);
-  }
-
-  /// 收集查询范围内可见的 band 边界
-  List<({int index, double pos})> _visibleBandBoundaries(NormalizedRange queryRange) {
-    if (domain.isEmpty) return const [];
-    final positions = getRange();
-    final result = <({int index, double pos})>[];
-    for (var index = 0; index < domain.length; index++) {
-      final pos = positions[index].toDouble();
-      if (isNearRange(pos, queryRange)) {
-        result.add((index: index, pos: pos));
+      final inRange = isNearRange(_start(index), query);
+      if (!_boundaries || inRange) labels.add(_label(index, band));
+      if (axisMode == BandMode.cb && inRange) {
+        ticks.add(_boundaryTick(index, band));
       }
     }
-    final lastIndex = domain.length - 1;
-    final last = positions[lastIndex].toDouble() + getBandWidth(domain[lastIndex]).toDouble();
-    if (isNearRange(last, queryRange)) {
-      result.add((index: domain.length, pos: last));
+    if (_boundaries &&
+        domain.isNotEmpty &&
+        isNearRange(_start(domain.length - 1), query)) {
+      labels.add(labelAt(domain.length - 1));
+    } else if (axisMode == BandMode.cb &&
+        domain.isNotEmpty &&
+        isNearRange(_end(domain.length - 1), query)) {
+      ticks.add(_boundaryTick(domain.length, null));
     }
-    return result;
+    return buildAxisResult(
+      options,
+      queryRange: query,
+      ticks: ticks,
+      domains: labels,
+      bands: bands,
+    );
   }
 
   /// 复制当前尺度并覆盖部分配置
@@ -271,81 +392,25 @@ enum BandMode {
   bb,
 }
 
-class _BandState {
-  final Object? valueBandWidth;
-  final Object? valueStep;
-  final List<num> adjustedRange;
+/// 等宽带无需为每个分类保存一个起点
+final class _UniformPositions extends ListBase<num> {
+  @override
+  final int length;
+  final double origin;
+  final double step;
 
-  const _BandState(this.valueBandWidth, this.valueStep, this.adjustedRange);
-}
+  _UniformPositions(this.length, this.origin, this.step);
 
-/// 将 flex 权重按最小权重归一化
-List<num> _normalizeFlex(List<num> array) {
-  final min = array.fold<num>(double.infinity, math.min);
-  return min == double.infinity ? [] : array.map((d) => d / min).toList();
-}
-
-/// 将 flex 权重扩展或裁剪到指定数量
-List<num> _spliceFlex(List<num> array, int n) {
-  final diff = n - array.length;
-  if (diff > 0) return [...array, ...List<num>.filled(diff, 1)];
-  if (diff < 0) return array.sublist(0, n);
-  return array;
-}
-
-/// 根据 domain、range 和 padding 计算 band 起点、宽度和步长
-_BandState _computeBandState<D>({
-  required List<D> domain,
-  required List<num> range,
-  required num paddingInner,
-  required num paddingOuter,
-  required bool round,
-  required num align,
-  List<num>? flex,
-}) {
-  final n = domain.length;
-  if (n == 0) return const _BandState(null, null, []);
-  if (flex != null && flex.isNotEmpty) {
-    final f = _spliceFlex(flex, n);
-    final start = range[0];
-    final end = range[1];
-    final width = end - start;
-    final ratio = (2 / n) * paddingOuter + 1 - (1 / n) * paddingInner;
-    final stepSum = width / ratio;
-    final pi = stepSum * paddingInner / n;
-    final bandWidthSum = stepSum - n * pi;
-    final normalizedFlex = _normalizeFlex(f);
-    final flexSum = normalizedFlex.fold<num>(0, (sum, value) => sum + value);
-    final minBandWidth = bandWidthSum / flexSum;
-    final valueBandWidth = <String, num>{};
-    final valueStep = <String, num>{};
-    for (var i = 0; i < n; i += 1) {
-      final bandWidth = normalizedFlex[i] * minBandWidth;
-      valueBandWidth[OrdinalScale.keyOf(domain[i])] = round ? bandWidth.floor() : bandWidth;
-      valueStep[OrdinalScale.keyOf(domain[i])] = round ? (bandWidth + pi).floor() : bandWidth + pi;
-    }
-    final finalStepSum = valueStep.values.fold<num>(0, (sum, value) => sum + value);
-    final outerPaddingSum = width - (finalStepSum - (finalStepSum / n) * paddingInner);
-    final bandStart = start + outerPaddingSum * align;
-    var prev = round ? bandStart.round() : bandStart;
-    final adjustedRange = <num>[];
-    for (var i = 0; i < n; i += 1) {
-      adjustedRange.add(ScaleUtils.round12(prev));
-      prev += valueStep[OrdinalScale.keyOf(domain[i])]!;
-    }
-    return _BandState(valueBandWidth, valueStep, adjustedRange);
+  @override
+  num operator [](int index) {
+    RangeError.checkValidIndex(index, this);
+    return origin + index * step;
   }
-  var rangeStart = range[0];
-  final rangeEnd = range[1];
-  final deltaRange = rangeEnd - rangeStart;
-  num step = deltaRange / math.max(1, paddingOuter * 2 + n - paddingInner);
-  if (round) step = step.floor();
-  rangeStart += (deltaRange - step * (n - paddingInner)) * align;
-  num bandWidth = step * (1 - paddingInner);
-  if (round) {
-    rangeStart = rangeStart.round();
-    bandWidth = bandWidth.round();
-  }
-  final adjustedRange = List<num>.generate(n, (i) => rangeStart + i * step);
-  return _BandState(bandWidth, step, adjustedRange);
+
+  @override
+  void operator []=(int index, num value) =>
+      throw UnsupportedError('Read-only positions');
+
+  @override
+  set length(int value) => throw UnsupportedError('Read-only positions');
 }

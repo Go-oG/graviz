@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'dart:ui';
 
+import 'interpolator/hue.dart';
+
 /// LAB 颜色空间中的颜色值
 class LABColor {
   final double l; // 0..100
@@ -33,7 +35,9 @@ class LABColor {
   }
 
   /// 将 LAB 颜色转换为 Flutter Color
-  Color toColor({double alpha = 1.0}) {
+  Color toColor({double alpha = 1.0}) => _rgb(l, a, b, alpha);
+
+  static Color _rgb(double l, double a, double b, double alpha) {
     var y = (l + 16) / 116;
     var x = a / 500 + y;
     var z = y - b / 200;
@@ -62,9 +66,7 @@ class LABColor {
   /// 将线性 RGB 通道转换回显示空间
   static double _pivotRgbInverse(double n) {
     final v = n.clamp(0.0, 1.0);
-    return v <= 0.0031308
-        ? 12.92 * v
-        : 1.055 * pow(v, 1 / 2.4).toDouble() - 0.055;
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * pow(v, 1 / 2.4).toDouble() - 0.055;
   }
 
   /// 将 XYZ 分量转换到 LAB 空间
@@ -74,16 +76,16 @@ class LABColor {
 
   /// 将 LAB 分量转换回 XYZ 空间
   static double _pivotXYZInverse(double n) {
-    return n > 0.206893 ? pow(n, 3).toDouble() : (n - 16 / 116) / 7.787;
+    return n > 0.206893 ? n * n * n : (n - 16 / 116) / 7.787;
   }
+
+  /// 直接将插值分量转换为输出颜色，省去中间 LAB 对象。
+  static Color lerpColor(LABColor a, LABColor b, double t, double alpha) =>
+      _rgb(a.l + (b.l - a.l) * t, a.a + (b.a - a.a) * t, a.b + (b.b - a.b) * t, alpha);
 
   /// 在两个 LAB 颜色之间线性插值
   static LABColor lerp(LABColor a, LABColor b, double t) {
-    return LABColor(
-      a.l + (b.l - a.l) * t,
-      a.a + (b.a - a.a) * t,
-      a.b + (b.b - a.b) * t,
-    );
+    return LABColor(a.l + (b.l - a.l) * t, a.a + (b.a - a.a) * t, a.b + (b.b - a.b) * t);
   }
 }
 
@@ -107,11 +109,16 @@ class HClColor {
   }
 
   /// 将 HCL 颜色转换为 Flutter Color
-  Color toColor({double alpha = 1.0}) {
+  Color toColor({double alpha = 1.0}) => _rgb(h, c, l, alpha);
+
+  static Color _rgb(double h, double c, double l, double alpha) {
     final aa = c * cos(h * pi / 180);
     final bb = c * sin(h * pi / 180);
-    return LABColor(l, aa, bb).toColor(alpha: alpha);
+    return LABColor._rgb(l, aa, bb, alpha);
   }
+
+  static Color lerpColor(HClColor a, HClColor b, double t, double alpha, {required bool useLong}) =>
+      _rgb(_lerpHue(a, b, t, useLong: useLong), a.c + (b.c - a.c) * t, a.l + (b.l - a.l) * t, alpha);
 
   /// 在两个 HCL 颜色之间按短色相路径插值
   static HClColor lerp(HClColor a, HClColor b, double t) {
@@ -129,12 +136,7 @@ class HClColor {
     return HClColor(h, c, l);
   }
 
-  static double _lerpHue(
-    HClColor a,
-    HClColor b,
-    double t, {
-    required bool useLong,
-  }) {
+  static double _lerpHue(HClColor a, HClColor b, double t, {required bool useLong}) {
     if (a.c <= _epsilon) {
       return b.h;
     }
@@ -142,20 +144,7 @@ class HClColor {
       return a.h;
     }
 
-    var dh = b.h - a.h;
-    if (!useLong) {
-      if (dh > 180) dh -= 360;
-      if (dh < -180) dh += 360;
-    }
-    return _normalizeHue(a.h + dh * t);
-  }
-
-  static double _normalizeHue(double hue) {
-    final normalized = hue % 360;
-    if (normalized == 0) {
-      return 0;
-    }
-    return normalized < 0 ? normalized + 360 : normalized;
+    return const HueInterpolator().lerp(a.h, b.h, t, useLong: useLong);
   }
 }
 
@@ -184,9 +173,7 @@ class CubeHelixColor {
     final l = (_bcad * b + _ed * r - _eb * g) / (_bcad + _ed - _eb);
     final bl = b - l;
     final k = (_e * (g - l) - _c * bl) / _d;
-    final s = l == 0 || l == 1
-        ? double.nan
-        : sqrt(k * k + bl * bl) / (_e * l * (1 - l));
+    final s = l == 0 || l == 1 ? double.nan : sqrt(k * k + bl * bl) / (_e * l * (1 - l));
     var h = s.isNaN ? double.nan : atan2(k, bl) * 180 / pi - 120;
     if (!h.isNaN && h < 0) {
       h += 360;
@@ -195,7 +182,10 @@ class CubeHelixColor {
   }
 
   /// 将 CubeHelix 颜色转换为 Flutter Color
-  Color toColor({double alpha = 1.0}) {
+  Color toColor({double alpha = 1.0}) => toRgb(h, s, l, alpha);
+
+  /// 用 CubeHelix 分量直接生成颜色，无需构造中间对象
+  static Color toRgb(double h, double s, double l, [double alpha = 1.0]) {
     final hue = h.isNaN ? 0.0 : h;
     final hRadians = (hue + 120) * pi / 180;
     final a = s.isNaN ? 0.0 : s * l * (1 - l);
@@ -209,6 +199,20 @@ class CubeHelixColor {
     );
   }
 
+  static Color lerpColor(
+    CubeHelixColor a,
+    CubeHelixColor b,
+    double t,
+    double alpha, {
+    required bool useLong,
+    required double lightnessT,
+  }) => toRgb(
+    const HueInterpolator().lerp(a.h, b.h, t, useLong: useLong),
+    _lerpOptional(a.s, b.s, t),
+    _lerpOptional(a.l, b.l, lightnessT),
+    alpha,
+  );
+
   /// 在两个 CubeHelix 颜色之间插值
   static CubeHelixColor lerp(
     CubeHelixColor a,
@@ -218,7 +222,7 @@ class CubeHelixColor {
     double? lightnessT,
   }) {
     return CubeHelixColor(
-      _lerpHue(a.h, b.h, t, useLong: useLong),
+      const HueInterpolator().lerp(a.h, b.h, t, useLong: useLong),
       _lerpOptional(a.s, b.s, t),
       _lerpOptional(a.l, b.l, lightnessT ?? t),
     );
@@ -230,29 +234,5 @@ class CubeHelixColor {
       return a.isNaN ? b : a;
     }
     return a + d * t;
-  }
-
-  static double _lerpHue(
-    double a,
-    double b,
-    double t, {
-    required bool useLong,
-  }) {
-    final d = b - a;
-    if (d == 0 || d.isNaN) {
-      return _normalizeHue(a.isNaN ? b : a);
-    }
-    final dh = !useLong && (d > 180 || d < -180)
-        ? d - 360 * (d / 360).round()
-        : d;
-    return _normalizeHue(a + dh * t);
-  }
-
-  static double _normalizeHue(double hue) {
-    final normalized = hue % 360;
-    if (normalized == 0) {
-      return 0;
-    }
-    return normalized < 0 ? normalized + 360 : normalized;
   }
 }

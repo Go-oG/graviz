@@ -25,19 +25,61 @@ List<(int, double, double)> _referenceBands(BandScale scale, double start, doubl
 }
 
 List<(int, double, double)> _actualBands(BandScale scale, double start, double end) {
-  return [
-    for (final band in ScaleAdapter.bandsOf(scale, start, end)) (band.index, band.start.value, band.end.value),
-  ];
+  return [for (final band in ScaleAdapter.bandsOf(scale, start, end)) (band.index, band.start.value, band.end.value)];
 }
 
 void main() {
-  const ranges = [
-    (0.0, 1.0),
-    (0.0, 0.05),
-    (0.2, 0.35),
-    (0.5, 1.0),
-    (0.8, 0.2),
-  ];
+  for (final mode in BandMode.values) {
+    for (final reversed in [false, true]) {
+      test('flex band 及可见边界与全量扫描一致 $mode reversed=$reversed', () {
+        final scale = BandScale<int>(
+          domain: List.generate(201, (i) => 200 - i),
+          compare: (a, b) => a.compareTo(b),
+          axisMode: mode,
+          range: reversed ? [1, 0] : [0, 1],
+          paddingInner: 0.08,
+          paddingOuter: 0.13,
+          flex: List.generate(201, (i) => i % 4 + 1),
+        );
+        final full = scale.computeShowData(const AxisComputeOption(visibleRange: NormalizedRange.full));
+        for (final band in full.bands) {
+          final pos = mode == BandMode.bb ? scale.positionAt(band.index) : band.center.value;
+          expect(scale.invert(pos), band.index);
+          expect(scale.labelAtPosition(Normalized(pos))?.index, band.index);
+          expect(scale.labelAt(band.index).value, band.index);
+        }
+        for (var i = 0; i < 100; i++) {
+          final start = i / 100;
+          final end = start + 0.009;
+          final zoom = NormalizedRange.of(start, end);
+          expect(_actualBands(scale, end, start), _referenceBands(scale, start, end));
+          final data = scale.computeShowData(AxisComputeOption(visibleRange: zoom));
+          if (mode != BandMode.cc) {
+            expect(
+              data.ticks.map((tick) => tick.tick.index),
+              full.ticks.where((tick) => scale.isNearRange(tick.tick.pos.value, zoom)).map((tick) => tick.tick.index),
+            );
+          }
+        }
+        expect(scale.invert(1.1), isNull);
+        if (mode == BandMode.bb) expect(full.labels.last.scaleData.band, isNull);
+      });
+    }
+  }
+
+  test('single boundary, gaps and point hit tests', () {
+    final s = BandScale(domain: [1], axisMode: BandMode.bb);
+    expect(s.invert(0.7), 1);
+    expect(s.computeShowData(const AxisComputeOption(visibleRange: NormalizedRange.full)).bands, isEmpty);
+    final p = PointScale(domain: ['a', 'b', 'c'], range: [1, 0]);
+    expect(p.invert(0.53), 'b');
+    expect(p.invert(0.93), 'a');
+    expect(p.invert(0.16), 'c');
+    final empty = BandScale<int>(domain: []);
+    expect(empty.invert(0.5), isNull);
+  });
+
+  const ranges = [(0.0, 1.0), (0.0, 0.05), (0.2, 0.35), (0.5, 1.0), (0.8, 0.2)];
 
   for (final mode in BandMode.values) {
     for (final padding in const [0.0, 0.1]) {
@@ -109,7 +151,11 @@ void main() {
       final start = tick.tick.pos.value;
       final matched = starts.any((value) => (value - start).abs() < 1e-9);
       final isLastBoundary = tick.tick.index == scale.domain.length;
-      expect(matched || isLastBoundary, true, reason: 'tick(${tick.tick.index}) at $start should align with a band boundary');
+      expect(
+        matched || isLastBoundary,
+        true,
+        reason: 'tick(${tick.tick.index}) at $start should align with a band boundary',
+      );
     }
     for (var i = 1; i < zoomed.ticks.length; i++) {
       expect(zoomed.ticks[i].tick.pos.value, greaterThanOrEqualTo(zoomed.ticks[i - 1].tick.pos.value));

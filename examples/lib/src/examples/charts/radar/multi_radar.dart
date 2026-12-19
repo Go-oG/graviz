@@ -48,18 +48,13 @@ ChartOption multiRadar() {
         encoders: [
           // 雷达坐标系展开宽表后，角度轴使用指标名称
           xField('metric', scale: metricRadarCategories(RadarsData.nbaMetrics)),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: 'name',
-            accessor: (row, _) => row['name'],
-            scale: const ScaleSpec(
+          styleOf((row) => row['name'], fieldName: 'name', scale: const ScaleSpec(
               domains: ['Jordan', 'LeBron James'],
               ranges: [
                 PaintStyle.stroke(strokeColor: Color(0xFFABCAEF), strokeWidth: 1.6),
                 PaintStyle.stroke(strokeColor: Color(0xFFAFE2DC), strokeWidth: 1.6),
               ],
-            ),
-          ),
+            )),
         ],
         dataProvider: ConstDataProvider(RadarsData.nbaStats),
       ),
@@ -75,7 +70,7 @@ ChartOption multiRadar() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 

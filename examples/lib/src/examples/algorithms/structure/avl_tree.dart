@@ -190,14 +190,11 @@ class _TreeCanvas extends StatelessWidget {
           animation: algoUpdateAnimation,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(
+            styleValue(const PaintStyle.stroke(
                 strokeColor: Color(0xffcbd5e1),
                 strokeWidth: 2,
                 strokeCap: StrokeCap.round,
-              ),
-            ),
+              )),
           ],
         ),
         PointMark<AlgoRow>(
@@ -207,9 +204,8 @@ class _TreeCanvas extends StatelessWidget {
           expectedStyleType: StyleType.both,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(dim: Dim.width, value: 40),
-            Encoder.valueOf(dim: Dim.height, value: 40),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            ...sizeValue(40),
+            styleOf((row) => row['style']),
           ],
         ),
         TextMark<AlgoRow>(
@@ -218,7 +214,7 @@ class _TreeCanvas extends StatelessWidget {
           animation: algoUpdateAnimation,
           encoders: [
             ...algoXY(),
-            Encoder.of(dim: Dim.label, accessor: (row, _) => row['text']),
+            labelOf((row) => row['text']),
           ],
           align: (_, _) => Alignment.center,
           style: (row, _) => LabelStyle(
@@ -236,7 +232,7 @@ class _TreeCanvas extends StatelessWidget {
           animation: algoUpdateAnimation,
           encoders: [
             ...algoXY(),
-            Encoder.of(dim: Dim.label, accessor: (row, _) => row['height']),
+            labelOf((row) => row['height']),
           ],
           align: (_, _) => Alignment.center,
           offset: (_, _) => const Offset(0, 28),

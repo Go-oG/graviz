@@ -1,5 +1,3 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
@@ -20,21 +18,11 @@ ChartOption _chart() {
     xField('letter'),
     yField('frequency', scale: const ScaleSpec(domains: [0, .12702], nice: false, interval: .02)),
   ];
-  final anchors = PointMark<Map<String, Object?>>(
-    dataProvider: data,
-    encoders: [
-      ...axes,
-      Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-    ],
-  );
   final mark = LineMark<Map<String, Object?>>(
     dataProvider: data,
     encoders: [
       ...axes,
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1.2),
-      ),
+      styleValue(const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1.2)),
     ],
   );
   return ChartOption(
@@ -55,7 +43,7 @@ ChartOption _chart() {
         ],
       ),
     ],
-    marks: [mark, anchors],
+    marks: [mark],
     toolTip: const Tooltip(
       minWidth: 118,
       item: FieldTooltipItemSpec(
@@ -66,68 +54,18 @@ ChartOption _chart() {
       ),
       transitionDuration: Duration.zero,
     ),
-    interactions: [_PreviewTooltip(anchors)],
+    interactions: [
+      TooltipInteraction(
+        events: const [TriggerEvent.tap],
+        showOnTap: true,
+        shared: true,
+        crosshair: Crosshair.x,
+        initialTarget: TooltipTarget.where((datum) => datum.rowDimData(Dim.x) == 'Q'),
+        anchor: (view, position, _) =>
+            Offset(position.dx, view.coord.globalOffset.dy + view.coord.windowBox.top + 12),
+      ),
+    ],
   );
 }
 
 String _percent(Object? value) => '${((value as num) * 100).round()}%';
-
-class _PreviewTooltip extends TooltipInteraction {
-  _PreviewTooltip(this.mark)
-    : super(shared: true, crosshairsX: true, events: const [TriggerEvent.tap]);
-
-  final Mark mark;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) =>
-      super.markViewsOfCoord(coord).where((view) => identical(view.mark, mark));
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        final element = view
-            ?.getAllElements()
-            .whereType<LeafElement>()
-            .where((element) => element.datum.rowDimData(Dim.x) == 'Q')
-            .firstOrNull;
-        if (view == null || element == null) return;
-        shown = true;
-        final position = _nearTop(
-          view.coord,
-          view.localToGlobal(element.boundary.boxCenter, includeScroll: true),
-        );
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-
-  @override
-  void onTap(Context context, GestureEvent event) {
-    final coord = searchCoords(context, event.position).firstOrNull;
-    if (coord == null) return;
-    onHoverUpdate(
-      context,
-      GestureEvent(
-        type: GestureType.hoverMove,
-        rawEvent: PointerHoverEvent(position: _nearTop(coord, event.position)),
-      ),
-    );
-  }
-
-  Offset _nearTop(CoordView coord, Offset position) =>
-      Offset(position.dx, coord.globalOffset.dy + coord.windowBox.top + 12);
-}

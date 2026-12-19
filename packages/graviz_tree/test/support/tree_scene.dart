@@ -23,12 +23,17 @@ Future<TreeScene> showTree(
   bool overlay = false,
   double minSubtreeExtent = 0,
   DataLabel? label,
+  LineStyle? lineStyle,
+  List<double> dash = const [],
+  TreeDrillController<String>? drill,
+  ShapeSpec? shape,
+  TreeDataProvider<String>? source,
   TreeExpansionController<String>? expansion,
 }) async {
   tree ??= sampleTree();
   final marks = <BaseTreeMark<String>>[];
   for (final id in ['tree', if (overlay) 'overlay']) {
-    final provider = ConstTreeDataProvider(tree, idGetter: nodeId);
+    final provider = source ?? ConstTreeDataProvider(tree, idGetter: nodeId);
     final effectiveLayout =
         layout ??
         RectTreeMapLayout<String>(layout: const SquareLayout(), valueFun: (node) => node.isLeaf ? 1 : 0, round: false);
@@ -47,6 +52,11 @@ Future<TreeScene> showTree(
               id: id,
               dataProvider: provider,
               layout: effectiveLayout,
+              onlyDrawLeaf: onlyDrawLeaf,
+              lineStyle: lineStyle,
+              dash: dash,
+              drillController: drill,
+              defaultShape: shape ?? ShapeSpec.circle,
               maxVisibleDepth: maxVisibleDepth,
               minSubtreeExtent: minSubtreeExtent,
               label: label,

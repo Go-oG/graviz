@@ -17,29 +17,17 @@ ChartOption _aggregatedHeatmap() {
       CellMark<Map<String, Object?>>(
         animation: AnimationSpec(enter: AnimData(animation: FadeInAnimation())),
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) =>
-                (DateTime.parse(e['date'] as String).day).toString(),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) =>
-                ((DateTime.parse(e['date'] as String)).month - 1).toString(),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['temp_max'],
-            scale: ScaleSpec(colorInterpolator: Palette.gnBu()),
-          ),
+          xOf((e) =>
+                (DateTime.parse(e['date'] as String).day).toString()),
+          yOf((e) =>
+                ((DateTime.parse(e['date'] as String)).month - 1).toString()),
+          styleOf((e) => e['temp_max'], scale: ScaleSpec(colorInterpolator: Palette.gnBu())),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/antv/seattle-weather.json',
         ),
         transforms: [
-          GroupTransform(
-            reducers: [ReducerItem.of(dim: Dim.style, reducer: Reducers.max)],
-          ),
+          GroupTransform.max(Dim.style),
         ],
         shapeBuilder: (v, t, desc) async =>
             RectShape.fromRect(desc.boundary.asRect.deflate(0.5)),

@@ -25,10 +25,7 @@ ChartOption _chart() {
     encoders: [
       xField('letter'),
       yField('frequency', scale: const ScaleSpec(domains: [0, .12702], nice: false, interval: .02)),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.fill(fillColor: Color(0xff3285f9)),
-      ),
+      colorValue(Color(0xff3285f9)),
     ],
   );
   return ChartOption(
@@ -48,7 +45,7 @@ ChartOption _chart() {
     ],
     marks: [mark],
     toolTip: _customTooltip(),
-    interactions: [TooltipInteraction(shared: false, clickLock: true)],
+    interactions: Interactions.tooltip(shared: false, clickLock: true),
   );
 }
 

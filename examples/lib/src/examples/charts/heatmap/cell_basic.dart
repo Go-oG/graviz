@@ -28,12 +28,9 @@ ChartOption _buildWaffleChart() {
       CellMark<Map<String, Object?>>(
         expectedStyleType: StyleType.both,
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => (e)['x']),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => (e)['y']),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => (e['index'] as int).toString(),
-            scale: ScaleSpec(
+          xOf((e) => (e)['x']),
+          yOf((e) => (e)['y']),
+          styleOf((e) => (e['index'] as int).toString(), scale: ScaleSpec(
               type: ScaleType.ordinal,
               ranges: [
                 PaintStyle(
@@ -73,8 +70,7 @@ ChartOption _buildWaffleChart() {
                   strokeColor: const Color(0xff333333),
                 ),
               ],
-            ),
-          ),
+            )),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/bd287f2c-3e2b-4d0a-8428-6a85211dce33.json',

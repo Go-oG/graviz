@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
@@ -10,6 +9,8 @@ import '../../treemap/treemap_mark.dart';
 
 mixin PartitionAttrMixin on LayoutAttr {
   double get value;
+  ({double left, double width})? get partitionRect => null;
+  ({Angle start, Angle sweep})? get partitionAngles => null;
 
   set value(double value);
 
@@ -135,12 +136,10 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
       var rootLeft = 0.0;
       var rootWidth = width;
       if (useParentSize) {
-        if (rawAttr is Rect2LayoutAttr) {
-          rootLeft = rawAttr.left;
-          rootWidth = rawAttr.width;
-        } else if (rawAttr is PartitionAttr) {
-          rootLeft = rawAttr.left;
-          rootWidth = rawAttr.width;
+        final bounds = attr.partitionRect;
+        if (bounds != null) {
+          rootLeft = bounds.left;
+          rootWidth = bounds.width;
         }
       }
       _layoutCartesian(layoutNode, attr, dr, width, height, rootDepth: 0, rootLeft: rootLeft, rootWidth: rootWidth);
@@ -184,12 +183,7 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
       }
 
       final top = isFlame ? (viewHeight - (frame.depth + 1) * stepY) : frame.depth * stepY;
-      attr.setCartesianPartition(
-        left: frame.start,
-        width: frame.extent,
-        top: top,
-        height: rectHeight,
-      );
+      attr.setCartesianPartition(left: frame.start, width: frame.extent, top: top, height: rectHeight);
 
       if (node.children.isEmpty) continue;
       final childFrames = _partitionChildren(
@@ -241,17 +235,10 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
         continue;
       }
 
-      final Angle? parentStart;
-      final Angle? parentSweep;
-      if (rawParent is ArcLayoutAttr) {
-        parentStart = rawParent.startAngle;
-        parentSweep = rawParent.sweepAngle;
-      } else if (rawParent is PartitionAttr) {
-        parentStart = rawParent.startAngle;
-        parentSweep = rawParent.sweepAngle;
-      } else {
-        continue;
-      }
+      final angles = parentAttr.partitionAngles;
+      if (angles == null) continue;
+      final parentStart = angles.start;
+      final parentSweep = angles.sweep;
 
       final childFrames = _partitionChildren(
         node: node,
@@ -498,132 +485,6 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
 
   @override
   bool get canDrillDown => true;
-}
-
-final class PartitionLayout<D> extends PartitionLayoutBase<D, PartitionAttr> {
-  PartitionLayout({
-    required super.valueFun,
-    required super.coordUsePolar,
-    super.align,
-    super.valueConflictStrategy,
-    super.selfWeight,
-    super.epsilon,
-    super.isFlame,
-    super.itemHeight,
-    super.minRectWidth,
-    super.verticalPadding,
-    super.sort,
-    super.center,
-    super.radius,
-    super.startAngle,
-    super.sweepAngle,
-    super.angleGap,
-    super.corner,
-    super.radiusFun,
-  });
-
-  @override
-  PartitionAttr generateNodeAttr(TreeNode<D> node) => PartitionAttr();
-}
-
-final class PartitionAttr extends LayoutAttr with PartitionAttrMixin {
-  bool coordUsePolar = false;
-
-  @override
-  double value = 0;
-
-  double x = 0;
-  double y = 0;
-  double width = 0;
-  double height = 0;
-
-  double ir = 0;
-  double or = 0;
-  double maxRadius = 0;
-  Angle startAngle = Angle.zero;
-  Angle sweepAngle = Angle.zero;
-  Angle padAngle = Angle.zero;
-  double corner = 0;
-  Offset center = Offset.zero;
-
-  double get left => x - width / 2;
-
-  double get top => y - height / 2;
-
-  double get right => x + width / 2;
-
-  double get bottom => y + height / 2;
-
-  @override
-  void clearPartition() {
-    coordUsePolar = false;
-    x = 0;
-    y = 0;
-    width = 0;
-    height = 0;
-    ir = 0;
-    or = 0;
-    maxRadius = 0;
-    startAngle = Angle.zero;
-    sweepAngle = Angle.zero;
-    padAngle = Angle.zero;
-    corner = 0;
-    center = Offset.zero;
-  }
-
-  @override
-  void setCartesianPartition({
-    required double left,
-    required double width,
-    required double top,
-    required double height,
-  }) {
-    coordUsePolar = false;
-    x = left + width / 2;
-    y = top + height / 2;
-    this.width = width;
-    this.height = height;
-  }
-
-  @override
-  void setPolarPartition({
-    required double innerRadius,
-    required double outerRadius,
-    required double maxRadius,
-    required Angle startAngle,
-    required Angle sweepAngle,
-    required Angle padAngle,
-    required double cornerRadius,
-    required Offset center,
-  }) {
-    coordUsePolar = true;
-    ir = innerRadius;
-    or = outerRadius;
-    this.maxRadius = maxRadius;
-    this.startAngle = startAngle;
-    this.sweepAngle = sweepAngle;
-    this.padAngle = padAngle;
-    corner = cornerRadius;
-    this.center = center;
-  }
-
-  @override
-  FutureOr<Shape> toShape(view, element, shapeType, lineStyle, List<double> dash) {
-    if (coordUsePolar) {
-      return ArcShape(
-        innerRadius: ir,
-        outRadius: or,
-        startAngle: startAngle,
-        sweepAngle: sweepAngle,
-        center: center,
-        padAngle: padAngle,
-        padRadius: maxRadius,
-        cornerRadius: corner,
-        dash: dash,
-      );
-    }
-    return RectShape(left: left, top: top, right: right, bottom: bottom);
-  }
 }
 
 final class _PartitionFrame<D> {

@@ -91,7 +91,7 @@ class _WeatherForecastExampleState extends SceneExampleState<_WeatherForecastExa
 ChartOption _buildWeatherOption(DataProvider<Map<String, Object?>> provider) {
   return ChartOption(
     padding: const EdgeInsets.all(16),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: [
@@ -121,16 +121,13 @@ ChartOption _buildWeatherOption(DataProvider<Map<String, Object?>> provider) {
         animation: _weatherAnimation,
         encoders: [
           ..._temperatureEncoders(),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(
+          styleValue(const PaintStyle.fill(
               fillGradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [Color(0x66ff4d4f), Color(0x0dfff1f0)],
               ),
-            ),
-          ),
+            )),
         ],
       ),
       IntervalMark<Map<String, Object?>>(
@@ -159,14 +156,11 @@ ChartOption _buildWeatherOption(DataProvider<Map<String, Object?>> provider) {
         animation: _weatherAnimation,
         encoders: [
           ..._temperatureEncoders(),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          styleValue(const PaintStyle.stroke(
               strokeColor: _temperatureColor,
               strokeWidth: 3,
               strokeCap: StrokeCap.round,
-            ),
-          ),
+            )),
         ],
       ),
     ],
@@ -185,22 +179,18 @@ ChartOption _buildWeatherOption(DataProvider<Map<String, Object?>> provider) {
         );
       },
     ),
-    interactions: [_WeatherTooltipInteraction()],
+    interactions: [
+      TooltipInteraction(
+        shared: true,
+        crosshair: Crosshair.x,
+        markFilter: (mark) => mark is IntervalMark,
+      ),
+    ],
   );
 }
 
-class _WeatherTooltipInteraction extends TooltipInteraction {
-  _WeatherTooltipInteraction() : super(shared: true, crosshairsX: true);
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) {
-    // 由每小时的柱形提供完整气象提示，避免温度线和区域产生重复条目
-    return super.markViewsOfCoord(coord).where((view) => view.mark is IntervalMark);
-  }
-}
-
 List<Encoder<Map<String, Object?>>> _hourEncoders() => [
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+  keyOf((row) => row['key']),
   xField('hourKey', fieldName: '时间', scaleId: 'hour', scale: _hourScale),
 ];
 

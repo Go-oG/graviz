@@ -52,6 +52,6 @@ ChartOption _boxplot1D() {
       ),
     ],
     coord: [shared.boxAxes(valueTitle: 'Speed', horizontal: true)],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }

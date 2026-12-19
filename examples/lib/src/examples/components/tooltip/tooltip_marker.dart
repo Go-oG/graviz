@@ -1,5 +1,3 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
@@ -44,22 +42,13 @@ ChartOption _chart() {
     encoders: [
       xField('item', scale: xScale),
       yField('score', scale: yScale),
+      seriesField('series'),
       styleField('series', scale: const ScaleSpec(ranges: colors)),
     ],
   );
-  final anchors = PointMark<Map<String, Object?>>(
-    dataProvider: data,
-    encoders: [
-      xField('item', scale: xScale),
-      yField('score', scale: yScale),
-      seriesField('series'),
-      Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-    ],
-  );
-  final points = ConstDataProvider<Map<String, Object?>>([]);
   return ChartOption(
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Polar(
         outerRadius: const Num.percent(.85),
@@ -80,32 +69,12 @@ ChartOption _chart() {
         closed: true,
         encoders: [
           xField('item', scale: xScale),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'score',
-            accessor: (row, _) => [0, row['score']],
-            scale: yScale,
-          ),
+          yOf((row) => [0, row['score']], fieldName: 'score', scale: yScale),
           seriesField('series'),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => colors[row['series'] == 'a' ? 0 : 1].withValues(alpha: .5),
-          ),
+          styleOf((row) => colors[row['series'] == 'a' ? 0 : 1].withValues(alpha: .5)),
         ],
       ),
       line,
-      anchors,
-      PointMark<Map<String, Object?>>(
-        dataProvider: points,
-        expectedStyleType: StyleType.both,
-        encoders: [
-          xField('x', scale: xScale),
-          yField('y', scale: yScale),
-          styleField('marker'),
-          Encoder.valueOf(dim: Dim.width, value: 9),
-          Encoder.valueOf(dim: Dim.height, value: 9),
-        ],
-      ),
     ],
     toolTip: Tooltip(
       minWidth: 140,
@@ -127,102 +96,27 @@ ChartOption _chart() {
         );
       }),
     ),
-    interactions: [_PreviewTooltip(anchors), _TooltipPoints(points)],
+    interactions: [
+      TooltipInteraction(
+        shared: true,
+        crosshair: Crosshair.all,
+        clickLock: true,
+        initialTarget: TooltipTarget.where(
+          (datum) =>
+              datum.rowDimData(Dim.x) == 'Development' && datum.rowDimData(Dim.series) == 'b',
+        ),
+        activeMarker: true,
+        marks: [line],
+        markerRadius: 4.5,
+        indicators: const [
+          Indicator(axisDim: AxisDim.x, label: LabelStyle.hidden, dash: [4, 4], style: _dash),
+          Indicator(axisDim: AxisDim.y, label: LabelStyle.hidden, dash: [4, 4], style: _dash),
+        ],
+      ),
+    ],
   );
 }
 
 const _gridStyle = PaintStyle.stroke(strokeColor: Color(0xffe9eaec));
 const _grid = SplitLine(s1: _gridStyle, s2: _gridStyle);
 const _dash = PaintStyle.stroke(strokeColor: Color(0xffee7272));
-
-class _PreviewTooltip extends TooltipInteraction {
-  _PreviewTooltip(this.mark)
-    : super(
-        shared: true,
-        crosshairs: true,
-        clickLock: true,
-        filter: (item) => identical(item.mark, mark),
-        indicators: const [
-          Indicator(axisDim: AxisDim.x, label: LabelStyle(show: false), dash: [4, 4], style: _dash),
-          Indicator(axisDim: AxisDim.y, label: LabelStyle(show: false), dash: [4, 4], style: _dash),
-        ],
-      );
-
-  final Mark mark;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) =>
-      super.markViewsOfCoord(coord).where((view) => identical(view.mark, mark));
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        final element = view
-            ?.getAllElements()
-            .whereType<LeafElement>()
-            .where(
-              (element) =>
-                  element.datum.rowDimData(Dim.x) == 'Development' &&
-                  element.datum.rowDimData(Dim.series) == 'b',
-            )
-            .firstOrNull;
-        if (view == null || element == null) return;
-        shown = true;
-        final position = view.localToGlobal(element.boundary.boxCenter, includeScroll: true);
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-}
-
-class _TooltipPoints extends Interaction {
-  _TooltipPoints(this.data) : super(events: const []);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    if (data.isNotEmpty) data.setData(const []);
-    Object? active;
-    addDispose(
-      context.listenerEvent<TooltipEvent>((event) {
-        if (event.op == TooltipOp.hide) {
-          if (active != null) data.setData(const []);
-          active = null;
-          return;
-        }
-        if (event.items.isEmpty) return;
-        final x = event.items.first.element.datum.rowDimData(Dim.x);
-        if (x == active) return;
-        active = x;
-        data.setData([
-          for (final item in event.items)
-            {
-              'x': x,
-              'y': item.element.datum.rowDimData(Dim.y),
-              'marker': PaintStyle(
-                fillColor: const Color(0xffffffff),
-                strokeColor: item.style.pickColor,
-                strokeWidth: 1.5,
-              ),
-            },
-        ]);
-      }),
-    );
-  }
-}

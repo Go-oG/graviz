@@ -197,7 +197,7 @@ class _HanoiBoard extends StatelessWidget {
           animation: animation,
           encoders: [
             ...algoXY(),
-            Encoder.of(dim: Dim.shape, accessor: (row, _) => row['shape']),
+            shapeOf((row) => row['shape']),
             Encoder.of(
               dim: Dim.width,
               accessor: (row, _) => row['width'],
@@ -208,7 +208,7 @@ class _HanoiBoard extends StatelessWidget {
               accessor: (row, _) => row['height'],
               scale: algoPixelScale,
             ),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            styleOf((row) => row['style']),
           ],
         ),
         TextMark<AlgoRow>(
@@ -217,7 +217,7 @@ class _HanoiBoard extends StatelessWidget {
           animation: animation,
           encoders: [
             ...algoXY(),
-            Encoder.of(dim: Dim.label, accessor: (row, _) => row['text']),
+            labelOf((row) => row['text']),
           ],
           align: (_, _) => Alignment.center,
           style: (row, _) => LabelStyle(

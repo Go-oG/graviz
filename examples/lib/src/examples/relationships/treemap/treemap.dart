@@ -23,7 +23,7 @@ ChartOption buildTreeMapWithLayout(TreeMapLayout<TreeItem, LayoutAttr> layout) {
 
 TreeMapMark<TreeItem> buildTreeMapMark([TreeMapLayout<TreeItem, LayoutAttr>? layout]) {
   return TreeMapMark(
-    transformLayout: layout ?? SunburstTransform(valueFun: (node) => node.data.value ?? 0),
+    transformLayout: layout ?? SunburstLayout(valueFun: (node) => node.data.value ?? 0),
     encoders: [
       TreeMapMark.depthStyleEncoder<TreeItem>(
         (_, depth) => _depthStyles[depth % _depthStyles.length],

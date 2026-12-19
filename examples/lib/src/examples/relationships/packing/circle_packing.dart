@@ -14,7 +14,7 @@ final circlePackingExample = ExampleItem(
   sourceCode: exampleSources['relationships/packing/circle_packing.dart']!,
   option: ChartOption.custom(
     padding: const EdgeInsets.fromLTRB(58, 57, 0, 25),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     marks: [
       TreeMapMark<TreeDataMap>(
         dataProvider: _FlarePackData(),
@@ -50,7 +50,7 @@ final circlePackingExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [],
+    interactions: Interactions.none,
   ),
 );
 

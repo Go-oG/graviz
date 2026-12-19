@@ -23,6 +23,16 @@ mixin IndicatorMixin<T extends Coord> on CoordApi<T> {
   _CoordIndicatorView? _view;
   Pair<ScaleBinding, ScaleBinding>? _curIndicatorAxisList;
 
+  @protected
+  ViewNode? get indicatorView => _view;
+
+  /// 指示器在布局平面上构建，窗口缩放后先反算指针位置。
+  @protected
+  Offset viewToLayout(Offset point) => point;
+
+  @protected
+  Offset layoutToView(Offset point) => point;
+
   @override
   void onCreated() {
     _view = _CoordIndicatorView(context);
@@ -41,7 +51,7 @@ mixin IndicatorMixin<T extends Coord> on CoordApi<T> {
     if (coord.type.isCustom) {
       return false;
     }
-    if (!(identical(action.coord, coord) || action.coord == coord)) {
+    if (!InteractionUtil.coordMatches(action.coord, coord)) {
       return false;
     }
 
@@ -100,7 +110,7 @@ mixin IndicatorMixin<T extends Coord> on CoordApi<T> {
       }
     }
 
-    final local = coordLocalToViewLocal(coordLocal);
+    final local = viewToLayout(coordLocalToViewLocal(coordLocal));
     final rawNormalized = indicatorLocalToNormalized(local);
     if (rawNormalized == null) {
       return const [];
@@ -165,36 +175,8 @@ mixin IndicatorMixin<T extends Coord> on CoordApi<T> {
 
   @protected
   Pair<ScaleBinding, ScaleBinding>? get indicatorAxisPair {
-    ScaleBinding? xBinding;
-    ScaleBinding? yBinding;
-    for (final view in axisViewList) {
-      final binding = view.scaleBinding;
-      if (binding.isXPos) {
-        xBinding ??= binding;
-      } else if (!binding.isXPos) {
-        yBinding ??= binding;
-      }
-      if (xBinding != null && yBinding != null) {
-        return Pair(xBinding, yBinding);
-      }
-    }
-
-    if (xBinding == null && yBinding == null) {
-      return null;
-    }
-    final mark = xBinding?.mark ?? yBinding!.mark;
-    return Pair(
-      xBinding ??
-          ScaleBinding(
-            mark: mark,
-            encoder: const NoneEncoder(dim: Dim.x),
-          ),
-      yBinding ??
-          ScaleBinding(
-            mark: mark,
-            encoder: const NoneEncoder(dim: Dim.y),
-          ),
-    );
+    final pair = InteractionUtil.resolveAxisBindings(axisViewList);
+    return pair == null ? null : Pair(pair.$1, pair.$2);
   }
 
   @protected
@@ -232,7 +214,7 @@ mixin IndicatorMixin<T extends Coord> on CoordApi<T> {
   }
 
   NormalizedOffset? _snapNearestPoint(NormalizedOffset raw) {
-    final local = indicatorNormalizedToLocal(raw);
+    final local = layoutToView(indicatorNormalizedToLocal(raw));
     final global = localToGlobal(local + windowBox.topLeft, includeScroll: false);
 
     Offset? nearestGlobal;
@@ -250,7 +232,7 @@ mixin IndicatorMixin<T extends Coord> on CoordApi<T> {
       return null;
     }
     final coordLocal = globalToLocal(nearestGlobal, includeScroll: false);
-    return indicatorLocalToNormalized(coordLocalToViewLocal(coordLocal));
+    return indicatorLocalToNormalized(viewToLayout(coordLocalToViewLocal(coordLocal)));
   }
 
   (Offset, double)? _nearestElementInView(MarkView view, Offset global, double currentBestSq) {
@@ -512,12 +494,10 @@ final class _CoordIndicatorView extends ViewNode {
   void _repaintDirty(Rect? oldDirty) {
     // 指示器标签可能绘制在坐标轴外侧，不可按 selfBox 裁切，否则移动/隐藏后会留下残影
     final nextDirty = _data?.dirtyRect?.inflate(1);
-    final dirty = switch ((oldDirty, nextDirty)) {
-      (final old?, final next?) when !old.isEmpty && !next.isEmpty => old.expandToInclude(next),
-      (final old?, _) when !old.isEmpty => old,
-      (_, final next?) when !next.isEmpty => next,
-      _ => null,
-    };
+    final dirty = InteractionUtil.unionDirtyBounds(
+      oldDirty != null && !oldDirty.isEmpty ? oldDirty : null,
+      nextDirty != null && !nextDirty.isEmpty ? nextDirty : null,
+    );
     if (dirty == null || dirty.isEmpty) {
       return;
     }

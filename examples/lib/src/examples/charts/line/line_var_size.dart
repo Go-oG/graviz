@@ -35,20 +35,17 @@ final lineVarSizeExample = ExampleItem(
             scale: const ScaleSpec(domains: [5, 720], nice: false, tickMethod: LineIntervalTicks(100)),
           ),
           seriesField('symbol'),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => PaintStyle.stroke(
+          styleOf((row) => PaintStyle.stroke(
               strokeColor: linePalette[_symbols.indexOf(row['symbol'] as String)],
               strokeWidth: 0.7 + 7 * (row['price'] as num) / 707,
               strokeCap: StrokeCap.round,
               strokeJoin: StrokeJoin.round,
-            ),
-          ),
+            )),
         ],
         dataProvider: AssetDataProvider(asset: symbolAsset),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 

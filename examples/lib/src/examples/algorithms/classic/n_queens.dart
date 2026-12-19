@@ -175,10 +175,7 @@ class _QueensBoard extends StatelessWidget {
           defaultShape: const RectShapeSpec.radius(Corner.all(7)),
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.shape,
-              value: const RectShapeSpec.radius(Corner.all(7)),
-            ),
+            shapeValue(const RectShapeSpec.radius(Corner.all(7))),
             Encoder.of(
               dim: Dim.width,
               accessor: (row, _) => row['size'],
@@ -189,7 +186,7 @@ class _QueensBoard extends StatelessWidget {
               accessor: (row, _) => row['size'],
               scale: algoPixelScale,
             ),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            styleOf((row) => row['style']),
           ],
         ),
         LinkMark<AlgoRow>(
@@ -198,13 +195,10 @@ class _QueensBoard extends StatelessWidget {
           animation: AnimationSpec.none,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(
+            styleValue(const PaintStyle.stroke(
                 strokeColor: Color(0x80eb5757),
                 strokeWidth: 2.5,
-              ),
-            ),
+              )),
           ],
         ),
         PointMark<AlgoRow>(
@@ -223,7 +217,7 @@ class _QueensBoard extends StatelessWidget {
               accessor: (row, _) => row['size'],
               scale: algoPixelScale,
             ),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            styleOf((row) => row['style']),
           ],
         ),
         PointMark<AlgoRow>(
@@ -243,10 +237,7 @@ class _QueensBoard extends StatelessWidget {
               accessor: (row, _) => row['crownHeight'],
               scale: algoPixelScale,
             ),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Colors.white),
-            ),
+            colorValue(Colors.white),
           ],
         ),
       ]),

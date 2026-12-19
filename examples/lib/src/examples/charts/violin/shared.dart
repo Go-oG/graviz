@@ -77,15 +77,12 @@ ChartOption irisViolinChart({bool grouped = false, bool polar = false}) {
           encoders: [
             ...box.boxPositions(yField: 'value', categoryScale: categoryScale, valueScale: valueScale),
             _speciesEncoder(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(fillColor: Color(0x26344152), strokeColor: Color(0x805A616C), strokeWidth: 0.8),
-            ),
+            styleValue(const PaintStyle(fillColor: Color(0x26344152), strokeColor: Color(0x805A616C), strokeWidth: 0.8)),
           ],
           transforms: const [_dodge],
         ),
     ],
-    legend: polar ? const Legend(show: false) : _legend(grouped, colorGroups),
+    legend: polar ? Legend.none : _legend(grouped, colorGroups),
     theme: box.boxTheme,
     interactions: [
       ElementHighlight(),
@@ -94,7 +91,7 @@ ChartOption irisViolinChart({bool grouped = false, bool polar = false}) {
   );
 }
 
-Encoder<Map<String, Object?>> _speciesEncoder() => Encoder.of(dim: Dim.series, fieldName: 'species', accessor: (row, _) => row['species']);
+Encoder<Map<String, Object?>> _speciesEncoder() => seriesOf((row) => row['species'], fieldName: 'species');
 
 Legend _legend(bool grouped, List<String> groups) => Legend(
   type: LegendType.discrete,

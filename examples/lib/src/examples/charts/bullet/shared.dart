@@ -62,12 +62,8 @@ IntervalMark<Map<String, Object?>> _barLayer(
 }) {
   return IntervalMark<Map<String, Object?>>(
     encoders: [
-      Encoder.of(dim: Dim.y, fieldName: 'title', accessor: (e, _) => e['title']),
-      Encoder.of(
-        dim: Dim.x,
-        accessor: (e, _) => e[valueField],
-        scale: const ScaleSpec(domains: [0, 100], nice: false),
-      ),
+      yOf((e) => e['title'], fieldName: 'title'),
+      xOf((e) => e[valueField], scale: const ScaleSpec(domains: [0, 100], nice: false)),
       Encoder.valueOf(dim: Dim.maxHeight, value: maxHeight),
       Encoder.of(dim: Dim.style, fieldName: '', accessor: style),
       if (seriesName != null) Encoder.of(dim: Dim.series, fieldName: '', accessor: seriesName),
@@ -85,21 +81,17 @@ Mark<Map<String, Object?>> _targetLayer(
 }) {
   return PointMark<Map<String, Object?>>(
     encoders: [
-      Encoder.of(dim: Dim.y, accessor: (e, _) => e['title']),
-      Encoder.of(
-        dim: Dim.x,
-        accessor: (e, _) {
+      yOf((e) => e['title']),
+      xOf((e) {
           final target = e['target'];
           if (target is! num) {
             return null;
           }
           return target;
-        },
-        scale: const ScaleSpec(domains: [0, 100], nice: false),
-      ),
-      Encoder.valueOf(dim: Dim.height, value: 30),
-      Encoder.valueOf(dim: Dim.width, value: width),
-      Encoder.valueOf(value: ShapeSpec.rect, dim: Dim.shape),
+        }, scale: const ScaleSpec(domains: [0, 100], nice: false)),
+      heightValue(30),
+      widthValue(width),
+      shapeValue(ShapeSpec.rect),
       Encoder.of(dim: Dim.style, accessor: style),
       if (seriesName != null) Encoder.of(dim: Dim.series, fieldName: '', accessor: seriesName),
     ],

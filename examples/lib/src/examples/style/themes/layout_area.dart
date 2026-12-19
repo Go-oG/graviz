@@ -30,7 +30,7 @@ ChartOption _buildChart() {
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(40, 30, 20, 10),
     theme: ChartTheme.light.copyWith(background: const Color(0xff5878a3)),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     composition: CoordComposition(coord.id),
     coord: [coord],
     marks: [
@@ -58,28 +58,23 @@ ChartOption _buildChart() {
             'hour',
             scale: const ScaleSpec(domains: [0, 23], nice: false, tickMethod: _HourTicks()),
           ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'day',
-            accessor: (row, _) => 6 - (row['day'] as int),
-            scale: const ScaleSpec(
+          yOf((row) => 6 - (row['day'] as int), fieldName: 'day', scale: const ScaleSpec(
               domains: [-0.5, 6.5],
               nice: false,
               interval: 1,
               tickMethod: _DayTicks(),
-            ),
-          ),
+            )),
           Encoder.of(dim: Dim.width, accessor: _diameter),
           Encoder.of(dim: Dim.height, accessor: _diameter),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xff6ca05d)),
-          Encoder.of(dim: Dim.label, fieldName: '提交数', accessor: (row, _) => row['count']),
+          styleValue(const Color(0xff6ca05d)),
+          labelOf((row) => row['count'], fieldName: '提交数'),
         ],
         tooltip: const Tooltip(
           item: FieldTooltipItemSpec(titleDim: Dim.label, valueDim: Dim.label),
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   );
 }
 

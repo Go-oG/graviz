@@ -5,6 +5,521 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:graviz/graviz.dart' hide isTrue;
 
 void main() {
+  test('单行原始值按需转为同一份可变列表，兼容列表型数据和多行输入', () {
+    final value = [1, 2];
+    final row = DataRow.of(index: 0, rawData: value);
+    expect(row.firstRawDataOf, same(value));
+    final rows = row.rawData;
+    expect(rows.single, same(value));
+    rows[0] = 3;
+    expect(row.firstRawDataOf, 3);
+    expect(row.rawData, same(rows));
+    rows.clear();
+    expect(row.firstRawDataOf, isNull);
+    final empty = DataRow.of(index: 1);
+    expect(empty.firstRawDataOf, isNull);
+    empty.rawData.add(4);
+    expect(empty.firstRawDataOf, 4);
+    expect(DataRow(index: 2, rawData: value).rawData, same(value));
+  });
+
+  testWidgets('整轴映射与逐行映射一致，重复值不共享可变列表', (tester) async {
+    final mark = _xyPoint(constData([(0, 0), (1, 10)]));
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], interactions: const []));
+    final context = controller.context!;
+    final channel = context.channelOf(mark, Dim.y)! as PositionChannel;
+    final scale = context.scaleOf(mark, Dim.y)!;
+    final values = <Object?>[
+      1,
+      1,
+      1.0,
+      -0.0,
+      0,
+      2049,
+      null,
+      double.nan,
+      [2, 3],
+      4,
+    ];
+    final datums = List.generate(values.length, (i) {
+      final row = DataRow(index: i)..[Dim.y] = values[i];
+      if (i == values.length - 1) row[Dim.y0] = -1;
+      return Datum('$i', mark: mark, markIndex: 0, index: i, rowData: row..freeze());
+    });
+    channel.fillDatumAttr(context, mark, datums);
+    expect(datums[0].yList, isNot(same(datums[1].yList)));
+    for (final datum in datums) {
+      final bulk = datum.yList;
+      channel.applySingle(context, mark, datum, scale);
+      expect(bulk, datum.yList);
+      for (var i = 0; i < bulk.length; i++) {
+        expect(bulk[i].value, same(datum.yList[i].value));
+      }
+    }
+    await _disposeChart(tester, controller);
+  });
+
+  test('坐标提取保留区间优先级、嵌套值顺序和空端点', () {
+    final row = DataRow(index: 0)..[Dim.x] = 3;
+    final values = row.resolvePosValues(true);
+    expect(values, [3]);
+    row[Dim.x0] = [
+      1,
+      [null, 2],
+    ];
+    expect(values, [1, 2, 3]);
+    row[Dim.x1] = null;
+    expect(row.resolvePosValues(true), [1, 2]);
+    row.remove(Dim.x0);
+    row[Dim.x1] = 4;
+    row.freeze();
+    expect(row.resolvePosValues(true), [3, 4]);
+    expect(row.resolvePosValues(false), isEmpty);
+  });
+
+  testWidgets('默认点图只编码变更行，共享轴扩张和收缩与全量计算一致', (tester) async {
+    var encoded = 0;
+    final source = constData([(0, 0), (1, 10), (2, 20)]);
+    final mark = _xyPoint(source, onEncode: () => encoded++);
+    final other = _xyPoint(constData([(1, 15)]));
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark, other], interactions: const []));
+    final context = controller.context!;
+    final manager = context.dataManager;
+    final nodes = manager.markNodes(mark);
+    final sibling = manager.markNodes(other);
+    final last = nodes.last.datum;
+    final x = last.xList;
+    final otherX = sibling.single.datum.xList;
+    final scale = context.scaleOf(mark, Dim.x);
+    final oldY = sibling.single.datum.pickY()!.value;
+    expect(last.id, '${mark.runtimeType}:Mark:2\$20');
+    expect(context.legendManager.legends, isEmpty);
+
+    for (final y in [7, 500, 9]) {
+      encoded = 0;
+      source.setAt(1, (1, y));
+      await manager.flushNow();
+      expect(encoded, 1);
+      expect(manager.markNodes(mark), same(nodes));
+      expect(manager.markNodes(other), same(sibling));
+      expect(context.scaleOf(mark, Dim.x), same(scale));
+      expect(nodes.last.datum, same(last));
+      expect(last.xList, same(x));
+      expect(sibling.single.datum.xList, same(otherX));
+      expect(sibling.single.datum.pickY()!.value, y == 500 ? lessThan(oldY) : equals(oldY));
+      final changed = nodes.elementAt(1).datum;
+      expect(changed.yList.single.value, y);
+      expect((changed.width, changed.height, changed.series?.index, changed.series?.value), (6, 6, 0, ''));
+      expect(context.legendManager.legends, isEmpty);
+    }
+
+    List<Object> snapshot() => [
+      for (final m in [mark, other])
+        for (final d in manager.markDatums(m))
+          (d.id, d.xList.single, d.yList.single, d.width, d.height, d.series?.index, d.series?.value),
+    ];
+    final incremental = snapshot();
+    await manager.fullCompute();
+    expect(snapshot(), incremental);
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('显式离散图例沿用原始 x，修改 y 极值保留选择且不重新格式化', (tester) async {
+    var formatted = 0;
+    final source = constData([(0, 0), (1, 10), (2, 20)]);
+    final mark = _xyPoint(source);
+    final legend = Legend(
+      formatter: (key) {
+        formatted++;
+        return key.toString();
+      },
+    );
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], legend: legend, interactions: const []));
+    final context = controller.context!;
+    final items = context.legendManager.legends;
+    expect(items.map((item) => item.seriesKey.value), [0, 1, 2]);
+    final selected = items.first..setDisabled(true);
+    formatted = 0;
+    source.setAt(1, (1, 500));
+    await context.dataManager.flushNow();
+    expect(formatted, 0);
+    expect(items.first, same(selected));
+    source.setAt(1, (3, 500));
+    await context.dataManager.flushNow();
+    expect(items.map((item) => item.seriesKey.value), [0, 3, 2]);
+    expect(items.first.disabled, isTrue);
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('显式连续 y 图例及根据缩放位置过滤的节点随极值一起更新', (tester) async {
+    final source = constData([(0, 0), (1, 10), (2, 20)]);
+    final mark = _xyPoint(source);
+    const legend = Legend(
+      type: LegendType.continuous,
+      continuous: ContinuousLegendSpec(dim: Dim.y),
+    );
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], legend: legend, interactions: const []));
+    final context = controller.context!;
+    context.dispatchAction(
+      context,
+      SetFilterAction(
+        filterId: 'high',
+        marks: [mark],
+        filter: (_, _, datum) => datum.pickY()!.value > 0.5,
+      ),
+    );
+    expect(context.dataManager.markNodes(mark).last.datum.index, 2);
+    source.setAt(1, (1, 500));
+    await context.dataManager.flushNow();
+    expect(context.legendManager.continuousLegend!.max, context.scaleOf(mark, Dim.y)!.domain.last);
+    final visible = context.dataManager.markNodes(mark).single.datum;
+    expect((visible.index, visible.width, visible.series?.index), (1, 6, 0));
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('变换前的快照只复制被改写的行，保留原始顺序', (tester) async {
+    final source = ConstDataProvider<Map<String, Object>>([
+      {'x': 0, 'y': 1, 'series': 'A'},
+      {'x': 1, 'y': 2, 'series': 'B'},
+    ]);
+    final mark = _buildPointMark(
+      source,
+      transforms: [
+        const ReverseMarkTransform(),
+        MapMarkTransform((row) {
+          if (row.index == 0) row[Dim.y] = 10;
+          return row;
+        }),
+      ],
+    );
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], interactions: const []));
+    final frame = controller.context!.dataManager.markDataMap[mark]!;
+    expect(frame.beforeAdjustRowDatas.map((row) => row[Dim.y]), [1, 2]);
+    expect(frame.rowDatas.map((row) => row[Dim.y]), [2, 10]);
+    expect(frame.beforeAdjustRowDatas.last, same(frame.rowDatas.first));
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('flushNow 等待派生数据源完成异步转换和提交', (tester) async {
+    final source = constData<int>([1]);
+    final gate = Completer<void>();
+    final derived = TransformDataProvider<int, Map<String, Object>>(
+      source: source,
+      converter: (values) async {
+        if (values.length > 1) await gate.future;
+        return [
+          for (final value in values) {'x': value, 'y': value},
+        ];
+      },
+    );
+    final mark = _RangePatchPointMark(derived);
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], interactions: const []));
+    final manager = controller.context!.dataManager;
+    source.add(2);
+    final flushed = manager.flushNow().then((_) => manager.markDatums(mark).length);
+    await tester.pump();
+    gate.complete();
+    expect(await flushed, 2);
+    await _disposeChart(tester, controller);
+    derived.dispose();
+    source.dispose();
+  });
+
+  testWidgets('嵌套分面订阅源数据，普通坐标的数据变化不重建分面', (tester) async {
+    final source = ConstDataProvider<Map<String, Object>>([
+      {'x': 0, 'y': 1, 'series': 'A'},
+    ]);
+    final other = ConstDataProvider<Map<String, Object>>([
+      {'x': 0, 'y': 2, 'series': 'B'},
+    ]);
+    final facet = Cartesian();
+    final plain = Cartesian();
+    final mark = _buildPointMark(source)..coordId = facet.id;
+    final sibling = _buildPointMark(other)..coordId = plain.id;
+    final option = ChartOption(
+      coord: [facet, plain],
+      marks: [mark, sibling],
+      composition: SpaceFlex(
+        children: [
+          FlexItem(
+            composition: SpaceLayer(
+              children: [
+                LayerItem(
+                  child: FacetRect(fieldX: const CompositionField('series'), coord: [facet.id]),
+                ),
+              ],
+            ),
+          ),
+          FlexItem(composition: CoordComposition(plain.id)),
+        ],
+      ),
+      interactions: const [],
+    );
+    final controller = ChartController();
+    await _pumpChart(tester, controller, option);
+    final context = controller.context!;
+    final initial = context.marks;
+    expect(initial, hasLength(2));
+    other.add({'x': 1, 'y': 3, 'series': 'B'});
+    await context.dataManager.flushNow();
+    expect(context.marks, same(initial));
+    source.add({'x': 1, 'y': 4, 'series': 'C'});
+    await context.dataManager.flushNow();
+    expect(context.marks, hasLength(3));
+    expect(context.marks.map(context.dataManager.markDatums).expand((rows) => rows), hasLength(4));
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('过滤时只编码变更行，按完整帧重新筛选并保留旧帧原始数据', (tester) async {
+    final provider = ConstDataProvider<Map<String, Object>>(
+      List.generate(6, (i) => {'x': i, 'y': i}),
+    );
+    var encoded = 0;
+    final mark = _RangePatchPointMark(
+      provider,
+      encoders: [
+        Encoder.of(dim: Dim.x, accessor: (row, _) => row['x']),
+        Encoder.of(
+          dim: Dim.y,
+          accessor: (row, _) {
+            encoded++;
+            return row['y'];
+          },
+        ),
+      ],
+    );
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], interactions: const []));
+    final context = controller.context!;
+    final manager = context.dataManager;
+    final frame = manager.markDataMap[mark]!;
+    final scale = context.scaleOf(mark, Dim.y);
+    context.dispatchAction(
+      context,
+      SetFilterAction(
+        filterId: 'high',
+        marks: [mark],
+        filter: (_, _, d) => (d.rowDimData(Dim.y) as int) > 2,
+      ),
+    );
+    final before = manager.markNodes(mark).toList();
+    encoded = 0;
+    provider.setAt(1, {'x': 1, 'y': 3});
+    provider.setAt(4, {'x': 4, 'y': 2});
+    await manager.flushNow();
+    expect(encoded, 2);
+    expect(context.scaleOf(mark, Dim.y), same(scale));
+    expect(frame.providerRawDatas[1]['y'], 1);
+    expect(manager.markNodes(mark).map((n) => n.datum.index), [1, 3, 5]);
+    expect(manager.markNodes(mark).elementAt(1), same(before.first));
+    expect(manager.markNodes(mark).last, same(before.last));
+    expect(manager.markDatums(mark).first.yList, isNotEmpty);
+    context.dispatchAction(context, ClearFilterAction(filterId: 'high'));
+    expect(manager.markNodes(mark).map((n) => n.datum.rowDimData(Dim.y)), [0, 3, 2, 3, 2, 5]);
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('共享比例尺刷新时后置变换和图例仍读取未裁剪的输入', (tester) async {
+    final source = ConstDataProvider<Map<String, Object>>([
+      {'x': 0, 'y': 1, 'series': 'A'},
+      {'x': 1, 'y': 2, 'series': 'B'},
+      {'x': 2, 'y': 3, 'series': 'C'},
+    ]);
+    final mark = _buildPointMark(
+      source,
+      transforms: [
+        SelectYTransform(selector: (group, _) => group.skip(1).toList()),
+      ],
+    );
+    final other = ConstDataProvider<Map<String, Object>>([
+      {'x': 0, 'y': 2, 'series': 'B'},
+    ]);
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark, _buildPointMark(other)], interactions: const []));
+    final context = controller.context!;
+    expect(context.dataManager.markDatums(mark), hasLength(2));
+    other.add({'x': 1, 'y': 20, 'series': 'C'});
+    await context.dataManager.flushNow();
+    expect(context.dataManager.markDatums(mark).map((d) => d.index), [1, 2]);
+    expect(context.legendManager.legendMap.keys.map((key) => key.value), ['A', 'B', 'C']);
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('重复业务 ID 的每一行都参与值域统计和区间更新', (tester) async {
+    final provider = ConstDataProvider<Map<String, Object>>(
+      [
+        {'x': 0, 'y': 10},
+        {'x': 1, 'y': 100},
+        {'x': 2, 'y': 20},
+      ],
+      idGetter: (_) => 'shared',
+    );
+    final mark = _RangePatchPointMark(provider);
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], interactions: const []));
+    final context = controller.context!;
+    final tracker = context.channelOf(mark, Dim.y)!.tracker;
+    expect(tracker.values, [10, 100]);
+
+    provider.replaceRange(0, 2, [
+      {'x': 0, 'y': 40},
+      {'x': 1, 'y': 80},
+    ]);
+    await tester.pump();
+    await context.dataManager.flushNow();
+    expect(tracker.values, [20, 80]);
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('PostScaled 筛掉的行在下次全量取数后不会残留在值域', (tester) async {
+    final provider = ConstDataProvider<Map<String, Object>>([
+      {'x': 0, 'y': 10, 'series': 'A'},
+      {'x': 1, 'y': 100, 'series': 'A'},
+    ]);
+    final mark = _buildPointMark(provider, transforms: [const SelectYTransform(selector: MarkSelectors.first)]);
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], interactions: const []));
+    final context = controller.context!;
+    final tracker = context.channelOf(mark, Dim.y)!.tracker;
+    expect(context.dataManager.markDatums(mark), hasLength(1));
+    expect(tracker.values, [10, 100]);
+
+    provider.setAt(1, {'x': 1, 'y': 30, 'series': 'A'});
+    await tester.pump();
+    await context.dataManager.flushNow();
+    expect(tracker.values, [10, 30]);
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('只修改 y 时保持分类 x 的顺序和未修改行的属性', (tester) async {
+    final provider = ConstDataProvider<Map<String, Object>>([
+      {'x': 'A', 'y': 10},
+      {'x': 'B', 'y': 20},
+      {'x': 'C', 'y': 30},
+    ]);
+    final mark = _RangePatchPointMark(provider);
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], interactions: const []));
+    final context = controller.context!;
+    final firstX = context.dataManager.markDatums(mark).first.xList;
+    provider.setAt(1, {'x': 'B', 'y': 25});
+    await tester.pump();
+    await context.dataManager.flushNow();
+    expect(context.channelOf(mark, Dim.x)!.tracker.values, ['A', 'B', 'C']);
+    expect(context.legendManager.legendMap.keys.map((key) => key.value), ['A', 'B', 'C']);
+    expect(context.dataManager.markDatums(mark).first.xList, same(firstX));
+
+    provider.setAt(1, {'x': 'D', 'y': 25});
+    await tester.pump();
+    await context.dataManager.flushNow();
+    expect(context.channelOf(mark, Dim.x)!.tracker.values, ['A', 'D', 'C']);
+    expect(context.legendManager.legendMap.keys.map((key) => key.value), ['A', 'D', 'C']);
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('比例尺不变时跳过共享比例尺的无变换兄弟 Mark，变化时仍同步', (tester) async {
+    final provider = ConstDataProvider<Map<String, Object>>([
+      {'x': 0, 'y': 10},
+      {'x': 1, 'y': 20},
+      {'x': 2, 'y': 30},
+    ]);
+    final mark = _RangePatchPointMark(provider);
+    final other = _RangePatchPointMark(
+      ConstDataProvider([
+        {'x': 1, 'y': 15},
+      ]),
+    );
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark, other], interactions: const []));
+    final context = controller.context!;
+    final scale = context.scaleOf(mark, Dim.y);
+    final nodes = context.dataManager.markNodes(other);
+    final oldY = nodes.single.datum.yList;
+    provider.setAt(1, {'x': 1, 'y': 25});
+    await tester.pump();
+    await context.dataManager.flushNow();
+    expect(context.scaleOf(mark, Dim.y), same(scale));
+    expect(context.dataManager.markNodes(other), same(nodes));
+    expect(nodes.single.datum.yList, same(oldY));
+
+    provider.setAt(1, {'x': 1, 'y': 500});
+    await tester.pump();
+    await context.dataManager.flushNow();
+    expect(nodes.single.datum.yList, isNot(same(oldY)));
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('默认数据源修改后立即 flushNow 能读到新值', (tester) async {
+    final provider = ConstDataProvider<Map<String, Object>>([
+      {'x': 0, 'y': 10},
+    ]);
+    final mark = _RangePatchPointMark(provider);
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], interactions: const []));
+    final manager = controller.context!.dataManager;
+    provider.setAt(0, {'x': 0, 'y': 50});
+    await manager.flushNow();
+    expect(manager.markDatums(mark).single.rowDimData(Dim.y), 50);
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('flushNow 等待同一数据源上连续 batch 的全部提交', (tester) async {
+    final provider = ConstDataProvider<Map<String, Object>>(
+      List.generate(6, (i) => {'x': i, 'y': i}),
+    );
+    final mark = _RangePatchPointMark(provider);
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], interactions: const []));
+    final manager = controller.context!.dataManager;
+    for (var i = 0; i < provider.length; i++) {
+      provider.batch(() => provider.setAt(i, {'x': i, 'y': 10 + i}));
+    }
+    await manager.flushNow();
+    expect(manager.markDatums(mark).map((d) => d.rowDimData(Dim.y)), [10, 11, 12, 13, 14, 15]);
+    await _disposeChart(tester, controller);
+  });
+
+  testWidgets('区间取数失败保留旧帧，下一次提交补齐此前失败的行', (tester) async {
+    var fail = false;
+    final provider = ConstDataProvider<Map<String, Object>>([
+      {'x': 0, 'y': 10},
+      {'x': 1, 'y': 20},
+    ]);
+    final mark = _RangePatchPointMark(
+      provider,
+      encoders: [
+        Encoder.of(dim: Dim.x, accessor: (row, _) => row['x']),
+        Encoder.of(
+          dim: Dim.y,
+          accessor: (row, index) {
+            if (fail && index == 0) throw StateError('test');
+            return row['y'];
+          },
+        ),
+      ],
+    );
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], interactions: const []));
+    final manager = controller.context!.dataManager;
+    final original = manager.markDataMap[mark];
+    fail = true;
+    provider.setAt(0, {'x': 0, 'y': 15});
+    await manager.flushNow();
+    expect(manager.markDataMap[mark], same(original));
+
+    fail = false;
+    provider.setAt(1, {'x': 1, 'y': 25});
+    await manager.flushNow();
+    expect(manager.markDatums(mark).map((d) => d.rowDimData(Dim.y)), [15, 25]);
+    await _disposeChart(tester, controller);
+  });
+
   testWidgets('rangePatch 保留非脏区间 Datum 缩放属性且后续运行时过滤不丢失节点', (tester) async {
     final provider = ConstDataProvider<Map<String, Object>>(
       List.generate(10, (i) => {'id': 'p$i', 'series': i.isEven ? 'A' : 'B', 'x': i, 'y': i * 10}),
@@ -276,6 +791,56 @@ void main() {
     await _disposeChart(tester, controller);
   });
 
+  testWidgets('异步 PostScaled 期间销毁图表不会写回已释放的数据帧', (tester) async {
+    final provider = ConstDataProvider<Map<String, Object>>([
+      {'x': 0, 'y': 10, 'series': 'A'},
+      {'x': 1, 'y': 20, 'series': 'A'},
+    ]);
+    Completer<void>? gate;
+    final mark = _buildPointMark(
+      provider,
+      transforms: [
+        _GatedPostTransform(() => gate),
+        const SelectYTransform(selector: MarkSelectors.first),
+      ],
+    );
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark], interactions: const []));
+    final manager = controller.context!.dataManager;
+    gate = Completer<void>();
+    provider.add({'x': 2, 'y': 30, 'series': 'A'});
+    await tester.pump(const Duration(milliseconds: 30));
+    expect(manager.allMarkDatums(mark), hasLength(3));
+    await _disposeChart(tester, controller);
+    gate.complete();
+    await tester.pump();
+    expect(manager.containsMark(mark), isFalse);
+    expect(manager.allMarkDatums(mark), isEmpty);
+  });
+
+  testWidgets('共享比例尺重建后保留兄弟 Mark 的带宽变换', (tester) async {
+    final provider = ConstDataProvider<Map<String, Object>>([
+      {'x': 'A', 'y': 1},
+      {'x': 'B', 'y': 2},
+    ]);
+    final mark = _RangePatchPointMark(provider);
+    final other = _buildPointMark(
+      ConstDataProvider([
+        {'x': 'A', 'y': 10, 'series': 'A'},
+        {'x': 'B', 'y': 30, 'series': 'A'},
+      ]),
+      transforms: [const FlexTransform()],
+    );
+    final controller = ChartController();
+    await _pumpChart(tester, controller, ChartOption(marks: [mark, other], interactions: const []));
+    final context = controller.context!;
+    expect((context.scaleOf(mark, Dim.x) as BandScale).flex, [10, 30]);
+    provider.setAt(0, {'x': 'A', 'y': 50});
+    await context.dataManager.flushNow();
+    expect((context.scaleOf(mark, Dim.x) as BandScale).flex, [10, 30]);
+    await _disposeChart(tester, controller);
+  });
+
   testWidgets('异步取数期间销毁 Context 不会在 dispose 后继续提交数据或泄漏订阅', (tester) async {
     final gate = Completer<List<Map<String, Object>>>();
     final provider = _AsyncDataProvider(gate);
@@ -285,7 +850,11 @@ void main() {
     await tester.pumpWidget(
       fw.Directionality(
         textDirection: fw.TextDirection.ltr,
-        child: fw.SizedBox(width: 400, height: 300, child: Chart(ChartOption(marks: [mark]), controller: controller)),
+        child: fw.SizedBox(
+          width: 400,
+          height: 300,
+          child: Chart(ChartOption(marks: [mark]), controller: controller),
+        ),
       ),
     );
     await tester.pump();
@@ -326,11 +895,13 @@ void main() {
 
     // 全部通过的过滤器应直接复用完整 DataFrame（零分配）
     final beforeFrame = context.dataManager.markDataMap[mark]!;
+    final beforeNodes = context.dataManager.markNodes(mark);
     context.dispatchAction(
       context,
       SetFilterAction(filterId: 'pass-all', marks: [mark], filter: (_, _, _) => true),
     );
     expect(identical(context.dataManager.markDataMap[mark], beforeFrame), isTrue);
+    expect(context.dataManager.markNodes(mark), same(beforeNodes));
 
     // 多次读取 markDataMap 返回同一缓存视图实例
     expect(identical(context.dataManager.markDataMap, context.dataManager.markDataMap), isTrue);
@@ -369,9 +940,11 @@ void main() {
     // 连续触发多次提交，应合并并收敛到最新状态
     provider.add({'facet': 'F3', 'x': 1, 'y': 30});
     provider.add({'facet': 'F1', 'x': 1, 'y': 15});
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    final flushed = context.dataManager.flushNow();
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
+    await flushed;
 
     expect(context.marks, hasLength(3));
     final totalDatums = context.marks.fold<int>(0, (sum, m) => sum + context.dataManager.markDatums(m).length);
@@ -383,6 +956,22 @@ void main() {
 
     await _disposeChart(tester, controller);
   });
+}
+
+PointMark<(int, int)> _xyPoint(DataProvider<(int, int)> source, {void Function()? onEncode}) {
+  return PointMark<(int, int)>(
+    dataProvider: source,
+    encoders: [
+      Encoder.of(dim: Dim.x, accessor: (row, _) => row.$1),
+      Encoder.of(
+        dim: Dim.y,
+        accessor: (row, _) {
+          onEncode?.call();
+          return row.$2;
+        },
+      ),
+    ],
+  );
 }
 
 PointMark<Map<String, Object>> _buildPointMark(

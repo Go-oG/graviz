@@ -33,23 +33,9 @@ ChartOption _build() {
     marks: [
       IntervalMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['percent'],
-            fieldName: 'percent',
-            scale: const ScaleSpec(domains: [0, 1.2], nice: false, splitCount: 12),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['question'],
-            fieldName: 'question',
-            scale: const ScaleSpec(innerPadding: 0.13, outerPadding: 0.065),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['percent'],
-            scale: const ScaleSpec(type: ScaleType.color, ranges: _colors, colorInterpolator: RgbInterpolator()),
-          ),
+          xOf((e) => e['percent'], fieldName: 'percent', scale: const ScaleSpec(domains: [0, 1.2], nice: false, splitCount: 12)),
+          yOf((e) => e['question'], fieldName: 'question', scale: const ScaleSpec(innerPadding: 0.13, outerPadding: 0.065)),
+          styleOf((e) => e['percent'], scale: const ScaleSpec(type: ScaleType.color, ranges: _colors, colorInterpolator: RgbInterpolator())),
         ],
         dataProvider: dp,
       ),

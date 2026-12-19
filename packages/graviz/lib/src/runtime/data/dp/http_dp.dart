@@ -4,21 +4,21 @@ import 'dart:convert';
 import 'package:graviz/graviz.dart';
 import 'package:http/http.dart' as http;
 
-class HttpDataProvider extends DataProvider<Map<String, Object?>> {
+/// 通过 [converter] 将 HTTP 响应正文转换为数据列表
+/// 需要将 JSON 或 CSV 解析为 Map 时可使用 [HttpDataProvider.map]
+class HttpDataProvider<D> extends AdapterDataProvider<String, D> {
   final String url;
-  final bool? useJson;
-  final String delimiter;
+
+  /// 接收按 [encoding] 解码后的完整正文，同步或异步返回数据列表，空正文直接返回空列表
+  final DataConverter<String, D> converter;
   final Map<String, String> header;
-  final String arrayItemKey;
   final Encoding encoding;
   final Duration timeout;
 
   HttpDataProvider({
     required this.url,
-    this.useJson,
-    this.delimiter = ",",
+    required this.converter,
     this.header = const {},
-    this.arrayItemKey = "key",
     this.encoding = utf8,
     this.timeout = const Duration(seconds: 30),
     super.idGetter,
@@ -29,27 +29,70 @@ class HttpDataProvider extends DataProvider<Map<String, Object?>> {
     super.isolateThreshold,
   });
 
-  @override
-  FutureOr<List<Map<String, Object?>>> onBuildDataTable() async {
-    String data = await fetchData();
-    if (data.isEmpty) {
-      return const [];
-    }
-
-    if (useJson == null) {
-      // 大文本避免在 UI 线程做一次完整 jsonDecode，仅按结构前缀路由；
-      // 真正解析仍交给 JsonDataProvider 的 isolate 路径
-      final jsonPayload = shouldUseIsolate(data) ? looksLikeJsonString(data) : isJsonString(data);
-      if (jsonPayload) {
-        return JsonDataProvider(data, arrayItemKey: arrayItemKey).onBuildDataTable();
-      }
-      return CSVDataProvider(data, delimiter: delimiter).onBuildDataTable();
-    }
-    if (useJson!) {
-      return JsonDataProvider(data, arrayItemKey: arrayItemKey).onBuildDataTable();
-    }
-    return CSVDataProvider(data, delimiter: delimiter).onBuildDataTable();
+  /// 将 JSON 或 CSV 解析为 Map 列表，未指定 [useJson] 时自动识别格式
+  static HttpDataProvider<Map<String, Object?>> map({
+    required String url,
+    bool? useJson,
+    String delimiter = ',',
+    String arrayItemKey = 'key',
+    Map<String, String> header = const {},
+    Encoding encoding = utf8,
+    Duration timeout = const Duration(seconds: 30),
+    Fun2<Map<String, Object?>, String>? idGetter,
+    List<DataTransform<Map<String, Object?>>> transform = const [],
+    bool syncEvent = false,
+    Duration mergeDuration = Duration.zero,
+    IsolateManager? isolateManager,
+    int isolateThreshold = DataProvider.defaultIsolateThreshold,
+  }) {
+    return HttpDataProvider<Map<String, Object?>>(
+      url: url,
+      header: header,
+      encoding: encoding,
+      timeout: timeout,
+      idGetter: idGetter,
+      transform: transform,
+      syncEvent: syncEvent,
+      mergeDuration: mergeDuration,
+      isolateManager: isolateManager,
+      isolateThreshold: isolateThreshold,
+      converter: (source) async {
+        if (useJson ?? looksLikeJsonString(source)) {
+          final json = JsonDataProvider(
+            source,
+            arrayItemKey: arrayItemKey,
+            isolateManager: isolateManager,
+            isolateThreshold: isolateThreshold,
+          );
+          try {
+            // 自动识别大文本时只检查结构，避免在主线程预先解码整个 JSON。
+            if (useJson == true || json.shouldUseIsolate(source) || isJsonString(source)) {
+              return await json.onBuildDataTable();
+            }
+          } finally {
+            json.dispose();
+          }
+        }
+        final csv = CSVDataProvider(
+          source,
+          delimiter: delimiter,
+          isolateManager: isolateManager,
+          isolateThreshold: isolateThreshold,
+        );
+        try {
+          return await csv.onBuildDataTable();
+        } finally {
+          csv.dispose();
+        }
+      },
+    );
   }
+
+  @override
+  FutureOr<String> onFetchSource() => fetchData();
+
+  @override
+  FutureOr<List<D>> onConvertData(String source) => source.isEmpty ? <D>[] : converter(source);
 
   FutureOr<String> fetchData() async {
     final uri = Uri.parse(url.trim());
@@ -66,8 +109,8 @@ class HttpDataProvider extends DataProvider<Map<String, Object?>> {
   }
 }
 
-HttpDataProvider urlData(
+HttpDataProvider<Map<String, Object?>> urlData(
   String url, {
   List<DataTransform<Map<String, Object?>>>? transform,
   Encoding encoding = utf8,
-}) => HttpDataProvider(url: url, transform: transform ?? const [], encoding: encoding);
+}) => HttpDataProvider.map(url: url, transform: transform ?? const [], encoding: encoding);

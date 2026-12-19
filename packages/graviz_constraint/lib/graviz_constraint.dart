@@ -1,10 +1,16 @@
 import 'package:flutter/widgets.dart';
 
-import 'graviz_constraint.dart';
+import 'src/constraint_data.dart';
+import 'src/constraint_layout.dart';
+import 'src/engine/types.dart';
 
-export 'src/constraint_layout.dart' show ConstraintLayout, ConstraintLayoutRuntime;
+export 'src/constraint_layout.dart' show ConstraintLayout, ConstraintLayoutRuntime, MotionConstraintLayout;
 export 'src/engine/measurement.dart' show ConstraintLayoutResult;
 export 'src/constraint_data.dart';
+export 'src/motion.dart' hide MotionSampler;
+export 'src/motion_layout.dart' show MotionLayout;
+export 'src/constraint_panel.dart' show ConstraintPanel, ConstraintChild;
+export 'src/constraint_set.dart' show ConstraintSet, ConstraintHelper, ConfigureConstraint;
 export 'src/engine/barrier.dart';
 export 'src/engine/chain.dart';
 export 'src/engine/constraint_node.dart';

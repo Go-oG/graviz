@@ -14,15 +14,7 @@ abstract class BaseGridAxis extends AxisView<GridCoordView> {
   @override
   NormalizedRange getShowRange() {
     final viewport = axisViewPort;
-    final firstPixel = pixelOf(Normalized.zero);
-    final lastPixel = pixelOf(Normalized.one);
-    final pixelSpan = lastPixel - firstPixel;
-    if (pixelSpan.abs() <= Viewport.defaultEpsilon) {
-      return viewport.dataRange;
-    }
-    final first = ((viewport.scroll - firstPixel) / pixelSpan).clamp(0.0, 1.0);
-    final last = ((viewport.scroll + viewport.viewSize - firstPixel) / pixelSpan).clamp(0.0, 1.0);
-    return NormalizedRange.of(min(first, last), max(first, last));
+    return rangeForPixels(viewport.scroll, viewport.scroll + viewport.viewSize);
   }
 
   @override

@@ -4,6 +4,8 @@ import 'package:d_util/d_util.dart' hide asNum;
 import 'package:flutter/foundation.dart';
 import 'package:graviz_scale/graviz_scale.dart';
 
+import '../ticks/d3_linear.dart' show insertBreaksToTicks;
+
 /// 将连续 domain 映射到连续 range 的尺度基类
 abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
   R? unknown;
@@ -13,6 +15,9 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
   Object Function(num t) Function(Object a, Object b) interpolate;
   int tickCount;
   List<BreakOptions>? breaks;
+
+  _NumberMap? _directOutput;
+  _NumberMap? _directInput;
 
   @protected
   late ScaleTransform output;
@@ -53,12 +58,16 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
   @override
   R? map(D x) {
     if (!ScaleUtils.isValid(x)) return unknown;
+    final direct = _directOutput;
+    if (direct != null && x is num) return direct.map(x.toDouble()) as R;
     return output(x) as R?;
   }
 
   @override
   D? invert(R x) {
     if (!ScaleUtils.isValid(x)) return null;
+    final direct = _directInput;
+    if (direct != null && x is num) return direct.map(x.toDouble()) as D;
     return input(x) as D?;
   }
 
@@ -73,26 +82,23 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
   @override
   AxisShowData computeShowData(AxisComputeOption options) {
     final queryRange = options.queryRange(isCategory: false);
-    final values = _axisTickValues(options);
-    final domainNums = domain.map(asNum).toList(growable: false);
-    final domainMin = domainNums.reduce(math.min).toDouble();
-    final domainMax = domainNums.reduce(math.max).toDouble();
+    final values = _axisTickValues(options, queryRange);
+    final domainMin = math.min(domainToTickValue(domain.first), domainToTickValue(domain.last));
+    final domainMax = math.max(domainToTickValue(domain.first), domainToTickValue(domain.last));
+    final domainEps = (domainMax - domainMin).abs() * 1e-9;
 
     final pairs = <({double value, double pos})>[];
     for (final value in values) {
-      if (value < domainMin - 1e-9 || value > domainMax + 1e-9) {
-        continue;
-      }
-      final pos = mapDomainPosition(value);
-      if (pos == null || !isNearRange(pos, queryRange)) continue;
-      pairs.add((value: fixFloatingError(value), pos: pos));
+      if (value < domainMin - domainEps || value > domainMax + domainEps) continue;
+      final mapped = map(tickValueToDomain(value));
+      if (mapped is! num || !mapped.isFinite || !isNearRange(mapped.toDouble(), queryRange)) continue;
+      pairs.add((value: fixFloatingError(value.toDouble()), pos: mapped.clamp(0.0, 1.0).toDouble()));
     }
 
     pairs.sort((a, b) => a.pos.compareTo(b.pos));
     final uniquePairs = uniqueSortedByPos(pairs);
     final bands = continuousBandsFromSorted(uniquePairs);
     final ticks = <ScaleData>[];
-    final labels = <ScaleData>[];
     for (var i = 0; i < uniquePairs.length; i++) {
       final pair = uniquePairs[i];
       final ownerBand = bands.isEmpty
@@ -107,37 +113,69 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
           value: pair.value,
         ),
       );
-      labels.add(
-        ScaleData(
-          index: i,
-          allIndex: uniquePairs.length,
-          pos: Normalized(pair.pos),
-          band: ownerBand,
-          value: pair.value,
-        ),
-      );
     }
-
-    return buildAxisResult(options, queryRange: queryRange, ticks: ticks, domains: labels, bands: bands);
+    return indexedAxisResult(options, queryRange: queryRange, data: ticks, bands: bands);
   }
 
-  List<double> _axisTickValues(AxisComputeOption options) {
-    try {
-      return getTicks().whereType<num>().map((e) => e.toDouble()).toList(growable: false);
-    } catch (_) {
-      final domains = domain.whereType<num>().map((e) => e.toDouble()).toList(growable: false);
-      if (domains.length >= 2) {
-        return _linearNiceValues(
-          domains.reduce(math.min),
-          domains.reduce(math.max),
-          splitCount: options.effectiveSplitCount,
-          minInterval: options.minInterval,
-          maxInterval: options.maxInterval,
-          interval: options.interval,
-        );
+  List<num> _axisTickValues(AxisComputeOption options, NormalizedRange query) {
+    final first = asNum(range.first);
+    final last = asNum(range.last);
+    if (first == last) return [domainToTickValue(domain.first)];
+    final lo = math.max(query.begin.value, math.min(first, last)).toDouble();
+    final hi = math.min(query.end.value, math.max(first, last)).toDouble();
+    if (lo > hi) return const [];
+    final a = _axisValueAt(lo);
+    final b = _axisValueAt(hi);
+    if (a == b) return [a];
+    final start = math.min(a, b);
+    final stop = math.max(a, b);
+    final count = options.splitCountFor(query);
+    double? positive(double? value) => value != null && value.isFinite && value > 0 ? value : null;
+    final interval = positive(options.interval);
+    final minInterval = positive(options.minInterval);
+    final maxInterval = positive(options.maxInterval);
+    if (interval != null || minInterval != null || maxInterval != null) {
+      final nice = LinearNice.nice(
+        start,
+        stop,
+        start0: false,
+        splitCount: count,
+        interval: interval,
+        minInterval: minInterval,
+        maxInterval: maxInterval,
+      );
+      // 过小的固定间隔可能生成远超视口容量的刻度。
+      if ((nice.maxValue - nice.minValue) / nice.interval <= 10000) {
+        return insertBreaksToTicks(nice.asList(), breaks);
       }
-      return domains;
     }
+    if (breaks?.isNotEmpty == true) {
+      return TickMethods.d3Ticks.ticks(start, stop, count, D3LinearTickOptions(breaks: breaks!));
+    }
+    return tickMethod.ticks(start, stop, count, getTickOption());
+  }
+
+  double _axisValueAt(double pos) {
+    if (pos == range.first) return domainToTickValue(domain.first).toDouble();
+    if (pos == range.last) return domainToTickValue(domain.last).toDouble();
+    final value = invert(pos as R);
+    if (value != null) return fixFloatingError(domainToTickValue(value).toDouble());
+
+    // 单向插值器没有解析逆映射，按单调输出定位视口。
+    var a = domainToTickValue(domain.first).toDouble();
+    var b = domainToTickValue(domain.last).toDouble();
+    final ascending = asNum(range.first) < asNum(range.last);
+    for (var i = 0; i < 54; i++) {
+      final mid = (a + b) / 2;
+      final mapped = asNum(map(tickValueToDomain(mid)));
+      if (mapped == pos) return mid;
+      if ((mapped < pos) == ascending) {
+        a = mid;
+      } else {
+        b = mid;
+      }
+    }
+    return fixFloatingError((a + b) / 2);
   }
 
   void update({
@@ -153,8 +191,8 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
     TickMethod? niceTickMethod,
     List<BreakOptions>? breaks,
   }) {
-    if (domain != null) this.domain = List<D>.from(domain);
-    if (range != null) this.range = List<R>.from(range);
+    if (domain != null) setDomain(domain);
+    if (range != null) setRange(range);
     if (unknown != null) this.unknown = unknown;
     if (nice != null) this.nice = nice;
     if (clamp != null) this.clamp = clamp;
@@ -168,205 +206,150 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
   }
 
   /// 在启用 nice 时扩展 domain 到友好边界
-  void _niceDomain() {
-    if (!nice || breaks != null) return;
-    domain = niceTickMethod
-        .ticks(domainToTickValue(domain.first), domainToTickValue(domain.last), tickCount, getTickOption())
-        .map(tickValueToDomain)
-        .toList();
+  @protected
+  void prepareDomainAndRange() {
+    if (!nice || breaks?.isNotEmpty == true) return;
+    final ends = niceTickMethod.ticks(
+      domainToTickValue(domain.first),
+      domainToTickValue(domain.last),
+      tickCount,
+      getTickOption(),
+    );
+    if (ends.length < 2) return;
+    setDomain([tickValueToDomain(ends.first), ...domain.getRange(1, domain.length - 1), tickValueToDomain(ends.last)]);
   }
 
   ScaleTransform chooseClamp(ScaleTransform transform) {
-    final d = domain.map((value) => transform(value)).map(asNum).toList();
-    final n = math.min(d.length, range.length);
-    return clamp ? (x) => ScaleUtils.createClamp(d[0], d[n - 1])(asNum(x)) : (x) => x;
+    if (!clamp) return identity;
+    final last = math.min(domain.length, range.length) - 1;
+    final limit = ScaleUtils.createClamp(asNum(transform(domain.first)), asNum(transform(domain[last])));
+    return (x) => limit(asNum(x));
   }
+
+  @protected
+  static Object? identity(Object? x) => x;
 
   @override
   void rebuild() {
-    _niceDomain();
+    if (domain.length < 2 || range.length < 2) {
+      throw ArgumentError('Continuous scales require at least two domain and range values');
+    }
+    prepareDomainAndRange();
+    final count = math.min(domain.length, range.length);
     final transforms = chooseTransforms();
-    final transform = transforms[0];
-    final untransform = transforms[1];
-    _composeOutput(transform, chooseClamp(transform));
-    _composeInput(transform, untransform, chooseClamp(untransform));
-  }
-
-  void _composeOutput(ScaleTransform transform, ScaleTransform clampFn) {
-    final piecewise = _choosePiecewise(
-      domain.map((value) => transform(value)).map(asNum).toList(),
-      range,
-      interpolate,
+    final transform = transforms.first;
+    final untransform = transforms.last;
+    final d = [for (var i = 0; i < count; i++) asNum(transform(domain[i])).toDouble()];
+    final r = [for (var i = 0; i < count; i++) asNum(range[i]).toDouble()];
+    final custom = interpolate == ScaleUtils.createInterpolateValue ? null : interpolate;
+    final forward = _NumberMap.build(
+      d,
+      r,
+      clamp,
       round,
+      custom == null
+          ? null
+          : List.generate(
+              count - 1,
+              (i) => d.first > d.last
+                  ? custom(range[count - 1 - i] as Object, range[count - 2 - i] as Object)
+                  : custom(range[i] as Object, range[i + 1] as Object),
+            ),
     );
-    output = ScaleUtils.compose(piecewise, clampFn, transform);
-  }
-
-  void _composeInput(ScaleTransform transform, ScaleTransform untransform, ScaleTransform clampFn) {
-    final piecewise = _choosePiecewise(
-      range.map(asNum).toList(),
-      domain.map((value) => transform(value)).map(asNum).toList(),
-      ScaleUtils.createInterpolateValue,
-      false,
-    );
-    input = ScaleUtils.compose(untransform, clampFn, piecewise);
+    final directInverse = untransform == identity;
+    final backward = _NumberMap.build(r, d, directInverse && clamp, false, null);
+    final lo = math.min(d.first, d.last);
+    final hi = math.max(d.first, d.last);
+    final limit = clamp;
+    output = (x) => forward.map(asNum(transform(x)).toDouble());
+    input = (x) {
+      final value = backward.map(asNum(x).toDouble());
+      return untransform(limit ? value.clamp(lo, hi) : value);
+    };
+    _directOutput = transform == identity ? forward : null;
+    // 线性反查时，截断输入范围等价于截断反查结果。
+    _directInput = directInverse ? backward : null;
   }
 }
 
-/// 创建两端点的分段映射
-ScaleTransform _createBiMap(
-  List<num> domain,
-  List<Object?> range,
-  Object Function(num t) Function(Object a, Object b) createInterpolate,
-) {
-  final d0 = asNum(domain[0]);
-  final d1 = asNum(domain[1]);
-  final r0 = range[0];
-  final r1 = range[1];
+typedef _Interpolator = Object Function(num);
 
-  late ScaleTransform normalize;
-  late ScaleTransform interpolate;
-  if (d0 < d1) {
-    final normalizeFn = ScaleUtils.createNormalize(d0, d1);
-    normalize = (x) => normalizeFn(asNum(x));
-    final interpolateFn = createInterpolate(r0 as Object, r1 as Object);
-    interpolate = (x) => interpolateFn(asNum(x));
-  } else {
-    final normalizeFn = ScaleUtils.createNormalize(d1, d0);
-    normalize = (x) => normalizeFn(asNum(x));
-    final interpolateFn = createInterpolate(r1 as Object, r0 as Object);
-    interpolate = (x) => interpolateFn(asNum(x));
+/// 构建时统一为升序，常用的两端点线性映射只保存标量
+abstract class _NumberMap {
+  final bool clamp;
+  final bool round;
+  _NumberMap(this.clamp, this.round);
+
+  num map(double x);
+
+  static _NumberMap build(List<double> from, List<double> to, bool clamp, bool round, List<_Interpolator>? custom) {
+    final reverse = from.first > from.last;
+    final x = reverse ? from.reversed.toList() : from;
+    final y = reverse ? to.reversed.toList() : to;
+    if (x.length == 2 && custom == null) {
+      return _LinearMap(x.first, x.last, y.first, y.last, clamp, round);
+    }
+    return _SegmentMap(x, y, clamp, round, custom);
   }
-  return ScaleUtils.compose(interpolate, normalize);
 }
 
-/// 创建多段 domain 和 range 的分段映射
-ScaleTransform _createPolyMap(
-  List<num> domain,
-  List<Object?> range,
-  Object Function(num t) Function(Object a, Object b) createInterpolate,
-) {
-  final len = math.min(domain.length, range.length) - 1;
-  final reverse = asNum(domain[0]) > asNum(domain[len]);
-  final ascendingDomain = reverse ? domain.reversed.toList() : domain;
-  final ascendingRange = reverse ? range.reversed.toList() : range;
-  final normalizeList = <ScaleTransform>[];
-  final interpolateList = <ScaleTransform>[];
-  for (var i = 0; i < len; i += 1) {
-    final normalizeFn = ScaleUtils.createNormalize(asNum(ascendingDomain[i]), asNum(ascendingDomain[i + 1]));
-    normalizeList.add((x) => normalizeFn(asNum(x)));
-    final interpolateFn = createInterpolate(ascendingRange[i] as Object, ascendingRange[i + 1] as Object);
-    interpolateList.add((x) => interpolateFn(asNum(x)));
+final class _LinearMap extends _NumberMap {
+  final double x0, x1, y0, y1, invSpan, span;
+  _LinearMap(this.x0, this.x1, this.y0, this.y1, super.clamp, super.round)
+    : invSpan = x1 == x0 ? 0 : 1 / (x1 - x0),
+      span = y1 - y0;
+
+  @override
+  num map(double x) {
+    final double value;
+    if (x0 == x1) {
+      value = (y0 + y1) * 0.5;
+    } else if (x == x0 || (clamp && x < x0)) {
+      value = y0;
+    } else if (x == x1 || (clamp && x > x1)) {
+      value = y1;
+    } else {
+      value = y0 + (x - x0) * invSpan * span;
+    }
+    return round && value.isFinite ? value.round() : value;
   }
-  return (x) {
-    final i = ScaleUtils.bisect(ascendingDomain, asNum(x), 1, len, asNum) - 1;
-    return ScaleUtils.compose(interpolateList[i], normalizeList[i])(x);
-  };
 }
 
-/// 根据端点数量选择二段或多段映射
-ScaleTransform _choosePiecewise(
-  List<num> domain,
-  List<Object?> range,
-  Object Function(num t) Function(Object a, Object b) interpolate,
-  bool shouldRound,
-) {
-  final n = math.min(domain.length, range.length);
-  final createPiecewise = n > 2 ? _createPolyMap : _createBiMap;
-  final createInterpolate = shouldRound ? ScaleUtils.createInterpolateValue : interpolate;
-  return createPiecewise(domain, range, createInterpolate);
-}
+final class _SegmentMap extends _NumberMap {
+  final Float64List x, y, invSpan, span;
+  final List<_Interpolator>? interpolators;
 
-/// 生成线性友好 tick 值
-List<double> _linearNiceValues(
-  num minValue,
-  num maxValue, {
-  required int splitCount,
-  double? minInterval,
-  double? maxInterval,
-  double? interval,
-}) {
-  double min = minValue.toDouble();
-  double max = maxValue.toDouble();
-  if (min > max) {
-    final t = min;
-    min = max;
-    max = t;
+  _SegmentMap(List<double> from, List<double> to, super.clamp, super.round, this.interpolators)
+    : x = Float64List.fromList(from),
+      y = Float64List.fromList(to),
+      invSpan = Float64List(from.length - 1),
+      span = Float64List(from.length - 1) {
+    for (var i = 0; i < span.length; i++) {
+      invSpan[i] = x[i] == x[i + 1] ? 0 : 1 / (x[i + 1] - x[i]);
+      span[i] = y[i + 1] - y[i];
+    }
   }
 
-  if (interval != null) {
-    return _linearRange(min, max, interval);
+  @override
+  num map(double value) {
+    if (clamp) value = value.clamp(x.first, x.last);
+    var i = 0;
+    var hi = span.length;
+    while (i + 1 < hi) {
+      final mid = (i + hi) >> 1;
+      if (value < x[mid]) {
+        hi = mid;
+      } else {
+        i = mid;
+      }
+    }
+    final t = invSpan[i] == 0
+        ? 0.5
+        : value == x[i + 1]
+        ? 1.0
+        : (value - x[i]) * invSpan[i];
+    final custom = interpolators;
+    final result = custom == null ? (t == 1 ? y[i + 1] : y[i] + t * span[i]) : custom[i](t) as num;
+    return round && result.isFinite ? result.round() : result;
   }
-
-  if (maxInterval != null && minInterval != null && minInterval > maxInterval) {
-    final t = minInterval;
-    minInterval = maxInterval;
-    maxInterval = t;
-  }
-
-  if (min == max) {
-    final offset = _singleValueOffset(max);
-    min -= offset;
-    max += offset;
-  }
-
-  final targetSplitCount = splitCount > 0 ? splitCount : 5;
-  var rawInterval = (max - min) / targetSplitCount;
-  if (minInterval != null && rawInterval < minInterval) {
-    rawInterval = minInterval;
-  }
-  if (maxInterval != null && rawInterval > maxInterval) {
-    rawInterval = maxInterval;
-  }
-
-  var niceInterval = _niceInterval(rawInterval);
-  if (minInterval != null && niceInterval < minInterval) {
-    niceInterval = minInterval;
-  }
-  if (maxInterval != null && niceInterval > maxInterval) {
-    niceInterval = maxInterval;
-  }
-  return _linearRange(min, max, niceInterval);
-}
-
-/// 按固定间隔生成线性 tick 列表
-List<double> _linearRange(double min, double max, double interval) {
-  if (interval <= 0 || !interval.isFinite) return const [];
-  var niceMin = (min / interval).floorToDouble() * interval;
-  var niceMax = (max / interval).ceilToDouble() * interval;
-  if ((niceMin - min).abs() <= 1e-10) niceMin = min;
-  if ((niceMax - max).abs() <= 1e-10) niceMax = max;
-  if (niceMin == -0.0) niceMin = 0.0;
-  if (niceMax == -0.0) niceMax = 0.0;
-  if (niceMin == niceMax) {
-    niceMax = niceMin + interval;
-  }
-
-  final list = <double>[];
-  var current = niceMin;
-  while (current <= niceMax + interval * 1e-10) {
-    list.add(current == -0.0 ? 0.0 : current);
-    current += interval;
-  }
-  return list;
-}
-
-/// 为单值 domain 计算扩展偏移量
-double _singleValueOffset(double value) {
-  final absValue = value.abs();
-  if (absValue == 0) {
-    return 1.0;
-  }
-  final exp = (math.log(absValue) / math.ln10).floorToDouble();
-  return math.pow(10, exp).toDouble();
-}
-
-/// 将原始间隔调整为友好间隔
-double _niceInterval(double rawInterval) {
-  if (rawInterval <= 0) return 1.0;
-  final exponent = (math.log(rawInterval) / math.ln10).floorToDouble();
-  final fraction = rawInterval / math.pow(10, exponent);
-  const niceFractions = [1, 2, 2.5, 5, 10];
-  final niceFraction = niceFractions.firstWhere((f) => f >= fraction, orElse: () => niceFractions.last);
-  return (niceFraction * math.pow(10, exponent)).toDouble();
 }

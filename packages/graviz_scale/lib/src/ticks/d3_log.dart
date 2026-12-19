@@ -111,10 +111,8 @@ abstract final class LogTransforms {
   }
 
   static num Function(num x) pows(num base, bool shouldReflect) {
-    num pow(Object? x) {
-      final value = asNum(x);
-      return base == math.e ? math.exp(value) : math.pow(base, value).toDouble();
-    }
+    final b = base.toDouble();
+    num pow(num value) => b == math.e ? math.exp(value) : math.pow(b, value).toDouble();
 
     return shouldReflect ? (x) => -pow(-x) : pow;
   }

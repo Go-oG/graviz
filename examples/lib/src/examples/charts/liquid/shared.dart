@@ -35,9 +35,9 @@ ChartOption buildLiquidChart({
   return ChartOption(
     marks: marks,
     coord: [
-      Cartesian(axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)]),
+      Cartesian(axisStyles: noneAxes),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 
@@ -59,15 +59,9 @@ PointMark<Map<String, Object>> _liquidMark({
         value: 0.5,
         scale: const ScaleSpec(domains: [0, 1], nice: false),
       ),
-      Encoder.valueOf(dim: Dim.width, value: 220),
-      Encoder.valueOf(dim: Dim.height, value: 220),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: PaintStyle.fill(fillColor: fillColor),
-      ),
-      Encoder.valueOf(
-        dim: Dim.shape,
-        value: LiquidShapeSpec(
+      ...sizeValue(220),
+      colorValue(fillColor),
+      shapeValue(LiquidShapeSpec(
           percent: percent,
           clipPath: clipPath,
           backgroundColor: backgroundColor,
@@ -77,8 +71,7 @@ PointMark<Map<String, Object>> _liquidMark({
             LiquidWave(length: 0.58, speed: 1),
             LiquidWave(length: 0.42, speed: -0.65, phase: math.pi, opacity: 0.45),
           ],
-        ),
-      ),
+        )),
     ],
     dataProvider: ConstDataProvider(const [
       {'x': 0.5, 'y': 0.5},

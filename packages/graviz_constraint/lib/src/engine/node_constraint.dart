@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart' show EdgeInsets;
 import 'package:graviz/graviz.dart';
 
 import 'constraint_node.dart';
@@ -273,4 +274,82 @@ final class CircularConstraint extends NodeConstraint {
 
   @override
   void apply(ConstraintEngine engine, ConstraintNode node) => engine.applyCircular(node.id, targetId, radius, angle);
+}
+
+/// 将组节点的可见性应用于成员。多个组按声明顺序覆盖。
+final class GroupConstraint extends NodeConstraint {
+  final List<String> nodes;
+
+  const GroupConstraint({required this.nodes});
+
+  @override
+  int get order => 2;
+
+  @override
+  void apply(ConstraintEngine engine, ConstraintNode node) => engine.applyGroup(node.id, this);
+}
+
+/// 将内容移到虚拟占位符。空槽默认不可见，仍可通过固定尺寸预留空间。
+final class PlaceholderConstraint extends NodeConstraint {
+  final String? contentId;
+  final Visibility emptyVisibility;
+
+  const PlaceholderConstraint({this.contentId, this.emptyVisibility = Visibility.invisible});
+
+  @override
+  int get order => 3;
+
+  @override
+  void apply(ConstraintEngine engine, ConstraintNode node) => engine.applyPlaceholder(node.id, this);
+}
+
+/// 按给定顺序排列成员，保持扁平布局，外部节点仍可引用成员锚点。
+final class FlowConstraint extends NodeConstraint {
+  final List<String> nodes;
+  final AxisDir axis;
+  final FlowWrapMode wrapMode;
+  final int? maxElementsWrap;
+  final double horizontalGap;
+  final double verticalGap;
+  final EdgeInsets padding;
+  final ChainStyle horizontalStyle;
+  final ChainStyle verticalStyle;
+  final double horizontalBias;
+  final double verticalBias;
+  final FlowAlign horizontalAlign;
+  final FlowAlign verticalAlign;
+
+  const FlowConstraint({
+    required this.nodes,
+    this.axis = AxisDir.horizontal,
+    this.wrapMode = FlowWrapMode.none,
+    this.maxElementsWrap,
+    this.horizontalGap = 0,
+    this.verticalGap = 0,
+    this.padding = EdgeInsets.zero,
+    this.horizontalStyle = ChainStyle.spread,
+    this.verticalStyle = ChainStyle.spread,
+    this.horizontalBias = 0.5,
+    this.verticalBias = 0.5,
+    this.horizontalAlign = FlowAlign.center,
+    this.verticalAlign = FlowAlign.center,
+  });
+
+  @override
+  int get order => 3;
+
+  @override
+  void apply(ConstraintEngine engine, ConstraintNode node) => engine.applyFlow(node.id, this);
+}
+
+final class WrapBehaviorConstraint extends NodeConstraint {
+  final WrapBehavior behavior;
+
+  const WrapBehaviorConstraint(this.behavior);
+
+  @override
+  int get order => 5;
+
+  @override
+  void apply(ConstraintEngine engine, ConstraintNode node) => engine.setWrapBehavior(node.id, behavior);
 }

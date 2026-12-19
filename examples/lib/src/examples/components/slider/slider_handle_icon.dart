@@ -59,21 +59,13 @@ ChartOption _chart() {
       LineMark<Map<String, Object?>>(
         dataProvider: data,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'date',
-            accessor: (row, _) => DateTime.parse(row['date'].toString()),
-            scale: const ScaleSpec(timeUnit: TimeUnit.day),
-          ),
+          xOf((row) => DateTime.parse(row['date'].toString()), fieldName: 'date', scale: const ScaleSpec(timeUnit: TimeUnit.day)),
           yField('close', scale: const ScaleSpec(domains: [50, 350], nice: false, interval: 50)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff667eea), strokeWidth: 1.7),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff667eea), strokeWidth: 1.7)),
         ],
       ),
     ],
-    interactions: [TooltipInteraction(shared: true, crosshairsX: true)],
+    interactions: Interactions.tooltip(crosshair: Crosshair.x),
   );
 }
 

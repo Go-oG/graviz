@@ -240,17 +240,14 @@ ChartOption _buildRaceOption(DataProvider<Map<String, Object?>> provider) {
         dataProvider: provider,
         corner: const Corner.all(4),
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['country']),
+          keyOf((row) => row['country']),
           xField<Map<String, Object?>>('gdp', fieldName: 'GDP'),
           yField<Map<String, Object?>>(
             'country',
             fieldName: '国家',
             scale: const ScaleSpec(innerPadding: 0.24),
           ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => PaintStyle.fill(fillColor: row['color'] as Color),
-          ),
+          styleOf((row) => PaintStyle.fill(fillColor: row['color'] as Color)),
         ],
         transforms: const [
           SortYMarkTransform(by: Dim.x, reverse: true, ordinal: true, slice: _topCount),

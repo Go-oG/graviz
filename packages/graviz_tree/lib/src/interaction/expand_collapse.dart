@@ -1,11 +1,19 @@
 import 'package:graviz/graviz.dart';
 
 import '../basic_tree.dart';
+import '../tree/node_shape.dart';
 import 'tree_interaction.dart';
 
 /// 仅对声明支持展开折叠的布局生效
 class TreeExpandCollapseInteraction<D> extends TreeInteraction<D> {
+  final bool badgeOnly;
+
+  TreeExpandCollapseInteraction.badge({super.markId, super.enable})
+    : badgeOnly = true,
+      super(events: const [TriggerEvent.tap]);
+
   TreeExpandCollapseInteraction({
+    this.badgeOnly = false,
     super.markId,
     super.enable,
     super.hitStrategy,
@@ -28,7 +36,12 @@ class TreeExpandCollapseInteraction<D> extends TreeInteraction<D> {
   void _handle(Context c, GestureEvent event) {
     if (!hitTest(c, event.position)) return;
     final hit = hitNode(c, event.position);
-    if (hit != null) toggleNode(hit.node);
+    if (hit == null) return;
+    if (badgeOnly) {
+      final shape = hit.element.shape;
+      if (shape is! TreeNodeShape || !shape.hitsBadge(hit.localPosition)) return;
+    }
+    hit.view.mark.expansionController.toggle(hit.node);
   }
 
   @override

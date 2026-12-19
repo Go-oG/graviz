@@ -24,7 +24,7 @@ ChartOption _basis() {
       ),
     ],
     coord: [shared.stockCoord()],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false, crosshairs: true)],
+    interactions: Interactions.basic(shared: false, crosshair: Crosshair.all),
     toolTip: Tooltip(confine: true),
   );
 }

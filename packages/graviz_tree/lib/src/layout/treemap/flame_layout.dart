@@ -29,6 +29,9 @@ final class FlameLayoutAttr extends Rect2LayoutAttr with PartitionAttrMixin {
   FlameLayoutAttr() : super(width: 0, height: 0, shapeUseCircle: false);
 
   @override
+  ({double left, double width}) get partitionRect => (left: left, width: width);
+
+  @override
   void clearPartition() {
     x = 0;
     y = 0;
@@ -63,6 +66,8 @@ final class FlameLayoutAttr extends Rect2LayoutAttr with PartitionAttrMixin {
 
   @override
   FutureOr<Shape> toShape(view, element, shapeType, LineStyle lineStyle, List<double> dash) {
-    return RectShape(left: left, top: top, right: right, bottom: bottom);
+    return RectLayoutAttr.fromRect(
+      Rect.fromLTRB(left, top, right, bottom),
+    ).toShape(view, element, shapeType, lineStyle, dash);
   }
 }

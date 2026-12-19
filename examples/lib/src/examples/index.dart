@@ -27,6 +27,6 @@ List<ExampleCatalog> buildExamples() => [
   alg.algorithmCatalog,
   interesting.interestingCatalog,
   scene.sceneCatalog,
-  performance.performanceCatalog,
   style.styleCatalog,
+  performance.performanceCatalog,
 ];

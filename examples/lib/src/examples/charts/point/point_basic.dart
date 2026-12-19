@@ -21,12 +21,8 @@ ChartOption _buildBasicScatter() {
         encoders: [
           xField('height'),
           yField('weight'),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: '',
-            accessor: (e, _) => PaintStyle.fill(fillColor: const Color(0xff1677ff).withAlpha(180)),
-          ),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          styleOf((e) => PaintStyle.fill(fillColor: const Color(0xff1677ff).withAlpha(180)), fieldName: ''),
+          shapeValue(ShapeSpec.circle),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/6b4aa721-b039-49b9-99d8-540b3f87d339.json',

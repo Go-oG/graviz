@@ -7,7 +7,11 @@ abstract class ParallelAxisView extends AxisView<ParallelCoordView> {
   double get axisPos;
 
   @override
-  NormalizedRange getShowRange() => NormalizedRange.full;
+  NormalizedRange getShowRange() {
+    if (axisScale is! ContinuousScale) return NormalizedRange.full;
+    final visible = coord.visibleContentRect.shift(coord.windowBox.topLeft);
+    return isVertical ? rangeForPixels(visible.top, visible.bottom) : rangeForPixels(visible.left, visible.right);
+  }
 
   @override
   Clipper? get clipper => null;

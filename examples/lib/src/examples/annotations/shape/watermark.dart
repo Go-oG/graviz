@@ -17,9 +17,9 @@ ExampleItem _watermark() {
       marks: [
         IntervalMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['month']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => [e['start'], e['end']]),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => _profitStyle(e)),
+            xOf((e) => e['month']),
+            yOf((e) => [e['start'], e['end']]),
+            styleOf((e) => _profitStyle(e)),
           ],
           dataProvider: data,
         ),
@@ -51,7 +51,7 @@ ExampleItem _watermark() {
         //         ),
         // ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }

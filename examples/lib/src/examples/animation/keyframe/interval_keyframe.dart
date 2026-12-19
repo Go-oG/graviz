@@ -36,12 +36,10 @@ final intervalKeyframeExample = ExampleItem(
         animation: AnimationSpec.none,
         encoders: [
           ..._positionEncoders(),
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['city']),
+          keyOf((row) => row['city']),
         ],
         transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.sum)],
-          ),
+          GroupXTransform.sum(Dim.y),
         ],
       ),
       IntervalMark<Map<String, Object?>>(
@@ -51,7 +49,7 @@ final intervalKeyframeExample = ExampleItem(
         encoders: [
           ..._positionEncoders(),
           styleField('sex'),
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => '${row['city']}-${row['sex']}'),
+          keyOf((row) => '${row['city']}-${row['sex']}'),
         ],
         transforms: [const DodgeTransform()],
       ),

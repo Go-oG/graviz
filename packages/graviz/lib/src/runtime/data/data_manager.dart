@@ -2,18 +2,15 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:developer' as developer;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:graviz/graviz.dart';
 
 /// 运行时过滤条件
 /// 返回 true 表示当前 Datum 可以进入渲染数据帧
 typedef DatumTester = bool Function(Context context, Mark mark, Datum datum);
 
-/// 图表运行时的数据计算与更新中枢
-///
-/// 该类负责连接 DataProvider、Encoder、Scale、Legend、MarkTransform 和 MarkStore
-/// 完整数据始终保存在 [_dataFrameMap] 中
-/// 交互过滤后的可见数据保存在 [_renderDataFrameMap] 中
-/// 这种分层保证过滤不会改变比例尺定义 图例集合和静态变换结果
+/// 管理从数据源、编码、比例尺到渲染节点的更新。
+/// 后置变换和交互过滤都可能裁剪行，必须各自从上游的完整序列开始。
 final class DataManager extends AbstractDisposable with DisposerMixin {
   final Context context;
 
@@ -29,9 +26,18 @@ final class DataManager extends AbstractDisposable with DisposerMixin {
   /// 保存渲染阶段实际使用的 LeafElement
   final markElementStore = MarkElementStore();
 
-  /// 每个 Mark 对应的完整计算结果
-  /// 比例尺 图例和运行时过滤的原始输入都来自该 Map
+  // 运行时 Mark 的顺序只在重建 Composition 时变化。
+  final Map<Mark, int> _markIndices = {};
+  bool _hasGlobalTransforms = false;
+
+  /// 编码后的原始序列，供值域、图例和后置变换重复使用。
+  final Map<Mark, DataFrame> _encodedFrames = {};
+
+  /// 完成后置变换的结果，未改变序列时与 [_encodedFrames] 复用同一帧。
   final Map<Mark, DataFrame> _dataFrameMap = {};
+
+  /// 取数失败后旧帧缺少本次变更，下次提交必须重新读取该 Mark 的全部数据
+  final Set<Mark> _failedFetchMarks = Set.identity();
 
   /// 每个 Mark 对应的可渲染数据结果
   /// 没有过滤条件时直接复用完整 DataFrame
@@ -42,10 +48,11 @@ final class DataManager extends AbstractDisposable with DisposerMixin {
 
   /// 按 filterId 保存的运行时过滤条件
   /// 同一个 Mark 上的多个过滤条件按照 AND 关系组合
-  final Map<Object, _RuntimeFilter> _runtimeFilters = {};
+  final Map<Object, _FilterSnap> _runtimeFilters = {};
 
   /// 按 Mark 预聚合的过滤器索引，避免每次渲染帧同步重复扫描全部过滤器
   final Map<Mark, List<DatumTester>> _markFilterIndex = {};
+  final Map<Mark, List<DatumTester>> _relayoutFilters = {};
 
   /// 数据管线处于取数后至属性填充/PostTransform 完成前的中间态标记
   /// 期间到达的运行时过滤仅更新条件并延后刷新，避免渲染半成品 DataFrame
@@ -60,7 +67,10 @@ final class DataManager extends AbstractDisposable with DisposerMixin {
   late final providerManager = DataProviderManager(onCommit: _handleDataEvent, onError: _reportError);
 
   /// 管理 Facet 和 Repeat 等 Composition 自身依赖的数据源
-  late final compositionProviderManager = DataProviderManager(onCommit: _handleCompositionDataEvent, onError: _reportError);
+  late final compositionProviderManager = DataProviderManager(
+    onCommit: _handleCompositionDataEvent,
+    onError: _reportError,
+  );
 
   /// 合并同一调度周期内的数据变更并串行执行刷新任务
   /// token 用于识别已过期的异步计算
@@ -71,11 +81,10 @@ final class DataManager extends AbstractDisposable with DisposerMixin {
     isActive: _isActive,
     onError: _reportError,
     onFlush: _flushPendingUpdates,
-    onFlushUntil: _flushPendingUpdatesUntil,
+    onFlushUntil: _flushPendingUpdates,
   );
 
   DataManager(this.context, [ChartOption? _]) {
-    /// 添加当前管理的可销毁对象到队列，以便 dispose 时同步销毁
     addDispose(_updateScheduler);
     addDispose(compositionProviderManager);
     addDispose(providerManager);
@@ -112,599 +121,429 @@ final class DataManager extends AbstractDisposable with DisposerMixin {
   /// 判断数据层或节点层是否仍持有指定 Mark
   bool containsMark(Mark mark) => _dataFrameMap.containsKey(mark) || markElementStore.containsMark(mark);
 
-  /// 通过 UpdateScheduler 执行一次完整数据计算
-  /// 所有异步阶段都处于同一个生命周期 token 下
-  FutureOr<void> fullCompute() async {
-    await _updateScheduler.run(_fullCompute);
-  }
+  Future<void> fullCompute() => _updateScheduler.run(_fullCompute);
 
-  /// 执行完整数据管线
-  /// 固定顺序为
-  /// 1 同步 Composition 运行时与 Encoder
-  /// 2 同步 Provider 并收集数据帧
-  /// 3 Scale 构建与前置 Transform
-  /// 4 图例同步
-  /// 5 属性填充与 PostScaled Transform
-  /// 6 渲染帧同步、节点构建和布局请求
-  FutureOr<void> _fullCompute(Object token) async {
-    // 全量计算覆盖此前尚未处理的局部更新与待合并的 Composition 刷新
+  Future<void> _fullCompute(Object token) async {
     _compositionFullComputePending = false;
     final snapshotVersion = _updateScheduler.beginFlushSnapshot();
     _updateScheduler.clearPending();
 
-    // 同步 Composition 源数据并生成最终运行时 Mark 和 Coord（内部已同步 Encoder）
-    await _prepareRuntime(token);
-    if (!_isActive(token)) {
-      return;
-    }
+    await compositionProviderManager.sync(_compositionSources(option));
+    if (!_isActive(token)) return;
+    context.rebuildCompositionRuntime();
     final marks = context.marks;
-
-    // 同步每个 Mark 的 DataProvider 并监听后续数据变化
     await providerManager.sync(marks);
-    if (!_isActive(token)) {
-      return;
-    }
+    if (!_isActive(token)) return;
 
-    final activeMarkSet = Set<Mark>.identity()..addAll(marks);
-    final attrMarks = UniqueList<Mark>();
     _hasUncommittedFrames = true;
     try {
-      // 为全部 Mark 构建完整 DataFrame
-      final collectResult = _collectData(marks, token);
-      if (collectResult is Future<UniqueList<Mark>>) {
-        await collectResult;
-      }
-      if (!_isActive(token)) {
-        return;
-      }
+      _syncActiveMarks(marks);
+      final fetched = _fetchMarksBatch(marks, token);
+      if (fetched != null) await fetched;
+      if (!_isActive(token)) return;
 
-      // 完整 DataFrame 的领域值用于构建比例尺
-      final scaleResult = scalePipeline.fullBuild(context, marks);
-      if (!_isActive(token)) {
-        return;
+      // 全量计算已覆盖所有活动 Mark，无需再合并各阶段返回的受影响集合
+      scalePipeline.fullBuild(context, marks);
+      if (!_isActive(token)) return;
+      scalePipeline.applyTransformsBefore(context, marks, _encodedFrames);
+      if (!_isActive(token)) return;
+
+      // 图例始终读取过滤前的完整数据
+      legendManager.syncLegends(context, marks, _encodedFrames);
+      if (!_isActive(token)) return;
+
+      for (final mark in marks) {
+        _fillAttrs(mark);
       }
+      final postResult = scalePipeline.applyTransformsPost(context, marks, _dataFrameMap);
+      if (postResult is Future<UniqueList<Mark>>) await postResult;
+    } finally {
+      _hasUncommittedFrames = false;
+    }
 
-      // 比例尺调整型 Transform 可能扩展受影响的 Mark 集合
-      final transformedScaleMarks = scalePipeline.applyTransformsBefore(context, marks, _dataFrameMap);
+    if (!_isActive(token)) return;
+    _deferredFilterRefreshMarks.clear();
+    marks.forEach(_syncRenderFrame);
+    markElementStore.fullBuild(context, marks, _renderDataFrameMap);
+    if (context.viewManager.rootView != null) {
+      context.viewManager.buildViewTree(context, option);
+    }
+    _requestLayoutForMarks(marks);
+    _updateScheduler.markFlushed(snapshotVersion);
+  }
 
-      // 始终包含全部活动 Mark（避免无 Channel 的 Mark 在 scaleResult != null 时被遗漏）
-      attrMarks.addAll(marks);
-      if (scaleResult != null) {
-        for (final mark in scaleResult.affectedMarks) {
-          if (activeMarkSet.contains(mark)) {
-            attrMarks.add(mark);
+  /// 组合可以嵌套。只订阅参与分面或矩阵的源数据，避免普通图层触发整棵树重建。
+  static List<Mark> _compositionSources(ChartOption option) {
+    final coords = <String>{};
+    final sources = <Mark>{};
+    void visit(Composition node) {
+      switch (node) {
+        case FaceComposition():
+          coords.addAll(node.coord);
+        case RepeatMatrix():
+          sources.addAll(node.marks);
+        case SpaceFlex():
+          for (final item in node.children) {
+            visit(item.composition);
+          }
+        case SpaceLayer():
+          for (final item in node.children) {
+            visit(item.child);
+          }
+      }
+    }
+
+    visit(option.composition);
+    if (coords.isNotEmpty) {
+      sources.addAll(option.marks.where((mark) => coords.contains(option.coordKeyOfMark(mark))));
+    }
+    return sources.toList(growable: false);
+  }
+
+  void _syncActiveMarks(List<Mark> marks) {
+    _markIndices.clear();
+    _hasGlobalTransforms = false;
+    for (final (index, mark) in marks.indexed) {
+      _markIndices[mark] = index;
+      if (!DataFrame.hasOnlyDefaultTransforms(mark)) _hasGlobalTransforms = true;
+    }
+    bool inactive(Mark mark) => !_markIndices.containsKey(mark);
+    _failedFetchMarks.removeWhere(inactive);
+    for (final mark in _dataFrameMap.keys.where(inactive).toList()) {
+      _encodedFrames.remove(mark);
+      _dataFrameMap.remove(mark);
+      _renderDataFrameMap.remove(mark);
+      markElementStore.remove(mark);
+    }
+    if (_markFilterIndex.keys.any(inactive) || _relayoutFilters.keys.any(inactive)) {
+      _runtimeFilters.removeWhere((_, entry) {
+        entry.marks.removeWhere(inactive);
+        return entry.marks.isEmpty;
+      });
+      _rebuildMarkFilterIndex();
+    }
+  }
+
+  /// 同步构建不创建 Future，异步构建并行等待，最后按目标顺序一次性提交
+  Future<void>? _fetchMarksBatch(List<Mark> targets, Object token, {UniqueList<Mark>? dirtyMarks}) {
+    if (targets.isEmpty || !_isActive(token)) return null;
+    final frames = List<DataFrame?>.filled(targets.length, null);
+    List<Future<void>>? pending;
+    for (var i = 0; i < targets.length; i++) {
+      if (!_isActive(token)) return null;
+      final mark = targets[i];
+      try {
+        final filters = _relayoutFilters[mark];
+        final frame = DataFrame.build(
+          context,
+          mark,
+          _markIndices[mark]!,
+          filter: filters == null ? null : (c, m, datum) => filters.every((f) => f(c, m, datum)),
+        );
+        if (frame is Future<DataFrame>) {
+          (pending ??= []).add(
+            frame.then<void>(
+              (value) => frames[i] = value,
+              onError: (Object error, StackTrace stack) {
+                _reportError('Error fetching data for Mark($mark)', error, stack);
+              },
+            ),
+          );
+        } else {
+          frames[i] = frame;
+        }
+      } catch (error, stack) {
+        _reportError('Error fetching data for Mark($mark)', error, stack);
+      }
+    }
+
+    void commit() {
+      if (!_isActive(token)) return;
+      for (var i = 0; i < frames.length; i++) {
+        final mark = targets[i];
+        final frame = frames[i];
+        if (frame == null) {
+          _failedFetchMarks.add(mark);
+          continue;
+        }
+        _commitFrame(mark, frame);
+        // 新建的 Datum 尚未填充属性，即使版本相同也必须完成后续阶段。
+        dirtyMarks?.add(mark);
+      }
+    }
+
+    if (pending != null) return Future.wait(pending).then((_) => commit());
+    commit();
+    return null;
+  }
+
+  void _commitFrame(Mark mark, DataFrame frame, {DataFramePatchResult? patch, _UpdateBatch? batch}) {
+    final channels = context.encodeManager.channelSet(mark)?.channelList;
+    if (channels != null) {
+      DiffResult<Datum>? diff;
+      DiffResult<Datum>? legendDiff;
+      for (final channel in channels) {
+        final visual = !channel.dim.isPosDim;
+        final rows = visual ? frame.legendDatums : frame.datumList;
+        if (channel.usesDomainDiff) {
+          DiffResult<Datum> changes() => Diff.diffData(
+            patch?.oldRangeDatums ?? (visual ? _encodedFrames[mark]?.legendDatums : _encodedFrames[mark]?.datumList),
+            patch?.newRangeDatums ?? rows,
+          );
+          channel.trackingDomainData(visual ? (legendDiff ??= changes()) : (diff ??= changes()));
+        } else if (!channel.trackDomainRows(rows, patch: patch)) {
+          continue;
+        }
+        if (batch != null) {
+          final key = context.scaleManager.keyOf(ScaleBinding(mark: mark, encoder: channel.encoder));
+          if (key == null || channel.usesDomainDiff) {
+            batch.dirtyKeys = null;
+          } else {
+            batch.dirtyKeys?.add(key);
           }
         }
       }
-      for (final mark in transformedScaleMarks) {
-        if (activeMarkSet.contains(mark)) {
-          attrMarks.add(mark);
-        }
-      }
+    }
+    _encodedFrames[mark] = frame;
+    _dataFrameMap[mark] = frame;
+    _failedFetchMarks.remove(mark);
+  }
 
-      // 图例必须读取完整数据
-      // 如果使用渲染数据则取消选择的图例项会从图例中消失
-      legendManager.syncLegends(context, marks, _dataFrameMap);
-      if (!_isActive(token)) {
-        return;
-      }
+  /// 与数据提交串行，复用编码行，只重新构建目标比例尺和相关图层。
+  @internal
+  Future<void> setViewportDomains(Object owner, Map<String, (double, double)> domains) =>
+      _updateScheduler.run((token) async {
+        final scales = context.scaleManager;
+        final keys = scales.updateViewportDomains(owner, domains);
+        if (keys.isEmpty) return;
+        final batch = _UpdateBatch()..dirtyKeys = keys;
+        batch.affected.addAll(keys.expand(scales.marksForScale));
+        if (batch.affected.isEmpty) return;
+        await _applyAndPublish(batch, token);
+      });
 
-      // 缩放后的属性先写入 Datum
-      // PostScaled Transform 完成后才派生可渲染数据帧
-      _fillMarkAttrs(context, attrMarks);
-      final postResult = scalePipeline.applyTransformsPost(context, attrMarks, _dataFrameMap);
-      final postMarks = postResult is Future<UniqueList<Mark>> ? await postResult : postResult;
-      if (!_isActive(token)) {
-        return;
+  /// 等待已提交的事件进入调度器，不提前结束显式配置的延时合并窗口。
+  Future<void> flushNow() async {
+    if (isDisposed) return;
+    await compositionProviderManager.waitForCommits();
+    await providerManager.waitForCommits();
+    if (_compositionFullComputePending) _runCoalescedCompositionCompute();
+    await _updateScheduler.flushNow();
+  }
+
+  void _fillAttrs(Mark mark, [List<IntRange>? ranges, Set<String> changedKeys = const {}]) {
+    final frame = _encodedFrames[mark];
+    if (frame == null) return;
+    // 共享比例尺变化时，兄弟 Mark 并未重新取数。恢复上次 PostScaled 前的行序列。
+    _dataFrameMap[mark] = frame;
+    final rows = frame.datumList;
+    final channels = context.encodeManager.channelSet(mark)?.channelList;
+    if (rows.isEmpty || channels == null) return;
+    for (final channel in channels) {
+      final rescaled =
+          changedKeys.isNotEmpty &&
+          changedKeys.contains(context.scaleManager.keyOf(ScaleBinding(mark: mark, encoder: channel.encoder)));
+      if (!rescaled && ranges != null && channel is RangeFillChannel) {
+        if (ranges.isNotEmpty) (channel as RangeFillChannel).fillDatumAttrRanges(context, mark, rows, ranges);
+      } else {
+        channel.fillDatumAttr(context, mark, rows);
       }
-      for (final mark in postMarks) {
-        if (activeMarkSet.contains(mark)) {
-          attrMarks.add(mark);
+    }
+  }
+
+  void _requestLayoutForMarks(Iterable<Mark> marks) {
+    for (final mark in marks) {
+      context.viewManager.markViewMap[mark]?.requestLayout(LayoutReason.dataChange);
+    }
+  }
+
+  /// 每轮只消费本次快照，异步阶段收到的提交留给下一轮。
+  Future<void> _flushPendingUpdates(Object token, [int? targetVersion]) async {
+    while (_isActive(token) && _updateScheduler.shouldFlushUntil(targetVersion)) {
+      final version = _updateScheduler.beginFlushSnapshot();
+      final pending = _updateScheduler.takePending();
+      final batch = _UpdateBatch();
+      await _applyAndPublish(batch, token, pending: pending);
+      if (!_isActive(token)) return;
+      _updateScheduler.markFlushed(version);
+    }
+  }
+
+  Future<void> _applyAndPublish(_UpdateBatch batch, Object token, {Map<Mark, MarkDirtyState>? pending}) async {
+    _hasUncommittedFrames = true;
+    try {
+      if (pending != null) {
+        final fetched = _collectUpdates(pending, batch, token);
+        if (fetched != null) await fetched;
+        if (!_isActive(token)) return;
+      }
+      if (batch.affected.isNotEmpty) {
+        final post = _applyUpdates(batch, token);
+        if (post != null) {
+          final changed = post is Future<UniqueList<Mark>> ? await post : post;
+          if (!_isActive(token)) return;
+          batch.rebuild.addAll(changed.where(_markIndices.containsKey));
         }
       }
     } finally {
       _hasUncommittedFrames = false;
     }
-
-    if (!_isActive(token)) {
-      return;
-    }
-
-    if (_deferredFilterRefreshMarks.isNotEmpty) {
-      for (final mark in _deferredFilterRefreshMarks) {
-        if (activeMarkSet.contains(mark)) {
-          attrMarks.add(mark);
-        }
-      }
-      _deferredFilterRefreshMarks.clear();
-    }
-
-    _syncRenderFrames(attrMarks);
-    markElementStore.fullBuild(context, attrMarks, _renderDataFrameMap);
-    if (context.viewManager.rootView != null) {
-      context.viewManager.buildViewTree(context, option);
-    }
-    _requestLayoutForMarks(attrMarks);
-    _updateScheduler.markFlushed(snapshotVersion);
+    if (_isActive(token)) _publishUpdates(batch);
   }
 
-  /// 同步 Composition 数据并重建运行时 Mark 与 Coord 映射
-  /// Facet 和 Repeat 可能根据源数据动态复制 Mark
-  /// 因此普通 Mark 的数据收集必须等待该阶段完成
-  FutureOr<void> _prepareRuntime(Object token) async {
-    final currentOption = option;
-    final sourceMarks = currentOption.marks;
-    final composition = currentOption.composition;
-    final compositionMarks = switch (composition) {
-      FacetRect() || FacetCircle() => sourceMarks,
-      RepeatMatrix() => composition.marks,
-      _ => const <Mark>[],
-    };
-    await compositionProviderManager.sync(compositionMarks);
-    if (!_isActive(token)) {
-      return;
+  Future<void>? _collectUpdates(Map<Mark, MarkDirtyState> pending, _UpdateBatch batch, Object token) {
+    final targets = <Mark>[];
+    for (final entry in pending.entries) {
+      final mark = entry.key;
+      final index = _markIndices[mark];
+      if (index == null) continue;
+      final state = entry.value;
+      if (!state.fullDirty && _tryRangePatch(mark, index, state.ranges, batch)) continue;
+      targets.add(mark);
     }
-    context.rebuildCompositionRuntime();
+    if (targets.isEmpty) return null;
+    batch.dirtyKeys = null;
+    batch.legendChanged = true;
+    return _fetchMarksBatch(targets, token, dirtyMarks: batch.affected);
   }
 
-  // ---------------------------------------------------------------------------
-  // 数据收集 & Diff
-  // ---------------------------------------------------------------------------
-
-  /// 同步当前 Mark 集合并收集构建每个 Mark 的完整 DataFrame
-  /// 返回实际新增 删除或内容变化的 Mark
-  FutureOr<UniqueList<Mark>> _collectData(List<Mark> newMarks, Object token) {
-    final dirtyMarkList = UniqueList<Mark>();
-    final markDiff = Diff.diffData(_dataFrameMap.keys, newMarks);
-
-    if (markDiff.removeSet.isNotEmpty) {
-      final activeChannels = Set<Channel>.identity();
-      for (final mark in newMarks) {
-        final channelSet = _channelsOf(mark);
-        if (channelSet != null) {
-          activeChannels.addAll(channelSet.channelList);
-        }
-      }
-
-      // 同时清理完整数据 渲染数据 节点存储和运行时过滤器中的已移除 Mark
-      for (final mark in markDiff.removeSet) {
-        final removedChannelSet = context.encodeManager.remove(mark);
-        _dataFrameMap.remove(mark);
-        _renderDataFrameMap.remove(mark);
-        markElementStore.remove(mark);
-
-        if (removedChannelSet != null) {
-          for (final channel in removedChannelSet.channelList) {
-            if (!activeChannels.contains(channel)) {
-              channel.dispose();
-            }
-          }
-        }
-        dirtyMarkList.add(mark);
-      }
-      _removeMarksFromFilters(markDiff.removeSet);
+  /// 局部编码依赖原始行索引。过滤只改变渲染索引，仍可复用完整帧中的未变行。
+  bool _tryRangePatch(Mark mark, int index, List<IntRange> ranges, _UpdateBatch batch) {
+    final old = _encodedFrames[mark];
+    if (old == null || _failedFetchMarks.contains(mark)) return false;
+    final channels = context.encodeManager.channelSet(mark)?.channelList;
+    if (channels == null ||
+        channels.isEmpty ||
+        channels.any((c) => c is! RangeFillChannel || (c.usesDomainDiff && mark.transforms.isNotEmpty))) {
+      return false;
     }
 
-    final targets = <(Mark, int)>[
-      for (var i = 0; i < newMarks.length; i++) (newMarks[i], i),
-    ];
-    final fetched = _fetchMarksBatch(targets, token);
-    if (fetched is Future<List<_FetchResult>?>) {
-      return fetched.then((resultList) {
-        if (resultList == null || !_isActive(token)) {
-          return dirtyMarkList;
-        }
-        dirtyMarkList.addAll(_commitFetchedResults(resultList));
-        return dirtyMarkList;
-      });
-    }
-    if (fetched == null || !_isActive(token)) {
-      return dirtyMarkList;
-    }
-    dirtyMarkList.addAll(_commitFetchedResults(fetched));
-    return dirtyMarkList;
-  }
-
-  /// 返回指定 Mark 当前对应的 Channel 集合
-  ChannelSet? _channelsOf(Mark mark) => context.encodeManager.channelSet(mark);
-
-  /// 批量构建多个 Mark 的 DataFrame：纯同步时零 Future 分配，存在异步时并行等待
-  FutureOr<List<_FetchResult>?> _fetchMarksBatch(List<(Mark, int)> targets, Object token) {
-    if (targets.isEmpty) {
-      return const <_FetchResult>[];
-    }
-    if (!_isActive(token)) {
-      return null;
-    }
-
-    final syncResults = List<_FetchResult?>.filled(targets.length, null);
-    List<Future<void>>? pendingFutures;
-
-    for (var i = 0; i < targets.length; i++) {
-      final (mark, markIndex) = targets[i];
-      final res = _fetchMarkData(mark, markIndex, token);
-      if (res is Future<_FetchResult?>) {
-        final slot = i;
-        (pendingFutures ??= <Future<void>>[]).add(
-          res.then((value) {
-            syncResults[slot] = value;
-          }),
-        );
-      } else {
-        syncResults[i] = res;
-      }
-    }
-
-    List<_FetchResult>? collectNonNull() {
-      if (!_isActive(token)) {
-        return null;
-      }
-      final results = <_FetchResult>[];
-      for (final item in syncResults) {
-        if (item != null) {
-          results.add(item);
-        }
-      }
-      return results;
-    }
-
-    if (pendingFutures == null) {
-      return collectNonNull();
-    }
-    return Future.wait(pendingFutures).then((_) => collectNonNull());
-  }
-
-  /// 构建单个 Mark 的新 DataFrame 并保留旧帧用于 Diff
-  ///
-  /// 单个 Mark 失败不会阻断其他 Mark 的数据收集
-  FutureOr<_FetchResult?> _fetchMarkData(Mark mark, int markIndex, Object token) {
-    if (!_isActive(token)) return null;
-    final oldFrame = _dataFrameMap[mark];
+    final merged = ranges.length > 1 ? Range.mergeRanges(ranges) : ranges;
+    final DataFramePatchResult? patch;
     try {
-      final built = DataFrame.build(context, mark, markIndex);
-      if (built is Future<DataFrame>) {
-        return built.then<_FetchResult?>(
-          (newFrame) {
-            if (!_isActive(token)) return null;
-            return _FetchResult(mark: mark, oldFrame: oldFrame, newFrame: newFrame);
-          },
-          onError: (Object e, StackTrace stack) {
-            _reportError('Error fetching data for Mark($mark)', e, stack);
-            return null;
-          },
-        );
-      }
-      if (!_isActive(token)) return null;
-      return _FetchResult(mark: mark, oldFrame: oldFrame, newFrame: built);
-    } catch (e, stack) {
-      _reportError('Error fetching data for Mark($mark)', e, stack);
-      return null;
-    }
-  }
-
-  /// 提交取数结果并更新 Channel 的领域值跟踪器
-  UniqueList<Mark> _commitFetchedResults(List<_FetchResult> results) {
-    final dirtyList = UniqueList<Mark>();
-
-    for (final result in results) {
-      final oldList = result.oldFrame?.datumList;
-      final diff = Diff.diffData(oldList, result.newFrame.datumList);
-      _dataFrameMap[result.mark] = result.newFrame;
-      final channelSet = _channelsOf(result.mark);
-      if (channelSet != null) {
-        for (final channel in channelSet.channelList) {
-          channel.trackingDomainData(diff);
-        }
-      }
-
-      // 数据源版本未变化时无需逐行深比较；版本变化即视为内容变化
-      final contentChanged = result.oldFrame == null || result.oldFrame!.version != result.newFrame.version;
-      if (diff.hasChange || contentChanged) {
-        dirtyList.add(result.mark);
-      }
-    }
-    return dirtyList;
-  }
-
-  // ---------------------------------------------------------------------------
-  // 数据刷新与属性填充
-  // ---------------------------------------------------------------------------
-
-  /// 立即处理调度器中已经积累的所有数据更新
-  /// 如果当前已有刷新任务则等待它完成后继续处理剩余版本
-  FutureOr<void> flushNow() async {
-    if (_checkDisposed()) return;
-    await _updateScheduler.flushNow();
-  }
-
-  /// 为指定 Mark 全部 Datum 填充 Scale 后属性
-  void _fillMarkAttrs(Context context, Iterable<Mark> marks) {
-    if (_checkDisposed()) return;
-    for (final mark in marks) {
-      final markList = _dataFrameMap[mark]?.datumList;
-      if (markList == null || markList.isEmpty) continue;
-
-      final channelList = _channelsOf(mark)?.channelList;
-      if (channelList == null || channelList.isEmpty) continue;
-
-      for (final channel in channelList) {
-        channel.fillDatumAttr(context, mark, markList);
-      }
-    }
-  }
-
-  /// 判断指定 Mark 是否满足局部节点 patch 的前置条件
-  ///
-  /// 运行时过滤、MarkTransform、Radar 坐标行展开都会破坏原始索引与渲染索引的 1:1 映射
-  /// Channel 也必须全部支持按区间填充
-  bool _canUseRangePatch(Mark mark) {
-    if (_hasRuntimeFilter(mark)) {
+      patch = DataFrame.tryPatchRanges(context, mark, index, old, merged);
+    } catch (error, stack) {
+      _reportError('Error patching data for Mark($mark)', error, stack);
       return false;
     }
-    if (mark.transforms.isNotEmpty) {
-      return false;
-    }
-    if (context.compositionRuntime.markCoordMap[mark] is Radar) {
-      return false;
-    }
-    final channels = _channelsOf(mark)?.channelList;
-    if (channels == null || channels.isEmpty) {
-      return false;
-    }
-    for (final channel in channels) {
-      if (channel is! RangeFillChannel) {
-        return false;
-      }
-    }
-    return true;
-  }
+    if (patch == null) return false;
 
-  /// 通知指定 MarkView 以数据变化原因重新布局
-  void _requestLayoutForMarks(Iterable<Mark> marks) {
-    for (final mark in marks) {
-      final view = context.viewManager.markViewMap[mark];
-      if (view == null) {
-        continue;
-      }
-      view.requestLayout(LayoutReason.dataChange);
-    }
-  }
-
-  /// 只填充指定数据区间中的 Datum 属性
-  void _fillMarkAttrsRanges(Context context, Mark mark, List<IntRange> ranges) {
-    if (_checkDisposed()) return;
-    final markList = _dataFrameMap[mark]?.datumList;
-    if (markList == null || markList.isEmpty || ranges.isEmpty) {
-      return;
-    }
-    final channelList = _channelsOf(mark)?.channelList;
-    if (channelList == null || channelList.isEmpty) {
-      return;
-    }
-    for (final channel in channelList) {
-      if (channel is RangeFillChannel) {
-        (channel as RangeFillChannel).fillDatumAttrRanges(context, mark, markList, ranges);
-      } else {
-        channel.fillDatumAttr(context, mark, markList);
-      }
-    }
-  }
-
-  /// 尝试对单个 Mark 执行 O(k) 区间增量构建与域值跟踪
-  /// 返回 null 表示无法走局部增量路径，需回退全量取数
-  ({bool changed, bool seriesChanged, bool preSynced})? _tryRangePatchMark(
-    Mark mark,
-    int markIndex,
-    List<IntRange> mergedRanges,
-  ) {
-    final oldFrame = _dataFrameMap[mark];
-    if (oldFrame == null || !_canUseRangePatch(mark)) {
-      return null;
-    }
-    try {
-      final patch = DataFrame.tryPatchRanges(context, mark, markIndex, oldFrame, mergedRanges);
-      if (patch == null) {
-        return null;
-      }
-      final preSynced = markElementStore.isSyncedWithFrame(mark, oldFrame);
-      var seriesChanged = false;
+    final legend = option.legend;
+    if (legend?.preserveSelectionOnDataChange == false || legend?.valueFun != null) batch.legendChanged = true;
+    if (!batch.legendChanged && legendManager.tracksDiscreteKeys(mark)) {
+      final hasSymbols = channels.any((c) => c.dim == Dim.style || c.dim == Dim.shape);
       for (var i = 0; i < patch.oldRangeDatums.length; i++) {
-        if (patch.oldRangeDatums[i].pickSeriesValue() != patch.newRangeDatums[i].pickSeriesValue()) {
-          seriesChanged = true;
+        final oldRow = patch.oldRangeDatums[i];
+        final newRow = patch.newRangeDatums[i];
+        final oldKey = oldRow.rawSeriesKey();
+        final newKey = newRow.rawSeriesKey();
+        // 显式系列名可以保持不变，但代表该系列的行可能换了颜色或形状。
+        if (oldKey != newKey ||
+            oldKey.dim != newKey.dim ||
+            (hasSymbols &&
+                (oldRow.rowDimData(Dim.style) != newRow.rowDimData(Dim.style) ||
+                    oldRow.rowDimData(Dim.shape) != newRow.rowDimData(Dim.shape)))) {
+          batch.legendChanged = true;
           break;
         }
       }
+    }
+    _commitFrame(mark, patch.frame, patch: patch, batch: batch);
+    if (mark.transforms.isNotEmpty) batch.postPatches[mark] = patch.newRangeDatums;
+    batch.affected.add(mark);
+    batch.ranges[mark] = merged;
+    if (!_canPatchNodes(mark, old)) batch.rebuild.add(mark);
+    return true;
+  }
 
-      final diff = Diff.diffData(patch.oldRangeDatums, patch.newRangeDatums);
-      _dataFrameMap[mark] = patch.frame;
-      final channelSet = _channelsOf(mark);
-      if (channelSet != null) {
-        for (final channel in channelSet.channelList) {
-          channel.trackingDomainData(diff);
-        }
+  bool _canPatchNodes(Mark mark, DataFrame frame) =>
+      !_markFilterIndex.containsKey(mark) && markElementStore.isSyncedWithFrame(mark, frame);
+
+  void _includeScaleChanges(_UpdateBatch batch, ScaleBuildResult result, {required bool rangeOnly}) {
+    final marks = rangeOnly ? result.changedScaleMarks : result.affectedMarks;
+    batch.affected.addAll(marks.where(_markIndices.containsKey));
+    for (final mark in result.changedScaleMarks) {
+      final frame = _encodedFrames[mark];
+      if (frame == null || !rangeOnly || !DataFrame.isSimplePosition(context, mark)) {
+        batch.legendChanged = true;
+        batch.ranges.remove(mark);
+        continue;
       }
-
-      final contentChanged = oldFrame.version != patch.frame.version;
-      return (changed: diff.hasChange || contentChanged, seriesChanged: seriesChanged, preSynced: preSynced);
-    } catch (e, stack) {
-      _reportError('Error patching data for Mark($mark)', e, stack);
-      return (changed: false, seriesChanged: false, preSynced: false);
+      // 共享比例尺的兄弟 Mark 未替换行，仅需重填变化的通道。
+      if (!batch.ranges.containsKey(mark)) {
+        batch.ranges[mark] = const [];
+        if (!_canPatchNodes(mark, frame)) batch.rebuild.add(mark);
+      }
+      if (legendManager.positionScaleAffectsLegend(context, mark)) batch.legendChanged = true;
     }
   }
 
-  /// 处理调度器当前积累的全部版本
-  FutureOr<void> _flushPendingUpdates(Object token) async {
-    await _flushPendingUpdatesUntil(token, null);
+  /// 先同步所有受影响的比例尺和图例，再填充属性并执行跨 Mark 变换。
+  FutureOr<UniqueList<Mark>>? _applyUpdates(_UpdateBatch batch, Object token) {
+    final marks = context.marks;
+    final affected = batch.affected;
+    final dirtyKeys = _hasGlobalTransforms ? null : batch.dirtyKeys;
+    ScaleBuildResult? scales;
+    if (dirtyKeys == null || dirtyKeys.isNotEmpty) {
+      scales = scalePipeline.incrementalBuild(context, marks, affected, dirtyKeys: dirtyKeys);
+      if (!_isActive(token)) return null;
+      if (scales != null) _includeScaleChanges(batch, scales, rangeOnly: dirtyKeys != null);
+      if (_hasGlobalTransforms) {
+        final changed = scalePipeline.applyTransformsBefore(context, marks.where(affected.contains), _encodedFrames);
+        if (!_isActive(token)) return null;
+        if (changed.isNotEmpty) batch.legendChanged = true;
+        for (final mark in changed) {
+          if (!_markIndices.containsKey(mark)) continue;
+          affected.add(mark);
+          batch.ranges.remove(mark);
+        }
+      }
+    }
+
+    if (batch.legendChanged) {
+      legendManager.syncLegends(context, marks, _encodedFrames);
+      if (!_isActive(token)) return null;
+    }
+
+    // 有变换时保持与全量管线一致的 Mark 顺序，避免结果依赖数据源的提交顺序。
+    final ordered = _hasGlobalTransforms ? marks.where(affected.contains) : affected;
+    final postMarks = <Mark>[];
+    for (final mark in ordered) {
+      final ranges = batch.ranges[mark];
+      _fillAttrs(mark, ranges, scales?.changedKeys ?? const {});
+      if (ranges == null) {
+        batch.rebuild.add(mark);
+        batch.postPatches.remove(mark);
+      }
+      if (ranges == null || batch.postPatches.containsKey(mark)) postMarks.add(mark);
+      if (ranges != null && scales?.scaleChangedFor(mark) == true) {
+        // 节点行序未变，按索引刷新并使旧布局任务失效，避免按 ID 重建索引。
+        batch.ranges[mark] = [IntRange(0, _encodedFrames[mark]!.datumList.length)];
+      }
+    }
+
+    if (postMarks.isEmpty) return null;
+    return scalePipeline.applyTransformsPost(context, postMarks, _dataFrameMap, patches: batch.postPatches);
   }
 
-  /// 持续刷新数据直到指定版本已经提交
-  ///
-  /// 每轮先获取脏状态快照并清空 pending，并在单趟管线中统一处理全量脏与区间脏 Mark
-  FutureOr<void> _flushPendingUpdatesUntil(Object token, int? targetVersion) async {
-    if (!_updateScheduler.hasPending) return;
-    try {
-      while (_isActive(token) && _updateScheduler.shouldFlushUntil(targetVersion)) {
-        final snapshotVersion = _updateScheduler.beginFlushSnapshot();
-        final snapshot = Map<Mark, MarkDirtyState>.from(_updateScheduler.pendingMarkDirtyMap);
-        _updateScheduler.clearPending();
-
-        final marks = context.marks;
-        final markIndexMap = <Mark, int>{for (var i = 0; i < marks.length; i++) marks[i]: i};
-
-        final fullFetchTargets = <(Mark, int)>[];
-        final rangeCandidates = <Mark, List<IntRange>>{};
-        snapshot.forEach((mark, state) {
-          final markIndex = markIndexMap[mark];
-          if (markIndex == null) return;
-          if (state.fullDirty) {
-            fullFetchTargets.add((mark, markIndex));
-          } else if (state.ranges.isNotEmpty) {
-            rangeCandidates[mark] = Range.mergeRanges(state.ranges);
-          }
-        });
-
-        if (fullFetchTargets.isEmpty && rangeCandidates.isEmpty) {
-          _flushDeferredFilterRefresh(markIndexMap);
-          _updateScheduler.markFlushed(snapshotVersion);
-          continue;
-        }
-
-        final rangePatchMarks = <Mark, List<IntRange>>{};
-        final fullAttrMarks = UniqueList<Mark>();
-        var hasDirtyMarks = false;
-
-        _hasUncommittedFrames = true;
-        try {
-          final dirtyMarks = UniqueList<Mark>();
-          final patchedMarks = <Mark, List<IntRange>>{};
-          final patchedPreSynced = Set<Mark>.identity();
-          var needsLegendSync = fullFetchTargets.isNotEmpty;
-
-          rangeCandidates.forEach((mark, mergedRanges) {
-            final markIndex = markIndexMap[mark]!;
-            final patchOutcome = _tryRangePatchMark(mark, markIndex, mergedRanges);
-            if (patchOutcome == null) {
-              fullFetchTargets.add((mark, markIndex));
-              needsLegendSync = true;
-              return;
-            }
-            if (patchOutcome.seriesChanged) {
-              needsLegendSync = true;
-            }
-            if (patchOutcome.changed) {
-              dirtyMarks.add(mark);
-              patchedMarks[mark] = mergedRanges;
-              if (patchOutcome.preSynced) {
-                patchedPreSynced.add(mark);
-              }
-            }
-          });
-
-          if (fullFetchTargets.isNotEmpty) {
-            final fetched = _fetchMarksBatch(fullFetchTargets, token);
-            final fetchedResults = fetched is Future<List<_FetchResult>?> ? await fetched : fetched;
-            if (fetchedResults == null || !_isActive(token)) return;
-            dirtyMarks.addAll(_commitFetchedResults(fetchedResults));
-          }
-
-          if (dirtyMarks.isNotEmpty) {
-            hasDirtyMarks = true;
-            final scaleResult = scalePipeline.incrementalBuild(context, marks, dirtyMarks);
-            final transformedScaleMarks = scalePipeline.applyTransformsBefore(context, dirtyMarks, _dataFrameMap);
-
-            final scaleChanged =
-                (scaleResult != null && scaleResult.changedScaleMarks.isNotEmpty) || transformedScaleMarks.isNotEmpty;
-            if (needsLegendSync || scaleChanged) {
-              legendManager.syncLegends(context, marks, _dataFrameMap);
-              if (!_isActive(token)) return;
-            }
-
-            // 始终包含 dirtyMarks，防止无 Channel 的 Mark 在 scaleResult != null 时被遗漏
-            final affectedMarks = UniqueList<Mark>()..addAll(dirtyMarks);
-            if (scaleResult != null) {
-              for (final mark in scaleResult.affectedMarks) {
-                if (markIndexMap.containsKey(mark)) {
-                  affectedMarks.add(mark);
-                }
-              }
-            }
-            for (final mark in transformedScaleMarks) {
-              if (markIndexMap.containsKey(mark)) {
-                affectedMarks.add(mark);
-              }
-            }
-
-            for (final mark in affectedMarks) {
-              final ranges = patchedMarks[mark];
-              final canRangePatch =
-                  ranges != null &&
-                  ranges.isNotEmpty &&
-                  (scaleResult == null || !scaleResult.scaleChangedFor(mark)) &&
-                  !transformedScaleMarks.contains(mark) &&
-                  _canUseRangePatch(mark) &&
-                  (patchedPreSynced.contains(mark) ||
-                      markElementStore.isRangePatchIdentitySafe(mark, ranges, _dataFrameMap, rangesMerged: true));
-              if (canRangePatch) {
-                rangePatchMarks[mark] = ranges;
-              } else {
-                fullAttrMarks.add(mark);
-              }
-            }
-
-            rangePatchMarks.forEach((mark, ranges) {
-              _fillMarkAttrsRanges(context, mark, ranges);
-            });
-
-            if (fullAttrMarks.isNotEmpty) {
-              _fillMarkAttrs(context, fullAttrMarks);
-              final postResult = scalePipeline.applyTransformsPost(context, fullAttrMarks, _dataFrameMap);
-              final postMarks = postResult is Future<UniqueList<Mark>> ? await postResult : postResult;
-              if (!_isActive(token)) return;
-              for (final mark in postMarks) {
-                if (!markIndexMap.containsKey(mark)) continue;
-                rangePatchMarks.remove(mark);
-                fullAttrMarks.add(mark);
-              }
-            }
-          }
-        } finally {
-          _hasUncommittedFrames = false;
-        }
-
-        if (!_isActive(token)) return;
-
-        if (_deferredFilterRefreshMarks.isNotEmpty) {
-          for (final mark in _deferredFilterRefreshMarks) {
-            if (!markIndexMap.containsKey(mark)) continue;
-            rangePatchMarks.remove(mark);
-            fullAttrMarks.add(mark);
-          }
-          _deferredFilterRefreshMarks.clear();
-        }
-
-        if (hasDirtyMarks || fullAttrMarks.isNotEmpty) {
-          final relayoutMarks = UniqueList<Mark>();
-          if (rangePatchMarks.isNotEmpty) {
-            _syncRenderFrames(rangePatchMarks.keys);
-            rangePatchMarks.forEach((mark, ranges) {
-              markElementStore.patchRanges(context, mark, ranges, _renderDataFrameMap);
-              relayoutMarks.add(mark);
-            });
-          }
-          if (fullAttrMarks.isNotEmpty) {
-            _syncRenderFrames(fullAttrMarks);
-            markElementStore.fullBuild(context, fullAttrMarks, _renderDataFrameMap);
-            relayoutMarks.addAll(fullAttrMarks);
-          }
-          _requestLayoutForMarks(relayoutMarks);
-        }
-
-        // 只有本轮全部阶段成功后才推进已完成版本
-        _updateScheduler.markFlushed(snapshotVersion);
-      }
-    } catch (e, stack) {
-      _reportError('Error flushing pending updates', e, stack);
+  void _publishUpdates(_UpdateBatch batch) {
+    final rebuild = batch.rebuild;
+    rebuild.addAll(_deferredFilterRefreshMarks.where(_markIndices.containsKey));
+    _deferredFilterRefreshMarks.clear();
+    for (final mark in rebuild) {
+      batch.ranges.remove(mark);
     }
+    if (batch.ranges.isNotEmpty) {
+      batch.ranges.forEach((mark, ranges) {
+        _syncRenderFrame(mark);
+        markElementStore.patchRanges(context, mark, ranges, _renderDataFrameMap);
+      });
+    }
+    if (rebuild.isNotEmpty) {
+      rebuild.forEach(_syncRenderFrame);
+      markElementStore.fullBuild(context, rebuild, _renderDataFrameMap);
+    }
+    _requestLayoutForMarks(batch.ranges.keys.followedBy(rebuild));
   }
 
   /// 将普通 DataProvider 的提交事件转换为调度器脏标记
@@ -714,7 +553,7 @@ final class DataManager extends AbstractDisposable with DisposerMixin {
     }
     final marks = providerManager.marksOf(event.bucket);
     if (marks == null || marks.isEmpty) return;
-    if (event.fullRebuild || event.hasStructuralChange) {
+    if (event.hasStructuralChange) {
       for (final mark in marks) {
         _updateScheduler.markMarkDirty(mark, reason: DirtyReason.structural);
       }
@@ -734,9 +573,11 @@ final class DataManager extends AbstractDisposable with DisposerMixin {
   ///
   /// 通过微任务合并高频提交，并在共享数据源时覆盖同一提交产生的普通脏标记
   void _handleCompositionDataEvent(DataCommit event) {
-    if (isDisposed) {
+    // 同步连续 batch 会向异步 Stream 排入多个提交，全量计算只需最后一版
+    if (isDisposed || event.version < event.bucket.lastCommitVersion) {
       return;
     }
+
     _compositionFullComputePending = true;
     if (_compositionFullComputeScheduled) {
       return;
@@ -753,7 +594,6 @@ final class DataManager extends AbstractDisposable with DisposerMixin {
     unawaited(
       _updateScheduler.run((token) async {
         while (_isActive(token) && _compositionFullComputePending) {
-          _compositionFullComputePending = false;
           await _fullCompute(token);
         }
       }),
@@ -787,93 +627,38 @@ final class DataManager extends AbstractDisposable with DisposerMixin {
     return HandleResult.continuance;
   }
 
-  /// 新增或替换一个运行时过滤条件
   void _setRuntimeFilter(SetFilterAction action) {
+    if (action.marks.isEmpty) return _clearRuntimeFilter(action.filterId);
     final old = _runtimeFilters[action.filterId];
-    final affectedMarks = Set<Mark>.identity();
-    if (old != null) {
-      affectedMarks.addAll(old.marks);
-    }
-    affectedMarks.addAll(action.marks);
-
-    if (action.marks.isEmpty) {
-      _runtimeFilters.remove(action.filterId);
-    } else {
-      _runtimeFilters[action.filterId] = _RuntimeFilter(marks: action.marks, filter: action.filter);
-    }
+    final next = _FilterSnap(action.marks, action.filter, action.relayout);
+    _runtimeFilters[action.filterId] = next;
     _rebuildMarkFilterIndex();
-    _refreshFilteredMarks(affectedMarks);
+    _filterChanged(old == null ? next.marks : old.marks.union(next.marks), next.relayout || old?.relayout == true);
   }
 
-  /// 移除指定过滤条件并恢复它曾经影响的 Mark
   void _clearRuntimeFilter(Object filterId) {
     final old = _runtimeFilters.remove(filterId);
-    if (old == null) {
-      return;
-    }
+    if (old == null) return;
     _rebuildMarkFilterIndex();
-    _refreshFilteredMarks(old.marks);
+    _filterChanged(old.marks, old.relayout);
   }
 
-  /// 清理已移除 Mark 在运行时过滤器中的残留引用
-  void _removeMarksFromFilters(Iterable<Mark> removedMarks) {
-    if (_runtimeFilters.isEmpty) return;
-    final removedSet = Set<Mark>.identity()..addAll(removedMarks);
-    var changed = false;
-    final emptyIds = <Object>[];
-    final updates = <Object, _RuntimeFilter>{};
-
-    _runtimeFilters.forEach((id, entry) {
-      var hits = false;
-      for (final mark in entry.marks) {
-        if (removedSet.contains(mark)) {
-          hits = true;
-          break;
-        }
-      }
-      if (!hits) return;
-      changed = true;
-      final remaining = Set<Mark>.identity();
-      for (final mark in entry.marks) {
-        if (!removedSet.contains(mark)) {
-          remaining.add(mark);
-        }
-      }
-      if (remaining.isEmpty) {
-        emptyIds.add(id);
-      } else {
-        updates[id] = _RuntimeFilter(marks: Set.unmodifiable(remaining), filter: entry.filter);
-      }
-    });
-
-    if (!changed) return;
-    for (final id in emptyIds) {
-      _runtimeFilters.remove(id);
+  void _filterChanged(Iterable<Mark> marks, bool relayout) {
+    if (!relayout) return _refreshFilteredMarks(marks);
+    for (final mark in marks) {
+      _updateScheduler.markMarkDirty(mark, reason: DirtyReason.structural);
     }
-    _runtimeFilters.addAll(updates);
-    _rebuildMarkFilterIndex();
+    _updateScheduler.scheduleFlush();
   }
 
   void _rebuildMarkFilterIndex() {
     _markFilterIndex.clear();
+    _relayoutFilters.clear();
     for (final entry in _runtimeFilters.values) {
+      final index = entry.relayout ? _relayoutFilters : _markFilterIndex;
       for (final mark in entry.marks) {
-        (_markFilterIndex[mark] ??= <DatumTester>[]).add(entry.filter);
+        (index[mark] ??= <DatumTester>[]).add(entry.filter);
       }
-    }
-  }
-
-  void _flushDeferredFilterRefresh(Map<Mark, int> markIndexMap) {
-    if (_deferredFilterRefreshMarks.isEmpty) return;
-    final pending = <Mark>[];
-    for (final mark in _deferredFilterRefreshMarks) {
-      if (markIndexMap.containsKey(mark)) {
-        pending.add(mark);
-      }
-    }
-    _deferredFilterRefreshMarks.clear();
-    if (pending.isNotEmpty) {
-      _refreshFilteredMarks(pending);
     }
   }
 
@@ -886,57 +671,49 @@ final class DataManager extends AbstractDisposable with DisposerMixin {
       _deferredFilterRefreshMarks.addAll(marks);
       return;
     }
-    final affectedMarks = UniqueList<Mark>();
+    final changed = <Mark>[];
     for (final mark in marks) {
-      if (_dataFrameMap.containsKey(mark)) {
-        affectedMarks.add(mark);
-      }
+      final old = _renderDataFrameMap[mark];
+      _syncRenderFrame(mark);
+      if (!identical(old, _renderDataFrameMap[mark])) changed.add(mark);
     }
-    if (affectedMarks.isEmpty) {
-      return;
-    }
-    _syncRenderFrames(affectedMarks);
-    markElementStore.fullBuild(context, affectedMarks, _renderDataFrameMap);
-    _requestLayoutForMarks(affectedMarks);
+    if (changed.isEmpty) return;
+    markElementStore.fullBuild(context, changed, _renderDataFrameMap);
+    _requestLayoutForMarks(changed);
   }
 
   /// 根据当前全部过滤器同步指定 Mark 的渲染 DataFrame
   /// 无过滤器或全部 Datum 均通过时直接复用完整 DataFrame（零分配）
-  void _syncRenderFrames(Iterable<Mark> marks) {
-    for (final mark in marks) {
-      final frame = _dataFrameMap[mark];
-      if (frame == null) {
-        _renderDataFrameMap.remove(mark);
-        continue;
-      }
-      final filters = _markFilterIndex[mark];
-      if (filters == null || filters.isEmpty) {
-        _renderDataFrameMap[mark] = frame;
-        continue;
-      }
-      final source = frame.datumList;
-      List<Datum>? filtered;
-      for (var i = 0; i < source.length; i++) {
-        final datum = source[i];
-        var matched = true;
-        for (var f = 0; f < filters.length; f++) {
-          if (!filters[f](context, mark, datum)) {
-            matched = false;
-            break;
-          }
-        }
-        if (matched) {
-          filtered?.add(datum);
-        } else {
-          filtered ??= source.sublist(0, i);
-        }
-      }
-      _renderDataFrameMap[mark] = filtered == null ? frame : frame.copyWith(filtered);
+  void _syncRenderFrame(Mark mark) {
+    final frame = _dataFrameMap[mark];
+    if (frame == null) {
+      _renderDataFrameMap.remove(mark);
+      return;
     }
+    final filters = _markFilterIndex[mark];
+    if (filters == null || filters.isEmpty) {
+      _renderDataFrameMap[mark] = frame;
+      return;
+    }
+    final source = frame.datumList;
+    List<Datum>? filtered;
+    for (var i = 0; i < source.length; i++) {
+      final datum = source[i];
+      var matched = true;
+      for (var f = 0; f < filters.length; f++) {
+        if (!filters[f](context, mark, datum)) {
+          matched = false;
+          break;
+        }
+      }
+      if (matched) {
+        filtered?.add(datum);
+      } else {
+        filtered ??= source.sublist(0, i);
+      }
+    }
+    _renderDataFrameMap[mark] = filtered == null ? frame : frame.copyWith(filtered);
   }
-
-  /// 判断是否至少有一个过滤器作用于指定 Mark
-  bool _hasRuntimeFilter(Mark mark) => _markFilterIndex.containsKey(mark);
 
   @override
   void dispose() {
@@ -945,41 +722,37 @@ final class DataManager extends AbstractDisposable with DisposerMixin {
     _compositionFullComputeScheduled = false;
     _hasUncommittedFrames = false;
     _deferredFilterRefreshMarks.clear();
+    _failedFetchMarks.clear();
+    _markIndices.clear();
+    _encodedFrames.clear();
     _dataFrameMap.clear();
     _renderDataFrameMap.clear();
     _runtimeFilters.clear();
     _markFilterIndex.clear();
+    _relayoutFilters.clear();
     super.dispose();
-  }
-
-  bool _checkDisposed() {
-    if (isDisposed) {
-      logW('DataManager has been disposed');
-      return true;
-    }
-    return false;
   }
 
   /// 校验 DataManager 状态和 Context 生命周期 token
   bool _isActive(Object token) => !isDisposed && context.isLifecycleTokenActive(token);
 }
 
-/// DataManager 内部保存的单个过滤器快照
-final class _RuntimeFilter {
-  /// 该过滤器作用的 Mark 集合
-  final Set<Mark> marks;
-
-  /// 对单个 Datum 执行的过滤判断
-  final DatumTester filter;
-
-  const _RuntimeFilter({required this.marks, required this.filter});
+/// 单轮刷新中，局部填充属性与重建渲染节点可以同时发生（例如启用了过滤）。
+final class _UpdateBatch {
+  final affected = UniqueList<Mark>();
+  final ranges = <Mark, List<IntRange>>{};
+  final rebuild = <Mark>{};
+  final postPatches = <Mark, List<Datum>>{};
+  // null 表示有结构变化或自定义通道，需按 Mark 重新收集候选比例尺。
+  Set<String>? dirtyKeys = {};
+  bool legendChanged = false;
 }
 
-/// 单个 Mark 一次取数产生的新旧数据帧
-final class _FetchResult {
-  final Mark mark;
-  final DataFrame? oldFrame;
-  final DataFrame newFrame;
+final class _FilterSnap {
+  final Set<Mark> marks;
+  final DatumTester filter;
 
-  const _FetchResult({required this.mark, required this.oldFrame, required this.newFrame});
+  final bool relayout;
+
+  _FilterSnap(Set<Mark> marks, this.filter, this.relayout) : marks = Set.of(marks);
 }

@@ -7,6 +7,19 @@ const _e5 = 3.1622776601683795;
 const _e2 = 1.4142135623730951;
 
 abstract final class TickSteps {
+  /// 从下标生成递增刻度。间距接近浮点分辨率时，保留有效小数并跳过重复值。
+  static List<num> ticksFromStep(num start, num step, int count) {
+    final end = start + (count - 1) * step;
+    final narrow = step <= math.max(start.abs(), end.abs()) * 1e-13;
+    if (!narrow) return List<num>.generate(count, (i) => ScaleUtils.prettyNumber(start + i * step));
+    final ticks = <num>[];
+    for (var i = 0; i < count; i++) {
+      final tick = start + i * step;
+      if (ticks.isEmpty || tick > ticks.last) ticks.add(tick);
+    }
+    return ticks;
+  }
+
   /// 计算用于生成整数倍 tick 的增量
   static num tickIncrement(num start, num stop, int count) {
     if (count <= 0 || start == stop) return 0;

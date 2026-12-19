@@ -46,8 +46,8 @@ ChartOption _options(double unit) {
         'species',
         scale: const ScaleSpec(domains: _species, ranges: _colors),
       ),
-      Encoder.valueOf(dim: Dim.width, value: math.max(3, 7 * unit)),
-      Encoder.valueOf(dim: Dim.height, value: math.max(3, 7 * unit)),
+      widthValue(math.max(3, 7 * unit)),
+      heightValue(math.max(3, 7 * unit)),
     ],
   );
   return ChartOption(

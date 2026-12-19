@@ -88,14 +88,14 @@ ChartOption _buildPlayerOption(DataProvider<Map<String, Object?>> provider) {
       ),
     ],
     // 自动图例会随当前帧的系列增减和重排，改由固定组件显示全部能量等级
-    legend: const Legend(show: false),
+    legend: Legend.none,
     marks: [
       IntervalMark<Map<String, Object?>>(
         dataProvider: provider,
         corner: const Corner.all(4),
         encoders: [
           // 对应 G2 的 key 编码，能量等级变化时仍然追踪同一频段
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['band']),
+          keyOf((row) => row['band']),
           xField(
             'band',
             fieldName: '频段',
@@ -140,7 +140,7 @@ ChartOption _buildPlayerOption(DataProvider<Map<String, Object?>> provider) {
         );
       },
     ),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   );
 }
 

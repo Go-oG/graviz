@@ -71,6 +71,33 @@ class LineXMark<D> extends BasicLineXYMark<D> {
     );
   }
 
+  /// 在数据域 x = value 处绘制垂直参考线（自动共享 x 轴比例尺）
+  static LineXMark<Object> at(
+    Object value, {
+    PaintStyle style = const PaintStyle.stroke(strokeColor: Color(0x73000000)),
+    List<double> dash = const [],
+    String? coordId,
+    String? scaleId,
+    String? id,
+    DataLabel? label,
+    AnimationSpec? animation,
+    bool clip = true,
+  }) {
+    return LineXMark<Object>(
+      id: id,
+      coordId: coordId,
+      dash: dash,
+      label: label,
+      animation: animation,
+      clip: clip,
+      dataProvider: ConstDataProvider<Object>([value]),
+      encoders: [
+        Encoder<Object>.of(dim: Dim.x, scaleId: scaleId, accessor: (v, _) => v),
+        Encoder<Object>.valueOf(dim: Dim.style, value: style),
+      ],
+    );
+  }
+
   @override
   MarkView<LineXMark<D>> asView(Context context) => LineXYView<LineXMark<D>>(
     context,
@@ -183,6 +210,33 @@ class LineYMark<D> extends BasicLineXYMark<D> {
       tileCache: tileCache,
       shapeBuilder: shapeBuilder,
       stateResolver: stateResolver,
+    );
+  }
+
+  /// 在数据域 y = value 处绘制水平参考线（自动共享 y 轴比例尺）
+  static LineYMark<Object> at(
+    Object value, {
+    PaintStyle style = const PaintStyle.stroke(strokeColor: Color(0x73000000)),
+    List<double> dash = const [],
+    String? coordId,
+    String? scaleId,
+    String? id,
+    DataLabel? label,
+    AnimationSpec? animation,
+    bool clip = true,
+  }) {
+    return LineYMark<Object>(
+      id: id,
+      coordId: coordId,
+      dash: dash,
+      label: label,
+      animation: animation,
+      clip: clip,
+      dataProvider: ConstDataProvider<Object>([value]),
+      encoders: [
+        Encoder<Object>.of(dim: Dim.y, scaleId: scaleId, accessor: (v, _) => v),
+        Encoder<Object>.valueOf(dim: Dim.style, value: style),
+      ],
     );
   }
 

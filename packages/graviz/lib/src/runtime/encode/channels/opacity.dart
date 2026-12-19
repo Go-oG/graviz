@@ -1,6 +1,6 @@
 import 'package:graviz/graviz.dart';
 
-final class OpacityChannel extends VisualChannel<double> {
+final class OpacityChannel extends VisualChannel<double> implements RangeFillChannel {
   OpacityChannel(super.encoder);
 
   @override

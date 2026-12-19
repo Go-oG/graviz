@@ -48,21 +48,13 @@ ChartOption _buildChart() {
         dataProvider: data,
         animation: AnimationSpec.none,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'date',
-            accessor: (row, _) => row['date'],
-            scale: const ScaleSpec(timeUnit: TimeUnit.day),
-          ),
+          xOf((row) => row['date'], fieldName: 'date', scale: const ScaleSpec(timeUnit: TimeUnit.day)),
           yField('close', scale: const ScaleSpec(start0: false, nice: false, splitCount: 11)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF6488C4), strokeWidth: 1.1),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF6488C4), strokeWidth: 1.1)),
         ],
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 

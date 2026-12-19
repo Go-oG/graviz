@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:graviz/graviz.dart';
 
 class RangeMark<D> extends BaseRangeMark<D> {
@@ -24,6 +26,60 @@ class RangeMark<D> extends BaseRangeMark<D> {
     super.defaultShape,
     super.expectedCoordType,
   });
+
+  /// Y 轴水平区间背景带（自动 extendX: true）
+  static RangeMark<List<Object>> bandY(
+    Object min,
+    Object max, {
+    required Color color,
+    String? coordId,
+    String? scaleId,
+    String? id,
+    double cornerRadius = 0,
+    AnimationSpec? animation,
+  }) {
+    return RangeMark<List<Object>>(
+      id: id,
+      coordId: coordId,
+      extendX: true,
+      cornerRadius: cornerRadius,
+      animation: animation,
+      dataProvider: ConstDataProvider<List<Object>>([
+        [min, max],
+      ]),
+      encoders: [
+        Encoder<List<Object>>.of(dim: Dim.y, scaleId: scaleId, accessor: (range, _) => range),
+        Encoder<List<Object>>.valueOf(dim: Dim.style, value: PaintStyle.fill(fillColor: color)),
+      ],
+    );
+  }
+
+  /// X 轴垂直区间背景带（自动 extendY: true）
+  static RangeMark<List<Object>> bandX(
+    Object min,
+    Object max, {
+    required Color color,
+    String? coordId,
+    String? scaleId,
+    String? id,
+    double cornerRadius = 0,
+    AnimationSpec? animation,
+  }) {
+    return RangeMark<List<Object>>(
+      id: id,
+      coordId: coordId,
+      extendY: true,
+      cornerRadius: cornerRadius,
+      animation: animation,
+      dataProvider: ConstDataProvider<List<Object>>([
+        [min, max],
+      ]),
+      encoders: [
+        Encoder<List<Object>>.of(dim: Dim.x, scaleId: scaleId, accessor: (range, _) => range),
+        Encoder<List<Object>>.valueOf(dim: Dim.style, value: PaintStyle.fill(fillColor: color)),
+      ],
+    );
+  }
 
   @override
   MarkView<RangeMark<D>> asView(Context context) => RangeView(context, this);

@@ -19,8 +19,8 @@ ChartOption _build() {
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['longitude']),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => e['latitude']),
+          xOf((e) => e['longitude']),
+          yOf((e) => e['latitude']),
           Encoder.of(
             dim: Dim.width,
             accessor: (e, _) => _speed(e),
@@ -31,7 +31,7 @@ ChartOption _build() {
             accessor: (e, _) => _speed(e),
             scale: const ScaleSpec(ranges: [6, 20]),
           ),
-          Encoder.of(dim: Dim.style, accessor: (e, _) => _windStyle(_speed(e))),
+          styleOf((e) => _windStyle(_speed(e))),
           Encoder.of(dim: Dim.rotate, accessor: (e, _) => _rotate(e)),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/alipay/wind.json'),
@@ -42,8 +42,8 @@ ChartOption _build() {
     coord: [
       Cartesian(axisStyles: [const AxisSpec.ofX(splitLine: null), const AxisSpec.ofY(splitLine: null)]),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
     toolTip: Tooltip(confine: true),
   );
 }

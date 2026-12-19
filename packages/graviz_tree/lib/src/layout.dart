@@ -35,6 +35,7 @@ abstract class HierarchicalLayout<RD, VL extends LayoutAttr, EL extends LayoutAt
       nodeMap[treeNode] = ele;
     }
     return TreeLayoutRuntime.fromOwnedMap(
+      previous: oldDR,
       context: context,
       mark: mark,
       data: data,
@@ -59,23 +60,3 @@ abstract class HierarchicalLayout<RD, VL extends LayoutAttr, EL extends LayoutAt
 abstract class StaticHierarchicalLayout<RD, VL extends LayoutAttr, EL extends LayoutAttr>
     extends HierarchicalLayout<RD, VL, EL>
     with StaticLayoutMixin<Tree<RD>, TreeNode<RD>, TreeEdge<RD, EL>, TreeLayoutRuntime<RD, VL, EL>> {}
-
-abstract class DynamicHierarchicalLayout<TD, RV, VL extends LayoutAttr, EL extends LayoutAttr>
-    extends HierarchicalLayout<RV, VL, EL>
-    with IterativeLayoutMixin<TD, Tree<RV>, TreeNode<RV>, TreeEdge<RV, EL>, TreeLayoutRuntime<RV, VL, EL>> {
-  @override
-  final int maxIterations;
-  @override
-  final Duration? maxLayoutDuration;
-  @override
-  final Duration maxFrameBudget;
-  @override
-  final double fpsRatio;
-
-  DynamicHierarchicalLayout({
-    this.maxIterations = 300,
-    this.fpsRatio = 60.0,
-    this.maxFrameBudget = const Duration(milliseconds: 12),
-    this.maxLayoutDuration,
-  });
-}

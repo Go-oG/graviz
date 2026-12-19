@@ -30,15 +30,15 @@ ChartOption _quadratic() {
       ),
       shared.lineMark(line),
       LineXMark<int>(
-        encoders: [Encoder.of(dim: Dim.x, accessor: (e, _) => 0)],
+        encoders: [xOf((e) => 0)],
         dataProvider: ConstDataProvider([0]),
       ),
       LineYMark<int>(
-        encoders: [Encoder.of(dim: Dim.y, accessor: (e, _) => 0)],
+        encoders: [yOf((e) => 0)],
         dataProvider: ConstDataProvider([0]),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 

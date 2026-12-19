@@ -18,18 +18,11 @@ ChartOption _build() {
         arrow: true,
         arrowSize: Num.fixed(6),
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => [e['POP_1980'], e['POP_2015']],
-            scale: ScaleSpec(type: ScaleType.log),
-          ),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => [e['R90_10_1980'], e['R90_10_2015']]),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) {
+          xOf((e) => [e['POP_1980'], e['POP_2015']], scale: ScaleSpec(type: ScaleType.log)),
+          yOf((e) => [e['R90_10_1980'], e['R90_10_2015']]),
+          styleOf((e) {
               return (e['R90_10_2015'] as num) - (e['R90_10_1980'] as num);
-            },
-          ),
+            }),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/alipay/metros.json'),
       ),

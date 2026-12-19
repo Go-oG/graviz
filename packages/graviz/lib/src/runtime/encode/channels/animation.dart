@@ -1,11 +1,11 @@
 import 'package:flutter/animation.dart';
 import 'package:graviz/graviz.dart' hide Curve;
 
-final class AnimationKeyChannel<T> extends StringDiscreteChannel {
+final class AnimationKeyChannel<T> extends StringDiscreteChannel implements RangeFillChannel {
   AnimationKeyChannel(super.encoder);
 }
 
-final class AnimateTypeChannel extends VisualChannel<AnimationTransform> {
+final class AnimateTypeChannel extends VisualChannel<AnimationTransform> implements RangeFillChannel {
   AnimateTypeChannel(super.encoder);
 
   @override
@@ -22,7 +22,7 @@ final class AnimateTypeChannel extends VisualChannel<AnimationTransform> {
   }
 }
 
-final class AnimationEasingChannel extends VisualChannel<Curve> {
+final class AnimationEasingChannel extends VisualChannel<Curve> implements RangeFillChannel {
   AnimationEasingChannel(super.encoder);
 
   @override
@@ -49,7 +49,7 @@ abstract class AnimationTimeChannel extends VisualChannel<Duration> {
   Duration? parseToAttr(Mark mark, Object? v) {
     if (v == null) return null;
     if (v is Duration) return v;
-    if (v is num) return Duration(milliseconds: v.round());
+    if (v is num && v.isFinite) return Duration(milliseconds: v.round());
     return null;
   }
 
@@ -62,7 +62,7 @@ abstract class AnimationTimeChannel extends VisualChannel<Duration> {
   }
 }
 
-final class AnimationDurationChannel extends AnimationTimeChannel {
+final class AnimationDurationChannel extends AnimationTimeChannel implements RangeFillChannel {
   AnimationDurationChannel(super.encoder);
 
   @override
@@ -72,7 +72,7 @@ final class AnimationDurationChannel extends AnimationTimeChannel {
   }
 }
 
-final class AnimationDelayChannel extends AnimationTimeChannel {
+final class AnimationDelayChannel extends AnimationTimeChannel implements RangeFillChannel {
   AnimationDelayChannel(super.encoder);
 
   @override

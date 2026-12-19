@@ -15,12 +15,7 @@ final lineAggregatedLabelExample = ExampleItem(
 ChartOption _buildAggregatedLine() {
   final provider = AssetDataProvider(asset: symbolAsset);
   final positions = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'year',
-      accessor: (row, _) => symbolDate(row).year,
-      scale: const ScaleSpec(domains: [2000, 2010.3], nice: false, tickMethod: LineIntervalTicks(2)),
-    ),
+    xOf((row) => symbolDate(row).year, fieldName: 'year', scale: const ScaleSpec(domains: [2000, 2010.3], nice: false, tickMethod: LineIntervalTicks(2))),
     yField(
       'price',
       scale: const ScaleSpec(domains: [5, 562], nice: false, tickMethod: LineIntervalTicks(100)),
@@ -48,9 +43,9 @@ ChartOption _buildAggregatedLine() {
         clip: false,
         encoders: [
           ...positions,
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
+          styleValue(PaintStyle.empty),
           // 线上位置取年度均价，标签取该年度首笔价格
-          Encoder.of(dim: Dim.label, accessor: (row, _) => row['price'].toString()),
+          labelOf((row) => row['price'].toString()),
         ],
         dataProvider: provider,
         transforms: transforms,

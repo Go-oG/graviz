@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:graviz/graviz.dart';
 
 enum TreeHitStrategy { topmost, deepest, directChild }
@@ -26,7 +28,10 @@ Iterable<TreeNode<D>> treeSelectionNodes<D>(TreeNode<D> root, TreeSelectionScope
 List<TreeNode<D>> treeNodePath<D>(TreeNode<D> start, TreeNode<D> end) {
   if (start.tree == null || !identical(start.tree, end.tree)) return [];
   final ancestors = <TreeNode<D>>[start, ...start.ancestors];
-  final indices = <TreeNode<D>, int>{for (var i = 0; i < ancestors.length; i++) ancestors[i]: i};
+  final indices = HashMap<TreeNode<D>, int>.identity();
+  for (var i = 0; i < ancestors.length; i++) {
+    indices[ancestors[i]] = i;
+  }
   final down = <TreeNode<D>>[];
   TreeNode<D>? current = end;
   while (current != null) {

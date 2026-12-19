@@ -18,7 +18,7 @@ final partitionExample = ExampleItem(
   sourceCode: exampleSources['relationships/treemap/partition_chart.dart']!,
   option: ChartOption(
     padding: const EdgeInsets.fromLTRB(16, 16, 20, 12),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         containLabel: true,
@@ -42,7 +42,7 @@ final partitionExample = ExampleItem(
         encoders: [
           xField('x', scale: const ScaleSpec(type: ScaleType.linear, nice: false)),
           yField('y', scale: const ScaleSpec(type: ScaleType.linear, nice: false)),
-          Encoder.of(dim: Dim.label, fieldName: 'name', accessor: (row, _) => row['name']),
+          labelOf((row) => row['name'], fieldName: 'name'),
           styleField(
             'name',
             scale: const ScaleSpec(
@@ -88,7 +88,7 @@ final partitionExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 

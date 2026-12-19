@@ -11,7 +11,7 @@ final paletteExample = ExampleItem(
   sourceCode: exampleSources['style/themes/palette.dart']!,
   option: ChartOption(
     padding: const EdgeInsets.fromLTRB(10, 10, 8, 8),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     theme: ChartTheme.light.copyWith(
       palette: const [
         Color(0xff669afa),
@@ -48,15 +48,10 @@ final paletteExample = ExampleItem(
           asset: 'assets/data/antv/unemployment-by-industry.json',
         ),
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'date',
-            accessor: (row, _) {
+          xOf((row) {
               final date = DateTime.parse(row['date'] as String);
               return (date.year - 2000) * 12 + date.month - 1;
-            },
-            scale: const ScaleSpec(nice: false, interval: 18),
-          ),
+            }, fieldName: 'date', scale: const ScaleSpec(nice: false, interval: 18)),
           yField(
             'unemployed',
             scale: const ScaleSpec(domains: [0, 20000], nice: false, interval: 5000),
@@ -67,7 +62,7 @@ final paletteExample = ExampleItem(
         lineStyle: const MonotoneXCurve(smooth: 0.25),
       ),
     ],
-    interactions: [TooltipInteraction(shared: true)],
+    interactions: Interactions.tooltip(),
   ),
 );
 

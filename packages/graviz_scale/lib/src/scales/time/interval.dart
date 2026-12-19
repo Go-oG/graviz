@@ -30,189 +30,125 @@ abstract class Intervals {
   static final utcMonth = _month(true);
   static final utcYear = _year(true);
 
-  static DateTime _dt(
-    DateTime d,
-    int year,
-    int month,
-    int day, [
-    int hour = 0,
-    int minute = 0,
-    int second = 0,
-    int millisecond = 0,
-  ]) {
-    return d.isUtc
-        ? DateTime.utc(year, month, day, hour, minute, second, millisecond)
-        : DateTime(year, month, day, hour, minute, second, millisecond);
-  }
-
   static Interval _millisecond([bool utc = false]) => createInterval(
+    utc: utc,
     duration: 1,
-    floorish: (d) => d,
-    offset: (d, step) => DateTime.fromMillisecondsSinceEpoch(d.millisecondsSinceEpoch + step, isUtc: d.isUtc),
+    floorish: (d) => d.microsecond == 0 ? d : d.subtract(Duration(microseconds: d.microsecond)),
+    offset: (d, step) => d.add(Duration(milliseconds: step)),
     field: (d) => d.millisecondsSinceEpoch,
   );
 
   static Interval _second([bool utc = false]) => createInterval(
+    utc: utc,
     duration: durationSecond,
-    floorish: (d) => _dt(
-      d,
-      utc ? d.toUtc().year : d.year,
-      utc ? d.toUtc().month : d.month,
-      utc ? d.toUtc().day : d.day,
-      utc ? d.toUtc().hour : d.hour,
-      utc ? d.toUtc().minute : d.minute,
-      utc ? d.toUtc().second : d.second,
-    ),
-    offset: (d, step) =>
-        DateTime.fromMillisecondsSinceEpoch(d.millisecondsSinceEpoch + durationSecond * step, isUtc: d.isUtc),
-    field: (d) => utc ? d.toUtc().second : d.second,
+    floorish: (d) => d.subtract(Duration(milliseconds: d.millisecond, microseconds: d.microsecond)),
+    offset: (d, step) => d.add(Duration(seconds: step)),
+    field: (d) => d.second,
   );
 
   static Interval _minute([bool utc = false]) => createInterval(
+    utc: utc,
     duration: durationMinute,
-    floorish: (d) => _dt(
-      d,
-      utc ? d.toUtc().year : d.year,
-      utc ? d.toUtc().month : d.month,
-      utc ? d.toUtc().day : d.day,
-      utc ? d.toUtc().hour : d.hour,
-      utc ? d.toUtc().minute : d.minute,
-    ),
-    offset: (d, step) =>
-        DateTime.fromMillisecondsSinceEpoch(d.millisecondsSinceEpoch + durationMinute * step, isUtc: d.isUtc),
-    field: (d) => utc ? d.toUtc().minute : d.minute,
+    floorish: (d) => d.subtract(Duration(seconds: d.second, milliseconds: d.millisecond, microseconds: d.microsecond)),
+    offset: (d, step) => d.add(Duration(minutes: step)),
+    field: (d) => d.minute,
   );
 
   static Interval _hour([bool utc = false]) => createInterval(
+    utc: utc,
     duration: durationHour,
-    floorish: (d) => _dt(
-      d,
-      utc ? d.toUtc().year : d.year,
-      utc ? d.toUtc().month : d.month,
-      utc ? d.toUtc().day : d.day,
-      utc ? d.toUtc().hour : d.hour,
+    floorish: (d) => d.subtract(
+      Duration(minutes: d.minute, seconds: d.second, milliseconds: d.millisecond, microseconds: d.microsecond),
     ),
-    offset: (d, step) =>
-        DateTime.fromMillisecondsSinceEpoch(d.millisecondsSinceEpoch + durationHour * step, isUtc: d.isUtc),
-    field: (d) => utc ? d.toUtc().hour : d.hour,
+    offset: (d, step) => d.add(Duration(hours: step)),
+    field: (d) => d.hour,
   );
 
+  static DateTime _date(bool utc, int year, [int month = 1, int day = 1]) =>
+      utc ? DateTime.utc(year, month, day) : DateTime(year, month, day);
+
   static Interval _day([bool utc = false]) => createInterval(
+    utc: utc,
     duration: durationDay,
-    floorish: (d) =>
-        _dt(d, utc ? d.toUtc().year : d.year, utc ? d.toUtc().month : d.month, utc ? d.toUtc().day : d.day, 0, 0, 0, 0),
-    offset: (d, step) => _dt(
-      d,
-      utc ? d.toUtc().year : d.year,
-      utc ? d.toUtc().month : d.month,
-      (utc ? d.toUtc().day : d.day) + step,
-      utc ? d.toUtc().hour : d.hour,
-      utc ? d.toUtc().minute : d.minute,
-      utc ? d.toUtc().second : d.second,
-      utc ? d.toUtc().millisecond : d.millisecond,
-    ),
-    field: (d) => (utc ? d.toUtc().day : d.day) - 1,
+    floorish: (d) => _date(utc, d.year, d.month, d.day),
+    offset: (d, step) => _date(utc, d.year, d.month, d.day + step),
+    field: (d) => d.day - 1,
   );
 
   static Interval _month([bool utc = false]) => createInterval(
+    utc: utc,
     duration: durationMonth,
-    floorish: (d) => _dt(d, utc ? d.toUtc().year : d.year, utc ? d.toUtc().month : d.month, 1, 0, 0, 0, 0),
-    offset: (d, step) => _dt(
-      d,
-      utc ? d.toUtc().year : d.year,
-      (utc ? d.toUtc().month : d.month) + step,
-      utc ? d.toUtc().day : d.day,
-      utc ? d.toUtc().hour : d.hour,
-      utc ? d.toUtc().minute : d.minute,
-      utc ? d.toUtc().second : d.second,
-      utc ? d.toUtc().millisecond : d.millisecond,
-    ),
-    field: (d) => (utc ? d.toUtc().month : d.month) - 1,
+    floorish: (d) => _date(utc, d.year, d.month),
+    offset: (d, step) => _date(utc, d.year, d.month + step),
+    field: (d) => d.month - 1,
   );
 
-  static Interval _week([bool utc = false]) {
-    late Interval monthInterval;
-    monthInterval = _month(utc);
-    return createInterval(
-      duration: durationWeek,
-      floorish: (d) {
-        final dayOfWeek = utc ? d.toUtc().weekday % 7 : d.weekday % 7;
-        final base = utc ? d.toUtc() : d;
-        return _dt(d, base.year, base.month, base.day - dayOfWeek, 0, 0, 0, 0);
-      },
-      offset: (d, step) =>
-          DateTime.fromMillisecondsSinceEpoch(d.millisecondsSinceEpoch + durationWeek * step, isUtc: d.isUtc),
-      field: (d) {
-        final start = monthInterval.floor(d);
-        return ((d.millisecondsSinceEpoch - start.millisecondsSinceEpoch) / durationWeek).floor();
-      },
-    );
-  }
+  static Interval _week([bool utc = false]) => createInterval(
+    utc: utc,
+    duration: durationWeek,
+    floorish: (d) => _date(utc, d.year, d.month, d.day - d.weekday % 7),
+    offset: (d, step) => _date(utc, d.year, d.month, d.day + 7 * step),
+    field: (d) => (d.day - 1) ~/ 7,
+  );
 
   static Interval _year([bool utc = false]) => createInterval(
+    utc: utc,
     duration: durationYear,
-    floorish: (d) => _dt(d, utc ? d.toUtc().year : d.year, 1, 1, 0, 0, 0, 0),
-    offset: (d, step) => _dt(
-      d,
-      (utc ? d.toUtc().year : d.year) + step,
-      utc ? d.toUtc().month : d.month,
-      utc ? d.toUtc().day : d.day,
-      utc ? d.toUtc().hour : d.hour,
-      utc ? d.toUtc().minute : d.minute,
-      utc ? d.toUtc().second : d.second,
-      utc ? d.toUtc().millisecond : d.millisecond,
-    ),
-    field: (d) => utc ? d.toUtc().year : d.year,
+    floorish: (d) => _date(utc, d.year),
+    offset: (d, step) => _date(utc, d.year + step),
+    field: (d) => d.year,
   );
 
-  /// 创建可 floor、ceil 和 range 的时间间隔
+  /// 只在入口转换时区，后续运算始终使用同一时区的日历字段。
   static Interval createInterval({
     required int duration,
     required DateTime Function(DateTime d) floorish,
     required DateTime Function(DateTime d, int step) offset,
     required int Function(DateTime d) field,
+    bool? utc,
   }) {
-    DateTime adjust(DateTime date, num step) {
-      var d = date;
-      var i = step.floor();
-      while (i != 0 && field(d) % step != 0) {
-        d = offset(d, -1);
-        i -= 1;
-      }
-      return d;
+    int stride(num step) {
+      if (!step.isFinite || step < 1) throw ArgumentError.value(step, 'step', 'Expected a positive step');
+      return step.floor();
     }
 
     DateTime floor(DateTime date, [num? step]) {
-      var d = _copy(date);
-      if (step != null) d = adjust(d, step);
-      return floorish(d);
+      final d = floorish(
+        utc == null
+            ? date
+            : utc
+            ? date.toUtc()
+            : date.toLocal(),
+      );
+      if (step == null || step == 1) return d;
+      final delta = field(d) % stride(step);
+      return delta == 0 ? d : offset(d, -delta);
+    }
+
+    DateTime advance(DateTime date, int step) {
+      final next = offset(date, step);
+      // 内置的日历偏移量直接生成对齐的时间，自定义间隔仍需调用 floorish。
+      return utc == null ? floorish(next) : next;
     }
 
     DateTime ceil(DateTime date, [num? step]) {
-      var d = DateTime.fromMillisecondsSinceEpoch(date.millisecondsSinceEpoch - 1, isUtc: date.isUtc);
-      d = floor(d, step);
-      d = offset(d, (step ?? 1).floor());
-      return floorish(d);
+      final d = floor(date, step);
+      return d.isBefore(date) ? advance(d, stride(step ?? 1)) : d;
     }
 
     List<DateTime> range(DateTime start, DateTime stop, num step, [bool shouldAdjust = false]) {
       final ticks = <DateTime>[];
-      final roundStep = step.floor();
-      var t = shouldAdjust ? ceil(start, step) : ceil(start);
+      final increment = stride(step);
+      var t = ceil(start, shouldAdjust ? increment : null);
       while (t.isBefore(stop)) {
-        ticks.add(_copy(t));
-        t = floorish(offset(t, roundStep));
+        ticks.add(t);
+        final next = advance(t, increment);
+        if (!next.isAfter(t)) throw StateError('Interval must advance');
+        t = next;
       }
       return ticks;
     }
 
     return Interval(duration: duration, floor: floor, ceil: ceil, range: range);
   }
-}
-
-DateTime _copy(DateTime d, {bool? utc}) {
-  final useUtc = utc ?? d.isUtc;
-  return useUtc
-      ? DateTime.fromMillisecondsSinceEpoch(d.millisecondsSinceEpoch, isUtc: true)
-      : DateTime.fromMillisecondsSinceEpoch(d.millisecondsSinceEpoch);
 }

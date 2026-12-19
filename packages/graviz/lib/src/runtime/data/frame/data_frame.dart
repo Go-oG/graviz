@@ -1,17 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:graviz/graviz.dart';
 
 /// 单个 [Mark] 完成一次数据计算后得到的阶段性快照
 ///
-/// 数据依次经过Provider 取数、编码、 PreBuild Transform 和 Datum 构建
-/// 不同阶段的数据被同时保留以支持比例尺推断、数据Diff、渲染过滤
+/// 保留编码、前置变换和渲染各阶段的结果，供值域推断、差异比较和过滤使用。
 final class DataFrame {
   /// 当前数据帧所属的 Mark
   final Mark mark;
 
-  /// 构建数据帧时从 DataProvider 读取的原始数据列表
-  ///不包含 Encoder 和 MarkTransform 产生的字段
+  /// 构建时的原始行快照，保留行对象引用。
   final List providerRawDatas;
 
   /// Encoder 执行完成但尚未应用 PreBuild Transform 的数据行
@@ -19,11 +18,16 @@ final class DataFrame {
   final List<DataRow> beforeAdjustRowDatas;
 
   /// 完成所有 PreBuild Transform 和坐标专用展开后的数据行
-  /// 该列表与 [datumList] 保持顺序对应
+  /// 后置变换和渲染过滤只替换 [datumList]，不改变此列表。
   final List<DataRow> rowDatas;
 
   /// 供属性填充 PostScaled Transform 和渲染阶段使用的 Datum
   final List<Datum> datumList;
+
+  /// 重排过滤时保留全量编码结果，图例和系列配色不随选区变化。
+  final List<Datum>? _unfiltered;
+  List<Datum> get legendDatums => _unfiltered ?? datumList;
+  bool get hasRelayoutFilter => _unfiltered != null;
 
   /// 构建时 DataProvider 的数据版本号
   ///
@@ -37,7 +41,8 @@ final class DataFrame {
     required this.rowDatas,
     required this.datumList,
     required this.version,
-  });
+    List<Datum>? unfiltered,
+  }) : _unfiltered = unfiltered;
 
   /// 复用当前数据帧的原始数据和 DataRow 仅替换 Datum 列表
   ///
@@ -50,89 +55,113 @@ final class DataFrame {
       beforeAdjustRowDatas: beforeAdjustRowDatas,
       rowDatas: rowDatas,
       datumList: value,
+      unfiltered: _unfiltered,
       version: version,
     );
   }
+
+  /// 只有内置位置通道时，默认尺寸和系列与其他行无关，也不会调整比例尺。
+  @internal
+  static bool isSimplePosition(Context context, Mark mark) {
+    final channels = context.encodeManager.channelSet(mark)?.channelList;
+    return channels != null &&
+        channels.isNotEmpty &&
+        channels.every((channel) => channel is PositionChannel && !channel.usesDomainDiff) &&
+        mark.encoders.every((encoder) => encoder.dim.isPosDim) &&
+        hasOnlyDefaultTransforms(mark) &&
+        context.compositionRuntime.markCoordMap[mark] is! Radar;
+  }
+
+  @internal
+  static bool hasOnlyDefaultTransforms(Mark mark) =>
+      mark.transforms.every((t) => t is MaybeSizeTransform || t is MaybeSeriesTransform);
 
   /// 从 Mark 的 DataProvider 构建完整数据帧
   ///
   /// [markIndex] 用于记录 Mark 在当前运行时中的稳定顺序
   /// 同步路径直接返回 [DataFrame]，仅在存在异步 [MarkTransform.onPreBuild] 时返回 [Future]
-  static FutureOr<DataFrame> build<D>(Context context, Mark<D> mark, int markIndex) {
-    final sourceVersion = mark.dataProvider.version;
-    final List<D> rawDataSets = mark.dataProvider.value;
-
-    // 空数据仍返回结构完整的数据帧
-    // 调用方无需为缺少阶段对象增加额外分支
-    if (rawDataSets.isEmpty) {
+  static FutureOr<DataFrame> build<D>(Context context, Mark<D> mark, int markIndex, {DatumTester? filter}) {
+    final provider = mark.dataProvider;
+    final version = provider.version;
+    final raw = provider.rowSnapshot;
+    if (raw.isEmpty) {
       return DataFrame(
         mark: mark,
-        providerRawDatas: rawDataSets,
+        providerRawDatas: raw,
         beforeAdjustRowDatas: const [],
         rowDatas: const [],
         datumList: const [],
-        version: sourceVersion,
+        version: version,
       );
     }
 
-    final (:encoderMap, :allDimSet) = _resolveEncoders<D>(mark);
-
-    // 将每条 Provider 数据编码为统一的 DataRow
-    // DataRow 同时保留原始对象和它在 Provider 中的索引
-    final rawTable = List<DataRow>.generate(
-      rawDataSets.length,
-      (index) => _encodeRow<D>(rawDataSets[index], index, allDimSet, encoderMap),
-      growable: false,
-    );
-
+    final encoder = _FrameEncoder(mark, markIndex);
     final transforms = mark.transforms;
-    if (transforms.isEmpty) {
-      return _finalizeFrame<D>(
-        context: context,
+    final needsPreBuild = !hasOnlyDefaultTransforms(mark);
+    final original = List<DataRow>.generate(raw.length, encoder.encode, growable: false);
+    final coord = context.compositionRuntime.markCoordMap[mark];
+
+    final selected = filter == null
+        ? original
+        : <DataRow>[
+            for (final (i, row) in original.indexed)
+              if (filter(context, mark, encoder.datum(row, i))) row,
+          ];
+    DataFrame finish(List<DataRow> table) {
+      if (needsPreBuild) {
+        for (var i = 0; i < original.length; i++) {
+          original[i] = original[i].endTransform()..freeze();
+        }
+      }
+      if (filter != null && !needsPreBuild) {
+        for (final row in original) {
+          row.freeze();
+        }
+      }
+      final rows = coord is Radar ? coord.expandRows(table) : table;
+      final datums = List<Datum>.generate(rows.length, (index) {
+        final row = rows[index];
+        if (!row.isFreeze) row.freeze();
+        final unchanged = index < original.length && identical(row, original[index]);
+        return encoder.datum(row, index, unchanged: unchanged);
+      }, growable: false);
+      return DataFrame(
         mark: mark,
-        markIndex: markIndex,
-        sourceVersion: sourceVersion,
-        rawDataSets: rawDataSets,
-        rawTable: rawTable,
-        table: rawTable,
+        providerRawDatas: raw,
+        beforeAdjustRowDatas: original,
+        rowDatas: rows,
+        datumList: datums,
+        unfiltered: filter == null
+            ? null
+            : List.generate(original.length, (i) => encoder.datum(original[i], i), growable: false),
+        version: version,
       );
     }
 
-    // Transform 可能修改列表和 DataRow，复制列表以保留变换前快照
-    var table = List<DataRow>.from(rawTable);
-    for (var i = 0; i < transforms.length; i++) {
-      final result = transforms[i].onPreBuild(context, mark, table);
-      if (result is Future<List<DataRow>>) {
-        return _finishBuildAsync<D>(
-          context: context,
-          mark: mark,
-          markIndex: markIndex,
-          sourceVersion: sourceVersion,
-          rawDataSets: rawDataSets,
-          rawTable: rawTable,
-          pendingTable: result,
-          transforms: transforms,
-          nextTransformIndex: i + 1,
-        );
-      }
-      table = result;
+    if (!needsPreBuild) return finish(selected);
+    for (final row in original) {
+      row.beginTransform();
     }
 
-    return _finalizeFrame<D>(
-      context: context,
-      mark: mark,
-      markIndex: markIndex,
-      sourceVersion: sourceVersion,
-      rawDataSets: rawDataSets,
-      rawTable: rawTable,
-      table: table,
-    );
+    // 变换可增删或重排行。遇到异步变换才挂起，后续同步步骤不会逐个创建 Future。
+    FutureOr<DataFrame> apply(List<DataRow> table, int start) {
+      for (var i = start; i < transforms.length; i++) {
+        final result = transforms[i].onPreBuild(context, mark, table);
+        if (result is Future<List<DataRow>>) {
+          return result.then((rows) => apply(rows, i + 1));
+        }
+        table = result;
+      }
+      return finish(table);
+    }
+
+    return apply(List.of(selected), 0);
   }
 
-  /// 针对结构稳定且无变换/展开的 Mark 执行区间增量数据帧构建
+  /// 仅在行序稳定且变换不依赖其他行时执行区间编码
   ///
   /// 仅重新编码并构造 [ranges] 内的 [DataRow] 与 [Datum]，非脏区间直接复用
-  /// [oldFrame] 中已完成缩放属性填充的 [Datum]，保证数据帧完整性并将复杂度降为 O(k)
+  /// [oldFrame] 中已完成缩放属性填充的 [Datum]，编码开销为 O(k)，为保留旧帧仍需 O(n) 浅拷贝
   static DataFramePatchResult? tryPatchRanges<D>(
     Context context,
     Mark<D> mark,
@@ -140,7 +169,13 @@ final class DataFrame {
     DataFrame oldFrame,
     List<IntRange> ranges,
   ) {
-    if (ranges.isEmpty || mark.transforms.isNotEmpty) {
+    if (ranges.isEmpty || !identical(mark, oldFrame.mark)) {
+      return null;
+    }
+    if (oldFrame.hasRelayoutFilter || !hasOnlyDefaultTransforms(mark)) return null;
+    // MaybeSeriesTransform 根据整列覆盖率和首次出现顺序分组。没有系列相关维度时，
+    // 默认尺寸和默认系列都可按行填充，宽高、透明度、标签等通道也能复用未变行。
+    if (mark.transforms.any((t) => t is MaybeSeriesTransform) && mark.encoders.any((e) => e.dim.effectLegend)) {
       return null;
     }
     if (context.compositionRuntime.markCoordMap[mark] is Radar) {
@@ -148,7 +183,7 @@ final class DataFrame {
     }
 
     final sourceVersion = mark.dataProvider.version;
-    final List<D> rawDataSets = mark.dataProvider.value;
+    final List<D> rawDataSets = mark.dataProvider.rowSnapshot;
     final length = rawDataSets.length;
     if (length == 0 ||
         oldFrame.datumList.length != length ||
@@ -160,9 +195,9 @@ final class DataFrame {
       return null;
     }
 
-    final (:encoderMap, :allDimSet) = _resolveEncoders<D>(mark);
-    final nextRows = List<DataRow>.from(oldFrame.rowDatas);
-    final nextDatums = List<Datum>.from(oldFrame.datumList);
+    final encoder = _FrameEncoder(mark, markIndex);
+    final nextRows = List<DataRow>.of(oldFrame.rowDatas, growable: false);
+    final nextDatums = List<Datum>.of(oldFrame.datumList, growable: false);
     final oldRangeDatums = <Datum>[];
     final newRangeDatums = <Datum>[];
 
@@ -170,9 +205,8 @@ final class DataFrame {
       final start = range.start.clamp(0, length);
       final end = range.end.clamp(0, length);
       for (var i = start; i < end; i++) {
-        final dr = _encodeRow<D>(rawDataSets[i], i, allDimSet, encoderMap);
-        dr.freeze();
-        final datum = Datum(_buildMarkId<D>(dr, mark), mark: mark, markIndex: markIndex, rowData: dr, index: i);
+        final dr = encoder.encode(i)..freeze();
+        final datum = encoder.datum(dr, i);
         oldRangeDatums.add(nextDatums[i]);
         newRangeDatums.add(datum);
         nextRows[i] = dr;
@@ -193,134 +227,6 @@ final class DataFrame {
       version: sourceVersion,
     );
     return DataFramePatchResult(frame: frame, oldRangeDatums: oldRangeDatums, newRangeDatums: newRangeDatums);
-  }
-
-  static ({Map<Dim, Encoder<D>> encoderMap, Set<Dim> allDimSet}) _resolveEncoders<D>(Mark<D> mark) {
-    final encoderMap = <Dim, Encoder<D>>{};
-    for (final encode in mark.encoders) {
-      encoderMap[encode.dim] = encode;
-    }
-    final allDimSet = <Dim>{...encoderMap.keys};
-    for (final transform in mark.transforms) {
-      final sets = transform.dataDimSets;
-      if (sets.isNotEmpty) {
-        allDimSet.addAll(sets);
-      }
-    }
-
-    // Map 数据可以按维度名称直接读取缺失字段，强类型数据必须提供对应 Encoder
-    if (mark is! Mark<Map<String, dynamic>>) {
-      final notAddDims = <Dim>{};
-      for (final dim in allDimSet) {
-        if (!encoderMap.containsKey(dim)) {
-          notAddDims.add(dim);
-        }
-      }
-      if (notAddDims.isNotEmpty) {
-        final buffer = StringBuffer("${mark.runtimeType} 缺少相关Encoder,详细如下:\n");
-        buffer.write("  ${notAddDims.join()}\n");
-        throw IllegalArgumentException(buffer.toString());
-      }
-    }
-    return (encoderMap: encoderMap, allDimSet: allDimSet);
-  }
-
-  static DataRow _encodeRow<D>(D data, int index, Set<Dim> allDimSet, Map<Dim, Encoder<D>> encoderMap) {
-    final dr = DataRow.of(rawData: data, index: index);
-    for (final dim in allDimSet) {
-      final encoder = encoderMap[dim];
-      if (encoder != null) {
-        dr.set(dim, encoder.encode(data, index));
-      } else if (data is Map) {
-        dr.set(dim, data[dim.name]);
-      }
-    }
-    return dr;
-  }
-
-  static Future<DataFrame> _finishBuildAsync<D>({
-    required Context context,
-    required Mark<D> mark,
-    required int markIndex,
-    required int sourceVersion,
-    required List<D> rawDataSets,
-    required List<DataRow> rawTable,
-    required Future<List<DataRow>> pendingTable,
-    required List<MarkTransform> transforms,
-    required int nextTransformIndex,
-  }) async {
-    var table = await pendingTable;
-    for (var i = nextTransformIndex; i < transforms.length; i++) {
-      table = await transforms[i].onPreBuild(context, mark, table);
-    }
-    return _finalizeFrame<D>(
-      context: context,
-      mark: mark,
-      markIndex: markIndex,
-      sourceVersion: sourceVersion,
-      rawDataSets: rawDataSets,
-      rawTable: rawTable,
-      table: table,
-    );
-  }
-
-  static DataFrame _finalizeFrame<D>({
-    required Context context,
-    required Mark<D> mark,
-    required int markIndex,
-    required int sourceVersion,
-    required List<D> rawDataSets,
-    required List<DataRow> rawTable,
-    required List<DataRow> table,
-  }) {
-    // Radar 需要将一条逻辑数据展开到多个雷达轴
-    // 展开必须发生在 Transform 之后和 Datum 构建之前
-    var finalTable = table;
-    final coord = context.compositionRuntime.markCoordMap[mark];
-    if (coord is Radar) {
-      finalTable = coord.expandRows(finalTable);
-    }
-
-    // DataRow 进入 Datum 后不再允许修改
-    // 后续缩放和样式结果会写入 Datum 而不是回写 DataRow
-    final datumList = List<Datum>.generate(finalTable.length, (index) {
-      final row = finalTable[index];
-      row.freeze();
-      return Datum(_buildMarkId<D>(row, mark), mark: mark, markIndex: markIndex, rowData: row, index: index);
-    }, growable: false);
-
-    return DataFrame(
-      mark: mark,
-      providerRawDatas: rawDataSets,
-      beforeAdjustRowDatas: rawTable,
-      rowDatas: finalTable,
-      datumList: datumList,
-      version: sourceVersion,
-    );
-  }
-
-  /// 按优先级生成用于数据Diff 和布局动画的 Datum ID
-  ///
-  /// 优先使用 animationKey 其次使用 DataProvider 提供的业务 ID
-  /// 两者都不存在时使用编码后字段生成确定性 ID
-  static String _buildMarkId<D>(DataRow row, Mark<D> mark) {
-    final animationKey = row[Dim.animationKey];
-    if (animationKey != null) {
-      return "${mark.runtimeType}:Mark:${IdUtil.idOf(animationKey)}";
-    }
-    final rawData = row.rawData.firstOrNull;
-    if (rawData != null) {
-      final id = mark.dataProvider.tryBuildId(rawData);
-      if (id != null) {
-        return "${mark.runtimeType}:Mark:$id";
-      }
-    }
-    final parts = <String>[];
-    final keys = row.keys.toList()..sort();
-    for (final key in keys) {
-      parts.add(IdUtil.idOf(row[key]));
-    }
-    return "${mark.runtimeType}:Mark:${parts.join("\$")}";
   }
 
   /// 按顺序比较两个数据帧的 Datum 内容是否一致
@@ -346,4 +252,70 @@ final class DataFramePatchResult {
   final List<Datum> newRangeDatums;
 
   const DataFramePatchResult({required this.frame, required this.oldRangeDatums, required this.newRangeDatums});
+}
+
+/// 每帧只解析一次编码器和变换额外依赖的字段，逐行编码时不再按维度查表。
+final class _FrameEncoder<D> {
+  final Mark<D> mark;
+  final int markIndex;
+  final DataProvider<D> provider;
+  final String idPrefix;
+  List<String>? _idKeys;
+  final List<Encoder<D>> encoders;
+  final List<Dim> fields;
+
+  factory _FrameEncoder(Mark<D> mark, int markIndex) {
+    final byDim = {for (final encoder in mark.encoders) encoder.dim: encoder};
+    final extra = {for (final step in mark.transforms) ...step.dataDimSets}..removeAll(byDim.keys);
+    if (extra.isNotEmpty && mark is! Mark<Map<String, dynamic>>) {
+      throw IllegalArgumentException('${mark.runtimeType} 缺少 Encoder ${extra.join(", ")}');
+    }
+    return _FrameEncoder._(mark, markIndex, byDim.values.toList(growable: false), extra.toList(growable: false));
+  }
+
+  _FrameEncoder._(this.mark, this.markIndex, this.encoders, this.fields)
+    : provider = mark.dataProvider,
+      idPrefix = '${mark.runtimeType}:Mark:';
+
+  DataRow encode(int index) {
+    final data = provider[index];
+    final row = DataRow.of(rawData: data, index: index);
+    for (final encoder in encoders) {
+      row.set(encoder.dim, provider.encodedValue(index, encoder));
+    }
+    if (fields.isNotEmpty && data is Map) {
+      for (final field in fields) {
+        row.set(field, data[field.name]);
+      }
+    }
+    return row;
+  }
+
+  Datum datum(DataRow row, int index, {bool unchanged = true}) {
+    final key = row[Dim.animationKey];
+    final raw = row.firstRawDataOf;
+    final id = key != null ? IdUtil.idOf(key) : (raw == null ? null : provider.tryBuildId(raw));
+    return Datum(
+      id == null ? _fallbackId(row, unchanged) : '$idPrefix$id',
+      mark: mark,
+      markIndex: markIndex,
+      rowData: row,
+      index: index,
+    );
+  }
+
+  // 原始编码行的字段相同，只排序一次。变换改写或新建的行须使用自己的字段。
+  String _fallbackId(DataRow row, bool unchanged) {
+    var keys = unchanged ? _idKeys : null;
+    if (keys == null) {
+      keys = row.keys.toList()..sort();
+      if (unchanged) _idKeys = keys;
+    }
+    // 双字段是最常见的 x/y 编码，直接拼接可省去逐行创建的列表和 join 缓冲区。
+    if (keys.length == 2) {
+      return '$idPrefix${IdUtil.idOf(row[keys.first])}\$${IdUtil.idOf(row[keys.last])}';
+    }
+    final parts = [for (final key in keys) IdUtil.idOf(row[key])];
+    return '$idPrefix${parts.join(r'$')}';
+  }
 }

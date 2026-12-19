@@ -278,18 +278,19 @@ class Debouncer<T> implements RateLimiter<T> {
 }
 
 /// 按 vsync 帧合并高频交互输入：
-/// - 首事件立即执行（leading），保证首帧响应无额外延迟；
+/// - [leading] 为 true 时首事件立即执行，保证首帧响应无额外延迟；为 false 时延后到下一帧统一提交；
 /// - 同一帧内后续事件合并（支持自定义 [merge] 或仅保留最新值），在下一帧回调统一提交。
 final class FrameCoalescer<T> implements RateLimiter<T> {
   final Fun1<T> callback;
   final T Function(T previous, T next)? merge;
+  final bool leading;
 
   int? _frameCallbackId;
   T? _pendingValue;
   bool _hasPendingValue = false;
   bool _isDisposed = false;
 
-  FrameCoalescer({required this.callback, this.merge});
+  FrameCoalescer({required this.callback, this.merge, this.leading = true});
 
   @override
   bool get hasPending => _hasPendingValue;
@@ -298,7 +299,7 @@ final class FrameCoalescer<T> implements RateLimiter<T> {
   void call(T value) {
     if (_isDisposed) return;
 
-    if (_frameCallbackId == null) {
+    if (leading && _frameCallbackId == null) {
       if (!_armFrameGate()) {
         callback(value);
         return;
@@ -312,6 +313,13 @@ final class FrameCoalescer<T> implements RateLimiter<T> {
     } else {
       _pendingValue = value;
       _hasPendingValue = true;
+    }
+
+    if (_frameCallbackId == null && !_armFrameGate()) {
+      final pending = _pendingValue as T;
+      _pendingValue = null;
+      _hasPendingValue = false;
+      callback(pending);
     }
   }
 
@@ -335,7 +343,9 @@ final class FrameCoalescer<T> implements RateLimiter<T> {
     final pending = _pendingValue as T;
     _pendingValue = null;
     _hasPendingValue = false;
-    _armFrameGate();
+    if (leading) {
+      _armFrameGate();
+    }
     callback(pending);
   }
 

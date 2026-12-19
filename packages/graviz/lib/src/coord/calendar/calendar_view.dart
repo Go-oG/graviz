@@ -2,8 +2,9 @@ import 'dart:ui';
 
 import 'package:flutter/painting.dart' show Alignment;
 import 'package:graviz/graviz.dart';
+import 'package:graviz/src/coord/window_zoom.dart';
 
-class CalendarCoordView extends CoordView<Calendar> {
+class CalendarCoordView extends CoordView<Calendar> with WindowZoom<Calendar> {
   Map<String, _CellNode> _nodeMap = {};
   List<_CellNode> _orderedNodes = const [];
   List<_CellNode?> _gridNodes = const [];
@@ -125,7 +126,9 @@ class CalendarCoordView extends CoordView<Calendar> {
   }
 
   @override
-  void onDraw(Canvas2 canvas) {
+  void onDraw(Canvas2 canvas) => paintWindow(canvas, () => _drawGrid(canvas));
+
+  void _drawGrid(Canvas2 canvas) {
     if (coord.gridLineStyle != null) {
       final style = coord.gridLineStyle!;
       if (style.canDrawStroke) {

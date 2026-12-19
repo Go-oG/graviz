@@ -1,7 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:graviz/graviz.dart';
 
-final class SeriesChannel extends DiscreteChannel<SeriesKey> {
+final class SeriesChannel extends DiscreteChannel<SeriesKey> implements RangeFillChannel {
   SeriesChannel(super.encoder);
 
   @override
@@ -11,13 +11,11 @@ final class SeriesChannel extends DiscreteChannel<SeriesKey> {
     Iterable<Object> domains,
     spec,
   ) {
-    return domains
-        .mapIndexed((i, e) => SeriesKey(index: i, value: e, dim: Dim.series))
-        .toList();
+    return domains.mapIndexed((i, e) => SeriesKey(index: i, value: e, dim: Dim.series)).toList();
   }
 }
 
-final class GroupChannel extends DiscreteChannel<GroupKey> {
+final class GroupChannel extends DiscreteChannel<GroupKey> implements RangeFillChannel {
   GroupChannel(super.encoder);
 
   @override

@@ -152,12 +152,7 @@ ChartOption _buildSpecialLabelArea() {
     ],
   );
   final encodes = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'date',
-      accessor: (row, _) => DateTime.parse(row['date'] as String).year,
-      scale: const ScaleSpec(start0: false, nice: false, interval: 50),
-    ),
+    xOf((row) => DateTime.parse(row['date'] as String).year, fieldName: 'date', scale: const ScaleSpec(start0: false, nice: false, interval: 50)),
     yField('population', scale: const ScaleSpec(domains: [0, 1], interval: 0.2)),
     seriesField<Map<String, Object?>>('state'),
     styleField<Map<String, Object?>>('region', scale: const ScaleSpec(domains: _regions)),
@@ -190,10 +185,7 @@ ChartOption _buildSpecialLabelArea() {
       LineMark<Map<String, Object?>>(
         encoders: [
           ...encodes.where((encoder) => encoder.dim != Dim.style),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0x66000000), strokeWidth: 0.6),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0x66000000), strokeWidth: 0.6)),
         ],
         dataProvider: dp,
         transforms: [StackMarkTransform(), NormalizeMarkTransform()],
@@ -201,7 +193,7 @@ ChartOption _buildSpecialLabelArea() {
       PointMark<Map<String, Object?>>(
         encoders: [
           ...encodes.where((encoder) => encoder.dim != Dim.style),
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
+          styleValue(PaintStyle.empty),
         ],
         dataProvider: dp,
         transforms: [StackMarkTransform(), NormalizeMarkTransform()],

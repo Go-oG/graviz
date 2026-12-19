@@ -216,7 +216,7 @@ ChartOption _buildSortOption(DataProvider<Map<String, Object?>> provider) {
         dataProvider: provider,
         corner: const Corner.only(topLeft: 4, topRight: 4),
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['id']),
+          keyOf((row) => row['id']),
           xField<Map<String, Object?>>(
             'index',
             fieldName: '位置',
@@ -227,10 +227,7 @@ ChartOption _buildSortOption(DataProvider<Map<String, Object?>> provider) {
             fieldName: '数值',
             scale: const ScaleSpec(domains: [0, 80], nice: false),
           ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => _styleOf(row['state'] as _SortItemState),
-          ),
+          styleOf((row) => _styleOf(row['state'] as _SortItemState)),
         ],
         animation: const AnimationSpec(
           enter: null,
@@ -239,7 +236,7 @@ ChartOption _buildSortOption(DataProvider<Map<String, Object?>> provider) {
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 

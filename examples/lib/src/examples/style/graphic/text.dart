@@ -13,7 +13,7 @@ final Encoder<double> _y = Encoder.valueOf(dim: Dim.y, value: 0.5, scale: _unit)
 final _chart = ChartOption(
   animation: AnimationSpec.none,
   coord: [
-    Cartesian(axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)]),
+    Cartesian(axisStyles: noneAxes),
   ],
   marks: [
     PointMark<double>(
@@ -21,12 +21,8 @@ final _chart = ChartOption(
       encoders: [
         _x,
         _y,
-        Encoder.valueOf(dim: Dim.width, value: 308),
-        Encoder.valueOf(dim: Dim.height, value: 308),
-        Encoder.valueOf(
-          dim: Dim.style,
-          value: const PaintStyle.stroke(strokeColor: Color(0xff1677ff), strokeWidth: 2),
-        ),
+        ...sizeValue(308),
+        styleValue(const PaintStyle.stroke(strokeColor: Color(0xff1677ff), strokeWidth: 2)),
       ],
     ),
     PointMark<double>(
@@ -34,12 +30,9 @@ final _chart = ChartOption(
       encoders: [
         _x,
         _y,
-        Encoder.valueOf(dim: Dim.width, value: 291),
-        Encoder.valueOf(dim: Dim.height, value: 291),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0xff218af8)),
-        Encoder.of(
-          dim: Dim.shape,
-          accessor: (percent, _) => LiquidShapeSpec(
+        ...sizeValue(291),
+        styleValue(const Color(0xff218af8)),
+        shapeOf((percent) => LiquidShapeSpec(
             percent: percent,
             waveCount: 2,
             waves: const [
@@ -52,8 +45,7 @@ final _chart = ChartOption(
                 direction: -1,
               ),
             ],
-          ),
-        ),
+          )),
       ],
     ),
     TextMark.of(
@@ -72,7 +64,7 @@ final _chart = ChartOption(
       ),
     ),
   ],
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 final textExample = ExampleItem.of(

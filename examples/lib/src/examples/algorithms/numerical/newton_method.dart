@@ -301,10 +301,7 @@ class _NewtonChart extends StatelessWidget {
           dash: dash,
           encoders: [
             ...xy(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: PaintStyle.stroke(strokeColor: color, strokeWidth: width),
-            ),
+            styleValue(PaintStyle.stroke(strokeColor: color, strokeWidth: width)),
           ],
         );
         return algoChartOption([
@@ -316,13 +313,10 @@ class _NewtonChart extends StatelessWidget {
             animation: AnimationSpec.none,
             encoders: [
               ...xy(),
-              Encoder.valueOf(
-                dim: Dim.style,
-                value: const PaintStyle.stroke(
+              styleValue(const PaintStyle.stroke(
                   strokeColor: AlgoColors.blue,
                   strokeWidth: 2.4,
-                ),
-              ),
+                )),
             ],
           ),
           line('root', AlgoColors.green, 1.3, dash: const [4, 3]),
@@ -333,7 +327,7 @@ class _NewtonChart extends StatelessWidget {
             dash: const [3.5, 2.5],
             encoders: [
               ...xy(),
-              Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+              styleOf((row) => row['style']),
             ],
           ),
           line('tangent', AlgoColors.amber, 2.2),
@@ -353,11 +347,8 @@ class _NewtonChart extends StatelessWidget {
                 accessor: (row, _) => row['size'],
                 scale: algoPixelScale,
               ),
-              Encoder.of(
-                dim: Dim.style,
-                accessor: (row, _) =>
-                    PaintStyle.fill(fillColor: row['color'] as Color),
-              ),
+              styleOf((row) =>
+                    PaintStyle.fill(fillColor: row['color'] as Color)),
             ],
           ),
           TextMark<AlgoRow>(
@@ -366,7 +357,7 @@ class _NewtonChart extends StatelessWidget {
             animation: AnimationSpec.none,
             encoders: [
               ...xy(),
-              Encoder.of(dim: Dim.label, accessor: (row, _) => row['text']),
+              labelOf((row) => row['text']),
             ],
             align: (_, _) => Alignment.center,
             offset: (row, _) => row['offset'] as Offset,

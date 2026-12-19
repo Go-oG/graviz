@@ -1,10 +1,9 @@
 import 'package:flutter/painting.dart';
-import 'package:flutter/widgets.dart' show WrapAlignment;
 import 'package:graviz/graviz.dart';
 
 import '../../../data/asset_data_provider.dart';
 
-const pieAxes = [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)];
+const pieAxes = noneAxes;
 const pieValueScale = ScaleSpec(nice: false);
 const pieStack = StackMarkTransform(groupBy: []);
 const piePlotPadding = EdgeInsets.fromLTRB(73, 16, 73, 48);
@@ -34,59 +33,46 @@ IntervalMark<Map<String, Object>> basicPieMark({
     animation: animation,
     stateResolver: stateResolver,
     tileCache: tileCache,
-    dataProvider: ConstDataProvider(_basicData),
+    dataProvider: _basicData.asDataProvider(),
     encoders: [
       yField('count', scale: pieValueScale),
       styleField('item', scale: ScaleSpec(ranges: colors)),
-      Encoder.of(dim: Dim.label, accessor: (row, _) => "${row['item']}: ${row['count']}%"),
+      labelOf((row) => "${row['item']}: ${row['count']}%"),
     ],
     transforms: const [pieStack],
-    label: DataLabel(
-      position: (_) => LabelPosition.outside,
-      style: (_) => _outsideStyle,
+    label: DataLabel.fixed<Map<String, Object>>(
+      position: LabelPosition.outside,
+      style: _outsideStyle,
       labelLine: const PaintStyle.stroke(strokeColor: Color(0xff9aa0a6)),
       transform: const SpiderLabelLayout(),
     ),
   );
 }
 
-Legend pieLegend({double bottom = 4}) => Legend(
-  position: Position.bottom,
-  align: Align.center,
-  hAlign: WrapAlignment.center,
-  icon: ShapeSpec.rect,
+Legend pieLegend({double bottom = 4}) => Legend.bottom(
+  margin: EdgeInsets.only(bottom: bottom),
   itemBuilder: DefaultLegendItemBuilder(
     iconSize: const Size.square(8),
-    textStyle: (_, _) => const LabelStyle(
-      textStyle: TextStyle(fontFamily: 'NotoSansSC', color: Color(0xff36373c), fontSize: 12),
-    ),
+    textStyle: (_, _) => LabelStyle.text(fontFamily: 'NotoSansSC', color: const Color(0xff36373c), fontSize: 12),
     itemGap: 5,
   ),
-  margin: EdgeInsets.only(bottom: bottom),
 );
 
 final piePercentageTooltip = Tooltip(
   minWidth: 144,
   padding: const EdgeInsets.all(8),
   transitionDuration: Duration.zero,
-  item: TooltipItemSpec.mapper((context, view, element, tooltip) {
-    final leaf = element as LeafElement;
-    final row = leaf.datum.origin as Map<String, Object>;
-    return TooltipItem(
-      element: leaf,
-      markIndex: leaf.datum.markIndex,
-      title: row['item'].toString(),
-      value: row['count'],
-      desc: "${row['count']}%",
-      titleStyle: _outsideStyle.textStyle,
-      descStyle: _outsideStyle.textStyle,
-      shape: ShapeSpec.circle,
-      style: leaf.style,
-    );
-  }),
+  itemTitleStyle: _outsideStyle.textStyle,
+  itemDescStyle: _outsideStyle.textStyle,
+  item: TooltipItemSpec.format<Map<String, Object>>(
+    title: (row) => row['item'].toString(),
+    value: (row) => row['count'],
+    desc: (row) => "${row['count']}%",
+    shape: ShapeSpec.circle,
+  ),
 );
 
-Cartesian pieTextCoord() => Cartesian(id: 'text', axisStyles: pieAxes, padding: EdgeInsets.zero);
+Cartesian pieTextCoord() => Cartesian.noAxes(id: 'text');
 
 TextMark<String> pieCenterText(
   String text, {
@@ -97,17 +83,26 @@ TextMark<String> pieCenterText(
   FontWeight weight = FontWeight.normal,
   String? coordId,
 }) {
+  if (x == 0.5) {
+    return TextMark.center(
+      text,
+      coordId: coordId,
+      fontSize: size,
+      color: color,
+      fontWeight: weight,
+      fontFamily: 'NotoSansSC',
+      offset: Offset(0, dy),
+    );
+  }
   return TextMark.of(
     coordId: coordId,
     x: Num.percent(x),
     y: const Num.percent(0.5),
     text: text,
-    encoders: [Encoder.valueOf(dim: Dim.style, value: color)],
+    encoders: [styleValue(color)],
     align: Alignment.center,
     offset: Offset(0, dy),
-    style: LabelStyle(
-      textStyle: TextStyle(fontFamily: 'NotoSansSC', color: color, fontSize: size, fontWeight: weight),
-    ),
+    style: LabelStyle.text(fontFamily: 'NotoSansSC', color: color, fontSize: size, fontWeight: weight),
   );
 }
 

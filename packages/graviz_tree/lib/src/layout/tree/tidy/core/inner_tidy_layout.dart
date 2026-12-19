@@ -1,118 +1,48 @@
-import 'dart:math';
-
-import 'layout.dart';
 import 'node.dart';
 
-final class InnerTidyLayout implements Layout {
-  InnerTidyLayout({required this.parentChildMargin, required this.peerMargin}) : _isLayered = false;
-
-  InnerTidyLayout.layered({required this.parentChildMargin, required this.peerMargin}) : _isLayered = true;
-
-  @override
+/// Variable-height tidy tree. Sibling contours are local to a single parent,
+/// so one stack can be reused by every postorder step.
+final class InnerTidyLayout {
   final double parentChildMargin;
-
-  @override
   final double peerMargin;
+  final _contour = <({int index, double bottom})>[];
 
-  final bool _isLayered;
-  final List<double> _depthToY = [];
-  final List<double> _maxParentHeightByDepth = [];
+  InnerTidyLayout({required this.parentChildMargin, required this.peerMargin});
 
-  @override
-  void layout(TidyNode root) {
-    if (!_isLayered) {
-      _initAndSetYUnlayered(root);
-      _firstWalk(root, 0, false);
-    } else {
-      _initAndComputeLayeredY(root);
-      _firstWalk(root, 0, true);
-    }
-    _secondWalk(root, 0);
-  }
-
-  @override
-  void partialLayout(TidyNode root, List<TidyNode> changed) {
-    layout(root);
-  }
-
-  void _initAndSetYUnlayered(TidyNode root) {
-    final stack = <TidyNode>[root];
-    final margin = parentChildMargin;
-    while (stack.isNotEmpty) {
-      final node = stack.removeLast();
-      _initNode(node);
+  void layout(List<TidyNode> nodes) {
+    for (final node in nodes) {
       final parent = node.parent;
-      node.y = parent == null ? 0.0 : parent.bottom + margin;
-      final kids = node.children;
-      for (var i = kids.length - 1; i >= 0; i -= 1) {
-        stack.add(kids[i]);
-      }
+      node.y = parent == null ? 0 : parent.bottom + parentChildMargin;
+    }
+    for (var i = nodes.length - 1; i >= 0; i--) {
+      _firstWalk(nodes[i]);
+    }
+    for (final node in nodes) {
+      _secondWalk(node);
     }
   }
 
-  void _initAndComputeLayeredY(TidyNode root) {
-    _maxParentHeightByDepth.clear();
-    final nodeStack = <TidyNode>[root];
-    final depthStack = <int>[0];
-    while (nodeStack.isNotEmpty) {
-      final node = nodeStack.removeLast();
-      final depth = depthStack.removeLast();
-      _initNode(node);
-      final kids = node.children;
-      if (kids.isNotEmpty) {
-        while (depth >= _maxParentHeightByDepth.length) {
-          _maxParentHeightByDepth.add(double.negativeInfinity);
-        }
-        if (node.height > _maxParentHeightByDepth[depth]) {
-          _maxParentHeightByDepth[depth] = node.height;
-        }
-        final nextDepth = depth + 1;
-        for (var i = kids.length - 1; i >= 0; i -= 1) {
-          nodeStack.add(kids[i]);
-          depthStack.add(nextDepth);
-        }
-      }
-    }
-
-    _depthToY
-      ..clear()
-      ..add(0.0);
-    final margin = parentChildMargin;
-    for (var d = 0; d < _maxParentHeightByDepth.length; d++) {
-      final maxH = _maxParentHeightByDepth[d];
-      final nextY = maxH.isFinite ? max(0.0, _depthToY[d] + maxH + margin) : 0.0;
-      _depthToY.add(nextY);
-    }
-  }
-
-  _LinkedYList _separate(TidyNode node, int childIndex, _LinkedYList yListStart) {
-    var yList = yListStart;
+  void _separate(TidyNode node, int childIndex) {
     final children = node.children;
     TidyNode? leftNode = children[childIndex - 1];
     TidyNode? rightNode = children[childIndex];
-    var leftMod = leftNode.tidyData.modifierToSubtree;
-    var rightMod = rightNode.tidyData.modifierToSubtree;
+    var leftMod = leftNode.modifierToSubtree;
+    var rightMod = rightNode.modifierToSubtree;
     final margin = peerMargin;
 
     while (leftNode != null && rightNode != null) {
       final leftBottom = leftNode.bottom;
-      if (leftBottom > yList.bottom) {
-        final next = yList.pop();
-        if (next == null) {
-          throw StateError(
-            'Invalid contour state: left.bottom=$leftBottom, '
-            'yList.bottom=${yList.bottom}.',
-          );
-        }
-        yList = next;
+      while (_contour.length > 1 && leftBottom > _contour.last.bottom) {
+        _contour.removeLast();
       }
 
-      final dist = (leftMod + leftNode.relativeX + leftNode.width * 0.5) -
+      final dist =
+          (leftMod + leftNode.relativeX + leftNode.width * 0.5) -
           (rightMod + rightNode.relativeX - rightNode.width * 0.5) +
           margin;
       if (dist > 0) {
         rightMod += dist;
-        _moveSubtree(node, childIndex, yList.index, dist);
+        _moveSubtree(node, childIndex, _contour.last.index, dist);
       }
 
       final rightBottom = rightNode.bottom;
@@ -120,9 +50,9 @@ final class InnerTidyLayout implements Layout {
         final leftKids = leftNode.children;
         if (leftKids.isNotEmpty) {
           leftNode = leftKids.last;
-          leftMod += leftNode.tidyData.modifierToSubtree;
+          leftMod += leftNode.modifierToSubtree;
         } else {
-          final td = leftNode.tidyData;
+          final td = leftNode;
           leftMod += td.modifierThreadRight;
           leftNode = td.threadRight;
         }
@@ -131,9 +61,9 @@ final class InnerTidyLayout implements Layout {
         final rightKids = rightNode.children;
         if (rightKids.isNotEmpty) {
           rightNode = rightKids.first;
-          rightMod += rightNode.tidyData.modifierToSubtree;
+          rightMod += rightNode.modifierToSubtree;
         } else {
-          final td = rightNode.tidyData;
+          final td = rightNode;
           rightMod += td.modifierThreadLeft;
           rightNode = td.threadLeft;
         }
@@ -145,17 +75,15 @@ final class InnerTidyLayout implements Layout {
     } else if (leftNode != null && rightNode == null) {
       _setRightThread(node, childIndex, leftNode, leftMod);
     }
-
-    return yList;
   }
 
   void _setLeftThread(TidyNode node, int currentIndex, TidyNode target, double modifier) {
     final children = node.children;
-    final firstTidy = children[0].tidyData;
-    final currentTidy = children[currentIndex].tidyData;
+    final firstTidy = children[0];
+    final currentTidy = children[currentIndex];
     final diff = modifier - firstTidy.modifierExtremeLeft - firstTidy.modifierToSubtree;
 
-    firstTidy.extremeLeft!.tidyData
+    firstTidy.extremeLeft!
       ..threadLeft = target
       ..modifierThreadLeft = diff;
     firstTidy
@@ -166,13 +94,13 @@ final class InnerTidyLayout implements Layout {
 
   void _setRightThread(TidyNode node, int currentIndex, TidyNode target, double modifier) {
     final children = node.children;
-    final currentTidy = children[currentIndex].tidyData;
+    final currentTidy = children[currentIndex];
     final diff = modifier - currentTidy.modifierExtremeRight - currentTidy.modifierToSubtree;
 
-    currentTidy.extremeRight!.tidyData
+    currentTidy.extremeRight!
       ..threadRight = target
       ..modifierThreadRight = diff;
-    final previousTidy = children[currentIndex - 1].tidyData;
+    final previousTidy = children[currentIndex - 1];
     currentTidy
       ..extremeRight = previousTidy.extremeRight
       ..modifierExtremeRight =
@@ -181,96 +109,69 @@ final class InnerTidyLayout implements Layout {
 
   void _moveSubtree(TidyNode node, int currentIndex, int fromIndex, double distance) {
     final children = node.children;
-    final childTidy = children[currentIndex].tidyData;
+    final childTidy = children[currentIndex];
     childTidy.modifierToSubtree += distance;
 
     if (fromIndex != currentIndex - 1) {
       final indexDiff = (currentIndex - fromIndex).toDouble();
       final step = distance / indexDiff;
-      children[fromIndex + 1].tidyData.shiftAcceleration += step;
+      children[fromIndex + 1].shiftAcceleration += step;
       childTidy.shiftAcceleration -= step;
       childTidy.shiftChange -= distance - step;
     }
   }
 
-  void _firstWalk(TidyNode node, int depth, bool layered) {
-    if (layered) {
-      node.y = _depthToY[depth];
-    }
+  void _firstWalk(TidyNode node) {
     final children = node.children;
     if (children.isEmpty) {
       node._setExtreme();
       return;
     }
 
-    final nextDepth = depth + 1;
-    final firstChild = children[0];
-    _firstWalk(firstChild, nextDepth, layered);
-    var yList = _LinkedYList(0, firstChild.tidyData.extremeRight!.bottom);
-    for (var i = 1; i < children.length; i += 1) {
-      final currentChild = children[i];
-      _firstWalk(currentChild, nextDepth, layered);
-      final maxY = currentChild.tidyData.extremeLeft!.bottom;
-      yList = _separate(node, i, yList);
-      yList = yList.update(i, maxY);
+    if (children.length > 1) {
+      _contour
+        ..clear()
+        ..add((index: 0, bottom: children.first.extremeRight!.bottom));
+      for (var i = 1; i < children.length; i++) {
+        final maxY = children[i].extremeLeft!.bottom;
+        _separate(node, i);
+        while (_contour.isNotEmpty && _contour.last.bottom <= maxY) {
+          _contour.removeLast();
+        }
+        _contour.add((index: i, bottom: maxY));
+      }
     }
-
     node
       .._positionRoot()
       .._setExtreme();
   }
 
-  void _secondWalk(TidyNode node, double modSum) {
-    final nextModSum = modSum + node.tidyData.modifierToSubtree;
+  void _secondWalk(TidyNode node) {
+    final parent = node.parent;
+    final nextModSum = (parent?.modifierToSubtree ?? 0.0) + node.modifierToSubtree;
+    node.modifierToSubtree = nextModSum;
     node.x = node.relativeX + nextModSum;
     final children = node.children;
     if (children.isNotEmpty) {
       var speed = 0.0;
       var delta = 0.0;
       for (var i = 0; i < children.length; i++) {
-        final child = children[i];
-        final childTidy = child.tidyData;
+        final childTidy = children[i];
         speed += childTidy.shiftAcceleration;
         delta += speed + childTidy.shiftChange;
         childTidy
           ..modifierToSubtree += delta
           ..shiftAcceleration = 0
           ..shiftChange = 0;
-        _secondWalk(child, nextModSum);
       }
     }
   }
-}
-
-final class _LinkedYList {
-  _LinkedYList(this.index, this._y, [this._next]);
-
-  final int index;
-  final double _y;
-  final _LinkedYList? _next;
-
-  double get bottom => _y;
-
-  _LinkedYList update(int index, double y) {
-    var node = this;
-    while (node._y <= y) {
-      final next = node._next;
-      if (next == null) {
-        return _LinkedYList(index, y);
-      }
-      node = next;
-    }
-    return _LinkedYList(index, y, node);
-  }
-
-  _LinkedYList? pop() => _next;
 }
 
 extension _TidyNodeAlgorithm on TidyNode {
   void _setExtreme() {
-    final data = tidyData;
     if (children.isEmpty) {
-      data
+      this
         ..extremeLeft = this
         ..extremeRight = this
         ..modifierExtremeLeft = 0
@@ -278,9 +179,9 @@ extension _TidyNodeAlgorithm on TidyNode {
       return;
     }
 
-    final first = children.first.tidyData;
-    final last = children.last.tidyData;
-    data
+    final first = children.first;
+    final last = children.last;
+    this
       ..extremeLeft = first.extremeLeft
       ..modifierExtremeLeft = first.modifierToSubtree + first.modifierExtremeLeft
       ..extremeRight = last.extremeRight
@@ -289,33 +190,10 @@ extension _TidyNodeAlgorithm on TidyNode {
 
   void _positionRoot() {
     final first = children.first;
-    final firstChildPos = first.relativeX + first.tidyData.modifierToSubtree;
+    final firstChildPos = first.relativeX + first.modifierToSubtree;
     final last = children.last;
-    final lastChildPos = last.relativeX + last.tidyData.modifierToSubtree;
+    final lastChildPos = last.relativeX + last.modifierToSubtree;
     relativeX = (firstChildPos + lastChildPos) * 0.5;
-    tidyData.modifierToSubtree = -relativeX;
+    modifierToSubtree = -relativeX;
   }
-}
-
-void _initNode(TidyNode node) {
-  final data = node.tidy ?? TidyData();
-  data
-    ..extremeLeft = null
-    ..extremeRight = null
-    ..shiftAcceleration = 0
-    ..shiftChange = 0
-    ..modifierToSubtree = 0
-    ..modifierExtremeLeft = 0
-    ..modifierExtremeRight = 0
-    ..threadLeft = null
-    ..threadRight = null
-    ..modifierThreadLeft = 0
-    ..modifierThreadRight = 0;
-
-  node
-    ..tidy = data
-    ..x = 0
-    ..y = 0
-    ..relativeX = 0
-    ..relativeY = 0;
 }

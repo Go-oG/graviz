@@ -53,24 +53,16 @@ final scrollbarExample = ExampleItem(
           asset: 'assets/data/alipay/551d80c6-a6be-4f3c-a82a-abd739e12977.csv',
         ),
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'date',
-            accessor: (row, _) => DateTime.parse(row['date'].toString()),
-            scale: const ScaleSpec(timeUnit: TimeUnit.day),
-          ),
+          xOf((row) => DateTime.parse(row['date'].toString()), fieldName: 'date', scale: const ScaleSpec(timeUnit: TimeUnit.day)),
           yField(
             'close',
             scale: const ScaleSpec(domains: [75, 635], start0: false, interval: 50, nice: false),
           ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1)),
         ],
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   ),
 );
 

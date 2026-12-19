@@ -65,10 +65,7 @@ final barStackedDivergingRoundedExample = ExampleItem(
       LineYMark(
         encoders: [
           Encoder.valueOf(value: 0, dim: Dim.y),
-          Encoder.valueOf(
-            value: PaintStyle.stroke(strokeColor: Color(0xFFe25c3b), strokeWidth: 2),
-            dim: Dim.style,
-          ),
+          styleValue(PaintStyle.stroke(strokeColor: Color(0xFFe25c3b), strokeWidth: 2)),
         ],
         dataProvider: ConstDataProvider([0]),
       ),

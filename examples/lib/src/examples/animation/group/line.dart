@@ -10,13 +10,8 @@ final lineExample = _line();
 ExampleItem _line() {
   final data = AssetDataProvider(asset: 'assets/data/antv/doughnut-purchases.json');
   final positionEncoders = <Encoder<Map<String, Object?>>>[
-    Encoder.of(dim: Dim.x, accessor: (e, _) => e['year'], fieldName: 'year'),
-    Encoder.of(
-      dim: Dim.y,
-      accessor: (e, _) => e['count'],
-      fieldName: 'count',
-      scale: const ScaleSpec(start0: true, nice: true),
-    ),
+    xOf((e) => e['year'], fieldName: 'year'),
+    yOf((e) => e['count'], fieldName: 'count', scale: const ScaleSpec(start0: true, nice: true)),
   ];
   final colorEncoder = Encoder<Map<String, Object?>>.of(
     dim: Dim.style,
@@ -50,7 +45,7 @@ ExampleItem _line() {
             Encoder.valueOf(dim: Dim.series, value: 'purchases'),
             // 每段使用起点年份的颜色，对应 G2 的 gradientColor: 'start'
             colorEncoder,
-            Encoder.valueOf(dim: Dim.width, value: 2),
+            widthValue(2),
           ],
           dataProvider: data,
           lineStyle: const MonotoneXCurve(smooth: 1),
@@ -62,7 +57,7 @@ ExampleItem _line() {
           encoders: [
             ...positionEncoders,
             colorEncoder,
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+            shapeValue(ShapeSpec.circle),
           ],
           dataProvider: data,
           transforms: const [StackEnterTransform()],
@@ -73,7 +68,7 @@ ExampleItem _line() {
         TextMark<Map<String, Object?>>(
           encoders: [
             ...positionEncoders,
-            Encoder.of(dim: Dim.label, accessor: (e, _) => e['year']),
+            labelOf((e) => e['year']),
           ],
           dataProvider: data,
           transforms: const [StackEnterTransform()],

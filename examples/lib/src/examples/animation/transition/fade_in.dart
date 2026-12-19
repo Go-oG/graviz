@@ -14,9 +14,9 @@ ExampleItem _fadeIn() {
       marks: [
         IntervalMark<Map<String, Object>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['genre']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['sold']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['genre']),
+            xOf((e) => e['genre']),
+            yOf((e) => e['sold']),
+            styleOf((e) => e['genre']),
           ],
           dataProvider: ConstDataProvider([
             {'genre': 'Sports', 'sold': 275},

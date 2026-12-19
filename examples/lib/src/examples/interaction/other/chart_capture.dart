@@ -336,7 +336,7 @@ ChartOption _buildChart() {
     ('May', 65, 74, 30),
     ('Jun', 85, 80, 37),
   ]);
-  final month = Encoder<_Month>.of(dim: Dim.x, accessor: (row, _) => row.$1);
+  final month = xOf<_Month>((row) => row.$1);
   const axisTitle = LabelStyle(
     textStyle: TextStyle(color: Color(0xFF374151), fontFamily: 'NotoSansSC', fontSize: 12),
   );
@@ -361,14 +361,7 @@ ChartOption _buildChart() {
         axisStyles: const [AxisSpec.ofY(title: AxisTitle.ofY('访问量', labelStyle: axisTitle))],
       ),
     ],
-    composition: SpaceFlex(
-      direction: Direction.v,
-      gap: 10,
-      children: [
-        FlexItem(composition: CoordComposition('sales')),
-        FlexItem(composition: CoordComposition('visits')),
-      ],
-    ),
+    composition: SpaceFlex.column(['sales', 'visits'], gap: 10),
     marks: [
       IntervalMark<_Month>(
         id: 'sales-bars',
@@ -377,8 +370,8 @@ ChartOption _buildChart() {
         animation: AnimationSpec.none,
         encoders: [
           month,
-          Encoder.of(dim: Dim.y, accessor: (row, _) => row.$2, scale: const ScaleSpec(start0: true)),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF3275D9)),
+          yOf((row) => row.$2, scale: const ScaleSpec(start0: true)),
+          styleValue(const Color(0xFF3275D9)),
         ],
       ),
       LineMark<_Month>(
@@ -388,11 +381,8 @@ ChartOption _buildChart() {
         animation: AnimationSpec.none,
         encoders: [
           month,
-          Encoder.of(dim: Dim.y, accessor: (row, _) => row.$3, scale: const ScaleSpec(start0: true)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFC5571A), strokeWidth: 3),
-          ),
+          yOf((row) => row.$3, scale: const ScaleSpec(start0: true)),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFC5571A), strokeWidth: 3)),
         ],
       ),
       LineMark<_Month>(
@@ -402,11 +392,8 @@ ChartOption _buildChart() {
         animation: AnimationSpec.none,
         encoders: [
           month,
-          Encoder.of(dim: Dim.y, accessor: (row, _) => row.$4),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF168878), strokeWidth: 3),
-          ),
+          yOf((row) => row.$4),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF168878), strokeWidth: 3)),
         ],
       ),
     ],

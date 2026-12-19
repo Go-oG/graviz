@@ -45,8 +45,7 @@ final pointExample = ExampleItem(
             'weight',
             scale: const ScaleSpec(domains: [40, 121], start0: false, nice: false, interval: 20),
           ),
-          Encoder.valueOf(dim: Dim.width, value: 7),
-          Encoder.valueOf(dim: Dim.height, value: 7),
+          ...sizeValue(7),
           styleField(
             'gender',
             scale: const ScaleSpec(

@@ -18,7 +18,7 @@ final partitionSortedExample = ExampleItem(
   sourceCode: exampleSources['relationships/treemap/partition_sorted.dart']!,
   option: ChartOption(
     padding: const EdgeInsets.fromLTRB(16, 16, 20, 12),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         containLabel: true,
@@ -42,7 +42,7 @@ final partitionSortedExample = ExampleItem(
         encoders: [
           xField('x', scale: const ScaleSpec(type: ScaleType.linear, nice: false)),
           yField('y', scale: const ScaleSpec(type: ScaleType.linear, nice: false)),
-          Encoder.of(dim: Dim.label, fieldName: 'name', accessor: (row, _) => row['name']),
+          labelOf((row) => row['name'], fieldName: 'name'),
           styleField(
             'name',
             scale: const ScaleSpec(type: ScaleType.ordinal, ranges: [Color(0xFFECA039), Color(0xFFC44439), Color(0xFFD3B43C), Color(0xFFE6433F)]),
@@ -79,7 +79,7 @@ final partitionSortedExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 

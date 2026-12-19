@@ -50,7 +50,8 @@ class LegendHighlight extends Interaction {
   bool get hasHighlight => activeSeriesKey != null;
 
   bool isHighlighted(String name) {
-    final item = _findItemByName(name);
+    if (!hasContext) return false;
+    final item = InteractionUtil.findLegendByName(context, name);
     if (item == null) return false;
     return item.seriesKey == activeSeriesKey;
   }
@@ -62,30 +63,22 @@ class LegendHighlight extends Interaction {
   @override
   void onInit(Context context) {
     super.onInit(context);
-    addDispose(context.eventDispatcher.listener<LegendHoverEvent>(_handleHoverEvent));
-    addDispose(context.eventDispatcher.listener<LegendItemClickEvent>(_handleClickEvent));
+    listenEvent<LegendHoverEvent>(context, _handleHoverEvent);
+    listenEvent<LegendItemClickEvent>(context, _handleClickEvent);
   }
 
   @override
-  void onEnableChanged(bool enabled) {
-    if (!enabled && hasHighlight) {
-      clear();
-    }
-  }
-
-  @override
-  void onDetach(Context context) {
-    if (hasHighlight && hasContext && !context.actionDispatcher.isDisposed) {
+  void onDeactivate(Context? context) {
+    if (hasHighlight && context != null && !context.actionDispatcher.isDisposed) {
       clear();
     } else {
       _hoveredSeriesKey = null;
       _clickedSeriesKey = null;
     }
-    super.onDetach(context);
   }
 
   void _handleHoverEvent(LegendHoverEvent e) {
-    if (!enable || isDisposed || !_allowHover) return;
+    if (!_allowHover) return;
 
     final item = e.item;
     final before = activeSeriesKey;
@@ -107,7 +100,7 @@ class LegendHighlight extends Interaction {
   }
 
   void _handleClickEvent(LegendItemClickEvent e) {
-    if (!enable || isDisposed || !_allowClick) return;
+    if (!_allowClick) return;
     final item = e.item;
     final before = activeSeriesKey;
     if (_clickedSeriesKey == item.seriesKey) {
@@ -127,54 +120,33 @@ class LegendHighlight extends Interaction {
 
   bool get _allowClick => trigger == LegendHighlightTrigger.click || trigger == LegendHighlightTrigger.both;
 
-  LegendItem? _findItemByName(String name) {
-    if (!hasContext) return null;
-    for (final item in context.legendManager.legends) {
-      if (item.displayName == name) {
-        return item;
-      }
-    }
-    return null;
-  }
+  void setHover(String? name, {ChartOption? option}) => _setHighlightByName(name, fromClick: false, option: option);
 
-  void setHover(String? name, {ChartOption? option}) {
-    if (!_allowHover || !hasContext || isDisposed) return;
+  void setClick(String? name, {ChartOption? option}) => _setHighlightByName(name, fromClick: true, option: option);
+
+  void _setHighlightByName(String? name, {required bool fromClick, ChartOption? option}) {
+    final allowed = fromClick ? _allowClick : _allowHover;
+    if (!allowed || !hasContext || isDisposed) return;
 
     final before = activeSeriesKey;
     LegendItem? item;
-    if (name == null) {
-      _hoveredSeriesKey = null;
-    } else {
-      item = _findItemByName(name);
+    SeriesKey? nextKey;
+    if (name != null) {
+      item = InteractionUtil.findLegendByName(context, name);
       if (item == null) {
         return;
       }
-      _hoveredSeriesKey = item.seriesKey;
+      nextKey = item.seriesKey;
+    }
+    if (fromClick) {
+      _clickedSeriesKey = nextKey;
+    } else {
+      _hoveredSeriesKey = nextKey;
     }
     final after = activeSeriesKey;
     if (before == after) return;
 
-    _applyHighlightState(trigger: item, before: before, after: after, fromClick: false, option: option);
-  }
-
-  void setClick(String? name, {ChartOption? option}) {
-    if (!_allowClick || !hasContext || isDisposed) return;
-
-    final before = activeSeriesKey;
-    LegendItem? item;
-    if (name == null) {
-      _clickedSeriesKey = null;
-    } else {
-      item = _findItemByName(name);
-      if (item == null) {
-        return;
-      }
-      _clickedSeriesKey = item.seriesKey;
-    }
-    final after = activeSeriesKey;
-    if (before == after) return;
-
-    _applyHighlightState(trigger: item, before: before, after: after, fromClick: true, option: option);
+    _applyHighlightState(trigger: item, before: before, after: after, fromClick: fromClick, option: option);
   }
 
   void clear({ChartOption? option}) {

@@ -95,8 +95,7 @@ abstract class Dims {
   Dims._();
 
   static final List<Dim> defaultValues = List.unmodifiable([
-    Dim.x,
-    Dim.y,
+    ...Dim.posDimSet,
     Dim.width,
     Dim.height,
     Dim.maxWidth,

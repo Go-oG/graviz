@@ -19,30 +19,24 @@ ChartOption _barAggregatedNormalizedStacked() {
       IntervalMark<Map<String, Object?>>(
         label: DataLabel(position: (e) => LabelPosition.center),
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['age']?.toString()),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => e['people']),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['sex'],
-            scale: const ScaleSpec(
+          xOf((e) => e['age']?.toString()),
+          yOf((e) => e['people']),
+          styleOf((e) => e['sex'], scale: const ScaleSpec(
               type: ScaleType.ordinal,
               ranges: [Color(0xffca8861), Color(0xff675193)],
-            ),
-          ),
+            )),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/87b2ff47-2a33-4509-869c-dae4cdd81163.csv',
           transform: [FilterTransform((row) => row['year'] == 2000)],
         ),
         transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.x, reducer: Reducers.sum)],
-          ),
+          GroupXTransform.sum(Dim.x),
           StackMarkTransform(),
           NormalizeMarkTransform(),
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }

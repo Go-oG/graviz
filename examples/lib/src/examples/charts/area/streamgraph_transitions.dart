@@ -73,33 +73,14 @@ class _StreamgraphTransitionsState extends State<_StreamgraphTransitions> {
           AreaMark<_StreamPoint>(
             dataProvider: _provider,
             encoders: [
-              Encoder.of(
-                dim: Dim.x,
-                fieldName: 'index',
-                accessor: (point, _) => point.index,
-                scale: const ScaleSpec(domains: [0, _sampleCount - 1], nice: false),
-              ),
-              Encoder.of(
-                dim: Dim.y,
-                fieldName: 'value',
-                accessor: (point, _) => [point.lower, point.upper],
-                scale: const ScaleSpec(domains: [0, 1], nice: false),
-              ),
-              Encoder.of(
-                dim: Dim.series,
-                fieldName: 'series',
-                accessor: (point, _) => point.series,
-              ),
-              Encoder.of(
-                dim: Dim.style,
-                fieldName: 'series',
-                accessor: (point, _) => 'series-${point.series}',
-                scale: ScaleSpec(
+              xOf((point) => point.index, fieldName: 'index', scale: const ScaleSpec(domains: [0, _sampleCount - 1], nice: false)),
+              yOf((point) => [point.lower, point.upper], fieldName: 'value', scale: const ScaleSpec(domains: [0, 1], nice: false)),
+              seriesOf((point) => point.series, fieldName: 'series'),
+              styleOf((point) => 'series-${point.series}', fieldName: 'series', scale: ScaleSpec(
                   type: ScaleType.ordinal,
                   domains: List.generate(_seriesCount, (index) => 'series-$index'),
                   ranges: colors.map((color) => PaintStyle.fill(fillColor: color)).toList(),
-                ),
-              ),
+                )),
             ],
             animation: const AnimationSpec(
               enter: null,
@@ -114,11 +95,11 @@ class _StreamgraphTransitionsState extends State<_StreamgraphTransitions> {
           ),
         ],
         coord: [
-          Cartesian(axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)]),
+          Cartesian(axisStyles: noneAxes),
         ],
-        legend: const Legend(show: false),
+        legend: Legend.none,
         toolTip: null,
-        interactions: const [],
+        interactions: Interactions.none,
       ),
     );
     _scheduleNext(const Duration(seconds: 1));

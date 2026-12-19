@@ -18,7 +18,7 @@ ChartOption _buildOneDimPoint() {
       PointMark<Map<String, Object?>>(
         encoders: [
           xField('height'),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => '0'),
+          yOf((e) => '0'),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/6b4aa721-b039-49b9-99d8-540b3f87d339.json',

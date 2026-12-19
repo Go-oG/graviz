@@ -130,18 +130,29 @@ abstract class AxisHelper {
     ScaleSpec scaleSpec,
     NormalizedRange visibleRange, {
     bool includeBuffer = true,
+    double projectedZoom = 1,
   }) {
-    return scale.computeShowData(
-      AxisComputeOption(
-        visibleRange: visibleRange,
-        splitCount: splitCount(scaleSpec),
-        minInterval: scaleSpec.minInterval,
-        maxInterval: scaleSpec.maxInterval,
-        interval: scaleSpec.interval,
-        includeBuffer: includeBuffer,
-        formatLabel: (value, unit) => formatLabel(axisSpec, value, unit: unit),
-      ),
+    final count = splitCount(scaleSpec);
+    // 投影缩放仍需覆盖整个角度或半径范围，限制极端放大时的离屏刻度数量。
+    final target = projectedZoom > 1 ? math.max(count, math.min(512, (count * projectedZoom).round())) : count;
+    final options = AxisComputeOption(
+      visibleRange: visibleRange,
+      splitCount: target,
+      minInterval: scaleSpec.minInterval,
+      maxInterval: scaleSpec.maxInterval,
+      interval: scaleSpec.interval,
+      includeBuffer: includeBuffer,
+      formatLabel: (value, unit) => formatLabel(axisSpec, value, unit: unit),
     );
+    final constrained =
+        scale is ContinuousScale<num, num> &&
+        (options.interval != null || options.minInterval != null || options.maxInterval != null);
+    if (scale is ContinuousScale<dynamic, num> &&
+        (visibleRange != NormalizedRange.full || target != count || constrained)) {
+      final result = ContinuousAxis.calculate(scale, axisSpec, options);
+      if (result != null) return result;
+    }
+    return scale.computeShowData(options);
   }
 
   static AxisShowData calculateDomains(
@@ -151,16 +162,6 @@ abstract class AxisHelper {
     required NormalizedRange visibleRange,
     bool includeBuffer = true,
   }) {
-    return scale.computeShowData(
-      AxisComputeOption(
-        visibleRange: visibleRange,
-        splitCount: splitCount(scaleSpec),
-        minInterval: scaleSpec.minInterval,
-        maxInterval: scaleSpec.maxInterval,
-        interval: scaleSpec.interval,
-        includeBuffer: includeBuffer,
-        formatLabel: (value, unit) => formatLabel(axisSpec, value, unit: unit),
-      ),
-    );
+    return calculate(scale, axisSpec, scaleSpec, visibleRange, includeBuffer: includeBuffer);
   }
 }

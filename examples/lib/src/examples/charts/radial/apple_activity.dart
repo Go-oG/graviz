@@ -26,14 +26,14 @@ const _ringScale = ScaleSpec(innerPadding: 0.12, outerPadding: 0.06);
 
 ChartOption _build() {
   final data = ConstDataProvider(_activities);
-  final ring = Encoder<_Activity>.of(dim: Dim.y, accessor: (e, _) => e.name, scale: _ringScale);
+  final ring = yOf<_Activity>((e) => e.name, scale: _ringScale);
   return ChartOption(
     marks: [
       IntervalMark<_Activity>(
         encoders: [
           Encoder.valueOf(dim: Dim.x, value: 1, scale: _progressScale),
           ring,
-          Encoder.of(dim: Dim.style, accessor: (e, _) => e.color.withValues(alpha: 0.25)),
+          styleOf((e) => e.color.withValues(alpha: 0.25)),
         ],
         dataProvider: data,
       ),
@@ -41,31 +41,25 @@ ChartOption _build() {
         clip: false,
         corner: Corner.all(60),
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e.progress, fieldName: '完成率', scale: _progressScale),
+          xOf((e) => e.progress, fieldName: '完成率', scale: _progressScale),
           ring,
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => PaintStyle.fill(
+          styleOf((e) => PaintStyle.fill(
               fillColor: e.color,
               shadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 13, offset: Offset(1, -4))],
-            ),
-          ),
+            )),
         ],
         dataProvider: data,
       ),
       PointMark<_Activity>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e.arrowPosition, scale: _progressScale),
+          xOf((e) => e.arrowPosition, scale: _progressScale),
           ring,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          styleValue(const PaintStyle.stroke(
               strokeColor: radialTextColor,
               strokeWidth: 2.8,
               strokeCap: StrokeCap.round,
               strokeJoin: StrokeJoin.round,
-            ),
-          ),
+            )),
         ],
         shapeBuilder: (_, _, desc) => _arrowShape(desc),
         dataProvider: data,
@@ -74,7 +68,7 @@ ChartOption _build() {
     coord: [
       Polar(innerRadius: const Num.percent(0.2), outerRadius: const Num.percent(0.853), axisStyles: hiddenRadialAxes),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 

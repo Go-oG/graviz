@@ -1,7 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:graviz/graviz.dart';
 
-final class ShapeChannel extends VisualChannel<ShapeKey> {
+final class ShapeChannel extends VisualChannel<ShapeKey> implements RangeFillChannel {
   static final Map<String, ShapeSpec> _shapeTypeByName = {
     for (final type in ShapeSpec.kNormalList) type.name: type,
     "empty": const EmptyShapeSpec(),

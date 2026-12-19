@@ -19,8 +19,8 @@ ChartOption _barAggregatedNormalizedStacked1d() {
         label: DataLabel(position: (e) => LabelPosition.center),
         encoders: [
           Encoder.valueOf(dim: Dim.x, value: 'all'),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => 1),
-          Encoder.of(dim: Dim.style, accessor: (e, _) => e['sex'].toString()),
+          yOf((e) => 1),
+          styleOf((e) => e['sex'].toString()),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/penguins.json'),
         transforms: [

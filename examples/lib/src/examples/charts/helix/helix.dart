@@ -18,34 +18,19 @@ ChartOption _helix() {
     marks: [
       IntervalMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'time',
-            accessor: (row, _) => row['time'],
-            scale: ScaleSpec(
+          xOf((row) => row['time'], fieldName: 'time', scale: ScaleSpec(
               type: ScaleType.band,
               domains: [for (final row in data) row['time']!],
               innerPadding: 0.08,
               outerPadding: 0.04,
-            ),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'value',
-            accessor: (row, _) => row['value'],
-            scale: const ScaleSpec(domains: [0, 132], ranges: [1, 0], nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: 'value',
-            accessor: (row, _) => row['value'],
-            scale: const ScaleSpec(
+            )),
+          yOf((row) => row['value'], fieldName: 'value', scale: const ScaleSpec(domains: [0, 132], ranges: [1, 0], nice: false)),
+          styleOf((row) => row['value'], fieldName: 'value', scale: const ScaleSpec(
               type: ScaleType.color,
               domains: [10, 132],
               ranges: [Color(0xFFFFFFFF), Color(0xFF1890FF)],
               colorInterpolator: RgbInterpolator(),
-            ),
-          ),
+            )),
         ],
         dataProvider: ConstDataProvider(data, idGetter: (row) => row['time']! as String),
         animation: const AnimationSpec(enter: AnimData(animation: FadeInAnimation())),
@@ -65,7 +50,7 @@ ChartOption _helix() {
       ),
     ],
     legend: helixLegend('value', const [20, 40, 60, 80, 100, 120]),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   );
 }
 

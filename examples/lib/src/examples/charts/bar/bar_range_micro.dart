@@ -14,15 +14,11 @@ final barRangeMicroExample = ExampleItem(
       IntervalMark<Map<String, Object>>(
         encoders: [
           yField('task'),
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) {
+          xOf((e) {
               final st = DateTime.parse(e['startTime'] as String);
               final et = DateTime.parse(e['endTime'] as String);
               return [st.difference(_microTimeOrigin).inMicroseconds, et.difference(_microTimeOrigin).inMicroseconds];
-            },
-            scale: const ScaleSpec(type: ScaleType.linear, start0: false, nice: false),
-          ),
+            }, scale: const ScaleSpec(type: ScaleType.linear, start0: false, nice: false)),
           styleField('status'),
         ],
         dataProvider: ConstDataProvider([

@@ -19,23 +19,15 @@ ExampleItem _intervalMeanLine() {
         IntervalMark<Map<String, Object?>>(
           id: 'monthly-precipitation',
           encoders: [
-            Encoder.of(
-              dim: Dim.x,
-              fieldName: 'month',
-              accessor: (e, _) => DateTime.parse(e['date'] as String).toUtc().month - 1,
-              scale: const ScaleSpec(
+            xOf((e) => DateTime.parse(e['date'] as String).toUtc().month - 1, fieldName: 'month', scale: const ScaleSpec(
                 type: ScaleType.band,
                 domains: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-              ),
-            ),
+              )),
             yField(
               'precipitation',
               scale: const ScaleSpec(domains: [0, 6], splitCount: 5, nice: false),
             ),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Color(0xff5b8ff9)),
-            ),
+            colorValue(Color(0xff5b8ff9)),
           ],
           dataProvider: data,
           transforms: [
@@ -66,7 +58,7 @@ ExampleItem _intervalMeanLine() {
           shapeBuilder: shared.referenceLineShape,
           encoders: [
             yField('precipitation'),
-            Encoder.valueOf(dim: Dim.style, value: shared.annotationStyle),
+            styleValue(shared.annotationStyle),
           ],
           dataProvider: data,
           transforms: [
@@ -77,7 +69,7 @@ ExampleItem _intervalMeanLine() {
           dash: const [3, 3],
         ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction()],
+      interactions: Interactions.basic(shared: false),
     ),
   );
 }

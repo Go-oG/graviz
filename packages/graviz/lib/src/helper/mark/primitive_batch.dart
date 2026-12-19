@@ -5,7 +5,7 @@ import 'package:graviz/graviz.dart';
 
 /// 合并相邻且样式兼容的不透明基本图元，复杂效果沿用逐元素绘制
 final class PrimitiveBatchPainter {
-  Canvas2 _canvas;
+  Canvas2? _canvas;
   Boundary _viewport;
   Float32List? _points;
   Path? _rects;
@@ -16,9 +16,12 @@ final class PrimitiveBatchPainter {
   int _count = 0;
   bool _painted = false;
 
-  PrimitiveBatchPainter(this._canvas, this._viewport);
+  PrimitiveBatchPainter(Canvas2 canvas, this._viewport) : _canvas = canvas;
 
-  Canvas2 get canvas => _canvas;
+  Canvas2 get canvas => _canvas ?? (throw StateError('Call reset() before drawing with a released batch painter.'));
+
+  /// 批次结束后仅保留缓冲区。下次绘制前使用 [reset] 绑定新画布。
+  void releaseCanvas() => _canvas = null;
 
   Boundary get viewport => _viewport;
 
@@ -41,7 +44,7 @@ final class PrimitiveBatchPainter {
     final appendResult = _append(element);
     if (appendResult == _AppendResult.fallback) {
       flush();
-      element.drawNode(_canvas, _viewport);
+      element.drawNode(canvas, _viewport);
       _painted = true;
     } else if (appendResult == _AppendResult.batched) {
       _painted = true;
@@ -49,7 +52,7 @@ final class PrimitiveBatchPainter {
     // 保留节点与标签的原有遮挡顺序
     if (labels && element.labels.any((label) => label.show)) {
       flush();
-      element.drawLabel(_canvas, _viewport);
+      element.drawLabel(canvas, _viewport);
       _painted = true;
     }
   }
@@ -133,18 +136,19 @@ final class PrimitiveBatchPainter {
       ..strokeWidth = key.$3
       ..strokeCap = key.$4
       ..style = PaintingStyle.fill;
-    _canvas.save();
-    _canvas.translate(_origin.dx, _origin.dy);
+    final target = canvas;
+    target.save();
+    target.translate(_origin.dx, _origin.dy);
     if (key.$1 == 2) {
-      _canvas.drawPath(_rects!, _paint);
+      target.drawPath(_rects!, _paint);
     } else {
-      _canvas.drawRawPoints(
+      target.drawRawPoints(
         key.$1 == 0 ? PointMode.lines : PointMode.points,
         Float32List.sublistView(_points!, 0, _length),
         _paint,
       );
     }
-    _canvas.restore();
+    target.restore();
     _key = null;
     _length = 0;
     _count = 0;

@@ -99,8 +99,8 @@ Future<LocalGeoScene> _loadBubbleMap() async {
           tooltip: geoTooltip(value: 'populationText', suffix: ' 人'),
         ),
       ],
-      legend: const Legend(show: false),
-      interactions: [],
+      legend: Legend.none,
+      interactions: Interactions.none,
     ),
     overlays: [
       Positioned(

@@ -24,7 +24,7 @@ ChartOption _build() {
   const precipitationColor = Color(0xFF8EB478);
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(12, 40, 12, 8),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -94,7 +94,7 @@ ChartOption _build() {
             scaleId: 'Temperature',
             scale: const ScaleSpec(domains: [2, 30], splitCount: 14, nice: false),
           ),
-          Encoder.valueOf(dim: Dim.style, value: temperatureColor),
+          styleValue(temperatureColor),
         ],
         dataProvider: data,
       ),
@@ -106,7 +106,7 @@ ChartOption _build() {
             scaleId: 'Evaporation',
             scale: const ScaleSpec(domains: [0, 200], splitCount: 10),
           ),
-          Encoder.valueOf(dim: Dim.style, value: Color(0xCC5470C6)),
+          styleValue(Color(0xCC5470C6)),
         ],
         dataProvider: data,
       ),
@@ -119,8 +119,8 @@ ChartOption _build() {
             scaleId: 'Precipitation',
             scale: const ScaleSpec(start0: false, nice: false, splitCount: 9),
           ),
-          Encoder.valueOf(dim: Dim.style, value: precipitationColor),
-          Encoder.valueOf(dim: Dim.width, value: 1.5),
+          styleValue(precipitationColor),
+          widthValue(1.5),
         ],
         dataProvider: data,
       ),

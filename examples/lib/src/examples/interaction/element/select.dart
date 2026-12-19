@@ -23,7 +23,7 @@ final selectExample = ExampleItem(
         encoders: [
           xField('letter'),
           yField('frequency', scale: const ScaleSpec(nice: false, splitCount: 13)),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF6391F3)),
+          styleValue(const Color(0xFF6391F3)),
         ],
         stateResolver: (states) => switch (states) {
           final s? when s.contains(NodeState.selected) => const TintFilter(Color(0xFFF5BE5D)),

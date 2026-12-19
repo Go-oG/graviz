@@ -18,8 +18,7 @@ final pointJitterRadialExample = ExampleItem(
             scale: ScaleSpec(domains: _clarityColors.keys.toList(), innerPadding: 0),
           ),
           Encoder.valueOf(dim: Dim.y, value: 'radius', scale: const ScaleSpec(innerPadding: 0)),
-          Encoder.valueOf(dim: Dim.width, value: 6),
-          Encoder.valueOf(dim: Dim.height, value: 6),
+          ...sizeValue(6),
           styleField(
             'clarity',
             scale: ScaleSpec(

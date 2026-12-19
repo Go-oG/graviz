@@ -35,41 +35,49 @@ ChartOption _build() {
       IntervalMark<Map<String, Object?>>(
         clip: false,
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['year'].toString(), scale: const ScaleSpec(innerPadding: 0)),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['people'],
-            scale: const ScaleSpec(type: ScaleType.power, base: 0.5, nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['year'],
-            scale: const ScaleSpec(
+          xOf((e) => e['year'].toString(), scale: const ScaleSpec(innerPadding: 0)),
+          yOf((e) => e['people'], scale: const ScaleSpec(
+              type: ScaleType.power,
+              base: 0.5,
+              nice: false,
+            )),
+          styleOf((e) => e['year'], scale: const ScaleSpec(
               type: ScaleType.color,
               domains: [_firstYear, _lastYear],
               ranges: _yearColors,
               colorInterpolator: RgbInterpolator(),
-            ),
-          ),
+            )),
           // 缩略图的标签取每年首条记录，扇区半径取全年总人口
-          Encoder.of(dim: Dim.label, accessor: (e, _) => e['people']),
+          labelOf((e) => e['people']),
         ],
         transforms: [
           GroupXTransform(
-            reducers: [ReducerItem(resultDim: Dim.y, valueDim: Dim.y, reducer: Reducers.sum)],
+            reducers: [
+              ReducerItem(
+                resultDim: Dim.y,
+                valueDim: Dim.y,
+                reducer: Reducers.sum,
+              ),
+            ],
           ),
         ],
-        dataProvider: AssetDataProvider(asset: 'assets/data/alipay/87b2ff47-2a33-4509-869c-dae4cdd81163.csv'),
+        dataProvider: AssetDataProvider(
+          asset: 'assets/data/alipay/87b2ff47-2a33-4509-869c-dae4cdd81163.csv',
+        ),
         label: DataLabel(
           position: (_) => LabelPosition.outside,
-          style: (_) => LabelStyle(textStyle: roseText.copyWith(color: const Color(0xFF6C6E74))),
+          style: (_) => LabelStyle(
+            textStyle: roseText.copyWith(color: const Color(0xFF6C6E74)),
+          ),
           labelLine: roseAxisStroke,
-          transform: const _RadialLabels(),
+          transform: const RadialLabels(),
           text: (element) => LabelFormatters.ofDim(
             element,
             Dim.label,
             formatter: (value) => value is num
-                ? const NumberFormatter(fractionDigits: 5).format(num.parse(value.toStringAsPrecision(6)))
+                ? const NumberFormatter(
+                    fractionDigits: 5,
+                  ).format(num.parse(value.toStringAsPrecision(6)))
                 : '',
           ),
         ),
@@ -84,7 +92,7 @@ ChartOption _build() {
         axisStyles: roseHiddenAxes,
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -99,7 +107,10 @@ class _RoseLabelChart extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 392), child: const _YearLegend()),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 392),
+              child: const _YearLegend(),
+            ),
           ),
           Expanded(child: Chart(_option)),
         ],
@@ -132,18 +143,28 @@ class _YearLegend extends StatelessWidget {
                     top: 0,
                     height: 12,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(gradient: LinearGradient(colors: _yearColors)),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: _yearColors),
+                      ),
                     ),
                   ),
                   for (var year = 1860; year <= _lastYear; year += 20)
-                    if (constraints.maxWidth >= 240 || (_lastYear - year) % 40 == 0)
+                    if (constraints.maxWidth >= 240 ||
+                        (_lastYear - year) % 40 == 0)
                       Positioned(
                         top: 0,
-                        left: constraints.maxWidth * (year - _firstYear) / (_lastYear - _firstYear) - 17,
+                        left:
+                            constraints.maxWidth *
+                                (year - _firstYear) /
+                                (_lastYear - _firstYear) -
+                            17,
                         width: 34,
                         child: Column(
                           children: [
-                            const ColoredBox(color: Color(0x55000000), child: SizedBox(width: 1, height: 12)),
+                            const ColoredBox(
+                              color: Color(0x55000000),
+                              child: SizedBox(width: 1, height: 12),
+                            ),
                             Text('$year', style: roseAxisText.textStyle),
                           ],
                         ),
@@ -155,39 +176,5 @@ class _YearLegend extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _RadialLabels extends LabelTransform {
-  const _RadialLabels();
-
-  @override
-  void transform(MarkView view, Iterable<MarkElement> elements, Boundary viewport) {
-    final leaders = <(Text2, Offset, Offset, double)>[];
-    for (final element in elements) {
-      final sector = element.boundary;
-      if (sector is! PolarBoundary || element.labels.isEmpty) continue;
-      final angle = (sector.startAngle + sector.endAngle) / 2;
-      final side = angle.cos < -1e-6 ? -1.0 : 1.0;
-      final start = CoordUtil.circlePoint(sector.or, angle, center: sector.center);
-      final radialLength = side > 0 && angle.sin < 0 ? 25.0 : 14.0;
-      final elbow = CoordUtil.circlePoint(sector.or + radialLength, angle, center: sector.center);
-      final label = element.labels.single;
-      label.update(
-        position: elbow.translate(side * 12, 0),
-        align: side > 0 ? Alignment.centerLeft : Alignment.centerRight,
-      );
-      leaders.add((label, start, elbow, side));
-    }
-    const ShiftYOverlapTransform(step: 3).transform(view, elements, viewport);
-    for (final (label, start, elbow, side) in leaders) {
-      final end = label.offset.translate(-side * 4, 0);
-      label.updateLabelLine(
-        path: Path()
-          ..moveTo(start.dx, start.dy)
-          ..lineTo(elbow.dx, end.dy)
-          ..lineTo(end.dx, end.dy),
-      );
-    }
   }
 }

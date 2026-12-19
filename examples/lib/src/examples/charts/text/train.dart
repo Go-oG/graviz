@@ -64,9 +64,8 @@ final _trainChart = textChart([
     xFun: (_, index) => Num.fixed(53.0 + index * 28.5),
     yFun: (_, _) => const Num.fixed(51),
     encoders: [
-      Encoder.valueOf(dim: Dim.width, value: 8),
-      Encoder.valueOf(dim: Dim.height, value: 8),
-      Encoder.of(dim: Dim.style, accessor: (service, _) => _serviceColors[service]),
+      ...sizeValue(8),
+      styleOf((service) => _serviceColors[service]),
     ],
   ),
   positionedText(

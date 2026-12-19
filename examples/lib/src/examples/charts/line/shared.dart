@@ -65,10 +65,11 @@ const lineLegend = Legend(
   itemBuilder: DefaultLegendItemBuilder(iconSize: Size(8, 2)),
 );
 
-Legend lineColorLegend(String title, {LegendRange? range}) => Legend(
-  type: LegendType.continuous,
-  title: DefaultLegendTitle(text: title, style: lineTitle, gap: 4),
-  continuous: ContinuousLegendSpec(dim: Dim.style, range: range),
+Legend lineColorLegend(String title, {LegendRange? range}) => Legend.continuous(
+  title: title,
+  titleStyle: lineTitle,
+  dim: Dim.style,
+  range: range,
   margin: const EdgeInsets.only(bottom: 14),
 );
 
@@ -104,12 +105,7 @@ double calendarPosition(DateTime date) {
   return date.year * 12 + date.month - 1 + utc.difference(start).inSeconds / end.difference(start).inSeconds;
 }
 
-Encoder<D> calendarX<D>(DateTime Function(D) date, {int months = 12}) => Encoder.of(
-  dim: Dim.x,
-  fieldName: 'date',
-  accessor: (row, _) => calendarPosition(date(row)),
-  scale: ScaleSpec(start0: false, nice: false, tickMethod: LineIntervalTicks(months)),
-);
+Encoder<D> calendarX<D>(DateTime Function(D) date, {int months = 12}) => xOf((row) => calendarPosition(date(row)), fieldName: 'date', scale: ScaleSpec(start0: false, nice: false, tickMethod: LineIntervalTicks(months)));
 
 String calendarYear(Object? value) => ((value as num) ~/ 12).toString();
 String calendarMonth(Object? value) => monthNames[(value as num).round() % 12];
@@ -144,8 +140,8 @@ LinkMark<StepSegment> stepSegments(
 }) => LinkMark<StepSegment>(
   dataProvider: ConstDataProvider(segments),
   encoders: [
-    Encoder.of(dim: Dim.x, accessor: (segment, _) => segment.x, scale: xScale),
-    Encoder.of(dim: Dim.y, accessor: (segment, _) => segment.y, scale: yScale),
-    Encoder.of(dim: Dim.style, accessor: (segment, _) => segment.style),
+    xOf((segment) => segment.x, scale: xScale),
+    yOf((segment) => segment.y, scale: yScale),
+    styleOf((segment) => segment.style),
   ],
 );

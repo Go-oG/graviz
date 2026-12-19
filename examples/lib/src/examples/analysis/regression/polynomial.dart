@@ -24,7 +24,7 @@ ChartOption _polynomial() {
       shared.pointMark(points, (row) => row['x'], (row) => row['y']),
       shared.lineMark(line, smooth: true),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 

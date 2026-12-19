@@ -3,7 +3,8 @@ import 'package:graviz/graviz.dart';
 import 'common.dart';
 import 'data_provider.dart';
 
-class HttpGraphDataProvider extends GraphDataProvider<GraphDataMap, GraphDataMap> {
+class GraphHttpDataProvider
+    extends GraphDataProvider<GraphDataMap, GraphDataMap> {
   final String url;
   final bool? useJson;
   final Map<String, String> headers;
@@ -21,7 +22,7 @@ class HttpGraphDataProvider extends GraphDataProvider<GraphDataMap, GraphDataMap
   final String edgeWeightKey;
   final String edgeDirectedKey;
 
-  HttpGraphDataProvider(
+  GraphHttpDataProvider(
     this.url, {
     this.useJson,
     this.headers = const {},
@@ -68,7 +69,7 @@ class HttpGraphDataProvider extends GraphDataProvider<GraphDataMap, GraphDataMap
   }
 }
 
-HttpGraphDataProvider urlGraphData(
+GraphHttpDataProvider graphUrlData(
   String url, {
   bool? useJson,
   Map<String, String> headers = const {},
@@ -86,7 +87,7 @@ HttpGraphDataProvider urlGraphData(
   String edgeWeightKey = 'value',
   String edgeDirectedKey = 'directed',
 }) {
-  return HttpGraphDataProvider(
+  return GraphHttpDataProvider(
     url,
     useJson: useJson,
     headers: headers,
@@ -106,7 +107,7 @@ HttpGraphDataProvider urlGraphData(
   );
 }
 
-HttpGraphDataProvider httpGraphData(
+GraphHttpDataProvider graphHttpData(
   String url, {
   bool? useJson,
   Map<String, String> headers = const {},
@@ -124,7 +125,7 @@ HttpGraphDataProvider httpGraphData(
   String edgeWeightKey = 'value',
   String edgeDirectedKey = 'directed',
 }) {
-  return urlGraphData(
+  return graphUrlData(
     url,
     useJson: useJson,
     headers: headers,
@@ -162,7 +163,12 @@ Future<Graph<GraphDataMap, GraphDataMap>> graphFromUrl(
   String edgeWeightKey = 'value',
   String edgeDirectedKey = 'directed',
 }) async {
-  final provider = HttpDataProvider(url: url, useJson: useJson, delimiter: delimiter, header: headers);
+  final provider = HttpDataProvider.map(
+    url: url,
+    useJson: useJson,
+    delimiter: delimiter,
+    header: headers,
+  );
   try {
     await provider.init();
     return graphFromProviderRows(

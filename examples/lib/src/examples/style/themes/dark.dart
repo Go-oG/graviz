@@ -30,7 +30,7 @@ final darkExample = ExampleItem(
       plotBackground: _background,
       palette: _palette,
     ),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: const Tooltip(
       decoration: BoxDecoration(
         color: Color(0xff333333),
@@ -50,24 +50,14 @@ final darkExample = ExampleItem(
           exit: null,
         ),
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'value',
-            accessor: (datum, _) => datum['value'],
-            scale: const ScaleSpec(nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: 'id',
-            accessor: (datum, _) => datum['id'],
-            scale: ScaleSpec(
+          yOf((datum) => datum['value'], fieldName: 'value', scale: const ScaleSpec(nice: false)),
+          styleOf((datum) => datum['id'], fieldName: 'id', scale: ScaleSpec(
               ranges: [
-                // 背景色描边在扇区边缘形成一像素的内缩留白
+                
                 for (final color in _palette)
                   PaintStyle(fillColor: color, strokeColor: _background, strokeWidth: 2),
               ],
-            ),
-          ),
+            )),
         ],
         dataProvider: ConstDataProvider<Map<String, Object?>>(_data),
         transforms: [const StackMarkTransform()],
@@ -91,7 +81,7 @@ final darkExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 

@@ -39,7 +39,7 @@ ExampleItem _zoomIn() {
               accessor: (e, _) => e['Population'],
               scale: sizeScale,
             ),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+            shapeValue(ShapeSpec.circle),
           ],
           dataProvider: AssetDataProvider(asset: 'assets/data/alipay/bubble.json'),
           animation: const AnimationSpec(

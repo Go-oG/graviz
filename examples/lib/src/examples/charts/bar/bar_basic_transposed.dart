@@ -24,6 +24,6 @@ final barBasicTransposedExample = ExampleItem(
         ]),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.tooltip(),
   ),
 );

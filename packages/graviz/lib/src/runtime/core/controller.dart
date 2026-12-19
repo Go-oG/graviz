@@ -81,6 +81,21 @@ final class ChartController implements Disposable {
     _context?.viewManager.rootView?.themeChange(oldTheme, theme);
   }
 
+  /// 以当前图表启用的 TooltipInteraction 定位，目标未命中时返回 false。
+  bool showTooltip(TooltipTarget target) {
+    final interactions = _context?.option.interactions.whereType<TooltipInteraction>();
+    return interactions?.where((e) => e.enable).firstOrNull?.showTooltip(target) ?? false;
+  }
+
+  /// 强制关闭提示框及指示线，包括点击锁定的提示框。
+  void hideTooltip() {
+    final c = _context;
+    if (c == null) return;
+    for (final interaction in c.option.interactions.whereType<TooltipInteraction>()) {
+      interaction.hideTooltip();
+    }
+  }
+
   EventDispatcher? get eventDispatcher => _context?.eventDispatcher;
 
   EventSubscription? listenerEvent<T extends ChartEvent>(VoidFun1<T> call) {

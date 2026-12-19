@@ -5,14 +5,20 @@ import '../../../data/radars_data.dart';
 
 const radarGridStroke = PaintStyle.stroke(strokeColor: Color(0xFFE2E3E5));
 const radarGridLines = SplitLine(s1: radarGridStroke, s2: radarGridStroke);
-const radarAxisStroke = PaintStyle.stroke(strokeColor: Color(0xFFB8BABB), strokeWidth: 0.8);
+const radarAxisStroke = PaintStyle.stroke(
+  strokeColor: Color(0xFFB8BABB),
+  strokeWidth: 0.8,
+);
 const radarAxisText = LabelStyle(
-  textStyle: TextStyle(color: Color(0xFF97999C), fontSize: 14, fontFamily: 'NotoSansSC'),
+  textStyle: TextStyle(
+    color: Color(0xFF97999C),
+    fontSize: 14,
+    fontFamily: 'NotoSansSC',
+  ),
 );
 const radarShadedBand = PaintStyle.fill(fillColor: Color(0x0A000000));
 
-ScaleSpec radarCategories(List<String> categories) =>
-    ScaleSpec(domains: categories, bandAxisMode: BandMode.bb, innerPadding: 0);
+ScaleSpec radarCategories(List<String> categories) => radarScale(categories);
 
 // 等分整圆，最后一根轴留出到起点的间隔
 ScaleSpec metricRadarCategories(List<String> categories) => ScaleSpec(
@@ -27,31 +33,21 @@ enum RadarScoreStyle { filled, grid, background }
 ChartOption buildRadarScoreChart(RadarScoreStyle kind) {
   final filled = kind == RadarScoreStyle.filled;
   final grid = kind == RadarScoreStyle.grid;
-  final data = ConstDataProvider(RadarsData.radarScores);
-  final scores = ScaleSpec(domains: [0, filled ? 70 : 80], splitCount: filled ? 7 : 4, nice: false);
+  final data = RadarsData.radarScores.asDataProvider();
+  final scores = fixedScale(0, filled ? 70 : 80, splitCount: filled ? 7 : 4);
   final labelStyle = filled
-      ? radarAxisText.copyWith(
-          textStyle: radarAxisText.textStyle.copyWith(color: const Color(0xFF292D31), fontSize: 12),
-        )
+      ? LabelStyle.text(color: const Color(0xFF292D31), fontSize: 12, fontFamily: 'NotoSansSC')
       : radarAxisText;
   final dimensions = [
-    Encoder<Map<String, Object>>.of(
-      dim: Dim.x,
-      fieldName: 'item',
-      accessor: (row, _) => row['item'],
-      scale: radarCategories(_items),
-    ),
-    Encoder<Map<String, Object>>.of(dim: Dim.series, accessor: (row, _) => row['type']),
+    xField<Map<String, Object>>('item', scale: radarCategories(_items)),
+    seriesField<Map<String, Object>>('type'),
   ];
-  final score = Encoder<Map<String, Object>>.of(
-    dim: Dim.y,
-    fieldName: 'score',
-    accessor: (row, _) => row['score'],
-    scale: scores,
-  );
+  final score = yField<Map<String, Object>>('score', scale: scores);
   Color color(Map<String, Object> row) {
     final first = row['type'] == 'a';
-    if (filled) return first ? const Color(0xFF5B8FF9) : const Color(0xFF4FD4A5);
+    if (filled) {
+      return first ? const Color(0xFF5B8FF9) : const Color(0xFF4FD4A5);
+    }
     return first ? const Color(0xFF2881DB) : const Color(0xFF23BEC1);
   }
 
@@ -61,8 +57,8 @@ ChartOption buildRadarScoreChart(RadarScoreStyle kind) {
         AreaMark<Map<String, Object>>(
           encoders: [
             ...dimensions,
-            Encoder.of(dim: Dim.y, accessor: (row, _) => [0, row['score']], scale: scores),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => color(row).withValues(alpha: 0.5)),
+            yOf((row) => [0, row['score']], scale: scores),
+            styleOf((row) => color(row).withValues(alpha: 0.5)),
           ],
           dataProvider: data,
         ),
@@ -70,10 +66,10 @@ ChartOption buildRadarScoreChart(RadarScoreStyle kind) {
         encoders: [
           ...dimensions,
           score,
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => PaintStyle.stroke(strokeColor: color(row), strokeWidth: grid ? 2.4 : 2),
-          ),
+          styleOf((row) => PaintStyle.stroke(
+              strokeColor: color(row),
+              strokeWidth: grid ? 2.4 : 2,
+            )),
         ],
         dataProvider: data,
       ),
@@ -82,9 +78,8 @@ ChartOption buildRadarScoreChart(RadarScoreStyle kind) {
           encoders: [
             ...dimensions,
             score,
-            Encoder.of(dim: Dim.style, accessor: (row, _) => color(row)),
-            Encoder.valueOf(dim: Dim.width, value: 7),
-            Encoder.valueOf(dim: Dim.height, value: 7),
+            styleOf((row) => color(row)),
+            ...sizeValue(7),
           ],
           dataProvider: data,
         ),
@@ -98,7 +93,11 @@ ChartOption buildRadarScoreChart(RadarScoreStyle kind) {
         splitUseLine: grid,
         axisStyles: [
           AxisSpec.ofX(
-            label: AxisLabel(inside: false, padding: filled ? 4 : 5, style: labelStyle),
+            label: AxisLabel(
+              inside: false,
+              padding: filled ? 4 : 5,
+              style: labelStyle,
+            ),
             tick: null,
             splitLine: radarGridLines,
           ),
@@ -115,11 +114,14 @@ ChartOption buildRadarScoreChart(RadarScoreStyle kind) {
     ],
     interactions: switch (kind) {
       RadarScoreStyle.filled => null,
-      RadarScoreStyle.grid => [ElementHighlight(), TooltipInteraction(shared: false)],
+      RadarScoreStyle.grid => [
+        ElementHighlight(),
+        TooltipInteraction(shared: false),
+      ],
       RadarScoreStyle.background => [
         TooltipInteraction(
           shared: true,
-          crosshairs: true,
+          crosshair: Crosshair.all,
           indicators: const [
             Indicator(axisDim: AxisDim.x, dash: [4, 4]),
             Indicator(axisDim: AxisDim.y, dash: [4, 4]),

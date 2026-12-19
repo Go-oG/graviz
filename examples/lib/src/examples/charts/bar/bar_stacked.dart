@@ -12,9 +12,9 @@ final barStackedExample = ExampleItem(
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'state', accessor: (e, _) => (e)['state']),
-          Encoder.of(dim: Dim.y, fieldName: 'population', accessor: (e, _) => (e)['population']),
-          Encoder.of(dim: Dim.style, fieldName: 'age', accessor: (e, _) => e['age']),
+          xOf((e) => (e)['state'], fieldName: 'state'),
+          yOf((e) => (e)['population'], fieldName: 'population'),
+          styleOf((e) => e['age'], fieldName: 'age'),
         ],
         transforms: [StackMarkTransform(), SortXMarkTransform(reverse: true)],
         dataProvider: AssetDataProvider(
@@ -27,6 +27,6 @@ final barStackedExample = ExampleItem(
         axisStyles: [AxisSpec.ofX(label: AxisLabel(rotate: Angle.degrees(90), padding: 4))],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );

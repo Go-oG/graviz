@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:graviz/graviz.dart';
 
@@ -16,7 +17,9 @@ abstract interface class RangeFillChannel {
 ///编码通道基类，负责维护某个维度的值域、Scale 构建入口以及 Datum 属性填充契约
 abstract class Channel implements Disposable {
   final Encoder encoder;
-  final ValueTracker _tracker = ValueTracker();
+  late ScaleType? _groupType = scaleSpec?.type;
+  late ValueTracker _tracker = ValueTracker(ordered: _needsOrderedDomain(_groupType));
+  List<Datum>? _domainRows;
 
   Channel(this.encoder);
 
@@ -39,16 +42,98 @@ abstract class Channel implements Disposable {
   bool shouldUseIndependentScaleKey(Mark mark) => false;
 
   ///是否存在显式 Scale 语义
-  bool get hasExplicitScale => scaleSpec != null || encoder.scaleId != null;
+  bool get hasExplicitScale => scaleSpec != null || encoder.scaleId?.isNotEmpty == true;
 
   Scale? scaleOf(Context context, Mark mark) => context.scaleManager.get(mark, encoder);
+
+  /// 颜色、插值和分箱尺度使用毫秒数，时间轴和分类尺度保留 DateTime。
+  @internal
+  static Object? scaleValue(Object? value, Scale scale) {
+    if (value is DateTime && scale is Scale<num, dynamic, dynamic>) {
+      return value.millisecondsSinceEpoch.toDouble();
+    }
+    return value;
+  }
 
   ///返回当前通道读取数据时可回退使用的额外维度
   List<Dim>? fallbackDims() => null;
 
+  /// 注册的自定义通道可能重写 trackingDomainData，保留原来的 Diff 回调。
+  @internal
+  bool usesDomainDiff = false;
+
+  @protected
+  Object? domainValueOf(Datum datum) => datum.rowDimData(dim);
+
+  bool _needsOrderedDomain(ScaleType? type) =>
+      this is DiscreteChannel ||
+      (this is VisualChannel && !dim.isNumType) ||
+      // 显式绑定会通过 OrdinalScale 查找直接透明度，不能只保存两个端点。
+      (dim == Dim.opacity && hasExplicitScale && type == null && effectiveScaleSpec.ranges.isEmpty) ||
+      type == ScaleType.band ||
+      type == ScaleType.point ||
+      type == ScaleType.ordinal ||
+      type == ScaleType.identity ||
+      type == ScaleType.threshold;
+
+  /// 共享组的配置可能来自另一个 Mark。仅在统计方式切换时从原始帧重新取值。
+  @internal
+  void useGroupScaleType(ScaleType? type) {
+    if (usesDomainDiff || type == _groupType) return;
+    _groupType = type;
+    final ordered = _needsOrderedDomain(type);
+    if (_tracker.ordered == ordered) return;
+    _tracker = ValueTracker(ordered: ordered);
+    final rows = _domainRows;
+    if (rows != null) trackDomainRows(rows);
+  }
+
+  /// 值域统计需要保留每一行，不能按动画 ID 去重。全量取数时直接从
+  /// PostScaled 之前的数据重建，旧帧可能已经被 Select 等变换裁剪。
+  /// 返回 false 表示比例尺所需的值域确定没有变化。
+  @internal
+  bool trackDomainRows(List<Datum> rows, {DataFramePatchResult? patch}) {
+    _domainRows = rows;
+    if (patch != null) {
+      final oldRows = patch.oldRangeDatums;
+      final newRows = patch.newRangeDatums;
+      var firstChanged = 0;
+      while (firstChanged < oldRows.length &&
+          const DeepCollectionEquality().equals(
+            domainValueOf(oldRows[firstChanged]),
+            domainValueOf(newRows[firstChanged]),
+          )) {
+        firstChanged++;
+      }
+      if (firstChanged == oldRows.length) return false;
+      if (!_tracker.ordered && (_tracker.dataType?.isContinue ?? false)) {
+        final log = _groupType == ScaleType.log;
+        final positive = log ? _tracker.minPositive : null;
+        final previous = _tracker.values;
+        for (var i = firstChanged; i < oldRows.length; i++) {
+          _tracker.remove(domainValueOf(oldRows[i]));
+        }
+        for (var i = firstChanged; i < newRows.length; i++) {
+          _tracker.add(domainValueOf(newRows[i]));
+        }
+        return _groupType == ScaleType.quantile ||
+            (log && positive != _tracker.minPositive) ||
+            !listEquals(previous, _tracker.values);
+      }
+    }
+
+    // 离散值按首次出现顺序排列。删除再插入会把未变化的分类移到末尾。
+    final previous = patch != null && _groupType != ScaleType.quantile ? _tracker.values : null;
+    _tracker.clear();
+    for (final row in rows) {
+      _tracker.add(domainValueOf(row));
+    }
+    return previous == null || !listEquals(previous, _tracker.values);
+  }
+
   ///根据 diff 增量更新当前通道的值域
   void trackingDomainData(DiffResult<Datum> diffResult) {
-    trackDiffValues(diffResult, (datum) => datum.rowDimData(dim));
+    trackDiffValues(diffResult, domainValueOf);
   }
 
   ///按指定取值方式增量更新值域
@@ -71,7 +156,10 @@ abstract class Channel implements Disposable {
     }
   }
 
-  void clearTracker() => _tracker.clear();
+  void clearTracker() {
+    _domainRows = null;
+    _tracker.clear();
+  }
 
   ///创建当前通道使用的 Scale
   ///优先使用传入的 Scale 配置
@@ -112,6 +200,7 @@ abstract class Channel implements Disposable {
 
   @override
   void dispose() {
+    _domainRows = null;
     _tracker.dispose();
   }
 }
@@ -120,26 +209,42 @@ abstract class Channel implements Disposable {
 abstract class BasicChannel<Out> extends Channel {
   BasicChannel(super.encoder);
 
-  @override
-  void fillDatumAttr(Context context, Mark mark, List<Datum> datumList) {
-    final targetDim = encoder.dim;
-    for (var i = 0; i < datumList.length; i++) {
-      final datum = datumList[i];
-      datum.set(targetDim, onCreateAttr(context, mark, datum, i));
-    }
+  // 仅在一次同步填充内复用查询结果，避免按行构造 ScaleBinding。
+  (Scale?,)? _fillScale;
+
+  Scale? _scaleForRow(Context context, Mark mark) {
+    final batch = _fillScale;
+    return batch == null ? scaleOf(context, mark) : batch.$1;
   }
 
-  ///按索引区间重新填充 Datum 属性
+  @override
+  void fillDatumAttr(Context context, Mark mark, List<Datum> datumList) {
+    _fill(context, mark, datumList, 0, datumList.length);
+  }
+
+  void fillDatumAttrRanges(Context context, Mark mark, List<Datum> datumList, List<IntRange> ranges) =>
+      fillDatumAttrRangesByIndex(context, mark, datumList, ranges);
+
   @protected
   void fillDatumAttrRangesByIndex(Context context, Mark mark, List<Datum> datumList, List<IntRange> ranges) {
-    final targetDim = encoder.dim;
     for (final range in ranges) {
       final start = range.start.clamp(0, datumList.length);
       final end = range.end.clamp(0, datumList.length);
+      _fill(context, mark, datumList, start, end);
+    }
+  }
+
+  void _fill(Context context, Mark mark, List<Datum> rows, int start, int end) {
+    final targetDim = encoder.dim;
+    final previous = _fillScale;
+    _fillScale = (scaleOf(context, mark),);
+    try {
       for (var i = start; i < end; i++) {
-        final datum = datumList[i];
+        final datum = rows[i];
         datum.set(targetDim, onCreateAttr(context, mark, datum, i));
       }
+    } finally {
+      _fillScale = previous;
     }
   }
 
@@ -164,42 +269,14 @@ abstract class DiscreteChannel<Out> extends BasicChannel<Out> {
 
   @override
   Scale onBuildScale(Context context, Mark mark, ScaleSpec? spec, UniqueList<Object> domainValues, DataType? dataType) {
-    final resolvedDataType = _resolveDataType(domainValues, dataType);
-    final domains = _resolveDomains(spec, domainValues, resolvedDataType);
-    final ranges = _resolveRanges(context, mark, spec, domains);
-
-    return OrdinalScale(domain: domains, range: ranges);
-  }
-
-  ///解析离散通道 domain，显式 domains 优先于收集到的值域
-  Iterable<Object> _resolveDomains(ScaleSpec? spec, UniqueList<Object> domainValues, DataType dataType) {
-    if (spec != null && spec.domains.isNotEmpty) {
-      return spec.domains;
-    }
-    return domainValues;
-  }
-
-  ///解析离散通道 range，显式 ranges 可解析时优先使用
-  List<Object> _resolveRanges(Context context, Mark mark, ScaleSpec? spec, Iterable<Object> domains) {
-    final specRanges = _resolveSpecRanges(mark, spec?.ranges);
-    if (specRanges != null) {
-      return _fitRanges(domains.length, specRanges).cast<Object>();
-    }
-    final created = createRanges(context, mark, domains, spec);
-    return created.cast<Object>();
-  }
-
-  List<Out> _fitRanges(int domainCount, List<Out> ranges) {
-    if (domainCount <= 0 || ranges.isEmpty) {
-      return ranges;
-    }
-    if (ranges.length == domainCount) {
-      return ranges;
-    }
-    if (ranges.length > domainCount) {
-      return ranges.take(domainCount).toList();
-    }
-    return List<Out>.generate(domainCount, (i) => ranges[i % ranges.length]);
+    final domains = spec == null || (!spec.sortDomain && spec.domains.isEmpty)
+        ? domainValues
+        : InferUtil.resolveDomains(domainValues, spec, sort: true);
+    final explicit = _resolveSpecRanges(mark, spec?.ranges);
+    final ranges = explicit == null
+        ? createRanges(context, mark, domains, spec)
+        : InferUtil.fitDiscreteRanges(domains.length, explicit);
+    return OrdinalScale<Object, Out>(domain: domains, range: ranges);
   }
 
   ///尝试将显式ranges 解析为当前通道输出类型
@@ -218,39 +295,18 @@ abstract class DiscreteChannel<Out> extends BasicChannel<Out> {
     return result;
   }
 
-  ///解析值域数据类型，优先使用外部传入的数据类型
-  DataType _resolveDataType(UniqueList<Object> domainValues, DataType? dataType) {
-    if (dataType != null) {
-      return dataType;
-    }
-    if (domainValues.isEmpty) {
-      return DataType.other;
-    }
-
-    final fv = domainValues.first;
-    if (fv is String) {
-      return DataType.string;
-    }
-    if (fv is DateTime) {
-      return DataType.time;
-    }
-    if (fv is num) {
-      return DataType.number;
-    }
-    return DataType.other;
-  }
-
   ///创建单个 Datum 的离散映射输出，直接值优先于 Scale 映射
   @override
   Out? onCreateAttr(Context context, Mark mark, Datum datum, int listIndex) {
     final raw = pickChannelData(mark, datum);
+    if (raw == null) return null;
     if (!hasExplicitScale) {
       final parseValue = parseToAttr(mark, raw);
       if (parseValue is Out) {
         return parseValue;
       }
     }
-    final scale = scaleOf(context, mark);
+    final scale = _scaleForRow(context, mark);
     if (scale == null) {
       return null;
     }
@@ -304,7 +360,7 @@ abstract class VisualChannel<V> extends BasicChannel<V> {
   @override
   V? onCreateAttr(Context context, Mark mark, Datum datum, int listIndex) {
     final raw = normalizeScaleValue(pickChannelData(mark, datum));
-    if (raw == null) {
+    if (raw == null || (raw is num && !raw.isFinite)) {
       return null;
     }
     if ((!forceUseScale || encoder is ConstantEncoder) && !hasExplicitScale) {
@@ -313,7 +369,7 @@ abstract class VisualChannel<V> extends BasicChannel<V> {
         return direct;
       }
     }
-    final scale = scaleOf(context, mark);
+    final scale = _scaleForRow(context, mark);
     if (scale == null) return null;
     try {
       final sv = scaleInput(raw, scale);
@@ -344,33 +400,15 @@ abstract class VisualChannel<V> extends BasicChannel<V> {
   Object? normalizeScaleValue(Object? value) => value;
 
   @override
-  void trackingDomainData(DiffResult<Datum> diffResult) {
-    trackDiffValues(diffResult, (datum) => normalizeScaleValue(datum.rowDimData(dim)));
-  }
+  Object? domainValueOf(Datum datum) => normalizeScaleValue(datum.rowDimData(dim));
 
-  ///转换用于 scale.map 的输入值
   @protected
-  Object? scaleInput(Object? value, Scale scale) {
-    if (value is DateTime) {
-      switch (scale.scaleType) {
-        case ScaleType.linear:
-        case ScaleType.log:
-        case ScaleType.power:
-        case ScaleType.color:
-        case ScaleType.quantile:
-        case ScaleType.threshold:
-          return value.millisecondsSinceEpoch.toDouble();
-        default:
-          return value;
-      }
-    }
-    return value;
-  }
+  Object? scaleInput(Object? value, Scale scale) => Channel.scaleValue(value, scale);
 
   ///直接视觉值通道使用独立 Scale key，避免被默认共享映射覆盖
   @override
   bool shouldUseIndependentScaleKey(Mark mark) {
-    if (scaleSpec != null || encoder.scaleId != null) {
+    if (hasExplicitScale) {
       return false;
     }
     if (!hasDomainValues) {
@@ -411,14 +449,7 @@ abstract class VisualChannel<V> extends BasicChannel<V> {
     if (forceUseScale && encoder is! ConstantEncoder) {
       return false;
     }
-    var hasValue = false;
-    var valid = true;
-    visitsDomainValue((value) {
-      if (!valid) return;
-      hasValue = true;
-      valid = parseToAttr(mark, value) != null;
-    });
-    return hasValue && valid;
+    return tracker.everyValue((value) => parseToAttr(mark, value) != null);
   }
 
   bool _allowDirectRangeValues(ScaleSpec? spec) {

@@ -19,24 +19,13 @@ ChartOption _build() {
     marks: [
       LineMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['item'],
-            scale: radarCategories(['Design', 'Development', 'Marketing', 'Users']),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['score'],
-            scale: const ScaleSpec(domains: [0, 80], splitCount: 4, nice: false),
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          xOf((e) => e['item'], scale: radarCategories(['Design', 'Development', 'Marketing', 'Users'])),
+          yOf((e) => e['score'], scale: const ScaleSpec(domains: [0, 80], splitCount: 4, nice: false)),
+          styleValue(const PaintStyle.stroke(
               strokeColor: Color(0xFF2085EC),
               strokeWidth: 6,
               strokeJoin: StrokeJoin.round,
-            ),
-          ),
+            )),
         ],
         dataProvider: ConstDataProvider(RadarsData.squareRadarScores),
       ),

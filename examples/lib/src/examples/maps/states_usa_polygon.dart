@@ -23,7 +23,7 @@ final statesUsaPolygonExample = ExampleItem(
         tooltip: geoTooltip(value: 'density', suffix: ' 人/平方英里'),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
   ),
 );

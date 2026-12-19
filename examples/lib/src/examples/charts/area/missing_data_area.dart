@@ -54,16 +54,8 @@ ChartOption _buildMissingDataArea() {
         connectNull: true,
         encoders: [
           x,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'close',
-            accessor: (row, _) => (row['date'] as DateTime).month <= 4 ? null : row['close'],
-            scale: yScale,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillGradient: gradient),
-          ),
+          yOf((row) => (row['date'] as DateTime).month <= 4 ? null : row['close'], fieldName: 'close', scale: yScale),
+          styleValue(const PaintStyle.fill(fillGradient: gradient)),
         ],
         dataProvider: data,
       ),
@@ -71,16 +63,13 @@ ChartOption _buildMissingDataArea() {
         tooltip: null,
         encoders: [
           x,
-          Encoder.of(dim: Dim.y, accessor: (row, _) => [0, row['close']], scale: yScale),
+          yOf((row) => [0, row['close']], scale: yScale),
           seriesField('gap'),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(
+          styleValue(const PaintStyle(
               strokeColor: Color(0xFFFFFF00),
               strokeWidth: 1,
               fillColor: Color(0x08000000),
-            ),
-          ),
+            )),
         ],
         dataProvider: connectors,
       ),

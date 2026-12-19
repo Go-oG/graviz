@@ -13,3 +13,10 @@ class ConstDataProvider<D> extends DataProvider<D> {
 
 ConstDataProvider<D> constData<D>(List<D> data, {Fun2<D, String>? idGetter, List<DataTransform<D>>? transform}) =>
     ConstDataProvider(data, idGetter: idGetter, transform: transform ?? const []);
+
+extension IterableDataProviderExt<T> on Iterable<T> {
+  ConstDataProvider<T> asDataProvider({
+    Fun2<T, String>? idGetter,
+    List<DataTransform<T>> transform = const [],
+  }) => ConstDataProvider<T>(toList(growable: false), idGetter: idGetter, transform: transform);
+}

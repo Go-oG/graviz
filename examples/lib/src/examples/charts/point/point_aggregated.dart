@@ -16,12 +16,8 @@ ChartOption _buildAggregatedBubble() {
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => DateTime.parse((e)['time'] as String).hour.toString()),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => DateTime.parse((e)['time'] as String).day.toString(),
-            scale: ScaleSpec(type: ScaleType.point, sortDomain: true, reverseDomain: true),
-          ),
+          xOf((e) => DateTime.parse((e)['time'] as String).hour.toString()),
+          yOf((e) => DateTime.parse((e)['time'] as String).day.toString(), scale: ScaleSpec(type: ScaleType.point, sortDomain: true, reverseDomain: true)),
           styleField('count'),
           Encoder.of(dim: Dim.width, accessor: (e, _) => e['count']),
           Encoder.of(dim: Dim.height, accessor: (e, _) => e['count']),

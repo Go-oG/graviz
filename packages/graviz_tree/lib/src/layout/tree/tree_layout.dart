@@ -5,9 +5,8 @@ import 'package:graviz_tree/graviz_tree.dart';
 
 abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends StaticHierarchicalLayout<D, V, E> {
   final List<Num> center;
-  final bool rootInCenter;
 
-  ///连接线的类型(某些布局只支持某些特定类型,将忽略该参数)
+  /// 默认连线样式，可由 [TreeMark.lineStyle] 覆盖。
   final LineStyle lineStyle;
 
   ///节点之间的层级间距函数优先级：fun> levelGapSize
@@ -24,7 +23,6 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
 
   TreeLayout({
     this.center = const [Num.percent(0.5), Num.percent(0.5)],
-    this.rootInCenter = true,
     this.lineStyle = const NormalLineStyle(),
     this.nodeSize = const Size.square(8),
     this.sizeFun,
@@ -37,8 +35,6 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
   Offset resolveCenter(Size size) {
     return Offset(center.first.resolve(size.width), center.last.resolve(size.height));
   }
-
-  bool get optShowNode => true;
 
   Size getNodeSize(TreeNode<D> node, [Size defaultSize = const Size.square(8)]) {
     if (sizeFun != null) {
@@ -75,22 +71,41 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
 
   Offset resolveNodeCenter(V attr);
 
+  bool? get horizontalLinks => null;
+
+  /// 从当前可见根算起，按父节点深度选择连线主轴。
+  bool? horizontalLinksAt(int depth) => horizontalLinks;
+
+  Offset? linkOrigin(TreeLayoutRuntime<D, V, LineLayoutAttr> layout) => null;
+
+  @override
+  bool get supportExpandCollapse => true;
+
   void syncLineEdges(TreeLayoutRuntime<D, V, LineLayoutAttr> layout) {
-    final root = layout.data.root;
+    layout.prepareEdges();
+    if (layout.mark is BaseTreeMark && !(layout.mark as BaseTreeMark).drawEdge) return;
+    final root = layout.layoutRoot;
     if (root == null) {
       return;
     }
 
+    final origin = linkOrigin(layout);
+    final style = layout.mark.lineStyle;
     final stack = <TreeNode<D>>[root];
-    final exp = layout.expansionController;
-    final checkExpand = exp != null && !exp.isAllExpanded;
     while (stack.isNotEmpty) {
       final node = stack.removeLast();
-      final children = node.children;
+      final children = layout.childrenOf(node);
       if (children.isEmpty) continue;
-      if (checkExpand && !exp.isExpanded(node)) continue;
 
-      final from = resolveNodeCenter(layout[node]);
+      final source = layout[node];
+      final from = resolveNodeCenter(source);
+      final depth = node.depth - root.depth;
+      final horizontal = horizontalLinksAt(depth);
+      final sourceCircle = layout.element(node)?.generateShapeType() is CircleShapeSpec;
+      final sourceSize = source is Rect2LayoutAttr ? source.size : Size.zero;
+      final elbowLimit = style is TreeLinkStyle && style.usesSharedElbow && children.length > 1
+          ? _nearestChildSide(layout, children, from, style.horizontal ?? horizontal)
+          : null;
       final fromX = Normalized(from.dx);
       final fromY = Normalized(from.dy);
       final childMap = layout.ensureEdgeMapFor(node);
@@ -99,7 +114,8 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
       for (var i = children.length - 1; i >= 0; i--) {
         final child = children[i];
         stack.add(child);
-        final to = resolveNodeCenter(layout[child]);
+        final target = layout[child];
+        final to = resolveNodeCenter(target);
         final existing = childMap[child];
         final LineLayoutAttr edgeAttr;
         if (existing != null) {
@@ -107,6 +123,17 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
         } else {
           fromId ??= layout.nodeIdGetter(node);
           edgeAttr = layout.edgeOfWithParent(node, child, childMap, fromId);
+        }
+        if (edgeAttr is TreeEdgeLayoutAttr) {
+          edgeAttr
+            ..horizontal = horizontal
+            ..elbowLimit = elbowLimit
+            ..radialOrigin = origin
+            ..depth = depth
+            ..sourceIsCircle = sourceCircle
+            ..targetIsCircle = layout.element(child)?.generateShapeType() is CircleShapeSpec
+            ..sourceSize = sourceSize
+            ..targetSize = target is Rect2LayoutAttr ? target.size : Size.zero;
         }
         edgeAttr
           ..startX = fromX
@@ -116,12 +143,32 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
       }
     }
   }
+
+  // Keep the shared crossbar in the free space before the nearest child.
+  // This also works after fitting, with levelAlign.center/end and reversed axes.
+  double? _nearestChildSide(
+    TreeLayoutRuntime<D, V, LineLayoutAttr> layout,
+    List<TreeNode<D>> children,
+    Offset from,
+    bool? horizontal,
+  ) {
+    if (horizontal == null) return null;
+    var nearest = double.infinity;
+    for (final child in children) {
+      final attr = layout[child];
+      if (attr is! Rect2LayoutAttr) return null;
+      final distance = horizontal ? (attr.x - from.dx).abs() : (attr.y - from.dy).abs();
+      final gap = distance - (horizontal ? attr.width : attr.height) * 0.5;
+      if (gap <= 0) return null;
+      if (gap < nearest) nearest = gap;
+    }
+    return nearest;
+  }
 }
 
 abstract class RectTreeLayout<D> extends TreeLayout<D, Rect2LayoutAttr, LineLayoutAttr> {
   RectTreeLayout({
     super.center,
-    super.rootInCenter,
     super.lineStyle,
     super.nodeSize,
     super.sizeFun,
@@ -132,64 +179,21 @@ abstract class RectTreeLayout<D> extends TreeLayout<D, Rect2LayoutAttr, LineLayo
   });
 
   void resetNodeSizes(TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> runtime) {
-    final root = runtime.data.root;
+    final root = runtime.layoutRoot;
     if (root == null) return;
     final customSizeFun = sizeFun;
     final fixedSize = nodeSize ?? const Size.square(8);
     final stack = <TreeNode<D>>[root];
-    final exp = runtime.expansionController;
-    final checkExpand = exp != null && !exp.isAllExpanded;
     while (stack.isNotEmpty) {
       final node = stack.removeLast();
       final size = customSizeFun != null ? customSizeFun(node) : fixedSize;
       runtime[node]
         ..width = size.width
         ..height = size.height;
-      final children = node.children;
+      final children = runtime.childrenOf(node);
       if (children.isEmpty) continue;
-      if (checkExpand && !exp.isExpanded(node)) continue;
       for (var i = children.length - 1; i >= 0; i--) {
         stack.add(children[i]);
-      }
-    }
-  }
-
-  @override
-  void syncLineEdges(TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> layout) {
-    final root = layout.data.root;
-    if (root == null) return;
-    final stack = <TreeNode<D>>[root];
-    final exp = layout.expansionController;
-    final checkExpand = exp != null && !exp.isAllExpanded;
-    while (stack.isNotEmpty) {
-      final node = stack.removeLast();
-      final children = node.children;
-      if (children.isEmpty) continue;
-      if (checkExpand && !exp.isExpanded(node)) continue;
-
-      final fromAttr = layout[node];
-      final fromX = Normalized(fromAttr.x);
-      final fromY = Normalized(fromAttr.y);
-      final childMap = layout.ensureEdgeMapFor(node);
-      String? fromId;
-
-      for (var i = children.length - 1; i >= 0; i--) {
-        final child = children[i];
-        stack.add(child);
-        final toAttr = layout[child];
-        final existing = childMap[child];
-        final LineLayoutAttr edgeAttr;
-        if (existing != null) {
-          edgeAttr = existing.attr as LineLayoutAttr;
-        } else {
-          fromId ??= layout.nodeIdGetter(node);
-          edgeAttr = layout.edgeOfWithParent(node, child, childMap, fromId);
-        }
-        edgeAttr
-          ..startX = fromX
-          ..startY = fromY
-          ..endX = Normalized(toAttr.x)
-          ..endY = Normalized(toAttr.y);
       }
     }
   }

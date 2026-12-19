@@ -16,7 +16,7 @@ final radialExample = ExampleItem(
   'assets/previews/style/rough/radial.png',
   sourceCode: exampleSources['style/rough/radial.dart']!,
   option: ChartOption(
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [Theta(outerRadius: const Num.percent(0.96), startAngle: const Angle.degrees(-90))],
     marks: [
       _PatternInterval(
@@ -28,8 +28,8 @@ final radialExample = ExampleItem(
         encoders: [
           yField('value', scale: const ScaleSpec(nice: false)),
           seriesField('name'),
-          Encoder.valueOf(dim: Dim.style, value: _paper),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => '${row['name']}\n${row['value']}'),
+          styleValue(_paper),
+          labelOf((row) => '${row['name']}\n${row['value']}'),
         ],
         transforms: [const StackMarkTransform()],
         label: DataLabel.of(
@@ -58,7 +58,7 @@ final radialExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 

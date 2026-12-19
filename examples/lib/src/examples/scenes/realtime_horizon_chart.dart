@@ -80,9 +80,9 @@ class _RealtimeHorizonChartState extends State<_RealtimeHorizonChart> {
         ),
       ],
       coord: [CustomCoord()],
-      legend: const Legend(show: false),
+      legend: Legend.none,
       toolTip: null,
-      interactions: const [],
+      interactions: Interactions.none,
       gestureConfig: const GestureConfig(enableScroll: false, enableZoom: false),
     );
     _startTimer();

@@ -37,17 +37,9 @@ ChartOption _build({bool showAllStates = true}) {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['State'], scale: const ScaleSpec(outerPadding: 0.05)),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['Population'],
-            scale: const ScaleSpec(type: ScaleType.power, base: 0.5, nice: false, splitCount: 3),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['Age'],
-            scale: ScaleSpec(domains: _ageColors.keys.toList(), ranges: _ageColors.values.toList()),
-          ),
+          xOf((e) => e['State'], scale: const ScaleSpec(outerPadding: 0.05)),
+          yOf((e) => e['Population'], scale: const ScaleSpec(type: ScaleType.power, base: 0.5, nice: false, splitCount: 3)),
+          styleOf((e) => e['Age'], scale: ScaleSpec(domains: _ageColors.keys.toList(), ranges: _ageColors.values.toList())),
         ],
         dataProvider: _population,
         transforms: const [StackMarkTransform()],

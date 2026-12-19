@@ -11,16 +11,8 @@ final linkShapeExample = ExampleItem(
     marks: [
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: "category",
-            accessor: (datum, _) => datum["category"],
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: "value",
-            accessor: (datum, _) => datum["value"],
-          ),
+          xOf((datum) => datum["category"], fieldName: "category"),
+          yOf((datum) => datum["value"], fieldName: "value"),
         ],
         dataProvider: ConstDataProvider<Map<String, Object?>>([
           {"category": "A", "value": 28, "series": "Alpha"},
@@ -31,6 +23,6 @@ final linkShapeExample = ExampleItem(
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );

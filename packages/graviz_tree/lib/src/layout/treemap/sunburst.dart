@@ -7,9 +7,8 @@ import 'package:graviz_tree/graviz_tree.dart';
 typedef SunburstDR<D> = TreeLayoutRuntime<D, SunburstAttr, NoneLayoutAttr>;
 
 /// 旭日图布局
-class SunburstTransform<D> extends PartitionLayoutBase<D, SunburstAttr> {
-
-  SunburstTransform({
+class SunburstLayout<D> extends PartitionLayoutBase<D, SunburstAttr> {
+  SunburstLayout({
     required super.valueFun,
     super.center = const [Num.percent(0.5), Num.percent(0.5)],
     super.radius = const [Num.percent(0.15), Num.percent(0.9)],
@@ -35,16 +34,10 @@ class SunburstTransform<D> extends PartitionLayoutBase<D, SunburstAttr> {
   SunburstAttr generateNodeAttr(TreeNode<D> node) => SunburstAttr();
 }
 
-final class SunburstData {
-  final Offset center;
-  final List<double> radiusList;
-
-  SunburstData({required this.center, required this.radiusList});
-
-  double get maxRadius => radiusList.last;
-}
-
 final class SunburstAttr extends ArcLayoutAttr with PartitionAttrMixin {
+  @override
+  ({Angle start, Angle sweep}) get partitionAngles => (start: startAngle, sweep: sweepAngle);
+
   @override
   double value = 0;
 
@@ -110,5 +103,4 @@ final class SunburstAttr extends ArcLayoutAttr with PartitionAttrMixin {
       center: center,
     );
   }
-
 }

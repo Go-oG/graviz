@@ -16,17 +16,9 @@ ExampleItem _point() {
       marks: [
         PointMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['x'], scale: const ScaleSpec(nice: false)),
-            Encoder.of(
-              dim: Dim.y,
-              accessor: (e, _) => e['y'],
-              // 原始数据使用屏幕坐标，Y 值越大位置越靠下
-              scale: const ScaleSpec(ranges: [1, 0], nice: false),
-            ),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (e, _) => e['Polio Cases'],
-              scale: ScaleSpec(
+            xOf((e) => e['x'], scale: const ScaleSpec(nice: false)),
+            yOf((e) => e['y'], scale: const ScaleSpec(ranges: [1, 0], nice: false)),
+            styleOf((e) => e['Polio Cases'], scale: ScaleSpec(
                 type: ScaleType.power,
                 base: 0.5,
                 ranges: [
@@ -34,9 +26,8 @@ ExampleItem _point() {
                   const HSLColor.fromAHSL(1, 228, 0.3, 0.4).toColor(),
                 ],
                 colorInterpolator: const HclInterpolator(),
-              ),
-            ),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+              )),
+            shapeValue(ShapeSpec.circle),
           ],
           dataProvider: AssetDataProvider(asset: 'assets/data/antv/polio.json'),
           transforms: const [
@@ -75,10 +66,10 @@ ExampleItem _point() {
       coord: [
         Cartesian(
           padding: EdgeInsets.zero,
-          axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+          axisStyles: noneAxes,
         ),
       ],
-      legend: const Legend(show: false),
+      legend: Legend.none,
       theme: ChartTheme.dark.copyWith(background: Colors.black, plotBackground: Colors.black),
     ),
   );

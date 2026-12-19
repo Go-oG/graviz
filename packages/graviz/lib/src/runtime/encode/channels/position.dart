@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:graviz/graviz.dart';
 
 ///对于位置的映射,相同维度的数据都是同一个映射
@@ -9,11 +11,7 @@ class PositionChannel extends Channel implements RangeFillChannel {
   }
 
   @override
-  void trackingDomainData(DiffResult<Datum> diffResult) {
-    trackDiffValues(diffResult, _pickRowV);
-  }
-
-  Iterable<Object?> _pickRowV(Datum datum) => datum.rowData.resolvePosValues(isPosX);
+  Iterable<Object?> domainValueOf(Datum datum) => datum.rowData.resolvePosValues(isPosX);
 
   @override
   void fillDatumAttr(Context context, Mark mark, List<Datum> datumList) {
@@ -22,8 +20,40 @@ class PositionChannel extends Channel implements RangeFillChannel {
       return;
     }
 
-    for (final datum in datumList) {
-      applySingle(context, mark, datum, scale);
+    if (runtimeType == PositionChannel &&
+        scale is LinearScale &&
+        scale.runtimeType == LinearScale &&
+        scale.interpolate == ScaleUtils.createInterpolateValue) {
+      _fillLinear(context, mark, datumList, scale);
+    } else {
+      for (final datum in datumList) {
+        applySingle(context, mark, datum, scale);
+      }
+    }
+  }
+
+  void _fillLinear(Context context, Mark mark, List<Datum> rows, LinearScale scale) {
+    // 缓存只在本轮映射中有效。重复值共享不可变的位置，列表仍归各行独占。
+    final cache = List<DatumPosition?>.filled(math.min(rows.length, 2048), null);
+    final key = isPosX ? Dim.x : Dim.y;
+    for (final datum in rows) {
+      final row = datum.rowData;
+      final value = row[key];
+      if (value is! num || !value.isFinite || row.hasPositionBounds(isPosX)) {
+        applySingle(context, mark, datum, scale);
+        continue;
+      }
+      final slot = value.hashCode % cache.length;
+      var position = cache[slot];
+      if (position == null || !identical(position.value, value)) {
+        final mapped = ScaleAdapter.mapPosition(scale, value);
+        if (mapped == null || !mapped.isFinite) {
+          _setPositions(datum, []);
+          continue;
+        }
+        position = cache[slot] = DatumPosition(type: scale.scaleType, pos: Normalized(mapped), value: value);
+      }
+      _setPositions(datum, [position]);
     }
   }
 
@@ -43,10 +73,10 @@ class PositionChannel extends Channel implements RangeFillChannel {
   }
 
   void applySingle(Context context, Mark mark, Datum datum, Scale scale) {
-    final valueList = _pickRowV(datum);
+    final valueList = domainValueOf(datum);
     final posList = <DatumPosition>[];
     for (final value in valueList) {
-      if (value == null) {
+      if (value == null || (value is num && !value.isFinite)) {
         continue;
       }
       final circular = _fullPolarCoordPosition(context, mark, scale, value);
@@ -55,12 +85,19 @@ class PositionChannel extends Channel implements RangeFillChannel {
         continue;
       }
       final band = ScaleAdapter.bandOf(scale, value);
-      final mapped = ScaleAdapter.mapPosition(scale, value);
-      if (mapped == null) {
+      // 居中模式已取得 band，无需让 mapPosition 再查询索引并构造同一个 band。
+      final mapped = band != null && ScaleAdapter.bandModeOf(scale) == BandMode.cc
+          ? band.center.value
+          : ScaleAdapter.mapPosition(scale, value);
+      if (mapped == null || !mapped.isFinite) {
         continue;
       }
       posList.add(DatumPosition(type: scale.scaleType, band: band, pos: Normalized(mapped), value: value));
     }
+    _setPositions(datum, posList);
+  }
+
+  void _setPositions(Datum datum, List<DatumPosition> posList) {
     if (isPosX) {
       datum.xList = posList;
     } else {
@@ -69,7 +106,7 @@ class PositionChannel extends Channel implements RangeFillChannel {
   }
 
   DatumPosition? _fullPolarCoordPosition(Context context, Mark mark, Scale scale, Object value) {
-    if (dim != Dim.x || scale is! BandScale || ScaleAdapter.bandModeOf(scale) != BandMode.bb) {
+    if (!isPosX || scale is! BandScale || ScaleAdapter.bandModeOf(scale) != BandMode.bb) {
       return null;
     }
     final coord = context.compositionRuntime.markCoordMap[mark];
@@ -99,7 +136,12 @@ class PositionChannel extends Channel implements RangeFillChannel {
   }
 
   @override
-  Scale onBuildScale(context, mark, spec, domainValues, DataType? dataType) {
-    return PositionScaleInfer.inferScale(context,mark, dim, domainValues, spec);
+  Scale onBuildScale(Context context, Mark mark, ScaleSpec? spec, UniqueList<Object> domainValues, DataType? dataType) {
+    final expand = context.scaleManager.needsDomainExtension(
+      ScaleBinding(mark: mark, encoder: encoder),
+      spec,
+      domainValues,
+    );
+    return PositionScaleInfer.inferScale(context, mark, dim, domainValues, spec, includeData: expand);
   }
 }

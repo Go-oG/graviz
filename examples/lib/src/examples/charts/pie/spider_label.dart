@@ -63,7 +63,7 @@ final spiderLabelExample = ExampleItem(
         axisStyles: pieAxes,
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 

@@ -53,7 +53,7 @@ ChartOption _chart(double unit) {
   return ChartOption(
     padding: EdgeInsets.fromLTRB(28 * unit, 19 * unit, 30 * unit, 44 * unit),
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         id: 'daily',
@@ -111,13 +111,7 @@ ChartOption _chart(double unit) {
         ),
         FlexItem(
           ratio: 1.94,
-          composition: SpaceFlex(
-            gap: 27 * unit,
-            children: [
-              FlexItem(ratio: 2.1, composition: CoordComposition('calendar')),
-              FlexItem(composition: CoordComposition('monthly')),
-            ],
-          ),
+          composition: SpaceFlex.row(['calendar', 'monthly'], ratios: const [2.1, 1], gap: 27 * unit),
         ),
       ],
     ),
@@ -128,12 +122,10 @@ ChartOption _chart(double unit) {
         encoders: [
           xField('day', scale: dayScale),
           yField('temp_max', scale: dailyTemperature),
-          Encoder.valueOf(dim: Dim.style, value: bar),
+          styleValue(bar),
         ],
         transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.max)],
-          ),
+          GroupXTransform.max(Dim.y),
         ],
         shapeBuilder: (view, _, desc) => RectShape.fromRect(desc.boundary.asRect.deflate(.35)),
       ),
@@ -146,9 +138,7 @@ ChartOption _chart(double unit) {
           styleField('temp_max', scale: ScaleSpec(colorInterpolator: Palette.gnBu())),
         ],
         transforms: [
-          GroupTransform(
-            reducers: [ReducerItem.of(dim: Dim.style, reducer: Reducers.max)],
-          ),
+          GroupTransform.max(Dim.style),
         ],
         shapeBuilder: (view, _, desc) => RectShape.fromRect(desc.boundary.asRect.deflate(.5)),
       ),
@@ -158,16 +148,14 @@ ChartOption _chart(double unit) {
         encoders: [
           xField('month', scale: monthScale),
           yField('temp_max', scale: monthlyTemperature),
-          Encoder.valueOf(dim: Dim.style, value: bar),
+          styleValue(bar),
         ],
         transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.max)],
-          ),
+          GroupXTransform.max(Dim.y),
         ],
         shapeBuilder: (view, _, desc) => RectShape.fromRect(desc.boundary.asRect.deflate(.9)),
       ),
     ],
-    interactions: [TooltipInteraction(shared: false)],
+    interactions: Interactions.tooltip(shared: false),
   );
 }

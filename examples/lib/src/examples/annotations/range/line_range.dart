@@ -29,13 +29,9 @@ ExampleItem _lineRange() {
           id: 'eras',
           extendY: true,
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['year']),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (e, _) => e['event'],
-              scale: const ScaleSpec(ranges: [Color(0xfffaad14), Color(0xff30bf78)]),
-            ),
-            Encoder.valueOf(dim: Dim.opacity, value: 0.75),
+            xOf((e) => e['year']),
+            styleOf((e) => e['event'], scale: const ScaleSpec(ranges: [Color(0xfffaad14), Color(0xff30bf78)])),
+            opacityValue(0.75),
           ],
           dataProvider: ConstDataProvider([
             {
@@ -51,30 +47,23 @@ ExampleItem _lineRange() {
         LineMark<Map<String, Object?>>(
           id: 'population-line',
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => _yearOf(e['year'])),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['population']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xff333333)),
-            ),
+            xOf((e) => _yearOf(e['year'])),
+            yOf((e) => e['population']),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xff333333))),
           ],
           dataProvider: data,
         ),
         PointMark<Map<String, Object?>>(
           id: 'population-points',
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => _yearOf(e['year'])),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['population']),
-            Encoder.valueOf(dim: Dim.width, value: 5),
-            Encoder.valueOf(dim: Dim.height, value: 5),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(
+            xOf((e) => _yearOf(e['year'])),
+            yOf((e) => e['population']),
+            ...sizeValue(5),
+            styleValue(const PaintStyle(
                 fillColor: Color(0xff333333),
                 strokeColor: Colors.white,
                 strokeWidth: 1.5,
-              ),
-            ),
+              )),
           ],
           dataProvider: data,
         ),

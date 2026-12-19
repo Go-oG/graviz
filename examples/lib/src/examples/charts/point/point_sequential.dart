@@ -31,8 +31,8 @@ ChartOption _buildGradientScatter() {
       LineYMark(
         encoders: [
           Encoder.valueOf(value: 0, dim: Dim.y),
-          Encoder.valueOf(value: Colors.black, dim: Dim.style),
-          Encoder.valueOf(value: 0.2, dim: Dim.opacity),
+          styleValue(Colors.black),
+          opacityValue(0.2),
         ],
         dataProvider: ConstDataProvider(['0']),
       ),

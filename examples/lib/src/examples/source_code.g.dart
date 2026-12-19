@@ -131,20 +131,17 @@ class _DpView extends StatelessWidget {
           defaultShape: const RectShapeSpec.radius(Corner.all(7)),
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(dim: Dim.shape, value: const RectShapeSpec.radius(Corner.all(7))),
+            shapeValue(const RectShapeSpec.radius(Corner.all(7))),
             Encoder.of(dim: Dim.width, accessor: (row, _) => row['size'], scale: algoPixelScale),
             Encoder.of(dim: Dim.height, accessor: (row, _) => row['size'], scale: algoPixelScale),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            styleOf((row) => row['style']),
           ],
         ),
         TextMark<AlgoRow>(
           id: 'values',
           dataProvider: providers['cells']!,
           animation: algoUpdateAnimation,
-          encoders: [
-            ...algoXY(),
-            Encoder.of(dim: Dim.label, accessor: (row, _) => row['text']),
-          ],
+          encoders: [...algoXY(), labelOf((row) => row['text'])],
           align: (_, _) => Alignment.center,
           style: (row, _) => LabelStyle(
             textStyle: TextStyle(
@@ -613,20 +610,17 @@ class _HanoiBoard extends StatelessWidget {
           animation: animation,
           encoders: [
             ...algoXY(),
-            Encoder.of(dim: Dim.shape, accessor: (row, _) => row['shape']),
+            shapeOf((row) => row['shape']),
             Encoder.of(dim: Dim.width, accessor: (row, _) => row['width'], scale: algoPixelScale),
             Encoder.of(dim: Dim.height, accessor: (row, _) => row['height'], scale: algoPixelScale),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            styleOf((row) => row['style']),
           ],
         ),
         TextMark<AlgoRow>(
           id: 'labels',
           dataProvider: providers['labels']!,
           animation: animation,
-          encoders: [
-            ...algoXY(),
-            Encoder.of(dim: Dim.label, accessor: (row, _) => row['text']),
-          ],
+          encoders: [...algoXY(), labelOf((row) => row['text'])],
           align: (_, _) => Alignment.center,
           style: (row, _) => LabelStyle(
             textStyle: TextStyle(
@@ -919,20 +913,17 @@ class _KmpView extends StatelessWidget {
           defaultShape: const RectShapeSpec.radius(Corner.all(7)),
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(dim: Dim.shape, value: const RectShapeSpec.radius(Corner.all(7))),
+            shapeValue(const RectShapeSpec.radius(Corner.all(7))),
             Encoder.of(dim: Dim.width, accessor: (row, _) => row['width'], scale: algoPixelScale),
             Encoder.of(dim: Dim.height, accessor: (row, _) => row['height'], scale: algoPixelScale),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            styleOf((row) => row['style']),
           ],
         ),
         TextMark<AlgoRow>(
           id: 'labels',
           dataProvider: providers['labels']!,
           animation: algoUpdateAnimation,
-          encoders: [
-            ...algoXY(),
-            Encoder.of(dim: Dim.label, accessor: (row, _) => row['text']),
-          ],
+          encoders: [...algoXY(), labelOf((row) => row['text'])],
           align: (row, _) => row['align'] as Alignment,
           style: (row, _) => LabelStyle(
             textStyle: TextStyle(
@@ -1325,10 +1316,10 @@ class _QueensBoard extends StatelessWidget {
           defaultShape: const RectShapeSpec.radius(Corner.all(7)),
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(dim: Dim.shape, value: const RectShapeSpec.radius(Corner.all(7))),
+            shapeValue(const RectShapeSpec.radius(Corner.all(7))),
             Encoder.of(dim: Dim.width, accessor: (row, _) => row['size'], scale: algoPixelScale),
             Encoder.of(dim: Dim.height, accessor: (row, _) => row['size'], scale: algoPixelScale),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            styleOf((row) => row['style']),
           ],
         ),
         LinkMark<AlgoRow>(
@@ -1337,10 +1328,7 @@ class _QueensBoard extends StatelessWidget {
           animation: AnimationSpec.none,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0x80eb5757), strokeWidth: 2.5),
-            ),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0x80eb5757), strokeWidth: 2.5)),
           ],
         ),
         PointMark<AlgoRow>(
@@ -1351,7 +1339,7 @@ class _QueensBoard extends StatelessWidget {
             ...algoXY(),
             Encoder.of(dim: Dim.width, accessor: (row, _) => row['size'], scale: algoPixelScale),
             Encoder.of(dim: Dim.height, accessor: (row, _) => row['size'], scale: algoPixelScale),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            styleOf((row) => row['style']),
           ],
         ),
         PointMark<AlgoRow>(
@@ -1371,10 +1359,7 @@ class _QueensBoard extends StatelessWidget {
               accessor: (row, _) => row['crownHeight'],
               scale: algoPixelScale,
             ),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Colors.white),
-            ),
+            colorValue(Colors.white),
           ],
         ),
       ]),
@@ -2102,9 +2087,8 @@ class _ScatterChart extends StatelessWidget {
           encoders: [
             ...algoXY(),
             Encoder.valueOf(dim: Dim.y0, value: 0.0),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(
+            styleValue(
+              const PaintStyle(
                 fillColor: Color(0x142f80ed),
                 strokeColor: AlgoColors.blue,
                 strokeWidth: 2,
@@ -2118,10 +2102,7 @@ class _ScatterChart extends StatelessWidget {
           animation: AnimationSpec.none,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xffeeeef4)),
-            ),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xffeeeef4))),
           ],
         ),
         LineMark<AlgoRow>(
@@ -2130,10 +2111,7 @@ class _ScatterChart extends StatelessWidget {
           animation: AnimationSpec.none,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: AlgoColors.blue, strokeWidth: 2),
-            ),
+            styleValue(const PaintStyle.stroke(strokeColor: AlgoColors.blue, strokeWidth: 2)),
           ],
         ),
         PolygonMark<AlgoRow>(
@@ -2143,10 +2121,7 @@ class _ScatterChart extends StatelessWidget {
           expectedStyleType: StyleType.side,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xffdbe3ee)),
-            ),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xffdbe3ee))),
           ],
         ),
         PointMark<AlgoRow>(
@@ -2155,12 +2130,8 @@ class _ScatterChart extends StatelessWidget {
           animation: AnimationSpec.none,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(dim: Dim.width, value: 4.2),
-            Encoder.valueOf(dim: Dim.height, value: 4.2),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (row, _) => PaintStyle.fill(fillColor: row['color'] as Color),
-            ),
+            ...sizeValue(4.2),
+            styleOf((row) => PaintStyle.fill(fillColor: row['color'] as Color)),
           ],
         ),
       ], padding: const EdgeInsets.all(8)),
@@ -2207,10 +2178,7 @@ class _EstimateChart extends StatelessWidget {
             dash: const [4, 3],
             encoders: [
               ...xy(),
-              Encoder.valueOf(
-                dim: Dim.style,
-                value: const PaintStyle.stroke(strokeColor: AlgoColors.green, strokeWidth: 1.2),
-              ),
+              styleValue(const PaintStyle.stroke(strokeColor: AlgoColors.green, strokeWidth: 1.2)),
             ],
           ),
           AreaMark<AlgoRow>(
@@ -2220,10 +2188,7 @@ class _EstimateChart extends StatelessWidget {
             encoders: [
               ...xy(),
               Encoder.valueOf(dim: Dim.y0, value: domain.first),
-              Encoder.valueOf(
-                dim: Dim.style,
-                value: const PaintStyle.fill(fillColor: Color(0x202f80ed)),
-              ),
+              colorValue(Color(0x202f80ed)),
             ],
           ),
           LineMark<AlgoRow>(
@@ -2232,25 +2197,14 @@ class _EstimateChart extends StatelessWidget {
             animation: AnimationSpec.none,
             encoders: [
               ...xy(),
-              Encoder.valueOf(
-                dim: Dim.style,
-                value: const PaintStyle.stroke(strokeColor: AlgoColors.blue, strokeWidth: 1.6),
-              ),
+              styleValue(const PaintStyle.stroke(strokeColor: AlgoColors.blue, strokeWidth: 1.6)),
             ],
           ),
           PointMark<AlgoRow>(
             id: 'last',
             dataProvider: providers['last']!,
             animation: AnimationSpec.none,
-            encoders: [
-              ...xy(),
-              Encoder.valueOf(dim: Dim.width, value: 5.2),
-              Encoder.valueOf(dim: Dim.height, value: 5.2),
-              Encoder.valueOf(
-                dim: Dim.style,
-                value: const PaintStyle.fill(fillColor: AlgoColors.blue),
-              ),
-            ],
+            encoders: [...xy(), ...sizeValue(5.2), colorValue(AlgoColors.blue)],
           ),
         ], padding: const EdgeInsets.all(4));
       },
@@ -2545,10 +2499,7 @@ class _NewtonChart extends StatelessWidget {
           dash: dash,
           encoders: [
             ...xy(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: PaintStyle.stroke(strokeColor: color, strokeWidth: width),
-            ),
+            styleValue(PaintStyle.stroke(strokeColor: color, strokeWidth: width)),
           ],
         );
         return algoChartOption([
@@ -2560,10 +2511,7 @@ class _NewtonChart extends StatelessWidget {
             animation: AnimationSpec.none,
             encoders: [
               ...xy(),
-              Encoder.valueOf(
-                dim: Dim.style,
-                value: const PaintStyle.stroke(strokeColor: AlgoColors.blue, strokeWidth: 2.4),
-              ),
+              styleValue(const PaintStyle.stroke(strokeColor: AlgoColors.blue, strokeWidth: 2.4)),
             ],
           ),
           line('root', AlgoColors.green, 1.3, dash: const [4, 3]),
@@ -2572,10 +2520,7 @@ class _NewtonChart extends StatelessWidget {
             dataProvider: providers['drops']!,
             animation: AnimationSpec.none,
             dash: const [3.5, 2.5],
-            encoders: [
-              ...xy(),
-              Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
-            ],
+            encoders: [...xy(), styleOf((row) => row['style'])],
           ),
           line('tangent', AlgoColors.amber, 2.2),
           PointMark<AlgoRow>(
@@ -2586,20 +2531,14 @@ class _NewtonChart extends StatelessWidget {
               ...xy(),
               Encoder.of(dim: Dim.width, accessor: (row, _) => row['size'], scale: algoPixelScale),
               Encoder.of(dim: Dim.height, accessor: (row, _) => row['size'], scale: algoPixelScale),
-              Encoder.of(
-                dim: Dim.style,
-                accessor: (row, _) => PaintStyle.fill(fillColor: row['color'] as Color),
-              ),
+              styleOf((row) => PaintStyle.fill(fillColor: row['color'] as Color)),
             ],
           ),
           TextMark<AlgoRow>(
             id: 'labels',
             dataProvider: providers['labels']!,
             animation: AnimationSpec.none,
-            encoders: [
-              ...xy(),
-              Encoder.of(dim: Dim.label, accessor: (row, _) => row['text']),
-            ],
+            encoders: [...xy(), labelOf((row) => row['text'])],
             align: (_, _) => Alignment.center,
             offset: (row, _) => row['offset'] as Offset,
             style: (row, _) => row['style'] as LabelStyle,
@@ -2971,9 +2910,8 @@ class _TreeCanvas extends StatelessWidget {
           animation: algoUpdateAnimation,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(
+            styleValue(
+              const PaintStyle.stroke(
                 strokeColor: Color(0xffcbd5e1),
                 strokeWidth: 2,
                 strokeCap: StrokeCap.round,
@@ -2986,21 +2924,13 @@ class _TreeCanvas extends StatelessWidget {
           dataProvider: providers['nodes']!,
           animation: algoUpdateAnimation,
           expectedStyleType: StyleType.both,
-          encoders: [
-            ...algoXY(),
-            Encoder.valueOf(dim: Dim.width, value: 40),
-            Encoder.valueOf(dim: Dim.height, value: 40),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
-          ],
+          encoders: [...algoXY(), ...sizeValue(40), styleOf((row) => row['style'])],
         ),
         TextMark<AlgoRow>(
           id: 'values',
           dataProvider: providers['nodes']!,
           animation: algoUpdateAnimation,
-          encoders: [
-            ...algoXY(),
-            Encoder.of(dim: Dim.label, accessor: (row, _) => row['text']),
-          ],
+          encoders: [...algoXY(), labelOf((row) => row['text'])],
           align: (_, _) => Alignment.center,
           style: (row, _) => LabelStyle(
             textStyle: TextStyle(
@@ -3015,10 +2945,7 @@ class _TreeCanvas extends StatelessWidget {
           id: 'heights',
           dataProvider: providers['nodes']!,
           animation: algoUpdateAnimation,
-          encoders: [
-            ...algoXY(),
-            Encoder.of(dim: Dim.label, accessor: (row, _) => row['height']),
-          ],
+          encoders: [...algoXY(), labelOf((row) => row['height'])],
           align: (_, _) => Alignment.center,
           offset: (_, _) => const Offset(0, 28),
           style: (_, _) => const LabelStyle(
@@ -3342,12 +3269,7 @@ class _KMeansCanvas extends StatelessWidget {
         id: 'points',
         dataProvider: providers['points']!,
         animation: algoUpdateAnimation,
-        encoders: [
-          ...algoXY(),
-          Encoder.valueOf(dim: Dim.width, value: 9),
-          Encoder.valueOf(dim: Dim.height, value: 9),
-          Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
-        ],
+        encoders: [...algoXY(), ...sizeValue(9), styleOf((row) => row['style'])],
       ),
       PointMark<AlgoRow>(
         id: 'centroids',
@@ -3356,11 +3278,9 @@ class _KMeansCanvas extends StatelessWidget {
         expectedStyleType: StyleType.both,
         encoders: [
           ...algoXY(),
-          Encoder.valueOf(dim: Dim.width, value: 24),
-          Encoder.valueOf(dim: Dim.height, value: 24),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => PaintStyle(
+          ...sizeValue(24),
+          styleOf(
+            (row) => PaintStyle(
               fillColor: Colors.white,
               strokeColor: row['color'] as Color,
               strokeWidth: 3,
@@ -3374,12 +3294,8 @@ class _KMeansCanvas extends StatelessWidget {
         animation: algoUpdateAnimation,
         encoders: [
           ...algoXY(),
-          Encoder.valueOf(dim: Dim.width, value: 7),
-          Encoder.valueOf(dim: Dim.height, value: 7),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => PaintStyle.fill(fillColor: row['color'] as Color),
-          ),
+          ...sizeValue(7),
+          styleOf((row) => PaintStyle.fill(fillColor: row['color'] as Color)),
         ],
       ),
     ]),
@@ -3601,7 +3517,7 @@ ChartOption _binOpacity() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 ''',
@@ -3903,10 +3819,7 @@ ChartOption _binX() {
             scale: const ScaleSpec(domains: [1.5, 26.5], interval: 5, nice: false, start0: false),
           ),
           countEncoder(Dim.y, scale: const ScaleSpec(interval: 100, nice: false)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: binBlue),
-          ),
+          colorValue(binBlue),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/unemployment2.json'),
         shapeBuilder: binColumn,
@@ -3952,7 +3865,7 @@ ChartOption _binXColor() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 ''',
@@ -3976,17 +3889,13 @@ ChartOption _poisson() {
     marks: [
       IntervalMark<int>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
+          xOf(
+            (value) => value,
             fieldName: 'value',
-            accessor: (value, _) => value,
             scale: const ScaleSpec(domains: [310, 475], interval: 50, nice: false, start0: false),
           ),
           countEncoder(Dim.y, scale: const ScaleSpec(interval: 100, nice: false)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: binBlue),
-          ),
+          colorValue(binBlue),
         ],
         dataProvider: ConstDataProvider(_poissonSamples()),
         shapeBuilder: binColumn,
@@ -4033,20 +3942,16 @@ ChartOption _barAggregated() {
   return ChartOption(
     marks: [
       IntervalMark<Map<String, Object?>>(
-        transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.max)],
-          ),
-        ],
+        transforms: [GroupXTransform.max(Dim.y)],
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'clarity', accessor: (e, _) => e['clarity']),
-          Encoder.of(dim: Dim.y, fieldName: 'price', accessor: (e, _) => e['price']),
-          Encoder.of(dim: Dim.style, fieldName: 'clarity', accessor: (e, _) => e['clarity']),
+          xOf((e) => e['clarity'], fieldName: 'clarity'),
+          yOf((e) => e['price'], fieldName: 'price'),
+          styleOf((e) => e['clarity'], fieldName: 'clarity'),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/diamond.json'),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 ''',
@@ -4069,11 +3974,10 @@ ChartOption _barAggregatedNormalizedStacked() {
       IntervalMark<Map<String, Object?>>(
         label: DataLabel(position: (e) => LabelPosition.center),
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['age']?.toString()),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => e['people']),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['sex'],
+          xOf((e) => e['age']?.toString()),
+          yOf((e) => e['people']),
+          styleOf(
+            (e) => e['sex'],
             scale: const ScaleSpec(
               type: ScaleType.ordinal,
               ranges: [Color(0xffca8861), Color(0xff675193)],
@@ -4084,16 +3988,10 @@ ChartOption _barAggregatedNormalizedStacked() {
           asset: 'assets/data/alipay/87b2ff47-2a33-4509-869c-dae4cdd81163.csv',
           transform: [FilterTransform((row) => row['year'] == 2000)],
         ),
-        transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.x, reducer: Reducers.sum)],
-          ),
-          StackMarkTransform(),
-          NormalizeMarkTransform(),
-        ],
+        transforms: [GroupXTransform.sum(Dim.x), StackMarkTransform(), NormalizeMarkTransform()],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 ''',
@@ -4116,8 +4014,8 @@ ChartOption _barAggregatedNormalizedStacked1d() {
         label: DataLabel(position: (e) => LabelPosition.center),
         encoders: [
           Encoder.valueOf(dim: Dim.x, value: 'all'),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => 1),
-          Encoder.of(dim: Dim.style, accessor: (e, _) => e['sex'].toString()),
+          yOf((e) => 1),
+          styleOf((e) => e['sex'].toString()),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/penguins.json'),
         transforms: [
@@ -4160,20 +4058,19 @@ ChartOption _barAggregatedWithLabel() {
           position: (e) => LabelPosition.top,
         ),
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'clarity', accessor: (e, _) => e['clarity']),
-          Encoder.of(dim: Dim.y, fieldName: 'price', accessor: (e, _) => e['price']),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: 'price',
-            accessor: (e, _) => shared.toNum(e['price']) < 11700
+          xOf((e) => e['clarity'], fieldName: 'clarity'),
+          yOf((e) => e['price'], fieldName: 'price'),
+          styleOf(
+            (e) => shared.toNum(e['price']) < 11700
                 ? const Color(0xffE49361)
                 : const Color(0xff4787F7),
+            fieldName: 'price',
           ),
         ],
         dataProvider: _diamondMaxByClarity(),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -4215,20 +4112,16 @@ ChartOption _barAggregatedWithStacked() {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => ((e['date'] as DateTime).month - 1).toString(),
-          ),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => 1),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['weather'],
+          xOf((e) => ((e['date'] as DateTime).month - 1).toString()),
+          yOf((e) => 1),
+          styleOf(
+            (e) => e['weather'],
             scale: ScaleSpec(
               domains: ["sun", "fog", "drizzle", "rain", "snow"],
               ranges: ["#e7ba52", "#c7c7c7", "#aec7e8", "#1f77b4", "#9467bd"],
             ),
           ),
-          Encoder.of(dim: Dim.series, accessor: (e, _) => e['weather']),
+          seriesOf((e) => e['weather']),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/3ed6f372-5362-4861-a33b-a16a9efbc922.csv',
@@ -4242,7 +4135,7 @@ ChartOption _barAggregatedWithStacked() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 ''',
@@ -4263,17 +4156,16 @@ ChartOption _barLayered() {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['age'].toString()),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => e['people']),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['sex'],
+          xOf((e) => e['age'].toString()),
+          yOf((e) => e['people']),
+          styleOf(
+            (e) => e['sex'],
             scale: const ScaleSpec(
               type: ScaleType.ordinal,
               ranges: [Color(0xffca8861), Color(0xff675193)],
             ),
           ),
-          Encoder.valueOf(dim: Dim.opacity, value: 0.7),
+          opacityValue(0.7),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/87b2ff47-2a33-4509-869c-dae4cdd81163.csv',
@@ -4287,7 +4179,7 @@ ChartOption _barLayered() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 ''',
@@ -4315,7 +4207,7 @@ ChartOption _barMultiMeasure() {
       _measureBar(dataProvider, 'Worldwide Gross', const Color(0xff1677ff)),
       _measureBar(dataProvider, 'US Gross', const Color(0xffff7f0e)),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 
@@ -4326,25 +4218,13 @@ IntervalMark<Map<String, Object?>> _measureBar(
 ) {
   return IntervalMark<Map<String, Object?>>(
     encoders: [
-      Encoder.of(
-        dim: Dim.x,
-        fieldName: 'Major Genre',
-        accessor: (e, _) => e['Major Genre'] ?? 'null',
-      ),
-      Encoder.of(dim: Dim.y, fieldName: field, accessor: (e, _) => e[field]),
-      Encoder.of(dim: Dim.series, accessor: (e, _) => field),
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (e, _) => PaintStyle.fill(fillColor: color.withValues(alpha: 0.72)),
-      ),
+      xOf((e) => e['Major Genre'] ?? 'null', fieldName: 'Major Genre'),
+      yOf((e) => e[field], fieldName: field),
+      seriesOf((e) => field),
+      styleOf((e) => PaintStyle.fill(fillColor: color.withValues(alpha: 0.72))),
     ],
     dataProvider: dataProvider,
-    transforms: [
-      GroupXTransform(
-        reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.sum)],
-      ),
-      DodgeTransform(),
-    ],
+    transforms: [GroupXTransform.sum(Dim.y), DodgeTransform()],
   );
 }
 ''',
@@ -4366,15 +4246,10 @@ ChartOption _barStackedDiverging() {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['question'],
-            scale: ScaleSpec(reverseDomain: true, sortDomain: true),
-          ),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => _signedPercentage(e)),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['type'],
+          xOf((e) => e['question'], scale: ScaleSpec(reverseDomain: true, sortDomain: true)),
+          yOf((e) => _signedPercentage(e)),
+          styleOf(
+            (e) => e['type'],
             scale: const ScaleSpec(
               domains: [
                 'Strongly disagree',
@@ -4400,7 +4275,7 @@ ChartOption _barStackedDiverging() {
       ),
     ],
     coord: [Cartesian(transposed: true)],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 
@@ -4553,7 +4428,7 @@ ChartOption _polynomial() {
       shared.pointMark(points, (row) => row['x'], (row) => row['y']),
       shared.lineMark(line, smooth: true),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -4598,16 +4473,10 @@ ChartOption _quadratic() {
         yScale: const ScaleSpec(domains: [-2, 14]),
       ),
       shared.lineMark(line),
-      LineXMark<int>(
-        encoders: [Encoder.of(dim: Dim.x, accessor: (e, _) => 0)],
-        dataProvider: ConstDataProvider([0]),
-      ),
-      LineYMark<int>(
-        encoders: [Encoder.of(dim: Dim.y, accessor: (e, _) => 0)],
-        dataProvider: ConstDataProvider([0]),
-      ),
+      LineXMark<int>(encoders: [xOf((e) => 0)], dataProvider: ConstDataProvider([0])),
+      LineYMark<int>(encoders: [yOf((e) => 0)], dataProvider: ConstDataProvider([0])),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -4636,14 +4505,10 @@ ExampleItem _area() {
       marks: [
         AreaMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['Year']),
-            Encoder.of(
-              dim: Dim.y,
-              accessor: (e, _) => e['Share'],
-              scale: const ScaleSpec(nice: false),
-            ),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['OperatingSystem']),
-            Encoder.of(dim: Dim.series, accessor: (e, _) => e['OperatingSystem']),
+            xOf((e) => e['Year']),
+            yOf((e) => e['Share'], scale: const ScaleSpec(nice: false)),
+            styleOf((e) => e['OperatingSystem']),
+            seriesOf((e) => e['OperatingSystem']),
           ],
           dataProvider: AssetDataProvider(asset: 'assets/data/antv/os.json'),
           transforms: const [
@@ -4673,11 +4538,7 @@ ExampleItem _interval() {
     option: ChartOption(
       marks: [
         IntervalMark<Map<String, Object>>(
-          encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['year']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['type']),
-          ],
+          encoders: [xOf((e) => e['year']), yOf((e) => e['value']), styleOf((e) => e['type'])],
           dataProvider: ConstDataProvider([
             {'type': 'Apple', 'year': '2001', 'value': 260},
             {'type': 'Orange', 'year': '2001', 'value': 100},
@@ -4715,13 +4576,9 @@ ExampleItem _intervalPolar() {
       marks: [
         IntervalMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['Month']),
-            Encoder.of(
-              dim: Dim.y,
-              accessor: (e, _) => e['Death'],
-              scale: const ScaleSpec(type: ScaleType.power, base: 0.5),
-            ),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['Type']),
+            xOf((e) => e['Month']),
+            yOf((e) => e['Death'], scale: const ScaleSpec(type: ScaleType.power, base: 0.5)),
+            styleOf((e) => e['Type']),
           ],
           dataProvider: AssetDataProvider(asset: 'assets/data/antv/deaths.json'),
           transforms: const [
@@ -4788,13 +4645,8 @@ final lineExample = _line();
 ExampleItem _line() {
   final data = AssetDataProvider(asset: 'assets/data/antv/doughnut-purchases.json');
   final positionEncoders = <Encoder<Map<String, Object?>>>[
-    Encoder.of(dim: Dim.x, accessor: (e, _) => e['year'], fieldName: 'year'),
-    Encoder.of(
-      dim: Dim.y,
-      accessor: (e, _) => e['count'],
-      fieldName: 'count',
-      scale: const ScaleSpec(start0: true, nice: true),
-    ),
+    xOf((e) => e['year'], fieldName: 'year'),
+    yOf((e) => e['count'], fieldName: 'count', scale: const ScaleSpec(start0: true, nice: true)),
   ];
   final colorEncoder = Encoder<Map<String, Object?>>.of(
     dim: Dim.style,
@@ -4827,7 +4679,7 @@ ExampleItem _line() {
             Encoder.valueOf(dim: Dim.series, value: 'purchases'),
             // 每段使用起点年份的颜色，对应 G2 的 gradientColor: 'start'
             colorEncoder,
-            Encoder.valueOf(dim: Dim.width, value: 2),
+            widthValue(2),
           ],
           dataProvider: data,
           lineStyle: const MonotoneXCurve(smooth: 1),
@@ -4836,11 +4688,7 @@ ExampleItem _line() {
           ),
         ),
         PointMark<Map<String, Object?>>(
-          encoders: [
-            ...positionEncoders,
-            colorEncoder,
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
-          ],
+          encoders: [...positionEncoders, colorEncoder, shapeValue(ShapeSpec.circle)],
           dataProvider: data,
           transforms: const [StackEnterTransform()],
           animation: const AnimationSpec(
@@ -4848,10 +4696,7 @@ ExampleItem _line() {
           ),
         ),
         TextMark<Map<String, Object?>>(
-          encoders: [
-            ...positionEncoders,
-            Encoder.of(dim: Dim.label, accessor: (e, _) => e['year']),
-          ],
+          encoders: [...positionEncoders, labelOf((e) => e['year'])],
           dataProvider: data,
           transforms: const [StackEnterTransform()],
           align: (_, _) => Alignment.bottomCenter,
@@ -4906,16 +4751,10 @@ ExampleItem _point() {
       marks: [
         PointMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['x'], scale: const ScaleSpec(nice: false)),
-            Encoder.of(
-              dim: Dim.y,
-              accessor: (e, _) => e['y'],
-              // 原始数据使用屏幕坐标，Y 值越大位置越靠下
-              scale: const ScaleSpec(ranges: [1, 0], nice: false),
-            ),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (e, _) => e['Polio Cases'],
+            xOf((e) => e['x'], scale: const ScaleSpec(nice: false)),
+            yOf((e) => e['y'], scale: const ScaleSpec(ranges: [1, 0], nice: false)),
+            styleOf(
+              (e) => e['Polio Cases'],
               scale: ScaleSpec(
                 type: ScaleType.power,
                 base: 0.5,
@@ -4926,7 +4765,7 @@ ExampleItem _point() {
                 colorInterpolator: const HclInterpolator(),
               ),
             ),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+            shapeValue(ShapeSpec.circle),
           ],
           dataProvider: AssetDataProvider(asset: 'assets/data/antv/polio.json'),
           transforms: const [
@@ -4962,13 +4801,8 @@ ExampleItem _point() {
           ),
         ),
       ],
-      coord: [
-        Cartesian(
-          padding: EdgeInsets.zero,
-          axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
-        ),
-      ],
-      legend: const Legend(show: false),
+      coord: [Cartesian(padding: EdgeInsets.zero, axisStyles: noneAxes)],
+      legend: Legend.none,
       theme: ChartTheme.dark.copyWith(background: Colors.black, plotBackground: Colors.black),
     ),
   );
@@ -5065,7 +4899,7 @@ ChartOption _buildFacetKeyframe() {
       elementKeyOf: (frame, view, element) => _industryOf(element),
     ),
     toolTip: const Tooltip(),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 
@@ -5086,29 +4920,27 @@ AreaMark<_Row> _area({
       ..._areaEncoders(),
       // 显式零基线让叠加帧从零开始填充，堆叠帧会由 StackMarkTransform 覆写
       Encoder.valueOf(dim: Dim.y0, value: 0),
-      Encoder.valueOf(dim: Dim.opacity, value: opacity),
+      opacityValue(opacity),
     ],
   );
 }
 
 List<Encoder<_Row>> _areaEncoders() {
   return [
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => DateTime.parse(row['date'] as String),
       fieldName: 'date',
       scaleId: _dateScaleId,
       scale: const ScaleSpec(type: ScaleType.time, start0: false, nice: false, splitCount: 5),
-      accessor: (row, _) => DateTime.parse(row['date'] as String),
     ),
     yField('unemployed'),
-    Encoder.of(
-      dim: Dim.style,
+    styleOf(
+      (row) => row['industry'],
       fieldName: 'industry',
       scaleId: _colorScaleId,
       scale: const ScaleSpec(domains: _industries),
-      accessor: (row, _) => row['industry'],
     ),
-    Encoder.of(dim: Dim.animationKey, accessor: (row, _) => '${row['industry']}-${row['date']}'),
+    keyOf((row) => '${row['industry']}-${row['date']}'),
   ];
 }
 
@@ -5204,15 +5036,8 @@ final intervalKeyframeExample = ExampleItem(
         coordId: 'summary',
         dataProvider: _data,
         animation: AnimationSpec.none,
-        encoders: [
-          ..._positionEncoders(),
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['city']),
-        ],
-        transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.sum)],
-          ),
-        ],
+        encoders: [..._positionEncoders(), keyOf((row) => row['city'])],
+        transforms: [GroupXTransform.sum(Dim.y)],
       ),
       IntervalMark<Map<String, Object?>>(
         coordId: 'detail',
@@ -5221,7 +5046,7 @@ final intervalKeyframeExample = ExampleItem(
         encoders: [
           ..._positionEncoders(),
           styleField('sex'),
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => '${row['city']}-${row['sex']}'),
+          keyOf((row) => '${row['city']}-${row['sex']}'),
         ],
         transforms: [const DodgeTransform()],
       ),
@@ -5299,13 +5124,9 @@ final pointKeyframeExample = ExampleItem(
             scale: const ScaleSpec(type: ScaleType.band, domains: ['male', 'female']),
           ),
           ..._sharedEncoders(),
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['gender']),
+          keyOf((row) => row['gender']),
         ],
-        transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.mean)],
-          ),
-        ],
+        transforms: [GroupXTransform.mean(Dim.y)],
       ),
       PointMark<Map<String, Object?>>(
         coordId: 'samples',
@@ -5315,23 +5136,21 @@ final pointKeyframeExample = ExampleItem(
           xField('height', scale: const ScaleSpec(start0: false)),
           ..._sharedEncoders(),
           Encoder.of(dim: Dim.animationKey, accessor: (row, index) => 'sample-$index'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
-          Encoder.valueOf(dim: Dim.width, value: 6),
-          Encoder.valueOf(dim: Dim.height, value: 6),
+          shapeValue(ShapeSpec.circle),
+          ...sizeValue(6),
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 
 /// 共享体重比例尺与性别配色，切换图形时保持数值和颜色含义一致
 List<Encoder<Map<String, Object?>>> _sharedEncoders() => [
   yField('weight', scaleId: 'weight'),
-  Encoder.of(
-    dim: Dim.style,
+  styleOf(
+    (row) => row['gender'],
     fieldName: 'gender',
-    accessor: (row, _) => row['gender'],
     scaleId: 'gender',
     scale: const ScaleSpec(domains: ['male', 'female']),
   ),
@@ -5435,13 +5254,7 @@ ChartOption _buildStocks() {
     }
 
     if (frame == 'pie') {
-      coords.add(
-        Theta(
-          id: frame,
-          outerRadius: const Num.percent(0.9),
-          axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
-        ),
-      );
+      coords.add(Theta(id: frame, outerRadius: const Num.percent(0.9), axisStyles: noneAxes));
     } else if (frame == 'rose') {
       coords.add(
         Polar(
@@ -5498,7 +5311,7 @@ ChartOption _buildStocks() {
       // 汇总柱拆成逐月记录，逐月记录在汇总阶段重新合并
       groupKeyOf: (frame, view, element) => _isRecordFrame(frame.key) ? _symbolOf(element) : null,
     ),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 
@@ -5511,7 +5324,7 @@ AreaMark<_Stock> _area(String id, {List<MarkTransform> filters = const [], doubl
         ..._timeEncoders(),
         // 显式零基线使叠加面积图各自从零填充，堆叠变换会覆写这个基线
         Encoder.valueOf(dim: Dim.y0, value: 0),
-        Encoder.valueOf(dim: Dim.opacity, value: opacity),
+        opacityValue(opacity),
       ],
       transforms: filters,
       lineStyle: MonotoneXCurve(smooth: 0.4),
@@ -5548,13 +5361,10 @@ IntervalMark<_Stock> _bars(String frame) {
         scale: frame == 'normalizeBar' ? const ScaleSpec(domains: [0, 1], nice: false) : null,
       ),
       _colorEncoder(),
-      Encoder.of(dim: Dim.animationKey, accessor: (row, _) => '${row['symbol']}-${row['date']}'),
+      keyOf((row) => '${row['symbol']}-${row['date']}'),
     ],
     transforms: [
-      if (!record)
-        GroupColorTransform(
-          reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.sum)],
-        ),
+      if (!record) GroupColorTransform.sum(Dim.y),
       if (frame == 'normalizeBar') ...[
         const StackMarkTransform(reversed: true),
         const NormalizeMarkTransform(),
@@ -5566,10 +5376,9 @@ IntervalMark<_Stock> _bars(String frame) {
 }
 
 List<Encoder<_Stock>> _timeEncoders({bool sharedFacetScale = false}) => [
-  Encoder.of(
-    dim: Dim.x,
+  xOf(
+    (row) => _dateOf(row['date'] as String),
     fieldName: 'date',
-    accessor: (row, _) => _dateOf(row['date'] as String),
     scaleId: 'stock-date',
     scale: const ScaleSpec(type: ScaleType.time, start0: false, nice: false, splitCount: 5),
   ),
@@ -5579,13 +5388,12 @@ List<Encoder<_Stock>> _timeEncoders({bool sharedFacetScale = false}) => [
     scale: const ScaleSpec(splitCount: 3),
   ),
   _colorEncoder(),
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => '${row['symbol']}-${row['date']}'),
+  keyOf((row) => '${row['symbol']}-${row['date']}'),
 ];
 
-Encoder<_Stock> _colorEncoder() => Encoder.of(
-  dim: Dim.style,
+Encoder<_Stock> _colorEncoder() => styleOf(
+  (row) => row['symbol'],
   fieldName: 'symbol',
-  accessor: (row, _) => row['symbol'],
   scaleId: 'stock-color',
   scale: const ScaleSpec(domains: _symbols),
 );
@@ -5669,11 +5477,7 @@ abstract final class LottieAnimations {
       option: ChartOption(
         marks: [
           IntervalMark<Map<String, Object>>(
-            encoders: [
-              Encoder.of(dim: Dim.x, accessor: (e, _) => e['genre']),
-              Encoder.of(dim: Dim.y, accessor: (e, _) => e['sold']),
-              Encoder.of(dim: Dim.style, accessor: (e, _) => e['genre']),
-            ],
+            encoders: [xOf((e) => e['genre']), yOf((e) => e['sold']), styleOf((e) => e['genre'])],
             dataProvider: ConstDataProvider([
               {'genre': 'Sports', 'sold': 275},
               {'genre': 'Strategy', 'sold': 115},
@@ -5688,14 +5492,10 @@ abstract final class LottieAnimations {
           ),
           PointMark<String>(
             encoders: [
-              Encoder.of(dim: Dim.x, accessor: (e, _) => 'Strategy'),
-              Encoder.of(dim: Dim.y, accessor: (e, _) => 250),
-              Encoder.valueOf(dim: Dim.width, value: 240),
-              Encoder.valueOf(dim: Dim.height, value: 240),
-              Encoder.valueOf(
-                dim: Dim.shape,
-                value: LottieShapeSpec.assets('assets/animations/lottie.json'),
-              ),
+              xOf((e) => 'Strategy'),
+              yOf((e) => 250),
+              ...sizeValue(240),
+              shapeValue(LottieShapeSpec.assets('assets/animations/lottie.json')),
             ],
             dataProvider: ConstDataProvider(['lottie']),
             animation: AnimationSpec.none,
@@ -5720,11 +5520,7 @@ ExampleItem _fadeIn() {
     option: ChartOption(
       marks: [
         IntervalMark<Map<String, Object>>(
-          encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['genre']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['sold']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['genre']),
-          ],
+          encoders: [xOf((e) => e['genre']), yOf((e) => e['sold']), styleOf((e) => e['genre'])],
           dataProvider: ConstDataProvider([
             {'genre': 'Sports', 'sold': 275},
             {'genre': 'Strategy', 'sold': 115},
@@ -5787,11 +5583,7 @@ ExampleItem _scaleInX() {
     option: ChartOption(
       marks: [
         IntervalMark<Map<String, Object>>(
-          encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['genre']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['sold']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['genre']),
-          ],
+          encoders: [xOf((e) => e['genre']), yOf((e) => e['sold']), styleOf((e) => e['genre'])],
           dataProvider: ConstDataProvider([
             {'genre': 'Sports', 'sold': 275},
             {'genre': 'Strategy', 'sold': 115},
@@ -5822,11 +5614,7 @@ ExampleItem _scaleInY() {
     option: ChartOption(
       marks: [
         IntervalMark<Map<String, Object>>(
-          encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['genre']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['sold']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['genre']),
-          ],
+          encoders: [xOf((e) => e['genre']), yOf((e) => e['sold']), styleOf((e) => e['genre'])],
           dataProvider: ConstDataProvider([
             {'genre': 'Sports', 'sold': 275},
             {'genre': 'Strategy', 'sold': 115},
@@ -5919,7 +5707,7 @@ ExampleItem _zoomIn() {
               accessor: (e, _) => e['Population'],
               scale: sizeScale,
             ),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+            shapeValue(ShapeSpec.circle),
           ],
           dataProvider: AssetDataProvider(asset: 'assets/data/alipay/bubble.json'),
           animation: const AnimationSpec(
@@ -5958,25 +5746,19 @@ ExampleItem _intervalConnector() {
       marks: [
         LinkMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => [e['from'], e['to']]),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xff697474)),
-            ),
+            xOf((e) => [e['from'], e['to']]),
+            yOf((e) => e['value']),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xff697474))),
           ],
           dataProvider: links,
           dash: const [4, 2],
         ),
         ConnectorMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => [e['from'], e['to']]),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => [e['start'], e['end']]),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => (e['end'] as num) - (e['start'] as num)),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xff697474)),
-            ),
+            xOf((e) => [e['from'], e['to']]),
+            yOf((e) => [e['start'], e['end']]),
+            labelOf((e) => (e['end'] as num) - (e['start'] as num)),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xff697474))),
           ],
           dataProvider: ConstDataProvider([
             {
@@ -5999,7 +5781,7 @@ ExampleItem _intervalConnector() {
         shared.waterfallIntervals(bars),
       ],
       toolTip: shared.waterfallTooltip(),
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }
@@ -6063,19 +5845,16 @@ ExampleItem _revenueFlowWaterFall() {
       marks: [
         LinkMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => [e['from'], e['to']]),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xff697474)),
-            ),
+            xOf((e) => [e['from'], e['to']]),
+            yOf((e) => e['value']),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xff697474))),
           ],
           dataProvider: ConstDataProvider(shared.buildLinks(data)),
         ),
         shared.waterfallIntervals(bars),
       ],
       toolTip: shared.waterfallTooltip(),
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }
@@ -6089,10 +5868,9 @@ final anomalyAreaLineExample = _anomalyAreaLine();
 
 ExampleItem _anomalyAreaLine() {
   final data = ConstDataProvider(_anomalyData);
-  Encoder<List<Object>> dateEncoder() => Encoder.of(
-    dim: Dim.x,
+  Encoder<List<Object>> dateEncoder() => xOf(
+    (row) => DateTime.parse('2001-${row[0]}T00:00:00Z'),
     fieldName: 'date',
-    accessor: (row, _) => DateTime.parse('2001-${row[0]}T00:00:00Z'),
     scale: const ScaleSpec(type: ScaleType.time, start0: false),
   );
   return ExampleItem(
@@ -6119,11 +5897,8 @@ ExampleItem _anomalyAreaLine() {
           id: 'trend-range',
           encoders: [
             dateEncoder(),
-            Encoder.of(dim: Dim.y, accessor: (row, _) => [row[1], row[2]]),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Color(0x1affa500)),
-            ),
+            yOf((row) => [row[1], row[2]]),
+            colorValue(Color(0x1affa500)),
           ],
           dataProvider: data,
           lineStyle: MonotoneXCurve(smooth: 0.4),
@@ -6132,11 +5907,8 @@ ExampleItem _anomalyAreaLine() {
           id: 'orange-trend',
           encoders: [
             dateEncoder(),
-            Encoder.of(dim: Dim.y, accessor: (row, _) => row[3]),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xffff6b3b), strokeWidth: 2),
-            ),
+            yOf((row) => row[3]),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xffff6b3b), strokeWidth: 2)),
           ],
           dataProvider: data,
           lineStyle: MonotoneXCurve(smooth: 0.4),
@@ -6145,11 +5917,8 @@ ExampleItem _anomalyAreaLine() {
           id: 'blue-trend',
           encoders: [
             dateEncoder(),
-            Encoder.of(dim: Dim.y, accessor: (row, _) => row[4]),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xff5b8ff9), strokeWidth: 2),
-            ),
+            yOf((row) => row[4]),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xff5b8ff9), strokeWidth: 2)),
           ],
           dataProvider: data,
         ),
@@ -6158,13 +5927,9 @@ ExampleItem _anomalyAreaLine() {
           expectedStyleType: StyleType.both,
           encoders: [
             dateEncoder(),
-            Encoder.of(dim: Dim.y, accessor: (row, _) => row[1]),
-            Encoder.valueOf(dim: Dim.width, value: 6),
-            Encoder.valueOf(dim: Dim.height, value: 6),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(fillColor: Color(0xffff6b3b), strokeColor: Colors.white),
-            ),
+            yOf((row) => row[1]),
+            ...sizeValue(6),
+            styleValue(const PaintStyle(fillColor: Color(0xffff6b3b), strokeColor: Colors.white)),
           ],
           dataProvider: ConstDataProvider(_anomalyPoints),
         ),
@@ -6287,10 +6052,7 @@ ExampleItem _histogramMeanLine() {
               value: 1,
               scale: const ScaleSpec(domains: [0, 1000], nice: false),
             ),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Color(0xff5b8ff9)),
-            ),
+            colorValue(Color(0xff5b8ff9)),
           ],
           dataProvider: data,
           transforms: [
@@ -6301,10 +6063,7 @@ ExampleItem _histogramMeanLine() {
         LineXMark<Map<String, Object?>>(
           id: 'mean-rating',
           shapeBuilder: shared.referenceLineShape,
-          encoders: [
-            xField('IMDB Rating'),
-            Encoder.valueOf(dim: Dim.style, value: shared.annotationStyle),
-          ],
+          encoders: [xField('IMDB Rating'), styleValue(shared.annotationStyle)],
           dataProvider: data,
           transforms: [
             GroupColorTransform(
@@ -6337,10 +6096,9 @@ ExampleItem _intervalMeanLine() {
         IntervalMark<Map<String, Object?>>(
           id: 'monthly-precipitation',
           encoders: [
-            Encoder.of(
-              dim: Dim.x,
+            xOf(
+              (e) => DateTime.parse(e['date'] as String).toUtc().month - 1,
               fieldName: 'month',
-              accessor: (e, _) => DateTime.parse(e['date'] as String).toUtc().month - 1,
               scale: const ScaleSpec(
                 type: ScaleType.band,
                 domains: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
@@ -6350,10 +6108,7 @@ ExampleItem _intervalMeanLine() {
               'precipitation',
               scale: const ScaleSpec(domains: [0, 6], splitCount: 5, nice: false),
             ),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Color(0xff5b8ff9)),
-            ),
+            colorValue(Color(0xff5b8ff9)),
           ],
           dataProvider: data,
           transforms: [
@@ -6382,10 +6137,7 @@ ExampleItem _intervalMeanLine() {
         LineYMark<Map<String, Object?>>(
           id: 'mean-precipitation',
           shapeBuilder: shared.referenceLineShape,
-          encoders: [
-            yField('precipitation'),
-            Encoder.valueOf(dim: Dim.style, value: shared.annotationStyle),
-          ],
+          encoders: [yField('precipitation'), styleValue(shared.annotationStyle)],
           dataProvider: data,
           transforms: [
             GroupXTransform(
@@ -6395,7 +6147,7 @@ ExampleItem _intervalMeanLine() {
           dash: const [3, 3],
         ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction()],
+      interactions: Interactions.basic(shared: false),
     ),
   );
 }
@@ -6426,23 +6178,13 @@ ExampleItem _intervalThreshold() {
               ),
             ),
             yField('value'),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Color(0xff5b8ff9)),
-            ),
+            colorValue(Color(0xff5b8ff9)),
           ],
           dataProvider: ConstDataProvider(_thresholdData),
         ),
         RangeMark<Map<String, Object?>>(
           id: 'over-threshold',
-          encoders: [
-            xField('x'),
-            yField('y'),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: shared.annotationColor),
-            ),
-          ],
+          encoders: [xField('x'), yField('y'), colorValue(shared.annotationColor)],
           dataProvider: ConstDataProvider([
             for (final row in _thresholdData)
               if ((row['value'] as num) >= threshold)
@@ -6454,10 +6196,7 @@ ExampleItem _intervalThreshold() {
         ),
         LineYMark<num>(
           id: 'hazard-threshold',
-          encoders: [
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e),
-            Encoder.valueOf(dim: Dim.style, value: shared.annotationStyle),
-          ],
+          encoders: [yOf((e) => e), styleValue(shared.annotationStyle)],
           dataProvider: ConstDataProvider([threshold]),
           dash: const [3, 3],
           shapeBuilder: shared.referenceLineShape,
@@ -6500,7 +6239,7 @@ ExampleItem _pointLine() {
     '线标记的散点图',
     'assets/previews/annotations/line/point_line.png',
     option: ChartOption(
-      legend: const Legend(show: false),
+      legend: Legend.none,
       marks: [
         PointMark<Map<String, Object?>>(
           id: 'nutrition',
@@ -6518,11 +6257,10 @@ ExampleItem _pointLine() {
               accessor: (e, _) => e['z'],
               scale: const ScaleSpec(type: ScaleType.power, base: 0.5, ranges: [20, 80]),
             ),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => e['name']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(fillColor: Color(0x4d1890ff), strokeColor: Color(0xff1890ff)),
+            shapeValue(ShapeSpec.circle),
+            labelOf((e) => e['name']),
+            styleValue(
+              const PaintStyle(fillColor: Color(0x4d1890ff), strokeColor: Color(0xff1890ff)),
             ),
           ],
           label: DataLabel(
@@ -6606,8 +6344,8 @@ ExampleItem _pointPoint() {
   );
 
   List<Encoder<Map<String, Object?>>> encoders() => [
-    Encoder.of(dim: Dim.x, accessor: (e, _) => e['body_mass_g']),
-    Encoder.of(dim: Dim.y, accessor: (e, _) => e['species']),
+    xOf((e) => e['body_mass_g']),
+    yOf((e) => e['species']),
   ];
 
   return ExampleItem(
@@ -6618,10 +6356,7 @@ ExampleItem _pointPoint() {
         LinkMark<Map<String, Object?>>(
           encoders: [
             ...encoders(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Colors.black),
-            ),
+            styleValue(const PaintStyle.stroke(strokeColor: Colors.black)),
           ],
           dataProvider: data,
           transforms: [
@@ -6634,23 +6369,16 @@ ExampleItem _pointPoint() {
           ],
         ),
         PointMark<Map<String, Object?>>(
-          encoders: [
-            ...encoders(),
-            Encoder.valueOf(dim: Dim.width, value: 5),
-            Encoder.valueOf(dim: Dim.height, value: 5),
-          ],
+          encoders: [...encoders(), ...sizeValue(5)],
           dataProvider: data,
         ),
         PointMark<Map<String, Object?>>(
           encoders: [
             ...encoders(),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.rect),
-            Encoder.valueOf(dim: Dim.width, value: 3),
-            Encoder.valueOf(dim: Dim.height, value: 12),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Colors.red),
-            ),
+            shapeValue(ShapeSpec.rect),
+            widthValue(3),
+            heightValue(12),
+            colorValue(Colors.red),
           ],
           dataProvider: data,
           transforms: [
@@ -6701,9 +6429,8 @@ ExampleItem _quadrantScatter() {
           encoders: [
             xField('x', scale: const ScaleSpec(domains: [-25, 5], nice: false)),
             yField('y', scale: const ScaleSpec(domains: [-30, 20], nice: false)),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (e, _) => PaintStyle.fill(
+            styleOf(
+              (e) => PaintStyle.fill(
                 fillColor: e['region'] == 1 ? const Color(0x33d8d0c0) : const Color(0x33a3dda1),
               ),
             ),
@@ -6729,10 +6456,9 @@ ExampleItem _quadrantScatter() {
               accessor: (e, _) => e['pop'],
               scale: const ScaleSpec(type: ScaleType.power, base: 0.5, ranges: [8, 60]),
             ),
-            Encoder.of(
-              dim: Dim.style,
+            styleOf(
+              (e) => e['continent'],
               fieldName: 'continent',
-              accessor: (e, _) => e['continent'],
               scale: const ScaleSpec(
                 type: ScaleType.ordinal,
                 ranges: [
@@ -6767,7 +6493,7 @@ ExampleItem _quadrantScatter() {
           ),
         ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction()],
+      interactions: Interactions.basic(shared: false),
     ),
   );
 }
@@ -6871,70 +6597,28 @@ ExampleItem _barRange() {
     'assets/previews/annotations/range/bar_range.png',
     option: ChartOption(
       coord: [
-        Cartesian(
-          axisStyles: [
-            AxisSpec.ofX(title: AxisTitle('职业', align: Align.center)),
-            AxisSpec.ofY(
-              title: AxisTitle.ofY('平均年收入'),
-              label: AxisLabel(formatter: (v) => v is num ? '${v.toInt()}万' : '$v万'),
-            ),
-          ],
+        Cartesian.axes(
+          xTitle: '职业',
+          yTitle: '平均年收入',
+          yFormat: (v) => v is num ? '${v.toInt()}万' : '$v万',
+          yGrid: false,
         ),
       ],
       legend: const Legend(icon: ShapeSpec.rect),
       marks: [
-        RangeMark<Map<String, Object?>>(
-          id: 'income-ranges',
-          extendX: true,
-          encoders: [
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['y']),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (e, _) => PaintStyle.fill(
-                fillColor: e['region'] == 1 ? const Color(0x66d8d0c0) : const Color(0x66a3dda1),
-              ),
-            ),
-          ],
-          dataProvider: ConstDataProvider([
-            {
-              'y': [0, 25],
-              'region': 1,
-            },
-            {
-              'y': [25, 50],
-              'region': 2,
-            },
-          ]),
-        ),
+        RangeMark.bandY(0, 25, id: 'income-range-low', color: const Color(0x66d8d0c0)),
+        RangeMark.bandY(25, 50, id: 'income-range-high', color: const Color(0x66a3dda1)),
         IntervalMark<Map<String, Object?>>(
           id: 'income-bars',
-          encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['job']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['income']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['city']),
-          ],
+          encoders: [xField('job'), yField('income'), styleField('city')],
           dataProvider: data,
           transforms: [DodgeTransform()],
           tooltip: Tooltip(
-            item: CallbackTooltipItemSpec((context, view, element, tooltip) {
-              final node = element as LeafElement;
-              final value = node.datum.rowDimData(Dim.y);
-              return TooltipItem(
-                title: '平均年收入',
-                desc: '$value万',
-                value: value,
-                element: node,
-                markIndex: node.datum.markIndex,
-                shape: node.generateShapeType(),
-                style: node.style,
-                titleStyle: tooltip.getTitleStyle(context),
-                descStyle: tooltip.getItemDescStyle(context),
-              );
-            }),
+            item: TooltipItemSpec.dim(Dim.y, title: '平均年收入', formatter: (value) => '$value万'),
           ),
         ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }
@@ -6989,13 +6673,12 @@ ExampleItem _lineRange() {
           id: 'eras',
           extendY: true,
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['year']),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (e, _) => e['event'],
+            xOf((e) => e['year']),
+            styleOf(
+              (e) => e['event'],
               scale: const ScaleSpec(ranges: [Color(0xfffaad14), Color(0xff30bf78)]),
             ),
-            Encoder.valueOf(dim: Dim.opacity, value: 0.75),
+            opacityValue(0.75),
           ],
           dataProvider: ConstDataProvider([
             {
@@ -7011,25 +6694,20 @@ ExampleItem _lineRange() {
         LineMark<Map<String, Object?>>(
           id: 'population-line',
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => _yearOf(e['year'])),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['population']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xff333333)),
-            ),
+            xOf((e) => _yearOf(e['year'])),
+            yOf((e) => e['population']),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xff333333))),
           ],
           dataProvider: data,
         ),
         PointMark<Map<String, Object?>>(
           id: 'population-points',
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => _yearOf(e['year'])),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['population']),
-            Encoder.valueOf(dim: Dim.width, value: 5),
-            Encoder.valueOf(dim: Dim.height, value: 5),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(
+            xOf((e) => _yearOf(e['year'])),
+            yOf((e) => e['population']),
+            ...sizeValue(5),
+            styleValue(
+              const PaintStyle(
                 fillColor: Color(0xff333333),
                 strokeColor: Colors.white,
                 strokeWidth: 1.5,
@@ -7068,18 +6746,15 @@ ExampleItem _pointRange() {
     '区域标记的散点图',
     'assets/previews/annotations/range/point_range.png',
     option: ChartOption(
-      coord: [
-        Cartesian(axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)]),
-      ],
+      coord: [Cartesian.noAxes()],
       marks: [
         RangeMark<Map<String, Object?>>(
           id: 'quadrants',
           encoders: [
             xField('x', independent: true, scale: const ScaleSpec(domains: [0, 1])),
             yField('y', independent: true, scale: const ScaleSpec(domains: [0, 1])),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(fillColor: Color(0x265b8ff9), strokeColor: Color(0xff5b8ff9)),
+            styleValue(
+              const PaintStyle(fillColor: Color(0x265b8ff9), strokeColor: Color(0xff5b8ff9)),
             ),
           ],
           dataProvider: ConstDataProvider([
@@ -7095,23 +6770,20 @@ ExampleItem _pointRange() {
         ),
         PointMark<Map<String, Object?>>(
           id: 'countries',
-          label: DataLabel(
-            text: (e) => LabelFormatters.ofDim(e, Dim.label),
-            position: (_) => LabelPosition.bottom,
-            offset: (_) => const Offset(0, 3),
-            style: (_) =>
-                const LabelStyle(textStyle: TextStyle(fontSize: 10, color: Color(0xff1d2129))),
+          label: DataLabel.fixed<Map<String, Object?>>(
+            dim: Dim.label,
+            position: LabelPosition.bottom,
+            offset: const Offset(0, 3),
+            style: LabelStyle.text(fontSize: 10, color: const Color(0xff1d2129)),
           ),
           encoders: [
             xField('x', scale: const ScaleSpec(domains: [137.5, 212], nice: false)),
             yField('y', scale: const ScaleSpec(domains: [0, 80], nice: false)),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => e['name']),
-            Encoder.valueOf(dim: Dim.width, value: 7),
-            Encoder.valueOf(dim: Dim.height, value: 7),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(
+            shapeValue(ShapeSpec.circle),
+            labelOf((e) => e['name']),
+            ...sizeValue(7),
+            styleValue(
+              const PaintStyle(
                 fillColor: Color(0xff5b8ff9),
                 strokeColor: Color(0xff5b8ff9),
                 strokeWidth: 2,
@@ -7143,31 +6815,27 @@ ExampleItem _intervalPoint() {
       marks: [
         IntervalMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['value']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['month']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(fillColor: Color(0xa65b8ff9), strokeColor: Color(0xff5b8ff9)),
+            xOf((e) => e['value']),
+            yOf((e) => e['month']),
+            styleValue(
+              const PaintStyle(fillColor: Color(0xa65b8ff9), strokeColor: Color(0xff5b8ff9)),
             ),
           ],
           dataProvider: data,
         ),
         PointMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['tick']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['month']),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.rect),
-            Encoder.valueOf(dim: Dim.width, value: 3),
-            Encoder.valueOf(dim: Dim.height, value: 15),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Colors.red),
-            ),
+            xOf((e) => e['tick']),
+            yOf((e) => e['month']),
+            shapeValue(ShapeSpec.rect),
+            widthValue(3),
+            heightValue(15),
+            colorValue(Colors.red),
           ],
           dataProvider: data,
         ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }
@@ -7211,33 +6879,25 @@ ExampleItem _lineBadge() {
       marks: [
         LineMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => DateTime.parse(e['date'] as String)),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['type']),
+            xOf((e) => DateTime.parse(e['date'] as String)),
+            yOf((e) => e['value']),
+            styleOf((e) => e['type']),
           ],
           dataProvider: data,
         ),
         PointMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['date']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.valueOf(dim: Dim.width, value: 28),
-            Encoder.valueOf(dim: Dim.height, value: 28),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Color(0x8c6395fa)),
-            ),
+            xOf((e) => e['date']),
+            yOf((e) => e['value']),
+            ...sizeValue(28),
+            colorValue(Color(0x8c6395fa)),
           ],
           dataProvider: ConstDataProvider([
             {'date': DateTime.utc(2017, 12, 17), 'value': 100},
           ]),
         ),
         TextMark<Map<String, Object?>>(
-          encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['date']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => e['label']),
-          ],
+          encoders: [xOf((e) => e['date']), yOf((e) => e['value']), labelOf((e) => e['label'])],
           dataProvider: ConstDataProvider([
             {'date': DateTime.utc(2017, 12, 17), 'value': 100, 'label': '100'},
           ]),
@@ -7268,9 +6928,9 @@ ExampleItem _watermark() {
       marks: [
         IntervalMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['month']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => [e['start'], e['end']]),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => _profitStyle(e)),
+            xOf((e) => e['month']),
+            yOf((e) => [e['start'], e['end']]),
+            styleOf((e) => _profitStyle(e)),
           ],
           dataProvider: data,
         ),
@@ -7302,7 +6962,7 @@ ExampleItem _watermark() {
         //         ),
         // ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }
@@ -7362,29 +7022,26 @@ ExampleItem _lineText() {
       marks: [
         LineMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => DateTime.parse(e['date'] as String)),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['type']),
+            xOf((e) => DateTime.parse(e['date'] as String)),
+            yOf((e) => e['value']),
+            styleOf((e) => e['type']),
           ],
           dataProvider: data,
         ),
         ConnectorMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['x']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['y']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xa62c3542)),
-            ),
+            xOf((e) => e['x']),
+            yOf((e) => e['y']),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xa62c3542))),
           ],
           dataProvider: annotation,
           connectLength1: 12,
         ),
         TextMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => (e['x'] as List).first),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => (e['y'] as List).first),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => e['label']),
+            xOf((e) => (e['x'] as List).first),
+            yOf((e) => (e['y'] as List).first),
+            labelOf((e) => e['label']),
           ],
           dataProvider: annotation,
           align: (_, _) => Alignment.bottomRight,
@@ -7415,9 +7072,9 @@ final peakValueTextExample = _peakValueText();
 ExampleItem _peakValueText() {
   final data = ConstDataProvider(_temperatureData);
   List<Encoder<Map<String, Object?>>> positionEncoders() => [
-    Encoder.of(dim: Dim.x, accessor: (e, _) => e['month']),
-    Encoder.of(dim: Dim.y, accessor: (e, _) => e['temperature']),
-    Encoder.of(dim: Dim.style, accessor: (e, _) => e['city']),
+    xOf((e) => e['month']),
+    yOf((e) => e['temperature']),
+    styleOf((e) => e['city']),
   ];
 
   return ExampleItem(
@@ -7431,10 +7088,7 @@ ExampleItem _peakValueText() {
           lineStyle: MonotoneXCurve(smooth: 0.4),
         ),
         TextMark<Map<String, Object?>>(
-          encoders: [
-            ...positionEncoders(),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => '峰值：${e['temperature']}'),
-          ],
+          encoders: [...positionEncoders(), labelOf((e) => '峰值：${e['temperature']}')],
           dataProvider: data,
           transforms: [
             SelectYTransform(selector: MarkSelectors.max, groupBy: [Dim.style]),
@@ -7445,18 +7099,14 @@ ExampleItem _peakValueText() {
               const LabelStyle(textStyle: TextStyle(color: Colors.orange, fontSize: 16)),
         ),
         PointMark<Map<String, Object?>>(
-          encoders: [
-            ...positionEncoders(),
-            Encoder.valueOf(dim: Dim.width, value: 8),
-            Encoder.valueOf(dim: Dim.height, value: 8),
-          ],
+          encoders: [...positionEncoders(), ...sizeValue(8)],
           dataProvider: data,
           transforms: [
             SelectYTransform(selector: MarkSelectors.max, groupBy: [Dim.style]),
           ],
         ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }
@@ -7657,7 +7307,7 @@ ChartOption _buildBasicArea() {
             'value',
             yScale: const ScaleSpec(nice: false, interval: 5000),
           ),
-          Encoder.valueOf(dim: Dim.opacity, value: 0.2),
+          opacityValue(0.2),
         ],
         dataProvider: dp,
       ),
@@ -7740,10 +7390,7 @@ ChartOption _buildDiffArea() {
         encoders: [
           xEncoder,
           yField('San Francisco', scale: yScale),
-          Encoder.valueOf(
-            value: PaintStyle.stroke(strokeColor: Colors.black87),
-            dim: Dim.style,
-          ),
+          styleValue(PaintStyle.stroke(strokeColor: Colors.black87)),
         ],
         dataProvider: dp2,
       ),
@@ -7776,10 +7423,9 @@ ChartOption _buildGradientArea() {
   );
 
   final List<Encoder<Map<String, Object?>>> encodes = [
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => _stockMonth(row['date'] as String),
       fieldName: 'date',
-      accessor: (row, _) => _stockMonth(row['date'] as String),
       scale: const ScaleSpec(start0: false, nice: false, tickMethod: AreaCalendarTicks(12)),
     ),
     yField('price', scale: const ScaleSpec(nice: false, interval: 100)),
@@ -7812,20 +7458,13 @@ ChartOption _buildGradientArea() {
     ],
     marks: [
       AreaMark<Map<String, Object?>>(
-        encoders: [
-          ...encodes,
-          Encoder.of(dim: Dim.style, accessor: (e, _) => style),
-        ],
+        encoders: [...encodes, styleOf((e) => style)],
         dataProvider: dp,
       ),
       LineMark<Map<String, Object?>>(
         encoders: [
           ...encodes,
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) =>
-                PaintStyle.stroke(strokeColor: const Color(0xff126000), strokeWidth: 2),
-          ),
+          styleOf((e) => PaintStyle.stroke(strokeColor: const Color(0xff126000), strokeWidth: 2)),
         ],
         dataProvider: dp,
       ),
@@ -7903,10 +7542,7 @@ ChartOption _buildPercentStackedArea() {
     ],
     marks: [
       AreaMark<Map<String, Object>>(
-        encoders: [
-          ...encoders,
-          Encoder.valueOf(dim: Dim.opacity, value: 0.3),
-        ],
+        encoders: [...encoders, opacityValue(0.3)],
         dataProvider: data,
         transforms: transforms,
       ),
@@ -7961,10 +7597,7 @@ ChartOption _buildRangeArea() {
         encoders: [
           xField<Map<String, Object?>>('time'),
           yFields(['low', 'high'], scale: yScale),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x4464A9E8)),
-          ),
+          colorValue(Color(0x4464A9E8)),
         ],
         dataProvider: dp,
       ),
@@ -7974,11 +7607,7 @@ ChartOption _buildRangeArea() {
         dataProvider: ConstDataProvider(CommonDatas.data14),
       ),
       PointMark<Map<String, Object?>>(
-        encoders: [
-          ...center,
-          Encoder.valueOf(value: 4, dim: Dim.width),
-          Encoder.valueOf(value: 4, dim: Dim.height),
-        ],
+        encoders: [...center, ...sizeValue(4)],
         dataProvider: ConstDataProvider(CommonDatas.data14),
       ),
     ],
@@ -8018,14 +7647,9 @@ ChartOption _buildSimpleStackedArea() {
         dataProvider: data,
         encoders: [
           xField('year'),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'value',
-            accessor: (row, _) => [0, row['value']],
-            scale: scale,
-          ),
+          yOf((row) => [0, row['value']], fieldName: 'value', scale: scale),
           styleField('country'),
-          Encoder.valueOf(dim: Dim.opacity, value: 0.3),
+          opacityValue(0.3),
         ],
       ),
       LineMark<Map<String, Object?>>(
@@ -8080,14 +7704,9 @@ ChartOption _buildNegativeArea() {
         dataProvider: data,
         encoders: [
           xField('year'),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'value',
-            accessor: (row, _) => [0, row['value']],
-            scale: scale,
-          ),
+          yOf((row) => [0, row['value']], fieldName: 'value', scale: scale),
           styleField('type'),
-          Encoder.valueOf(dim: Dim.opacity, value: 0.3),
+          opacityValue(0.3),
         ],
       ),
       LineMark<Map<String, Object?>>(
@@ -8124,10 +7743,9 @@ ChartOption _buildEnterOrderArea() {
     asset: 'assets/data/alipay/f38a8ad0-6e1f-4bb3-894c-7db50781fdec.json',
   );
   final encodes = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => DateTime.parse(row['year'] as String).year,
       fieldName: 'year',
-      accessor: (row, _) => DateTime.parse(row['year'] as String).year,
       scale: const ScaleSpec(start0: false, nice: false, interval: 10),
     ),
     yField<Map<String, Object?>>('revenue', scale: const ScaleSpec(nice: false, interval: 5000)),
@@ -8163,10 +7781,7 @@ ChartOption _buildEnterOrderArea() {
       LineMark<Map<String, Object?>>(
         encoders: [
           ...encodes.where((encoder) => encoder.dim != Dim.style),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFFFFFFF), strokeWidth: 0.8),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFFFFFFF), strokeWidth: 0.8)),
         ],
         dataProvider: dp,
         lineStyle: MonotoneXCurve(smooth: 0.25),
@@ -8331,10 +7946,9 @@ ChartOption _buildSpecialLabelArea() {
     ],
   );
   final encodes = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => DateTime.parse(row['date'] as String).year,
       fieldName: 'date',
-      accessor: (row, _) => DateTime.parse(row['date'] as String).year,
       scale: const ScaleSpec(start0: false, nice: false, interval: 50),
     ),
     yField('population', scale: const ScaleSpec(domains: [0, 1], interval: 0.2)),
@@ -8369,10 +7983,7 @@ ChartOption _buildSpecialLabelArea() {
       LineMark<Map<String, Object?>>(
         encoders: [
           ...encodes.where((encoder) => encoder.dim != Dim.style),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0x66000000), strokeWidth: 0.6),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0x66000000), strokeWidth: 0.6)),
         ],
         dataProvider: dp,
         transforms: [StackMarkTransform(), NormalizeMarkTransform()],
@@ -8380,7 +7991,7 @@ ChartOption _buildSpecialLabelArea() {
       PointMark<Map<String, Object?>>(
         encoders: [
           ...encodes.where((encoder) => encoder.dim != Dim.style),
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
+          styleValue(PaintStyle.empty),
         ],
         dataProvider: dp,
         transforms: [StackMarkTransform(), NormalizeMarkTransform()],
@@ -8452,16 +8063,12 @@ ChartOption _buildMissingDataArea() {
         connectNull: true,
         encoders: [
           x,
-          Encoder.of(
-            dim: Dim.y,
+          yOf(
+            (row) => (row['date'] as DateTime).month <= 4 ? null : row['close'],
             fieldName: 'close',
-            accessor: (row, _) => (row['date'] as DateTime).month <= 4 ? null : row['close'],
             scale: yScale,
           ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillGradient: gradient),
-          ),
+          styleValue(const PaintStyle.fill(fillGradient: gradient)),
         ],
         dataProvider: data,
       ),
@@ -8469,11 +8076,10 @@ ChartOption _buildMissingDataArea() {
         tooltip: null,
         encoders: [
           x,
-          Encoder.of(dim: Dim.y, accessor: (row, _) => [0, row['close']], scale: yScale),
+          yOf((row) => [0, row['close']], scale: yScale),
           seriesField('gap'),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(
+          styleValue(
+            const PaintStyle(
               strokeColor: Color(0xFFFFFF00),
               strokeWidth: 1,
               fillColor: Color(0x08000000),
@@ -8611,27 +8217,25 @@ ChartOption _buildChart(DataProvider<_Population> data) {
       _height - _plot.bottom,
     ),
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [_PopulationCoord()],
     marks: [
       AreaMark<_Population>(
         dataProvider: data,
         transforms: const [StackMarkTransform(), NormalizeMarkTransform()],
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
+          xOf(
+            (row) => _daysSinceStart(row.year),
             fieldName: 'date',
-            accessor: (row, _) => _daysSinceStart(row.year),
             scale: ScaleSpec(domains: [0, _lastDay], nice: false),
           ),
-          Encoder.of(
-            dim: Dim.y,
+          yOf(
+            (row) => row.value,
             fieldName: 'population',
-            accessor: (row, _) => row.value,
             scale: const ScaleSpec(domains: [0, 1], nice: false),
           ),
-          Encoder.of(dim: Dim.series, fieldName: 'state', accessor: (row, _) => row.state.name),
-          Encoder.of(dim: Dim.style, accessor: (row, _) => styles[row.state.division]),
+          seriesOf((row) => row.state.name, fieldName: 'state'),
+          styleOf((row) => styles[row.state.division]),
         ],
       ),
     ],
@@ -8650,25 +8254,18 @@ ChartOption _buildChart(DataProvider<_Population> data) {
       itemDescStyle: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 14),
       itemBuilder: (item, _) => Text(item.desc, style: item.descStyle),
     ),
-    interactions: [_PopulationTooltip()],
+    interactions: [
+      TooltipInteraction(
+        wait: Duration.zero,
+        events: const [TriggerEvent.hover, TriggerEvent.point],
+      ),
+    ],
   );
 }
 
 Color _outlineOf(Color color) {
   final lab = LABColor.fromColor(color);
   return LABColor(lab.l - 18, lab.a, lab.b).toColor();
-}
-
-class _PopulationTooltip extends TooltipInteraction {
-  _PopulationTooltip()
-    : super(wait: Duration.zero, events: const [TriggerEvent.hover, TriggerEvent.point]);
-
-  @override
-  void onPoint(Context context, PointerEvent event) {
-    if (event is PointerDownEvent) {
-      onHoverUpdate(context, GestureEvent(type: GestureType.point, rawEvent: event));
-    }
-  }
 }
 
 class _PopulationByState extends StatefulWidget {
@@ -8715,8 +8312,7 @@ class _PopulationByStateState extends State<_PopulationByState> {
 }
 
 class _PopulationCoord extends Cartesian {
-  _PopulationCoord()
-    : super(axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)]);
+  _PopulationCoord() : super(axisStyles: noneAxes);
 
   @override
   GridCoordView asCoordView(Context context) => _PopulationView(context, this);
@@ -8900,10 +8496,9 @@ final _chart = _buildChart();
 
 ChartOption _buildChart() {
   final data = ConstDataProvider(sfoDailyTemperatures);
-  final day = Encoder<SfoDailyTemperature>.of(
-    dim: Dim.x,
+  final day = xOf<SfoDailyTemperature>(
+    (day) => day.dayIndex,
     fieldName: 'day',
-    accessor: (day, _) => day.dayIndex,
     scale: const ScaleSpec(domains: [0, _yearLength], start0: false, nice: false),
   );
   const radius = ScaleSpec(domains: [_innerRadius, _outerRadius], start0: false, nice: false);
@@ -8917,29 +8512,22 @@ ChartOption _buildChart() {
     closed: true,
     encoders: [
       day,
-      Encoder.of(
-        dim: Dim.y,
-        accessor: (day, _) => [_radius(low(day)), _radius(high(day))],
-        scale: radius,
-      ),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: PaintStyle.fill(fillColor: color.withValues(alpha: 0.2)),
-      ),
+      yOf((day) => [_radius(low(day)), _radius(high(day))], scale: radius),
+      colorValue(color.withValues(alpha: 0.2)),
     ],
   );
 
   return ChartOption(
     padding: EdgeInsets.zero,
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
-    interactions: const [],
+    interactions: Interactions.none,
     coord: [
       Polar(
         innerRadius: const Num.fixed(_innerRadius),
         outerRadius: const Num.fixed(_outerRadius),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
     marks: [
@@ -8950,10 +8538,9 @@ ChartOption _buildChart() {
         closed: true,
         encoders: [
           day,
-          Encoder.of(dim: Dim.y, accessor: (day, _) => _radius(day.average), scale: radius),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          yOf((day) => _radius(day.average), scale: radius),
+          styleValue(
+            const PaintStyle.stroke(
               strokeColor: _steelBlue,
               strokeWidth: 1.5,
               strokeJoin: StrokeJoin.round,
@@ -9131,9 +8718,8 @@ ChartOption _buildSmoothRangeArea() {
         encoders: [
           x,
           yFields(['low', 'high'], scale: const ScaleSpec(nice: false)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(
+          styleValue(
+            const PaintStyle(
               fillColor: Color(0xA664B5F6),
               strokeColor: Color(0xFF64B5F6),
               strokeWidth: 1,
@@ -9144,22 +8730,14 @@ ChartOption _buildSmoothRangeArea() {
         lineStyle: sm,
       ),
       PointMark<Map<String, Object?>>(
-        encoders: [
-          x,
-          yField('v2'),
-          Encoder.valueOf(value: 2, dim: Dim.width),
-          Encoder.valueOf(value: 2, dim: Dim.height),
-        ],
+        encoders: [x, yField('v2'), ...sizeValue(2)],
         dataProvider: dp,
       ),
       LineMark<Map<String, Object?>>(
         encoders: [
           x,
           yField('v3'),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFFF6B3B)),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFFF6B3B))),
         ],
         lineStyle: sm,
         dataProvider: dp,
@@ -9219,19 +8797,18 @@ ChartOption _buildRankTrendArea() {
       AreaMark<Map<String, Object?>>(
         encoders: [
           xField<Map<String, Object?>>('month'),
-          Encoder.of(
-            dim: Dim.y,
+          yOf(
+            (datum) => 200 - (datum['rank'] as int),
             fieldName: 'rank',
-            accessor: (datum, _) => 200 - (datum['rank'] as int),
             scale: const ScaleSpec(domains: [0, 199], nice: false, tickMethod: _RankTicks()),
           ),
-          Encoder.of(dim: Dim.style, accessor: (_, _) => style),
+          styleOf((_) => style),
         ],
         dataProvider: ConstDataProvider(data),
         lineStyle: MonotoneXCurve(smooth: 0.35),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true, crosshairsX: true)],
+    interactions: Interactions.basic(crosshair: Crosshair.x),
   );
 }
 
@@ -9324,23 +8901,14 @@ ChartOption _buildStepArea() {
     marks: [
       AreaMark<Map<String, Object>>(
         lineStyle: const _MidpointStep(),
-        encoders: [
-          ...encoders,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x664091F7)),
-          ),
-        ],
+        encoders: [...encoders, colorValue(Color(0x664091F7))],
         dataProvider: dp,
       ),
       LineMark<Map<String, Object>>(
         lineStyle: const _MidpointStep(),
         encoders: [
           ...encoders,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF4091F7)),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF4091F7))),
         ],
         dataProvider: dp,
       ),
@@ -9484,27 +9052,20 @@ class _StreamgraphTransitionsState extends State<_StreamgraphTransitions> {
           AreaMark<_StreamPoint>(
             dataProvider: _provider,
             encoders: [
-              Encoder.of(
-                dim: Dim.x,
+              xOf(
+                (point) => point.index,
                 fieldName: 'index',
-                accessor: (point, _) => point.index,
                 scale: const ScaleSpec(domains: [0, _sampleCount - 1], nice: false),
               ),
-              Encoder.of(
-                dim: Dim.y,
+              yOf(
+                (point) => [point.lower, point.upper],
                 fieldName: 'value',
-                accessor: (point, _) => [point.lower, point.upper],
                 scale: const ScaleSpec(domains: [0, 1], nice: false),
               ),
-              Encoder.of(
-                dim: Dim.series,
+              seriesOf((point) => point.series, fieldName: 'series'),
+              styleOf(
+                (point) => 'series-${point.series}',
                 fieldName: 'series',
-                accessor: (point, _) => point.series,
-              ),
-              Encoder.of(
-                dim: Dim.style,
-                fieldName: 'series',
-                accessor: (point, _) => 'series-${point.series}',
                 scale: ScaleSpec(
                   type: ScaleType.ordinal,
                   domains: List.generate(_seriesCount, (index) => 'series-$index'),
@@ -9524,12 +9085,10 @@ class _StreamgraphTransitionsState extends State<_StreamgraphTransitions> {
             ),
           ),
         ],
-        coord: [
-          Cartesian(axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)]),
-        ],
-        legend: const Legend(show: false),
+        coord: [Cartesian(axisStyles: noneAxes)],
+        legend: Legend.none,
         toolTip: null,
-        interactions: const [],
+        interactions: Interactions.none,
       ),
     );
     _scheduleNext(const Duration(seconds: 1));
@@ -9754,41 +9313,39 @@ import '../../../model/base.dart';
 final barBasicExample = ExampleItem(
   "简单柱形图",
   'assets/previews/charts/bar/bar_basic.png',
-  option: ChartOption(
-    marks: [
-      IntervalMark<Map<String, Object?>>(
-        encoders: [xField('letter'), yField('frequency')],
-        dataProvider: ConstDataProvider<Map<String, Object?>>([
-          {"letter": "A", "frequency": 0.08167},
-          {"letter": "B", "frequency": 0.01492},
-          {"letter": "C", "frequency": 0.02782},
-          {"letter": "D", "frequency": 0.04253},
-          {"letter": "E", "frequency": 0.12702},
-          {"letter": "F", "frequency": 0.02288},
-          {"letter": "G", "frequency": 0.02015},
-          {"letter": "H", "frequency": 0.06094},
-          {"letter": "I", "frequency": 0.06966},
-          {"letter": "J", "frequency": 0.00153},
-          {"letter": "K", "frequency": 0.00772},
-          {"letter": "L", "frequency": 0.04025},
-          {"letter": "M", "frequency": 0.02406},
-          {"letter": "N", "frequency": 0.06749},
-          {"letter": "O", "frequency": 0.07507},
-          {"letter": "P", "frequency": 0.01929},
-          {"letter": "Q", "frequency": 0.00095},
-          {"letter": "R", "frequency": 0.05987},
-          {"letter": "S", "frequency": 0.06327},
-          {"letter": "T", "frequency": 0.09056},
-          {"letter": "U", "frequency": 0.02758},
-          {"letter": "V", "frequency": 0.00978},
-          {"letter": "W", "frequency": 0.0236},
-          {"letter": "X", "frequency": 0.0015},
-          {"letter": "Y", "frequency": 0.01974},
-          {"letter": "Z", "frequency": 0.00074},
-        ]),
-      ),
-    ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+  option: ChartOption.single(
+    mark: IntervalMark<Map<String, Object?>>(
+      encoders: xyFields('letter', 'frequency'),
+      dataProvider: const <Map<String, Object?>>[
+        {"letter": "A", "frequency": 0.08167},
+        {"letter": "B", "frequency": 0.01492},
+        {"letter": "C", "frequency": 0.02782},
+        {"letter": "D", "frequency": 0.04253},
+        {"letter": "E", "frequency": 0.12702},
+        {"letter": "F", "frequency": 0.02288},
+        {"letter": "G", "frequency": 0.02015},
+        {"letter": "H", "frequency": 0.06094},
+        {"letter": "I", "frequency": 0.06966},
+        {"letter": "J", "frequency": 0.00153},
+        {"letter": "K", "frequency": 0.00772},
+        {"letter": "L", "frequency": 0.04025},
+        {"letter": "M", "frequency": 0.02406},
+        {"letter": "N", "frequency": 0.06749},
+        {"letter": "O", "frequency": 0.07507},
+        {"letter": "P", "frequency": 0.01929},
+        {"letter": "Q", "frequency": 0.00095},
+        {"letter": "R", "frequency": 0.05987},
+        {"letter": "S", "frequency": 0.06327},
+        {"letter": "T", "frequency": 0.09056},
+        {"letter": "U", "frequency": 0.02758},
+        {"letter": "V", "frequency": 0.00978},
+        {"letter": "W", "frequency": 0.0236},
+        {"letter": "X", "frequency": 0.0015},
+        {"letter": "Y", "frequency": 0.01974},
+        {"letter": "Z", "frequency": 0.00074},
+      ].asDataProvider(),
+    ),
+    interactions: Interactions.tooltip(),
   ),
 );
 ''',
@@ -9900,7 +9457,7 @@ final barBasicTransposedExample = ExampleItem(
         ]),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.tooltip(),
   ),
 );
 ''',
@@ -9920,24 +9477,20 @@ final barDivergingExample = ExampleItem(
           transform: [FilterTransform((e) => 2000.equal(e['year'] as num))],
         ),
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['age'].toString(),
+          yOf(
+            (e) => e['age'].toString(),
             scale: ScaleSpec(innerPadding: 0.15, sortDomain: true, reverseDomain: true),
           ),
 
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) {
-              final sex = (e)['sex'] == 1;
-              final v = e['people'] as num;
-              if (sex) {
-                return [-v, 0];
-              }
-              return [0, v];
-            },
-          ),
-          Encoder.of(dim: Dim.style, accessor: (e, _) => e['sex'].toString()),
+          xOf((e) {
+            final sex = (e)['sex'] == 1;
+            final v = e['people'] as num;
+            if (sex) {
+              return [-v, 0];
+            }
+            return [0, v];
+          }),
+          styleOf((e) => e['sex'].toString()),
         ],
       ),
     ],
@@ -9983,8 +9536,8 @@ final barFixedCorneredExample = ExampleItem(
           xField("name"),
           yField("value"),
           styleField('name'),
-          //   Encoder.valueOf(dim: Dim.shape, value: ShapeType.rrect),
-          Encoder.valueOf(dim: Dim.width, value: 80),
+          //   shapeValue(ShapeType.rrect),
+          widthValue(80),
         ],
         dataProvider: ConstDataProvider([
           {"name": "MODIFY", "value": 138, "washaway": 0.21014492753623193},
@@ -10032,7 +9585,7 @@ ChartOption buildLogBar() {
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -10054,14 +9607,13 @@ final barMarimekkoExample = ExampleItem(
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
+          xOf(
+            (e) => (e)['market'],
             fieldName: 'market',
-            accessor: (e, _) => (e)['market'],
             scale: ScaleSpec(innerPadding: 0.01, outerPadding: 0),
           ),
-          Encoder.of(dim: Dim.y, fieldName: 'value', accessor: (e, _) => (e)['value']),
-          Encoder.of(dim: Dim.style, fieldName: 'segment', accessor: (e, _) => (e)['segment']),
+          yOf((e) => (e)['value'], fieldName: 'value'),
+          styleOf((e) => (e)['segment'], fieldName: 'segment'),
         ],
         //  label: DataLabel(formater:LabelFormatter() Dim.y, position: LabelPosition.topLeft, offset: Offset(8, 8)),
         dataProvider: AssetDataProvider(
@@ -10353,17 +9905,14 @@ ChartOption _buildRaceOption(DataProvider<Map<String, Object?>> provider) {
         dataProvider: provider,
         corner: const Corner.all(4),
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['country']),
+          keyOf((row) => row['country']),
           xField<Map<String, Object?>>('gdp', fieldName: 'GDP'),
           yField<Map<String, Object?>>(
             'country',
             fieldName: '国家',
             scale: const ScaleSpec(innerPadding: 0.24),
           ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => PaintStyle.fill(fillColor: row['color'] as Color),
-          ),
+          styleOf((row) => PaintStyle.fill(fillColor: row['color'] as Color)),
         ],
         transforms: const [
           SortYMarkTransform(by: Dim.x, reverse: true, ordinal: true, slice: _topCount),
@@ -10411,14 +9960,13 @@ final barRangeExample = ExampleItem(
     marks: [
       IntervalMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'month', accessor: (e, _) => (e)['month']),
-          Encoder.of(dim: Dim.y, fieldName: '', accessor: (e, _) => [(e)['end'], (e)['start']]),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: '',
-            accessor: (e, _) => (e)['month'] == 'Total'
+          xOf((e) => (e)['month'], fieldName: 'month'),
+          yOf((e) => [(e)['end'], (e)['start']], fieldName: ''),
+          styleOf(
+            (e) => (e)['month'] == 'Total'
                 ? 'Total'
                 : ((e['profit'] as num) > 0 ? 'Increase' : 'Decrease'),
+            fieldName: '',
           ),
         ],
         dataProvider: ConstDataProvider(CommonDatas.data4),
@@ -10441,18 +9989,14 @@ final barRangeMicroExample = ExampleItem(
       IntervalMark<Map<String, Object>>(
         encoders: [
           yField('task'),
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) {
-              final st = DateTime.parse(e['startTime'] as String);
-              final et = DateTime.parse(e['endTime'] as String);
-              return [
-                st.difference(_microTimeOrigin).inMicroseconds,
-                et.difference(_microTimeOrigin).inMicroseconds,
-              ];
-            },
-            scale: const ScaleSpec(type: ScaleType.linear, start0: false, nice: false),
-          ),
+          xOf((e) {
+            final st = DateTime.parse(e['startTime'] as String);
+            final et = DateTime.parse(e['endTime'] as String);
+            return [
+              st.difference(_microTimeOrigin).inMicroseconds,
+              et.difference(_microTimeOrigin).inMicroseconds,
+            ];
+          }, scale: const ScaleSpec(type: ScaleType.linear, start0: false, nice: false)),
           styleField('status'),
         ],
         dataProvider: ConstDataProvider([
@@ -10486,9 +10030,9 @@ final barStackedExample = ExampleItem(
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'state', accessor: (e, _) => (e)['state']),
-          Encoder.of(dim: Dim.y, fieldName: 'population', accessor: (e, _) => (e)['population']),
-          Encoder.of(dim: Dim.style, fieldName: 'age', accessor: (e, _) => e['age']),
+          xOf((e) => (e)['state'], fieldName: 'state'),
+          yOf((e) => (e)['population'], fieldName: 'population'),
+          styleOf((e) => e['age'], fieldName: 'age'),
         ],
         transforms: [StackMarkTransform(), SortXMarkTransform(reverse: true)],
         dataProvider: AssetDataProvider(
@@ -10501,7 +10045,7 @@ final barStackedExample = ExampleItem(
         axisStyles: [AxisSpec.ofX(label: AxisLabel(rotate: Angle.degrees(90), padding: 4))],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 ''',
@@ -10575,10 +10119,7 @@ final barStackedDivergingRoundedExample = ExampleItem(
       LineYMark(
         encoders: [
           Encoder.valueOf(value: 0, dim: Dim.y),
-          Encoder.valueOf(
-            value: PaintStyle.stroke(strokeColor: Color(0xFFe25c3b), strokeWidth: 2),
-            dim: Dim.style,
-          ),
+          styleValue(PaintStyle.stroke(strokeColor: Color(0xFFe25c3b), strokeWidth: 2)),
         ],
         dataProvider: ConstDataProvider([0]),
       ),
@@ -10659,7 +10200,7 @@ final barVarWidthExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 ''',
@@ -10693,11 +10234,7 @@ final columnInteractiveExample = ExampleItem(
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => (e)['letter'],
-            scale: ScaleSpec(outerPadding: 0.05, innerPadding: 0.1),
-          ),
+          xOf((e) => (e)['letter'], scale: ScaleSpec(outerPadding: 0.05, innerPadding: 0.1)),
           yField<Map<String, Object?>>('frequency'),
         ],
         dataProvider: AssetDataProvider(
@@ -10728,11 +10265,10 @@ final columnLogExample = ExampleItem(
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'letter', accessor: (e, _) => (e)['letter']),
-          Encoder.of(
-            dim: Dim.y,
+          xOf((e) => (e)['letter'], fieldName: 'letter'),
+          yOf(
+            (e) => [(e)['frequency'], kAccuracy],
             fieldName: '',
-            accessor: (e, _) => [(e)['frequency'], kAccuracy],
             scale: const ScaleSpec(type: ScaleType.log),
           ),
         ],
@@ -10757,7 +10293,7 @@ final columnMaxwidthExample = ExampleItem(
         encoders: [
           xField<Map<String, Object>>('letter', fieldName: 'letter'),
           yField<Map<String, Object>>('value', fieldName: 'value'),
-          Encoder.valueOf(dim: Dim.width, value: 90),
+          widthValue(90),
         ],
         dataProvider: ConstDataProvider([
           {'letter': 'A', 'value': 120},
@@ -12660,8 +12196,8 @@ ChartOption _box() {
     marks: [shared.boxMark(ConstDataProvider(shared.regionBoxData), colors: shared.regionColors)],
     coord: [shared.boxAxes(categoryTitle: 'x', valueTitle: 'y')],
     padding: shared.boxPadding,
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
     toolTip: Tooltip(confine: true),
   );
 }
@@ -12727,10 +12263,9 @@ ChartOption _buildChart() {
       ];
     },
   );
-  final caratRange = Encoder<_DiamondBin>.of(
-    dim: Dim.x,
+  final caratRange = xOf<_DiamondBin>(
+    (bin) => [bin.x0, bin.x1],
     fieldName: 'carat',
-    accessor: (bin, _) => [bin.x0, bin.x1],
     scale: _xScale,
   );
   return ChartOption(
@@ -12740,22 +12275,9 @@ ChartOption _buildChart() {
         dataProvider: bins,
         animation: AnimationSpec.none,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'carat',
-            accessor: (bin, _) => (bin.x0 + bin.x1) / 2,
-            scale: _xScale,
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'price',
-            accessor: (bin, _) => [bin.lowerWhisker, bin.upperWhisker],
-            scale: _yScale,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF000000)),
-          ),
+          xOf((bin) => (bin.x0 + bin.x1) / 2, fieldName: 'carat', scale: _xScale),
+          yOf((bin) => [bin.lowerWhisker, bin.upperWhisker], fieldName: 'price', scale: _yScale),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF000000))),
         ],
       ),
       RectMark<_DiamondBin>(
@@ -12763,16 +12285,8 @@ ChartOption _buildChart() {
         animation: AnimationSpec.none,
         encoders: [
           caratRange,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'price',
-            accessor: (bin, _) => [bin.lowerQuartile, bin.upperQuartile],
-            scale: _yScale,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0xFFDDDDDD)),
-          ),
+          yOf((bin) => [bin.lowerQuartile, bin.upperQuartile], fieldName: 'price', scale: _yScale),
+          colorValue(Color(0xFFDDDDDD)),
         ],
         shapeBuilder: (_, _, desc) {
           final rect = desc.boundary.asRect;
@@ -12787,16 +12301,8 @@ ChartOption _buildChart() {
         expectedStyleType: StyleType.side,
         encoders: [
           caratRange,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'price',
-            accessor: (bin, _) => [bin.median, bin.median],
-            scale: _yScale,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF000000), strokeWidth: 2),
-          ),
+          yOf((bin) => [bin.median, bin.median], fieldName: 'price', scale: _yScale),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF000000), strokeWidth: 2)),
         ],
         shapeBuilder: (_, _, desc) {
           final rect = desc.boundary.asRect;
@@ -12807,24 +12313,10 @@ ChartOption _buildChart() {
         dataProvider: outliers,
         animation: AnimationSpec.none,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'carat',
-            accessor: (point, _) => point.carat,
-            scale: _xScale,
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'price',
-            accessor: (point, _) => point.price,
-            scale: _yScale,
-          ),
-          Encoder.valueOf(dim: Dim.width, value: 4),
-          Encoder.valueOf(dim: Dim.height, value: 4),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x33000000)),
-          ),
+          xOf((point) => point.carat, fieldName: 'carat', scale: _xScale),
+          yOf((point) => point.price, fieldName: 'price', scale: _yScale),
+          ...sizeValue(4),
+          colorValue(Color(0x33000000)),
         ],
         shapeBuilder: (view, spec, desc) {
           final point = desc.datum!.origin as _Outlier;
@@ -12862,9 +12354,9 @@ ChartOption _buildChart() {
         ],
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 
@@ -13022,7 +12514,7 @@ ChartOption _boxplot1D() {
       ),
     ],
     coord: [shared.boxAxes(valueTitle: 'Speed', horizontal: true)],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 ''',
@@ -13058,7 +12550,7 @@ ChartOption _boxplotOutlier() {
     ],
     coord: [shared.boxAxes(categoryTitle: 'Expt', valueTitle: 'Speed')],
     padding: shared.boxPadding,
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
     toolTip: Tooltip(confine: true),
   );
 }
@@ -13093,7 +12585,7 @@ ChartOption _groupBox() {
     padding: shared.boxPadding,
     legend: shared.boxLegend(species),
     theme: shared.boxTheme,
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
     toolTip: Tooltip(confine: true),
   );
 }
@@ -13234,7 +12726,7 @@ ChartOption _groupBoxplotOutlier() {
     padding: shared.boxPadding,
     legend: shared.boxLegend(_sexes),
     theme: shared.boxTheme,
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
     toolTip: Tooltip(confine: true),
   );
 }
@@ -13321,7 +12813,7 @@ ChartOption _polarBoxplot() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
     toolTip: const Tooltip(confine: true),
   );
 }
@@ -13477,8 +12969,8 @@ final basisExample = ExampleItem(
     marks: [
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: "time", accessor: (datum, _) => datum["time"]),
-          Encoder.of(dim: Dim.y, fieldName: "value", accessor: (datum, _) => datum["value"]),
+          xOf((datum) => datum["time"], fieldName: "time"),
+          yOf((datum) => datum["value"], fieldName: "value"),
         ],
         dataProvider: ConstDataProvider<Map<String, Object?>>([
           {
@@ -13674,7 +13166,7 @@ final basisExample = ExampleItem(
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 ''',
@@ -13690,15 +13182,15 @@ final kAndAreaExample = ExampleItem(
     marks: [
       AreaMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: "date", accessor: (datum, _) => datum["date"]),
-          Encoder.of(dim: Dim.y, fieldName: "range", accessor: (datum, _) => datum["range"]),
-          Encoder.of(dim: Dim.style, fieldName: "trend", accessor: (datum, _) => datum["trend"]),
+          xOf((datum) => datum["date"], fieldName: "date"),
+          yOf((datum) => datum["range"], fieldName: "range"),
+          styleOf((datum) => datum["trend"], fieldName: "trend"),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/alipay/stock-03.json'),
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 ''',
@@ -13714,14 +13206,14 @@ final kAndColumnExample = ExampleItem(
     marks: [
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: "time", accessor: (datum, _) => datum["time"]),
-          Encoder.of(dim: Dim.y, fieldName: "volumn", accessor: (datum, _) => datum["volumn"]),
+          xOf((datum) => datum["time"], fieldName: "time"),
+          yOf((datum) => datum["volumn"], fieldName: "volumn"),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/alipay/candle-sticks.json'),
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 ''',
@@ -13737,14 +13229,14 @@ final lineCandleStickExample = ExampleItem(
     marks: [
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: "Date", accessor: (datum, _) => datum["Date"]),
-          Encoder.of(dim: Dim.y, fieldName: "value", accessor: (datum, _) => datum["value"]),
+          xOf((datum) => datum["Date"], fieldName: "Date"),
+          yOf((datum) => datum["value"], fieldName: "value"),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/aapl2.json'),
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 ''',
@@ -13772,7 +13264,7 @@ ChartOption _lineCandleStick() {
       ),
     ],
     coord: [shared.stockCoord()],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true, crosshairs: true)],
+    interactions: Interactions.basic(crosshair: Crosshair.all),
     toolTip: Tooltip(confine: true),
   );
 }
@@ -13798,8 +13290,8 @@ ChartOption _kAndArea() {
     marks: [
       AreaMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'date', accessor: (e, _) => e['date']),
-          Encoder.of(dim: Dim.y, fieldName: 'range', accessor: (e, _) => e['range']),
+          xOf((e) => e['date'], fieldName: 'date'),
+          yOf((e) => e['range'], fieldName: 'range'),
           Encoder.valueOf(
             dim: Dim.style,
             fieldName: '',
@@ -13820,8 +13312,8 @@ ChartOption _kAndArea() {
       ),
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'date', accessor: (e, _) => e['date']),
-          Encoder.of(dim: Dim.y, fieldName: 'mean', accessor: (e, _) => e['mean']),
+          xOf((e) => e['date'], fieldName: 'date'),
+          yOf((e) => e['mean'], fieldName: 'mean'),
           Encoder.valueOf(
             dim: Dim.style,
             fieldName: '',
@@ -13832,7 +13324,7 @@ ChartOption _kAndArea() {
       ),
     ],
     coord: [shared.stockCoord()],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true, crosshairs: true)],
+    interactions: Interactions.basic(crosshair: Crosshair.all),
     toolTip: Tooltip(confine: true),
   );
 }
@@ -13861,7 +13353,7 @@ ChartOption _basis() {
       ),
     ],
     coord: [shared.stockCoord()],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false, crosshairs: true)],
+    interactions: Interactions.basic(shared: false, crosshair: Crosshair.all),
     toolTip: Tooltip(confine: true),
   );
 }
@@ -14098,7 +13590,7 @@ ChartOption _build() {
   );
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(24, 60, 24, 56),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -14146,10 +13638,7 @@ ChartOption _build() {
             fieldName: 'Avg. Temperature (°C)',
             scale: const ScaleSpec(domains: [2, 28], start0: false, nice: false, splitCount: 13),
           ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x5585C5A6)),
-          ),
+          colorValue(Color(0x5585C5A6)),
         ],
         dataProvider: data,
       ),
@@ -14162,8 +13651,8 @@ ChartOption _build() {
             scaleId: 'precipitation',
             scale: const ScaleSpec(start0: false, nice: false, splitCount: 10),
           ),
-          Encoder.valueOf(dim: Dim.style, value: precipitationColor),
-          Encoder.valueOf(dim: Dim.width, value: 1.5),
+          styleValue(precipitationColor),
+          widthValue(1.5),
         ],
         dataProvider: data,
       ),
@@ -14259,7 +13748,7 @@ ChartOption _build() {
         dataProvider: data,
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 ''',
@@ -14442,7 +13931,7 @@ ChartOption _build() {
   const peopleColor = Color(0xFFFFA047);
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(28, 34, 28, 29),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -14478,7 +13967,7 @@ ChartOption _build() {
         encoders: [
           xField('time', scale: const ScaleSpec(innerPadding: 0.1, outerPadding: 0.1)),
           yField('waiting', scale: const ScaleSpec(domains: [0, 9], nice: false, splitCount: 5)),
-          Encoder.valueOf(dim: Dim.style, value: queueBlue),
+          styleValue(queueBlue),
         ],
         dataProvider: data,
       ),
@@ -14491,8 +13980,8 @@ ChartOption _build() {
             scaleId: 'people',
             scale: const ScaleSpec(domains: [1, 5], splitCount: 4),
           ),
-          Encoder.valueOf(dim: Dim.style, value: peopleColor),
-          Encoder.valueOf(dim: Dim.width, value: 1.5),
+          styleValue(peopleColor),
+          widthValue(1.5),
         ],
         dataProvider: data,
       ),
@@ -14524,7 +14013,7 @@ ChartOption _build() {
   const precipitationColor = Color(0xFF8EB478);
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(12, 40, 12, 8),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -14594,7 +14083,7 @@ ChartOption _build() {
             scaleId: 'Temperature',
             scale: const ScaleSpec(domains: [2, 30], splitCount: 14, nice: false),
           ),
-          Encoder.valueOf(dim: Dim.style, value: temperatureColor),
+          styleValue(temperatureColor),
         ],
         dataProvider: data,
       ),
@@ -14606,7 +14095,7 @@ ChartOption _build() {
             scaleId: 'Evaporation',
             scale: const ScaleSpec(domains: [0, 200], splitCount: 10),
           ),
-          Encoder.valueOf(dim: Dim.style, value: Color(0xCC5470C6)),
+          styleValue(Color(0xCC5470C6)),
         ],
         dataProvider: data,
       ),
@@ -14619,8 +14108,8 @@ ChartOption _build() {
             scaleId: 'Precipitation',
             scale: const ScaleSpec(start0: false, nice: false, splitCount: 9),
           ),
-          Encoder.valueOf(dim: Dim.style, value: precipitationColor),
-          Encoder.valueOf(dim: Dim.width, value: 1.5),
+          styleValue(precipitationColor),
+          widthValue(1.5),
         ],
         dataProvider: data,
       ),
@@ -14659,7 +14148,7 @@ ChartOption _build() {
   );
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(45, 48, 64, 76),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         syncAxisTicks: true,
@@ -14718,8 +14207,8 @@ ChartOption _build() {
             scaleId: 'temperature',
             scale: const ScaleSpec(domains: [0, 25], splitCount: 5),
           ),
-          Encoder.valueOf(dim: Dim.style, value: temperature),
-          Encoder.valueOf(dim: Dim.width, value: 1.5),
+          styleValue(temperature),
+          widthValue(1.5),
         ],
         dataProvider: data,
       ),
@@ -14727,7 +14216,7 @@ ChartOption _build() {
         encoders: [
           month,
           yField('Evaporation', scaleId: 'evaporation', scale: volumeScale),
-          Encoder.valueOf(dim: Dim.style, value: Color(0xCC5470C6)),
+          styleValue(Color(0xCC5470C6)),
           Encoder.valueOf(dim: Dim.series, value: 'Evaporation'),
         ],
         transforms: const [DodgeTransform()],
@@ -14737,14 +14226,14 @@ ChartOption _build() {
         encoders: [
           month,
           yField('Precipitation', scaleId: 'precipitation', scale: volumeScale),
-          Encoder.valueOf(dim: Dim.style, value: precipitation),
+          styleValue(precipitation),
           Encoder.valueOf(dim: Dim.series, value: 'Precipitation'),
         ],
         transforms: const [DodgeTransform()],
         dataProvider: data,
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 ''',
@@ -14804,7 +14293,7 @@ ChartOption _build() {
   ];
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(24, 32, 28, 24),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     title: const ChartTitle(
       show: true,
       align: Align.start,
@@ -14856,21 +14345,14 @@ ChartOption _build() {
           category,
           yField('value', scale: const ScaleSpec(domains: [0, 312], nice: false, splitCount: 6)),
           fieldEncoder(dim: Dim.label, field: 'percentage'),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => (row['percentage'] as num) < 0.1 ? lowPercentageColor : barColor,
-          ),
+          styleOf((row) => (row['percentage'] as num) < 0.1 ? lowPercentageColor : barColor),
         ],
         dataProvider: dp,
       ),
       LineMark<Map<String, Object?>>(encoders: cumulative, dataProvider: dp),
       PointMark<Map<String, Object?>>(
         defaultShape: ShapeSpec.prism,
-        encoders: [
-          ...cumulative,
-          Encoder.valueOf(dim: Dim.width, value: 5),
-          Encoder.valueOf(dim: Dim.height, value: 7),
-        ],
+        encoders: [...cumulative, widthValue(5), heightValue(7)],
         dataProvider: dp,
       ),
     ],
@@ -14945,34 +14427,23 @@ ChartOption _buildEmaChart() {
         dash: const [4, 2],
         encoders: [
           x,
-          Encoder.of(dim: Dim.y, fieldName: 'y', accessor: (sample, _) => sample.y, scale: yScale),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFCCCCCC), strokeWidth: 1),
-          ),
+          yOf((sample) => sample.y, fieldName: 'y', scale: yScale),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFCCCCCC), strokeWidth: 1)),
         ],
       ),
       LineMark<_Sample>(
         dataProvider: data,
         encoders: [
           x,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'emaY',
-            accessor: (sample, _) => sample.emaY,
-            scale: yScale,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFFF9900), strokeWidth: 2),
-          ),
+          yOf((sample) => sample.emaY, fieldName: 'emaY', scale: yScale),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFFF9900), strokeWidth: 2)),
         ],
       ),
     ],
     toolTip: const Tooltip(
       item: FieldTooltipItemSpec(titleDim: Dim.y, valueDim: Dim.y),
     ),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 ''',
@@ -15053,10 +14524,7 @@ ShapeMark<_Conversion> _conversionMarks(List<shared.FunnelBand> bands) {
     expectedStyleType: StyleType.side,
     animation: AnimationSpec.none,
     encoders: [
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.stroke(strokeColor: Color(0xFFC3C5C8), strokeWidth: 0.7),
-      ),
+      styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFC3C5C8), strokeWidth: 0.7)),
     ],
     shapeBuilder: (view, _, desc) {
       final callout = desc.datum?.origin;
@@ -15586,26 +15054,12 @@ ChartOption _aggregatedHeatmap() {
       CellMark<Map<String, Object?>>(
         animation: AnimationSpec(enter: AnimData(animation: FadeInAnimation())),
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => (DateTime.parse(e['date'] as String).day).toString(),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => ((DateTime.parse(e['date'] as String)).month - 1).toString(),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['temp_max'],
-            scale: ScaleSpec(colorInterpolator: Palette.gnBu()),
-          ),
+          xOf((e) => (DateTime.parse(e['date'] as String).day).toString()),
+          yOf((e) => ((DateTime.parse(e['date'] as String)).month - 1).toString()),
+          styleOf((e) => e['temp_max'], scale: ScaleSpec(colorInterpolator: Palette.gnBu())),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/seattle-weather.json'),
-        transforms: [
-          GroupTransform(
-            reducers: [ReducerItem.of(dim: Dim.style, reducer: Reducers.max)],
-          ),
-        ],
+        transforms: [GroupTransform.max(Dim.style)],
         shapeBuilder: (v, t, desc) async => RectShape.fromRect(desc.boundary.asRect.deflate(0.5)),
       ),
     ],
@@ -15640,11 +15094,10 @@ ChartOption _buildWaffleChart() {
       CellMark<Map<String, Object?>>(
         expectedStyleType: StyleType.both,
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => (e)['x']),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => (e)['y']),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => (e['index'] as int).toString(),
+          xOf((e) => (e)['x']),
+          yOf((e) => (e)['y']),
+          styleOf(
+            (e) => (e['index'] as int).toString(),
             scale: ScaleSpec(
               type: ScaleType.ordinal,
               ranges: [
@@ -15722,22 +15175,19 @@ ChartOption _buildHeatmap() {
     marks: [
       CellMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => (e)['year']),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => (e)['name']),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) {
-              final value = e['value'];
-              if (value == null) {
-                return const Color(0xffeeeeee);
-              }
-              final number = (value as num).toDouble();
-              if (number == 0) {
-                return const Color(0xffffffff);
-              }
-              return Palette.interpolatePuRd((number / 3000).clamp(0, 1));
-            },
-          ),
+          xOf((e) => (e)['year']),
+          yOf((e) => (e)['name']),
+          styleOf((e) {
+            final value = e['value'];
+            if (value == null) {
+              return const Color(0xffeeeeee);
+            }
+            final number = (value as num).toDouble();
+            if (number == 0) {
+              return const Color(0xffffffff);
+            }
+            return Palette.interpolatePuRd((number / 3000).clamp(0, 1));
+          }),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/vaccines.json'),
         shapeBuilder: (v, t, desc) async => RectShape.fromRect(desc.boundary.asRect.deflate(0.5)),
@@ -15745,11 +15195,8 @@ ChartOption _buildHeatmap() {
       LineXMark(
         shapeBuilder: line.referenceLineShape,
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => 1963),
-          Encoder.valueOf(
-            value: const PaintStyle.stroke(strokeColor: Color(0xff222222)),
-            dim: Dim.style,
-          ),
+          xOf((e) => 1963),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff222222))),
         ],
         dataProvider: ConstDataProvider([1963]),
       ),
@@ -15778,9 +15225,8 @@ ChartOption _buildQuantileHeatmap() {
         encoders: [
           Encoder.of(dim: Dim.x, accessor: (e, i) => (i ~/ 5) + 1),
           Encoder.of(dim: Dim.y, accessor: (e, i) => (i % 5) + 1),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) {
+          styleOf(
+            (e) {
               final salary = e['salary'] as num;
               if (salary >= 55001) return '2';
               if (salary > 25654) return '1';
@@ -15814,7 +15260,7 @@ ChartOption _buildQuantileHeatmap() {
       ),
     ],
     coord: [Cartesian()],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 ''',
@@ -15835,9 +15281,8 @@ final cellQuantizeExample = ExampleItem(
         encoders: [
           Encoder.of(dim: Dim.x, accessor: (datum, index) => (index ~/ 5) + 1),
           Encoder.of(dim: Dim.y, accessor: (datum, index) => (index % 5) + 1),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (datum, _) {
+          styleOf(
+            (datum) {
               final salary = datum['salary'] as num;
               if (salary >= 200384.67) return '2';
               if (salary >= 100192.33) return '1';
@@ -15870,7 +15315,7 @@ final cellQuantizeExample = ExampleItem(
         shapeBuilder: (v, t, desc) async => RectShape.fromRect(desc.boundary.asRect.deflate(2)),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 ''',
@@ -15895,9 +15340,8 @@ ChartOption _buildThresholdHeatmap() {
         encoders: [
           Encoder.of(dim: Dim.x, accessor: (e, i) => (i ~/ 5) + 1),
           Encoder.of(dim: Dim.y, accessor: (e, i) => (i % 5) + 1),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) {
+          styleOf(
+            (e) {
               final salary = e['salary'] as num;
               if (salary >= 100000) return '2';
               if (salary >= 10000) return '1';
@@ -16026,9 +15470,9 @@ ChartOption _buildMap() {
         peakFraction: 0.65,
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 
@@ -16082,7 +15526,7 @@ ChartOption _buildDensityChart() {
 
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(16, 16, 24, 12),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: [
@@ -16127,23 +15571,10 @@ ChartOption _buildDensityChart() {
       PointMark<Map<String, Object?>>(
         dataProvider: diamonds,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'carat',
-            accessor: (row, _) => row['carat'],
-            scale: xScale,
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'price',
-            accessor: (row, _) => row['price'],
-            scale: yScale,
-          ),
-          Encoder.valueOf(dim: Dim.width, value: 6.0),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: PaintStyle.stroke(strokeColor: Color(0xD94C82DB), strokeWidth: 0.9),
-          ),
+          xOf((row) => row['carat'], fieldName: 'carat', scale: xScale),
+          yOf((row) => row['price'], fieldName: 'price', scale: yScale),
+          widthValue(6.0),
+          styleValue(PaintStyle.stroke(strokeColor: Color(0xD94C82DB), strokeWidth: 0.9)),
         ],
         expectedStyleType: StyleType.side,
       ),
@@ -16179,7 +15610,7 @@ class _MouseHeatmapState extends State<_MouseHeatmap> {
 
   late final _option = ChartOption(
     coord: [CustomCoord(id: 'mouse-heatmap')],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
     marks: [
       heatmapLayer(
@@ -16293,10 +15724,9 @@ ChartOption _helix() {
     marks: [
       IntervalMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
+          xOf(
+            (row) => row['time'],
             fieldName: 'time',
-            accessor: (row, _) => row['time'],
             scale: ScaleSpec(
               type: ScaleType.band,
               domains: [for (final row in data) row['time']!],
@@ -16304,16 +15734,14 @@ ChartOption _helix() {
               outerPadding: 0.04,
             ),
           ),
-          Encoder.of(
-            dim: Dim.y,
+          yOf(
+            (row) => row['value'],
             fieldName: 'value',
-            accessor: (row, _) => row['value'],
             scale: const ScaleSpec(domains: [0, 132], ranges: [1, 0], nice: false),
           ),
-          Encoder.of(
-            dim: Dim.style,
+          styleOf(
+            (row) => row['value'],
             fieldName: 'value',
-            accessor: (row, _) => row['value'],
             scale: const ScaleSpec(
               type: ScaleType.color,
               domains: [10, 132],
@@ -16340,7 +15768,7 @@ ChartOption _helix() {
       ),
     ],
     legend: helixLegend('value', const [20, 40, 60, 80, 100, 120]),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -16754,10 +16182,9 @@ ChartOption _helixGene() {
         coordId: coordId,
         clip: false,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
+          xOf(
+            (row) => row['time'],
             fieldName: 'time',
-            accessor: (row, _) => row['time'],
             scale: ScaleSpec(
               type: ScaleType.band,
               domains: [for (var hour = 0; hour < _wtLogFpkm.length; hour++) '${hour}h'],
@@ -16765,10 +16192,9 @@ ChartOption _helixGene() {
               outerPadding: 0.06,
             ),
           ),
-          Encoder.of(
-            dim: Dim.y,
+          yOf(
+            (row) => row['group'],
             fieldName: 'group',
-            accessor: (row, _) => row['group'],
             scale: const ScaleSpec(
               type: ScaleType.band,
               domains: ['WT', 'KO'],
@@ -16776,10 +16202,9 @@ ChartOption _helixGene() {
               outerPadding: 0,
             ),
           ),
-          Encoder.of(
-            dim: Dim.style,
+          styleOf(
+            (row) => row['logFPKM'],
             fieldName: 'logFPKM',
-            accessor: (row, _) => row['logFPKM'],
             scale: const ScaleSpec(
               type: ScaleType.color,
               domains: [1.55, 2.8],
@@ -16810,7 +16235,7 @@ ChartOption _helixGene() {
       ],
     ),
     legend: helixLegend('logFPKM', const [1.6, 1.8, 2, 2.2, 2.4, 2.6]),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -17028,12 +16453,9 @@ ChartOption _build() {
       LinkMark(
         dash: [2, 2],
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => [e['name'], e['name']]),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => [0, e['value']]),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: PaintStyle.stroke(strokeColor: Color(0xFFDFDFDF)),
-          ),
+          xOf((e) => [e['name'], e['name']]),
+          yOf((e) => [0, e['value']]),
+          styleValue(PaintStyle.stroke(strokeColor: Color(0xFFDFDFDF))),
         ],
         dataProvider: dp,
       ),
@@ -17042,7 +16464,7 @@ ChartOption _build() {
         encoders: [
           xField('name'),
           yField('value', scale: ScaleSpec(domains: [0, 50])),
-          Encoder.valueOf(value: 0.5, dim: Dim.opacity),
+          opacityValue(0.5),
         ],
         dataProvider: dp,
       ),
@@ -17051,9 +16473,8 @@ ChartOption _build() {
         encoders: [
           xField('name'),
           yField('value'),
-          Encoder.of(dim: Dim.shape, accessor: (e, _) => ImageShapeSpec.assets(e['url'])),
-          Encoder.valueOf(value: 40, dim: Dim.width),
-          Encoder.valueOf(value: 40, dim: Dim.height),
+          shapeOf((e) => ImageShapeSpec.assets(e['url'])),
+          ...sizeValue(40),
         ],
         dataProvider: dp,
       ),
@@ -17100,11 +16521,8 @@ ExampleItem _build() {
         PointMark<Map<String, Object?>>(
           encoders: [
             ...encoders,
-            Encoder.valueOf(dim: Dim.width, value: 6),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(fillColor: Color(0xFFFFFFFF), strokeColor: lineBlue),
-            ),
+            widthValue(6),
+            styleValue(const PaintStyle(fillColor: Color(0xFFFFFFFF), strokeColor: lineBlue)),
           ],
           dataProvider: dp,
           label: DataLabel.of(dim: Dim.y, formater: (value) => value.toString()),
@@ -17190,10 +16608,9 @@ final lineAggregatedLabelExample = ExampleItem(
 ChartOption _buildAggregatedLine() {
   final provider = AssetDataProvider(asset: symbolAsset);
   final positions = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => symbolDate(row).year,
       fieldName: 'year',
-      accessor: (row, _) => symbolDate(row).year,
       scale: const ScaleSpec(
         domains: [2000, 2010.3],
         nice: false,
@@ -17234,9 +16651,9 @@ ChartOption _buildAggregatedLine() {
         clip: false,
         encoders: [
           ...positions,
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
+          styleValue(PaintStyle.empty),
           // 线上位置取年度均价，标签取该年度首笔价格
-          Encoder.of(dim: Dim.label, accessor: (row, _) => row['price'].toString()),
+          labelOf((row) => row['price'].toString()),
         ],
         dataProvider: provider,
         transforms: transforms,
@@ -17333,16 +16750,9 @@ ChartOption _buildAreaMarkLine() {
     marks: [
       AreaMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (row, _) => _minuteOfDay(row), scale: _xScale),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (row, _) => [row['lowerValue'], row['upperValue']],
-            scale: _yScale,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x5585C5A6)),
-          ),
+          xOf((row) => _minuteOfDay(row), scale: _xScale),
+          yOf((row) => [row['lowerValue'], row['upperValue']], scale: _yScale),
+          colorValue(Color(0x5585C5A6)),
         ],
         dataProvider: ConstDataProvider(data),
       ),
@@ -17414,7 +16824,7 @@ ChartOption _buildMissingLine() {
         encoders: [
           calendarX(stockDate),
           yField('close', scale: closeScale),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF9FA3A7)),
+          styleValue(const Color(0xFF9FA3A7)),
         ],
         dataProvider: provider,
       ),
@@ -17422,8 +16832,8 @@ ChartOption _buildMissingLine() {
         encoders: [
           calendarX(stockDate),
           yField('close', scale: closeScale),
-          Encoder.of(dim: Dim.series, accessor: (row, _) => stockDate(row).year),
-          Encoder.valueOf(dim: Dim.style, value: lineBlue),
+          seriesOf((row) => stockDate(row).year),
+          styleValue(lineBlue),
         ],
         dataProvider: provider,
       ),
@@ -17470,9 +16880,8 @@ final lineGradientEncodingExample = ExampleItem(
             months: 3,
           ),
           yField('value', scale: const ScaleSpec(domains: [40, 70], interval: 5)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          styleValue(
+            const PaintStyle.stroke(
               strokeWidth: 1.5,
               strokeGradient: LinearGradient(
                 begin: Alignment.bottomCenter,
@@ -17506,10 +16915,9 @@ final lineNormalizedExample = ExampleItem(
 ChartOption _buildNormalizedLine() {
   final provider = AssetDataProvider(asset: 'assets/data/antv/indices.json');
   final positions = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => calendarPosition(DateTime.parse(row['Date'] as String)),
       fieldName: 'Date',
-      accessor: (row, _) => calendarPosition(DateTime.parse(row['Date'] as String)),
       scale: ScaleSpec(
         domains: [
           calendarPosition(DateTime.utc(2013, 5, 13)),
@@ -17543,11 +16951,8 @@ ChartOption _buildNormalizedLine() {
         encoders: [
           ...positions,
           seriesField('Symbol'),
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-          Encoder.of(
-            dim: Dim.label,
-            accessor: (row, _) => row['Date'] == '2018-05-11T00:00:00.000Z' ? row['Symbol'] : null,
-          ),
+          styleValue(PaintStyle.empty),
+          labelOf((row) => row['Date'] == '2018-05-11T00:00:00.000Z' ? row['Symbol'] : null),
         ],
         dataProvider: provider,
         transforms: transforms,
@@ -17592,7 +16997,7 @@ ChartOption _buildSampleLine() {
       LineMark<Map<String, Object?>>(
         encoders: [
           ...encodes,
-          Encoder.of(dim: Dim.series, fieldName: '', accessor: (e, _) => "1"),
+          seriesOf((e) => "1", fieldName: ''),
         ],
         dataProvider: dp,
         transforms: [
@@ -17641,7 +17046,7 @@ ChartOption _buildSeriesLine() {
             scale: const ScaleSpec(nice: false, tickMethod: LineIntervalTicks(2)),
           ),
           seriesField('division'),
-          Encoder.valueOf(dim: Dim.style, value: lineBlue),
+          styleValue(lineBlue),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/728a4bdc-9d0b-49e0-a92f-6320a6cddeed.csv',
@@ -17685,11 +17090,10 @@ ChartOption _buildSeriesColorLine() {
               tickMethod: LineIntervalTicks(100),
             ),
           ),
-          Encoder.valueOf(dim: Dim.width, value: 7),
-          Encoder.of(
-            dim: Dim.style,
+          widthValue(7),
+          styleOf(
+            (e) => e['price'],
             fieldName: 'price',
-            accessor: (e, _) => e['price'],
             scale: ScaleSpec(
               type: ScaleType.color,
               domains: [0, 720],
@@ -17723,10 +17127,9 @@ ChartOption _buildSlope() {
     asset: 'assets/data/alipay/f0bbdcaa-9dbf-4d44-95c1-ac2e26765023.csv',
   );
   final positions = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => row['year'],
       fieldName: 'year',
-      accessor: (row, _) => row['year'],
       scale: const ScaleSpec(domains: [1967.7, 1981.4], nice: false, tickMethod: _YearTicks()),
     ),
     yField(
@@ -17749,21 +17152,16 @@ ChartOption _buildSlope() {
     ],
     marks: [
       LineMark<Map<String, Object?>>(
-        encoders: [
-          ...positions,
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF111111)),
-          seriesField('country'),
-        ],
+        encoders: [...positions, styleValue(const Color(0xFF111111)), seriesField('country')],
         dataProvider: provider,
       ),
       PointMark<Map<String, Object?>>(
         clip: false,
         encoders: [
           ...positions,
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-          Encoder.of(
-            dim: Dim.label,
-            accessor: (row, _) => row['year'] == 1970
+          styleValue(PaintStyle.empty),
+          labelOf(
+            (row) => row['year'] == 1970
                 ? "${row['country']} ${row['receipts']}"
                 : "${row['receipts']} ${row['country']}",
           ),
@@ -17849,9 +17247,9 @@ ChartOption _buildLineStyle() {
     marks: [
       LinkMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (row, _) => [row['from'], row['to']], scale: yearScale),
-          Encoder.of(dim: Dim.y, accessor: (row, _) => row['count'], scale: countScale),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFFB8BEC3)),
+          xOf((row) => [row['from'], row['to']], scale: yearScale),
+          yOf((row) => row['count'], scale: countScale),
+          styleValue(const Color(0xFFB8BEC3)),
         ],
         dash: const [3, 3],
         dataProvider: AssetDataProvider(
@@ -17877,9 +17275,8 @@ ChartOption _buildLineStyle() {
         encoders: [
           x,
           y,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          styleValue(
+            const PaintStyle.stroke(
               strokeWidth: 9,
               strokeColor: Color(0xFFE4E6E8),
               strokeCap: StrokeCap.round,
@@ -17893,22 +17290,14 @@ ChartOption _buildLineStyle() {
         encoders: [
           x,
           y,
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => linePalette[years.indexOf(row['year'] as String)],
-          ),
+          styleOf((row) => linePalette[years.indexOf(row['year'] as String)]),
           Encoder.valueOf(dim: Dim.series, value: lineBlue),
-          Encoder.valueOf(dim: Dim.width, value: 3),
+          widthValue(3),
         ],
         dataProvider: provider,
       ),
       PointMark<Map<String, Object?>>(
-        encoders: [
-          x,
-          y,
-          seriesField('year'),
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-        ],
+        encoders: [x, y, seriesField('year'), styleValue(PaintStyle.empty)],
         dataProvider: provider,
         label: DataLabel.of(
           dim: Dim.y,
@@ -18020,9 +17409,8 @@ final lineVarSizeExample = ExampleItem(
             ),
           ),
           seriesField('symbol'),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => PaintStyle.stroke(
+          styleOf(
+            (row) => PaintStyle.stroke(
               strokeColor: linePalette[_symbols.indexOf(row['symbol'] as String)],
               strokeWidth: 0.7 + 7 * (row['price'] as num) / 707,
               strokeCap: StrokeCap.round,
@@ -18033,7 +17421,7 @@ final lineVarSizeExample = ExampleItem(
         dataProvider: AssetDataProvider(asset: symbolAsset),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 
@@ -18124,9 +17512,8 @@ ChartOption _buildTrajectories() {
             ),
           ),
           seriesField('trajectory'),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => row['delta'],
+          styleOf(
+            (row) => row['delta'],
             scale: ScaleSpec(
               type: ScaleType.color,
               domains: const [-20, 20],
@@ -18142,21 +17529,20 @@ ChartOption _buildTrajectories() {
       ),
       PointMark<int>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
+          xOf(
+            (x) => x + 0.5,
             scaleId: 'site',
-            accessor: (x, _) => x + 0.5,
             scale: const ScaleSpec(domains: [-0.5, 11.5], nice: false, tickMethod: _SiteTicks()),
           ),
           Encoder.valueOf(dim: Dim.y, value: 0),
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
+          styleValue(PaintStyle.empty),
         ],
         dataProvider: ConstDataProvider([
           for (var site = 0; site < _sites.length; site++) site * 2,
         ]),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 
@@ -18247,10 +17633,9 @@ final lineVarSizeMissingExample = ExampleItem(
       LineMark<Map<String, Object?>>(
         encoders: [
           calendarX(stockDate, months: 1),
-          Encoder.of(
-            dim: Dim.y,
+          yOf(
+            (row) => _isGap(stockDate(row)) ? null : row['close'],
             fieldName: 'close1',
-            accessor: (row, _) => _isGap(stockDate(row)) ? null : row['close'],
             scale: const ScaleSpec(
               domains: [93, 147],
               nice: false,
@@ -18258,18 +17643,15 @@ final lineVarSizeMissingExample = ExampleItem(
             ),
           ),
           Encoder.valueOf(dim: Dim.series, value: 'close'),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) {
-              final price = row['close'] as num;
-              return PaintStyle.stroke(
-                strokeColor: lineBlue,
-                strokeWidth: 0.8 + 7 * ((price - 93) / 53).clamp(0.0, 1.0),
-                strokeCap: StrokeCap.round,
-                strokeJoin: StrokeJoin.round,
-              );
-            },
-          ),
+          styleOf((row) {
+            final price = row['close'] as num;
+            return PaintStyle.stroke(
+              strokeColor: lineBlue,
+              strokeWidth: 0.8 + 7 * ((price - 93) / 53).clamp(0.0, 1.0),
+              strokeCap: StrokeCap.round,
+              strokeJoin: StrokeJoin.round,
+            );
+          }),
         ],
         dataProvider: AssetDataProvider(
           asset: stockAsset,
@@ -18281,7 +17663,7 @@ final lineVarSizeMissingExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 
@@ -18322,11 +17704,9 @@ final _firstSunday = DateTime.utc(2019, 11, 10);
 ChartOption _buildMultiColorLine() {
   final provider = AssetDataProvider(asset: 'assets/data/antv/temperatures1.json');
   final positions = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => DateTime.parse(row['date'] as String).difference(_firstSunday).inMinutes / (24 * 60),
       fieldName: 'date',
-      accessor: (row, _) =>
-          DateTime.parse(row['date'] as String).difference(_firstSunday).inMinutes / (24 * 60),
       scale: const ScaleSpec(nice: false, tickMethod: LineIntervalTicks(7)),
     ),
     yField('value', scale: const ScaleSpec(domains: [-10, 50], interval: 10)),
@@ -18357,21 +17737,17 @@ ChartOption _buildMultiColorLine() {
         encoders: [
           ...positions,
           condition,
-          Encoder.valueOf(dim: Dim.width, value: 1.5),
+          widthValue(1.5),
           Encoder.valueOf(dim: Dim.series, value: lineBlue),
         ],
         dataProvider: provider,
       ),
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (row, _) => 1,
-            scale: const ScaleSpec(nice: false, tickMethod: LineIntervalTicks(7)),
-          ),
+          xOf((row) => 1, scale: const ScaleSpec(nice: false, tickMethod: LineIntervalTicks(7))),
           positions.last,
           seriesField('condition'),
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
+          styleValue(PaintStyle.empty),
         ],
         dataProvider: ConstDataProvider([
           for (final condition in _conditions) {'condition': condition, 'value': 0},
@@ -18464,21 +17840,20 @@ final trainScheduleExample = ExampleItem(
     marks: [
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: "distance", accessor: (datum, _) => datum["distance"]),
-          Encoder.of(
-            dim: Dim.y,
+          xOf((datum) => datum["distance"], fieldName: "distance"),
+          yOf(
+            (datum) => datum["time"],
             fieldName: "time",
-            accessor: (datum, _) => datum["time"],
             scale: const ScaleSpec(type: ScaleType.time),
           ),
-          Encoder.of(dim: Dim.style, fieldName: "type", accessor: (datum, _) => datum["type"]),
-          Encoder.of(dim: Dim.series, fieldName: "number", accessor: (datum, _) => datum["number"]),
+          styleOf((datum) => datum["type"], fieldName: "type"),
+          seriesOf((datum) => datum["number"], fieldName: "number"),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/train.json'),
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 ''',
@@ -18496,18 +17871,11 @@ ChartOption _build() {
         arrow: true,
         arrowSize: Num.fixed(6),
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => [e['POP_1980'], e['POP_2015']],
-            scale: ScaleSpec(type: ScaleType.log),
-          ),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => [e['R90_10_1980'], e['R90_10_2015']]),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) {
-              return (e['R90_10_2015'] as num) - (e['R90_10_1980'] as num);
-            },
-          ),
+          xOf((e) => [e['POP_1980'], e['POP_2015']], scale: ScaleSpec(type: ScaleType.log)),
+          yOf((e) => [e['R90_10_1980'], e['R90_10_2015']]),
+          styleOf((e) {
+            return (e['R90_10_2015'] as num) - (e['R90_10_1980'] as num);
+          }),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/alipay/metros.json'),
       ),
@@ -18526,8 +17894,8 @@ final linkAnnotationExample = ExampleItem(
     marks: [
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: "m", accessor: (datum, _) => datum["m"]),
-          Encoder.of(dim: Dim.y, fieldName: "f", accessor: (datum, _) => datum["f"]),
+          xOf((datum) => datum["m"], fieldName: "m"),
+          yOf((datum) => datum["f"], fieldName: "f"),
         ],
         dataProvider: ConstDataProvider<Map<String, Object?>>([
           {"category": "A", "value": 28, "series": "Alpha"},
@@ -18538,7 +17906,7 @@ final linkAnnotationExample = ExampleItem(
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 ''',
@@ -18553,8 +17921,8 @@ final linkShapeExample = ExampleItem(
     marks: [
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: "category", accessor: (datum, _) => datum["category"]),
-          Encoder.of(dim: Dim.y, fieldName: "value", accessor: (datum, _) => datum["value"]),
+          xOf((datum) => datum["category"], fieldName: "category"),
+          yOf((datum) => datum["value"], fieldName: "value"),
         ],
         dataProvider: ConstDataProvider<Map<String, Object?>>([
           {"category": "A", "value": 28, "series": "Alpha"},
@@ -18565,7 +17933,7 @@ final linkShapeExample = ExampleItem(
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 ''',
@@ -18774,7 +18142,7 @@ ChartOption _buildDonut({bool compact = false}) {
     ],
     legend: pieLegend(),
     toolTip: piePercentageTooltip,
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 ''',
@@ -18857,8 +18225,8 @@ ChartOption _buildFacetDonuts() {
         IntervalMark<(num, Color)>(
           coordId: facet.id,
           encoders: [
-            Encoder.of(dim: Dim.y, accessor: (row, _) => row.$1, scale: pieValueScale),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row.$2),
+            yOf((row) => row.$1, scale: pieValueScale),
+            styleOf((row) => row.$2),
           ],
           dataProvider: ConstDataProvider([
             (facet.value, facet.color),
@@ -18924,7 +18292,7 @@ final pieHoverScaleExample = ExampleItem(
     ],
     legend: pieLegend(bottom: 40),
     toolTip: piePercentageTooltip,
-    interactions: [_PieHoverScale(), TooltipInteraction(shared: false)],
+    interactions: [ElementHoverScale(hoverScaleRatio: 1.16), TooltipInteraction(shared: false)],
   ),
 );
 
@@ -18939,32 +18307,6 @@ final _hoverStyles = [
   ])
     PaintStyle(fillColor: color, strokeColor: _sliceBorder, strokeWidth: 1.5),
 ];
-
-/// 沿用框架的悬停命中和状态切换，以饼图圆心为缩放原点。
-class _PieHoverScale extends ElementHoverScale {
-  _PieHoverScale() : super(hoverScaleRatio: 1.16);
-
-  @override
-  void repaintDirty(MarkView view, List<Rect> dirty) {
-    if (view.parent == null) return;
-    for (final element in view.getAllElements().whereType<MarkElement>()) {
-      final sector = element.boundary;
-      if (sector is! PolarBoundary) continue;
-      final active = element.containsState(NodeState.active);
-      final scale = active ? hoverScaleRatio : 1.0;
-      if (element.shape.scaleX == scale) continue;
-      dirty.add(element.paintBounds);
-      element.shape
-        ..transformOrigin = sector.center
-        ..scale = scale;
-      element.style = element.style.copyWith(
-        strokeColor: active ? const Color(0xff252525) : _sliceBorder,
-      );
-      dirty.add(element.paintBounds);
-    }
-    super.repaintDirty(view, dirty);
-  }
-}
 ''',
   'charts/pie/spider_label.dart': r'''import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
@@ -19029,7 +18371,7 @@ final spiderLabelExample = ExampleItem(
         axisStyles: pieAxes,
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 
@@ -19107,7 +18449,7 @@ final spiderLabelOverlapExample = ExampleItem(
               ],
             ),
           ),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => "${row['type']} (${row['value']})"),
+          labelOf((row) => "${row['type']} (${row['value']})"),
         ],
         dataProvider: ConstDataProvider(_socialMediaData),
         label: DataLabel(
@@ -19135,7 +18477,7 @@ final spiderLabelOverlapExample = ExampleItem(
     coord: [
       Theta(padding: const EdgeInsets.symmetric(horizontal: 92, vertical: 16), axisStyles: pieAxes),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 
@@ -19168,13 +18510,9 @@ ChartOption _buildAggregatedBubble() {
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => DateTime.parse((e)['time'] as String).hour.toString(),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => DateTime.parse((e)['time'] as String).day.toString(),
+          xOf((e) => DateTime.parse((e)['time'] as String).hour.toString()),
+          yOf(
+            (e) => DateTime.parse((e)['time'] as String).day.toString(),
             scale: ScaleSpec(type: ScaleType.point, sortDomain: true, reverseDomain: true),
           ),
           styleField('count'),
@@ -19218,12 +18556,11 @@ ChartOption _buildBasicScatter() {
         encoders: [
           xField('height'),
           yField('weight'),
-          Encoder.of(
-            dim: Dim.style,
+          styleOf(
+            (e) => PaintStyle.fill(fillColor: const Color(0xff1677ff).withAlpha(180)),
             fieldName: '',
-            accessor: (e, _) => PaintStyle.fill(fillColor: const Color(0xff1677ff).withAlpha(180)),
           ),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          shapeValue(ShapeSpec.circle),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/6b4aa721-b039-49b9-99d8-540b3f87d339.json',
@@ -19252,7 +18589,7 @@ ChartOption _buildBubbleChart() {
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['Year'].toString()),
+          xOf((e) => e['Year'].toString()),
           yField('Entity', scale: ScaleSpec(sortDomain: true, reverseDomain: true)),
           Encoder.of(
             dim: Dim.width,
@@ -19265,7 +18602,7 @@ ChartOption _buildBubbleChart() {
             scale: ScaleSpec(ranges: [2, 60]),
           ),
           styleField('Entity'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          shapeValue(ShapeSpec.circle),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/2b48887c-56fb-437e-a91c-6f48e80e5a91.csv',
@@ -19294,12 +18631,12 @@ ChartOption _example() {
           xField('Sepal.Length'),
           yField('Sepal.Width'),
           styleField('Species'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          shapeValue(ShapeSpec.circle),
         ],
         dataProvider: ConstDataProvider(_irisRows),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -19367,11 +18704,7 @@ ChartOption _buildDotPlot() {
   return ChartOption(
     marks: [
       LinkMark<Map<String, Object?>>(
-        encoders: [
-          xField('population'),
-          yField('state'),
-          Encoder.valueOf(value: PaintStyle.stroke(), dim: Dim.style),
-        ],
+        encoders: [xField('population'), yField('state'), styleValue(PaintStyle.stroke())],
         dataProvider: dp,
         transforms: [
           GroupYTransform(
@@ -19383,11 +18716,7 @@ ChartOption _buildDotPlot() {
         ],
       ),
       PointMark<Map<String, Object?>>(
-        encoders: [
-          xField('population'),
-          yField('state'),
-          Encoder.of(dim: Dim.style, accessor: (e, _) => (e)['age']),
-        ],
+        encoders: [xField('population'), yField('state'), styleOf((e) => (e)['age'])],
         dataProvider: dp,
       ),
     ],
@@ -19410,14 +18739,10 @@ ChartOption _buildJitterScatter() {
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['Cylinders']!.toString()),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['Cylinders']!.toString(),
-            scale: ScaleSpec(type: ScaleType.ordinal),
-          ),
+          xOf((e) => e['Cylinders']!.toString()),
+          styleOf((e) => e['Cylinders']!.toString(), scale: ScaleSpec(type: ScaleType.ordinal)),
           yField('Horsepower'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          shapeValue(ShapeSpec.circle),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/2c813e2d-2276-40b9-a9af-cf0a0fb7e942.csv',
@@ -19446,8 +18771,7 @@ final pointJitterRadialExample = ExampleItem(
             scale: ScaleSpec(domains: _clarityColors.keys.toList(), innerPadding: 0),
           ),
           Encoder.valueOf(dim: Dim.y, value: 'radius', scale: const ScaleSpec(innerPadding: 0)),
-          Encoder.valueOf(dim: Dim.width, value: 6),
-          Encoder.valueOf(dim: Dim.height, value: 6),
+          ...sizeValue(6),
           styleField(
             'clarity',
             scale: ScaleSpec(
@@ -19532,7 +18856,7 @@ ChartOption _buildLabeledScatter() {
         encoders: [
           xField('mpg'),
           yField('hp'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          shapeValue(ShapeSpec.circle),
           Encoder.of(dim: Dim.of('label'), accessor: (e, _) => [e['name']]),
         ],
         dataProvider: AssetDataProvider(
@@ -19670,8 +18994,7 @@ ChartOption _buildOption(DataProvider<Map<String, Object?>> data, double side) {
           ],
         ),
       ),
-      Encoder.valueOf(dim: Dim.width, value: _pointSize),
-      Encoder.valueOf(dim: Dim.height, value: _pointSize),
+      ...sizeValue(_pointSize),
     ],
   );
 
@@ -19702,7 +19025,13 @@ ChartOption _buildOption(DataProvider<Map<String, Object?>> data, double side) {
       ),
     ),
     toolTip: null,
-    interactions: [_MatrixBrushInteraction(brush: _matrixBrush)],
+    interactions: [
+      BrushHighlightInteraction(
+        brush: _matrixBrush,
+        linkCoords: true,
+        keyOf: (datum) => datum.rowData.index,
+      ),
+    ],
   );
 }
 
@@ -19821,6 +19150,7 @@ List<AxisSpec> _axisStyles({required bool showXLabels, required bool showYLabels
 }
 
 final _matrixBrush = Brush(
+  strategy: BrushHitStrategy.center,
   style: const PaintStyle(
     fillColor: Color(0x4d777777),
     strokeColor: Color(0xccffffff),
@@ -19856,130 +19186,6 @@ StyleFilter? _resolveBrushState(Set<NodeState>? states) {
   }
   return null;
 }
-
-/// 在任意单元格刷选时，按同一批数据行联动高亮整个矩阵。
-class _MatrixBrushInteraction extends AbstractBrushInteraction {
-  _MatrixBrushInteraction({required super.brush});
-
-  CoordView? _activeCoord;
-
-  @override
-  void didStartBrush(Context c, CoordView coord, Rect? rect) {
-    final previous = _activeCoord;
-    if (previous != null && !identical(previous, coord)) {
-      dispatchAction(
-        BrushAction(
-          op: BrushOp.clear,
-          globalRect: Rect.zero,
-          coord: previous,
-          brush: brush,
-          notifyEvent: false,
-        ),
-      );
-    }
-    _activeCoord = coord;
-    if (rect != null) {
-      _applySelection(c, coord, rect);
-    }
-  }
-
-  @override
-  void didUpdateBrush(Context c, CoordView coord, Rect rect) => _applySelection(c, coord, rect);
-
-  @override
-  void didEndBrush(Context c, CoordView coord, Rect rect) => _applySelection(c, coord, rect);
-
-  @override
-  void didSyncBrush(Context c, CoordView coord, Rect rect) => _applySelection(c, coord, rect);
-
-  @override
-  void didCancelBrush(Context c, CoordView coord) {
-    _clearSelection(c);
-    _activeCoord = null;
-  }
-
-  @override
-  void didRemoveBrush(Context? c, CoordView? coord, bool emit) {
-    if (c != null) {
-      _clearSelection(c);
-    }
-    _activeCoord = null;
-  }
-
-  @override
-  void willDisposeBrush(CoordView? coord) {
-    _activeCoord = null;
-  }
-
-  void _applySelection(Context c, CoordView coord, Rect globalRect) {
-    if (globalRect.width <= 0 || globalRect.height <= 0) {
-      return;
-    }
-
-    final selectedRows = <int>{};
-    for (final view in markViewsOfCoord(coord)) {
-      if (view.mark is! PointMark) {
-        continue;
-      }
-      final localRect = InteractionUtil.globalRectToLocal(view, globalRect);
-      for (final element in view.getAllElements()) {
-        if (element is! LeafElement) {
-          continue;
-        }
-        final boundary = element.boundary.asRect;
-        if (boundary.isEmpty || !localRect.contains(boundary.center)) {
-          continue;
-        }
-        selectedRows.add(element.datum.rowData.index);
-      }
-    }
-
-    final dirty = <MarkView, List<Rect>>{};
-    for (final view in c.viewManager.markViewMap.values) {
-      if (view.mark is! PointMark || !view.isInteractive || !view.hasSize) {
-        continue;
-      }
-      for (final element in view.getAllElements()) {
-        if (element is! LeafElement) {
-          continue;
-        }
-        final selected = selectedRows.contains(element.datum.rowData.index);
-        _applyState(
-          dirty,
-          view,
-          element,
-          selected ? stateApplier.setActive : stateApplier.setInactive,
-        );
-      }
-    }
-    InteractionUtil.repaintDirty(dirty);
-  }
-
-  void _clearSelection(Context c) {
-    final dirty = <MarkView, List<Rect>>{};
-    for (final view in c.viewManager.markViewMap.values) {
-      if (view.mark is! PointMark || !view.isInteractive || !view.hasSize) {
-        continue;
-      }
-      for (final element in view.getAllElements()) {
-        _applyState(dirty, view, element, stateApplier.clear);
-      }
-    }
-    InteractionUtil.repaintDirty(dirty);
-  }
-
-  void _applyState(
-    Map<MarkView, List<Rect>> dirty,
-    MarkView view,
-    Element element,
-    bool Function(Element) apply,
-  ) {
-    final rect = stateApplier.applyState(element, apply);
-    if (rect != null) {
-      dirty.putIfAbsent(view, () => <Rect>[]).add(rect);
-    }
-  }
-}
 ''',
   'charts/point/point_one_dimension.dart': r'''import '../../../model/base.dart';
 
@@ -19997,10 +19203,7 @@ ChartOption _buildOneDimPoint() {
   return ChartOption(
     marks: [
       PointMark<Map<String, Object?>>(
-        encoders: [
-          xField('height'),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => '0'),
-        ],
+        encoders: [xField('height'), yOf((e) => '0')],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/6b4aa721-b039-49b9-99d8-540b3f87d339.json',
         ),
@@ -20040,8 +19243,8 @@ ChartOption _buildGradientScatter() {
       LineYMark(
         encoders: [
           Encoder.valueOf(value: 0, dim: Dim.y),
-          Encoder.valueOf(value: Colors.black, dim: Dim.style),
-          Encoder.valueOf(value: 0.2, dim: Dim.opacity),
+          styleValue(Colors.black),
+          opacityValue(0.2),
         ],
         dataProvider: ConstDataProvider(['0']),
       ),
@@ -20068,15 +19271,13 @@ ChartOption _buildMultiShapeScatter() {
           xField('x'),
           yField('y'),
           styleField('category'),
-          Encoder.of(
-            dim: Dim.shape,
-            accessor: (e, _) => (e)['category'],
+          shapeOf(
+            (e) => (e)['category'],
             scale: ScaleSpec(
               ranges: [ShapeSpec.circle, ShapeSpec.rect, ShapeSpec.triangle, ShapeSpec.prism],
             ),
           ),
-          Encoder.valueOf(dim: Dim.width, value: 5),
-          Encoder.valueOf(dim: Dim.height, value: 5),
+          ...sizeValue(5),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/bd73a175-4417-4749-8b88-bc04d955e899.csv',
@@ -20102,20 +19303,17 @@ ChartOption _buildStackScatter() {
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => 2021 - ((e['birth'] as num?) ?? 0)),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => (e)['gender'] == 'M' ? 1 : -1),
-          Encoder.of(dim: Dim.style, accessor: (e, _) => (e)['gender']),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          xOf((e) => 2021 - ((e['birth'] as num?) ?? 0)),
+          yOf((e) => (e)['gender'] == 'M' ? 1 : -1),
+          styleOf((e) => (e)['gender']),
+          shapeValue(ShapeSpec.circle),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/88c601cd-c1ff-4c9b-90d5-740d0b710b7e.json',
         ),
         transforms: [StackMarkTransform()],
       ),
-      LineYMark(
-        encoders: [Encoder.of(dim: Dim.y, accessor: (e, _) => 0)],
-        dataProvider: ConstDataProvider([0]),
-      ),
+      LineYMark(encoders: [yOf((e) => 0)], dataProvider: ConstDataProvider([0])),
     ],
   );
 }
@@ -20139,9 +19337,9 @@ ChartOption _buildLinePoint() {
         encoders: [
           xField('Horsepower'),
           yField('Cylinders'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.rect),
-          Encoder.valueOf(dim: Dim.height, value: 20),
-          Encoder.valueOf(dim: Dim.width, value: 1),
+          shapeValue(ShapeSpec.rect),
+          heightValue(20),
+          widthValue(1),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/2c813e2d-2276-40b9-a9af-cf0a0fb7e942.csv',
@@ -20171,19 +19369,15 @@ ChartOption _buildPointStyle() {
           xField('x'),
           yField('y'),
           Encoder.of(dim: Dim.width, accessor: (e, _) => (e)['size']),
-          Encoder.of(dim: Dim.shape, accessor: (e, _) => (e)['shape']),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: 'hot',
-            accessor: (e, _) {
-              final hot = (e)['hot'] as bool;
-              return PaintStyle(
-                strokeColor: hot ? const Color(0xfff5222d) : const Color(0xff0958d9),
-                strokeWidth: 2,
-                fillColor: hot ? const Color(0x33f5222d) : const Color(0x331677ff),
-              );
-            },
-          ),
+          shapeOf((e) => (e)['shape']),
+          styleOf((e) {
+            final hot = (e)['hot'] as bool;
+            return PaintStyle(
+              strokeColor: hot ? const Color(0xfff5222d) : const Color(0xff0958d9),
+              strokeWidth: 2,
+              fillColor: hot ? const Color(0x33f5222d) : const Color(0x331677ff),
+            );
+          }, fieldName: 'hot'),
         ],
         dataProvider: ConstDataProvider([
           {'x': 12, 'y': 28, 'size': 12, 'shape': ShapeSpec.circle, 'hot': false},
@@ -20238,48 +19432,24 @@ ChartOption _build() {
       AreaMark<Map<String, Object?>>(
         encoders: [
           date,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'temperature',
-            accessor: (e, _) => [e['minmin'], e['maxmax']],
-            scale: temperature,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x227B95B5)),
-          ),
+          yOf((e) => [e['minmin'], e['maxmax']], fieldName: 'temperature', scale: temperature),
+          colorValue(Color(0x227B95B5)),
         ],
         dataProvider: dp,
       ),
       AreaMark<Map<String, Object?>>(
         encoders: [
           date,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'temperature',
-            accessor: (e, _) => [e['min'], e['max']],
-            scale: temperature,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x557D98BC)),
-          ),
+          yOf((e) => [e['min'], e['max']], fieldName: 'temperature', scale: temperature),
+          colorValue(Color(0x557D98BC)),
         ],
         dataProvider: dp,
       ),
       LineMark<Map<String, Object?>>(
         encoders: [
           date,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'avg',
-            accessor: (e, _) => e['avg'],
-            scale: temperature,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF4D7FAD), strokeWidth: 1),
-          ),
+          yOf((e) => e['avg'], fieldName: 'avg', scale: temperature),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF4D7FAD), strokeWidth: 1)),
         ],
         dataProvider: dp,
       ),
@@ -20385,20 +19555,12 @@ ChartOption _build() {
     marks: [
       LineMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['x'],
+          xOf(
+            (e) => e['x'],
             scale: const ScaleSpec(domains: [0, 360], splitCount: 18, nice: false),
           ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['y'],
-            scale: const ScaleSpec(domains: [0, 1.5], nice: false),
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFE69A35), strokeWidth: 2),
-          ),
+          yOf((e) => e['y'], scale: const ScaleSpec(domains: [0, 1.5], nice: false)),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFE69A35), strokeWidth: 2)),
         ],
         dataProvider: dp,
       ),
@@ -20478,10 +19640,9 @@ ChartOption multiRadar() {
         encoders: [
           // 雷达坐标系展开宽表后，角度轴使用指标名称
           xField('metric', scale: metricRadarCategories(RadarsData.nbaMetrics)),
-          Encoder.of(
-            dim: Dim.style,
+          styleOf(
+            (row) => row['name'],
             fieldName: 'name',
-            accessor: (row, _) => row['name'],
             scale: const ScaleSpec(
               domains: ['Jordan', 'LeBron James'],
               ranges: [
@@ -20505,7 +19666,7 @@ ChartOption multiRadar() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 
@@ -20610,10 +19771,9 @@ ChartOption _build() {
         encoders: [
           xField('metric', scale: metricRadarCategories(_metrics)),
           Encoder.of(dim: Dim.series, accessor: (_, index) => index),
-          Encoder.of(
-            dim: Dim.style,
+          styleOf(
+            (row) => row['weight (lb)'],
             fieldName: 'weight (lb)',
-            accessor: (row, _) => row['weight (lb)'],
             scale: const ScaleSpec(
               type: ScaleType.color,
               colorInterpolator: RgbInterpolator(),
@@ -20627,7 +19787,7 @@ ChartOption _build() {
               ],
             ),
           ),
-          Encoder.valueOf(dim: Dim.width, value: 1.15),
+          widthValue(1.15),
         ],
         dataProvider: source,
       ),
@@ -20712,19 +19872,16 @@ ChartOption _build() {
     marks: [
       LineMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['item'],
+          xOf(
+            (e) => e['item'],
             scale: radarCategories(['Design', 'Development', 'Marketing', 'Users']),
           ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['score'],
+          yOf(
+            (e) => e['score'],
             scale: const ScaleSpec(domains: [0, 80], splitCount: 4, nice: false),
           ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          styleValue(
+            const PaintStyle.stroke(
               strokeColor: Color(0xFF2085EC),
               strokeWidth: 6,
               strokeJoin: StrokeJoin.round,
@@ -20803,14 +19960,14 @@ const _ringScale = ScaleSpec(innerPadding: 0.12, outerPadding: 0.06);
 
 ChartOption _build() {
   final data = ConstDataProvider(_activities);
-  final ring = Encoder<_Activity>.of(dim: Dim.y, accessor: (e, _) => e.name, scale: _ringScale);
+  final ring = yOf<_Activity>((e) => e.name, scale: _ringScale);
   return ChartOption(
     marks: [
       IntervalMark<_Activity>(
         encoders: [
           Encoder.valueOf(dim: Dim.x, value: 1, scale: _progressScale),
           ring,
-          Encoder.of(dim: Dim.style, accessor: (e, _) => e.color.withValues(alpha: 0.25)),
+          styleOf((e) => e.color.withValues(alpha: 0.25)),
         ],
         dataProvider: data,
       ),
@@ -20818,16 +19975,10 @@ ChartOption _build() {
         clip: false,
         corner: Corner.all(60),
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e.progress,
-            fieldName: '完成率',
-            scale: _progressScale,
-          ),
+          xOf((e) => e.progress, fieldName: '完成率', scale: _progressScale),
           ring,
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => PaintStyle.fill(
+          styleOf(
+            (e) => PaintStyle.fill(
               fillColor: e.color,
               shadow: const [
                 BoxShadow(color: Color(0x55000000), blurRadius: 13, offset: Offset(1, -4)),
@@ -20839,11 +19990,10 @@ ChartOption _build() {
       ),
       PointMark<_Activity>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e.arrowPosition, scale: _progressScale),
+          xOf((e) => e.arrowPosition, scale: _progressScale),
           ring,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          styleValue(
+            const PaintStyle.stroke(
               strokeColor: radialTextColor,
               strokeWidth: 2.8,
               strokeCap: StrokeCap.round,
@@ -20862,7 +20012,7 @@ ChartOption _build() {
         axisStyles: hiddenRadialAxes,
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -20933,19 +20083,13 @@ ChartOption _build() {
         corner: Corner.all(24),
         clip: false,
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['name'],
-            scale: const ScaleSpec(innerPadding: 0.6, outerPadding: 0.3),
-          ),
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['star'],
+          yOf((e) => e['name'], scale: const ScaleSpec(innerPadding: 0.6, outerPadding: 0.3)),
+          xOf(
+            (e) => e['star'],
             scale: const ScaleSpec(type: ScaleType.power, base: 0.5, nice: false),
           ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['name'],
+          styleOf(
+            (e) => e['name'],
             scale: const ScaleSpec(
               ranges: [
                 Color(0xFF298AFC),
@@ -21037,21 +20181,18 @@ ChartOption _build() {
     marks: [
       IntervalMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['percent'],
+          xOf(
+            (e) => e['percent'],
             fieldName: 'percent',
             scale: const ScaleSpec(domains: [0, 1.2], nice: false, splitCount: 12),
           ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['question'],
+          yOf(
+            (e) => e['question'],
             fieldName: 'question',
             scale: const ScaleSpec(innerPadding: 0.13, outerPadding: 0.065),
           ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['percent'],
+          styleOf(
+            (e) => e['percent'],
             scale: const ScaleSpec(
               type: ScaleType.color,
               ranges: _colors,
@@ -21151,17 +20292,9 @@ ChartOption _build() {
     marks: [
       IntervalMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['type'],
-            scale: const ScaleSpec(domains: RadialsData.durationDomains),
-          ),
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => 0.2,
-            scale: const ScaleSpec(domains: [0, 0.2], nice: false),
-          ),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF1F1F1F)),
+          yOf((e) => e['type'], scale: const ScaleSpec(domains: RadialsData.durationDomains)),
+          xOf((e) => 0.2, scale: const ScaleSpec(domains: [0, 0.2], nice: false)),
+          styleValue(const Color(0xFF1F1F1F)),
         ],
         dataProvider: dp,
         corner: Corner.all(20),
@@ -21169,19 +20302,10 @@ ChartOption _build() {
       ),
       IntervalMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['type'],
-            scale: const ScaleSpec(domains: RadialsData.durationDomains),
-          ),
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['value'],
-            scale: const ScaleSpec(domains: [0, 0.2], nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => _isHighDuration(e) ? 'high' : 'low',
+          yOf((e) => e['type'], scale: const ScaleSpec(domains: RadialsData.durationDomains)),
+          xOf((e) => e['value'], scale: const ScaleSpec(domains: [0, 0.2], nice: false)),
+          styleOf(
+            (e) => _isHighDuration(e) ? 'high' : 'low',
             scale: const ScaleSpec(
               domains: ['low', 'high'],
               ranges: [Color(0xFF5889EE), Color(0xFFF44B4D)],
@@ -21268,20 +20392,15 @@ ChartOption _build({bool compact = false}) {
   return ChartOption(
     marks: [
       IntervalMark<Map<String, Object>>(
-        encoders: [
-          ..._radialLineEncoders(),
-          Encoder.valueOf(dim: Dim.style, value: _blue),
-          Encoder.valueOf(dim: Dim.height, value: 1.5),
-        ],
+        encoders: [..._radialLineEncoders(), styleValue(_blue), heightValue(1.5)],
         dataProvider: _data,
       ),
       PointMark<Map<String, Object>>(
         encoders: [
           ..._radialLineEncoders(),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
-          Encoder.valueOf(dim: Dim.width, value: 10),
-          Encoder.valueOf(dim: Dim.height, value: 10),
-          Encoder.valueOf(dim: Dim.style, value: _blue),
+          shapeValue(ShapeSpec.circle),
+          ...sizeValue(10),
+          styleValue(_blue),
         ],
         dataProvider: _data,
       ),
@@ -21320,26 +20439,21 @@ ChartOption _build({bool compact = false}) {
     toolTip: const Tooltip(
       item: FieldTooltipItemSpec(titleDim: Dim.y, valueDim: Dim.x),
     ),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
 List<Encoder<Map<String, Object>>> _radialLineEncoders() {
   return [
-    Encoder.of(
-      dim: Dim.y,
-      accessor: (e, _) => e['term'],
+    yOf(
+      (e) => e['term'],
       scale: const ScaleSpec(
         domains: RadialsData.radialLineTermDomains,
         innerPadding: 0.6,
         outerPadding: 0.2,
       ),
     ),
-    Encoder.of(
-      dim: Dim.x,
-      accessor: (e, _) => e['count'],
-      scale: const ScaleSpec(domains: [0, 10], splitCount: 5, nice: false),
-    ),
+    xOf((e) => e['count'], scale: const ScaleSpec(domains: [0, 10], splitCount: 5, nice: false)),
   ];
 }
 ''',
@@ -21371,9 +20485,8 @@ ChartOption _build() {
         encoders: [
           xField('State', scale: const ScaleSpec(outerPadding: 0.1)),
           yField('人口数量', scale: const ScaleSpec(domains: [0, 200000], nice: false, splitCount: 10)),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['年龄段'],
+          styleOf(
+            (e) => e['年龄段'],
             scale: const ScaleSpec(
               domains: RadialsData.populationAgeDomains,
               ranges: [Color(0xFF6B9BFA), Color(0xFF6ADCAF), Color(0xFF6D7E9D)],
@@ -21451,19 +20564,10 @@ ChartOption _build() {
       IntervalMark<Map<String, Object>>(
         expectedStyleType: StyleType.both,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['year'],
-            scale: const ScaleSpec(innerPadding: 0),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['population'],
-            scale: const ScaleSpec(nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['year'],
+          xOf((e) => e['year'], scale: const ScaleSpec(innerPadding: 0)),
+          yOf((e) => e['population'], scale: const ScaleSpec(nice: false)),
+          styleOf(
+            (e) => e['year'],
             scale: ScaleSpec(ranges: rosePalette.map(roseBorderedFill).toList()),
           ),
         ],
@@ -21528,17 +20632,9 @@ ChartOption _build() {
       IntervalMark<Map<String, Object>>(
         expectedStyleType: StyleType.both,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['year'],
-            scale: const ScaleSpec(innerPadding: 0),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['population'],
-            scale: const ScaleSpec(nice: false),
-          ),
-          Encoder.valueOf(dim: Dim.style, value: roseBorderedFill(roseBlue)),
+          xOf((e) => e['year'], scale: const ScaleSpec(innerPadding: 0)),
+          yOf((e) => e['population'], scale: const ScaleSpec(nice: false)),
+          styleValue(roseBorderedFill(roseBlue)),
         ],
         dataProvider: ConstDataProvider(_values),
         label: DataLabel(
@@ -21600,19 +20696,10 @@ ChartOption _build() {
       IntervalMark<Map<String, Object?>>(
         expectedStyleType: StyleType.both,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['year'],
-            scale: const ScaleSpec(innerPadding: 0),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['count'],
-            scale: const ScaleSpec(nice: false, splitCount: 4),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['难民类型'],
+          xOf((e) => e['year'], scale: const ScaleSpec(innerPadding: 0)),
+          yOf((e) => e['count'], scale: const ScaleSpec(nice: false, splitCount: 4)),
+          styleOf(
+            (e) => e['难民类型'],
             scale: ScaleSpec(ranges: rosePalette.take(3).map(roseBorderedFill).toList()),
           ),
         ],
@@ -21649,7 +20736,7 @@ ChartOption _build() {
       offset: Offset(-10, -10),
     ),
     theme: roseTheme,
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 
@@ -21685,17 +20772,12 @@ ChartOption _build() {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['year'].toString(),
-            scale: const ScaleSpec(outerPadding: 0.05),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['people'],
+          xOf((e) => e['year'].toString(), scale: const ScaleSpec(outerPadding: 0.05)),
+          yOf(
+            (e) => e['people'],
             scale: const ScaleSpec(type: ScaleType.power, base: 0.5, nice: false),
           ),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF3284F8)),
+          styleValue(const Color(0xFF3284F8)),
         ],
         transforms: [
           GroupXTransform(
@@ -21769,19 +20851,13 @@ ChartOption _build() {
       IntervalMark<Map<String, Object?>>(
         clip: false,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['year'].toString(),
-            scale: const ScaleSpec(innerPadding: 0),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['people'],
+          xOf((e) => e['year'].toString(), scale: const ScaleSpec(innerPadding: 0)),
+          yOf(
+            (e) => e['people'],
             scale: const ScaleSpec(type: ScaleType.power, base: 0.5, nice: false),
           ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['year'],
+          styleOf(
+            (e) => e['year'],
             scale: const ScaleSpec(
               type: ScaleType.color,
               domains: [_firstYear, _lastYear],
@@ -21790,7 +20866,7 @@ ChartOption _build() {
             ),
           ),
           // 缩略图的标签取每年首条记录，扇区半径取全年总人口
-          Encoder.of(dim: Dim.label, accessor: (e, _) => e['people']),
+          labelOf((e) => e['people']),
         ],
         transforms: [
           GroupXTransform(
@@ -21804,7 +20880,7 @@ ChartOption _build() {
           position: (_) => LabelPosition.outside,
           style: (_) => LabelStyle(textStyle: roseText.copyWith(color: const Color(0xFF6C6E74))),
           labelLine: roseAxisStroke,
-          transform: const _RadialLabels(),
+          transform: const RadialLabels(),
           text: (element) => LabelFormatters.ofDim(
             element,
             Dim.label,
@@ -21825,7 +20901,7 @@ ChartOption _build() {
         axisStyles: roseHiddenAxes,
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -21906,40 +20982,6 @@ class _YearLegend extends StatelessWidget {
     );
   }
 }
-
-class _RadialLabels extends LabelTransform {
-  const _RadialLabels();
-
-  @override
-  void transform(MarkView view, Iterable<MarkElement> elements, Boundary viewport) {
-    final leaders = <(Text2, Offset, Offset, double)>[];
-    for (final element in elements) {
-      final sector = element.boundary;
-      if (sector is! PolarBoundary || element.labels.isEmpty) continue;
-      final angle = (sector.startAngle + sector.endAngle) / 2;
-      final side = angle.cos < -1e-6 ? -1.0 : 1.0;
-      final start = CoordUtil.circlePoint(sector.or, angle, center: sector.center);
-      final radialLength = side > 0 && angle.sin < 0 ? 25.0 : 14.0;
-      final elbow = CoordUtil.circlePoint(sector.or + radialLength, angle, center: sector.center);
-      final label = element.labels.single;
-      label.update(
-        position: elbow.translate(side * 12, 0),
-        align: side > 0 ? Alignment.centerLeft : Alignment.centerRight,
-      );
-      leaders.add((label, start, elbow, side));
-    }
-    const ShiftYOverlapTransform(step: 3).transform(view, elements, viewport);
-    for (final (label, start, elbow, side) in leaders) {
-      final end = label.offset.translate(-side * 4, 0);
-      label.updateLabelLine(
-        path: Path()
-          ..moveTo(start.dx, start.dy)
-          ..lineTo(elbow.dx, end.dy)
-          ..lineTo(end.dx, end.dy),
-      );
-    }
-  }
-}
 ''',
   'charts/rose/stacked_rose.dart': r'''import 'package:examples/src/data/asset_data_provider.dart';
 import 'package:flutter/widgets.dart' hide Align;
@@ -21978,19 +21020,13 @@ ChartOption _build({bool showAllStates = true}) {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['State'],
-            scale: const ScaleSpec(outerPadding: 0.05),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['Population'],
+          xOf((e) => e['State'], scale: const ScaleSpec(outerPadding: 0.05)),
+          yOf(
+            (e) => e['Population'],
             scale: const ScaleSpec(type: ScaleType.power, base: 0.5, nice: false, splitCount: 3),
           ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['Age'],
+          styleOf(
+            (e) => e['Age'],
             scale: ScaleSpec(domains: _ageColors.keys.toList(), ranges: _ageColors.values.toList()),
           ),
         ],
@@ -22219,19 +21255,13 @@ ChartOption _build() {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['direction'],
+          xOf(
+            (e) => e['direction'],
             scale: const ScaleSpec(innerPadding: 0.42, outerPadding: 0.21),
           ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['value'],
-            scale: const ScaleSpec(nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['level'],
+          yOf((e) => e['value'], scale: const ScaleSpec(nice: false)),
+          styleOf(
+            (e) => e['level'],
             scale: const ScaleSpec(
               ranges: ["#E1F4B3", "#BAF8BE", "#83E4BF", "#47CAC1", "#308FDA", "#2575E4", "#0860BF"],
             ),
@@ -22264,7 +21294,7 @@ ChartOption _build() {
       formatter: (value) => value.toString().replaceAll('-', '–'),
     ),
     theme: roseTheme,
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 ''',
@@ -22361,6 +21391,391 @@ final _poetryChart = textChart([
     ),
   ),
 ]);
+''',
+  'charts/text/shape_wordle.dart': r'''import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart';
+import 'package:graviz/graviz.dart' as g;
+import 'package:graviz_graph/graviz_graph.dart';
+import 'package:graviz_word_cloud/graviz_word_cloud.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../model/base.dart';
+import '../../relationships/tree/controls.dart' as controls;
+import 'cloud_layout.dart';
+import 'shared.dart';
+
+final shapeWordleExample = ExampleItem.of(
+  'Graviz 形状词云（ShapeWordle）',
+  'assets/previews/charts/text/shape_wordle.png',
+  builder: (_) => const _GravizWordCloud(),
+);
+
+const _size = Size(960, 360);
+const _defaultText = 'Graviz';
+const _colors = [
+  Color(0xff193d88),
+  Color(0xff1267d8),
+  Color(0xff008b9a),
+  Color(0xff3142ac),
+  Color(0xff009487),
+  Color(0xff173e84),
+  Color(0xffeb632d),
+  Color(0xff1579e7),
+];
+
+class _GravizWordCloud extends StatefulWidget {
+  const _GravizWordCloud();
+
+  @override
+  State<_GravizWordCloud> createState() => _GravizWordCloudState();
+}
+
+class _Settings {
+  String maskText = _defaultText;
+  LinearFontScalar font = const LinearFontScalar(9, 21);
+  int padding = 0;
+  int angle = -90;
+  bool rotateAll = false;
+  int coreCount = 12;
+  bool autoScale = false;
+}
+
+// 复用 GraphMark 和可见顶点。每轮重新开始角度序列，避免调节其他参数时旋转位置跳变。
+final class _PreviewLayout extends ShapeWordleLayout<Object> {
+  _PreviewLayout({required super.style});
+
+  var settings = _Settings();
+  final placed = ValueNotifier<int?>(null);
+  AngleGenerator? _angles;
+  late final ByteData gravizMask;
+  late ByteData _pixels = gravizMask;
+  String _maskText = _defaultText;
+
+  // 图片和布局使用同一坐标系，外层 FittedBox 整体缩放词云。
+  @override
+  bool Function(int, int) get mask =>
+      (x, y) => _pixels.getUint8((y * _size.width.toInt() + x) * 4 + 3) >= 128;
+  @override
+  LinearFontScalar get fontScalar => settings.font;
+  @override
+  int get padding => settings.padding;
+  @override
+  int get coreWordCount => settings.coreCount;
+  @override
+  bool get autoScale => settings.autoScale;
+  @override
+  AngleGenerator? get angleGenerator => _angles;
+
+  @override
+  void stopLayout() {
+    super.stopLayout();
+    _angles = null;
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    placed.dispose();
+  }
+
+  @override
+  Future<void> onLayout(
+    g.CoreMarkView view,
+    GraphLayoutRuntime<WeightedWord, Object, WordLayoutAttr, g.NoneLayoutAttr> dr,
+    g.LayoutCallback ref,
+  ) async {
+    final angles = settings.rotateAll
+        ? AngleGenerator.degrees(settings.angle)
+        : _WordAngles(settings.angle);
+    _angles = angles;
+    bool active() => ref.active && identical(_angles, angles);
+    final text = settings.maskText;
+    if (text != _maskText) {
+      final pixels = text == _defaultText ? gravizMask : await _renderMask(text);
+      if (!active()) return;
+      _pixels = pixels;
+      _maskText = text;
+    }
+    await super.onLayout(view, dr, ref);
+    if (active()) {
+      placed.value = dr.vertexNodeMap.keys.where((v) => dr[v].placed).length;
+    }
+  }
+}
+
+class _GravizWordCloudState extends State<_GravizWordCloud> {
+  static const _markId = 'graviz-word-cloud';
+  final _graph = g.Graph<WeightedWord, Object>();
+  final _wordColors = <WeightedWord, Color>{};
+  late final _provider = ConstGraphDataProvider(_graph);
+  late final _data = _loadData();
+  late final _maskInput = TextEditingController(text: _defaultText)..addListener(_maskChanged);
+  Timer? _pending;
+
+  late final _layout = _PreviewLayout(
+    style: (word) => g.LabelStyle.text(
+      fontFamily: textFont,
+      fontWeight: FontWeight.w800,
+      height: 1.04,
+      color: _wordColors[word],
+    ),
+  );
+
+  late final _option = g.ChartOption.custom(
+    marks: [
+      GraphMark<WeightedWord, Object>(
+        id: _markId,
+        dataProvider: _provider,
+        layout: _layout,
+        drawEdge: false,
+      ),
+    ],
+    animation: g.AnimationSpec.none,
+    interactions: const [],
+    toolTip: null,
+  );
+
+  Future<int> _loadData() async {
+    final (words, pixels) = await (
+      assetWords('assets/data/alipay/antv-keywords.json', field: 'name'),
+      _loadMask(),
+    ).wait;
+    if (!mounted) return 0;
+    _layout.gravizMask = pixels;
+    // ShapeWordle 按权重稳定排序，同权重时优先给长词预留位置。
+    words.removeWhere((word) => word.word.trim().isEmpty);
+    words.sort((a, b) => b.word.length.compareTo(a.word.length));
+    for (final (index, word) in words.indexed) {
+      _graph.addVertex('word-$index', value: word);
+      _wordColors[word] = _colors[index % _colors.length];
+    }
+    return words.length;
+  }
+
+  void _maskChanged() {
+    final value = _maskInput.value;
+    // 中文输入法上屏前只更新输入框，不用拼音中间态创建遮罩。
+    if (!value.composing.isCollapsed) return;
+    final text = value.text.trim();
+    final next = text.isEmpty ? _defaultText : text;
+    if (next != _layout.settings.maskText) {
+      _change(() => _layout.settings.maskText = next);
+    }
+  }
+
+  void _reset() {
+    _change(() => _layout.settings = _Settings(), immediate: true);
+    _maskInput.text = _defaultText;
+  }
+
+  void _change(VoidCallback edit, {bool immediate = false}) {
+    _pending?.cancel();
+    _layout.stopLayout();
+    _layout.placed.value = null;
+    setState(edit);
+    // 合并连续输入和拖动产生的遮罩绘制与词云重排请求。
+    void update() => _option.requestLayout(_markId);
+    if (immediate) {
+      update();
+    } else {
+      _pending = Timer(const Duration(milliseconds: 100), update);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pending?.cancel();
+    _maskInput.dispose();
+    _layout.dispose();
+    _provider.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<int>(
+    future: _data,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) return const Center(child: Text('词云加载失败'));
+      final count = snapshot.data;
+      if (count == null) return const Center(child: CircularProgressIndicator());
+      final s = _layout.settings;
+      return controls.TreePanel(
+        onReset: _reset,
+        controls: [
+          controls.section('遮罩文字'),
+          TextField(
+            key: const ValueKey('遮罩文字'),
+            controller: _maskInput,
+            autocorrect: false,
+            style: const TextStyle(fontFamily: textFont, fontSize: 14, color: Color(0xFF203A59)),
+            decoration: const InputDecoration(
+              hintText: _defaultText,
+              isDense: true,
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(7))),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(7)),
+                borderSide: BorderSide(color: Color(0xFFDCE5F0)),
+              ),
+            ),
+          ),
+          controls.section('文字'),
+          _fontRange(s),
+          controls.slider(
+            '词间距',
+            s.padding.toDouble(),
+            (v) => _change(() => s.padding = v.toInt()),
+            max: 10,
+          ),
+          controls.slider(
+            '旋转角度',
+            s.angle.toDouble(),
+            (v) => _change(() => s.angle = v.toInt()),
+            min: -90,
+            max: 90,
+            unit: '°',
+          ),
+          controls.choice('旋转方式', s.rotateAll, const {
+            false: '每三个词转一个',
+            true: '全部词旋转',
+          }, (v) => _change(() => s.rotateAll = v, immediate: true)),
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          controls.section('布局'),
+          controls.slider(
+            '核心词数量',
+            s.coreCount.toDouble(),
+            (v) => _change(() => s.coreCount = v.toInt()),
+            max: count.toDouble(),
+            unit: ' 个',
+          ),
+          controls.toggle(
+            '自动缩放',
+            s.autoScale,
+            (v) => _change(() => s.autoScale = v, immediate: true),
+          ),
+          Text(
+            s.autoScale ? '以所选字号为基础，按遮罩面积统一缩放。' : '按所选字号排版，空间不足时跳过放不下的词。',
+            style: const TextStyle(fontSize: 12, height: 1.6, color: Color(0xFF63738A)),
+          ),
+          const SizedBox(height: 18),
+          ValueListenableBuilder<int?>(
+            valueListenable: _layout.placed,
+            builder: (_, placed, _) => Text(
+              placed == null ? '正在排版…' : '已放置 $placed / $count 个词',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+        child: fittedTextChart(_size, _option),
+      );
+    },
+  );
+
+  Widget _fontRange(_Settings s) => Column(
+    children: [
+      Row(
+        children: [
+          const Expanded(child: Text('字号范围')),
+          Text(
+            '${s.font.minFont} – ${s.font.maxFont} px',
+            style: const TextStyle(color: Color(0xFF2366B4), fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+      SizedBox(
+        height: 32,
+        child: SliderTheme(
+          data: const SliderThemeData(
+            trackHeight: 3,
+            minThumbSeparation: 0,
+            rangeThumbShape: RoundRangeSliderThumbShape(enabledThumbRadius: 7, elevation: 0),
+          ),
+          child: RangeSlider(
+            key: const ValueKey('字号范围'),
+            padding: const EdgeInsets.symmetric(horizontal: 9),
+            min: 5,
+            max: 48,
+            values: RangeValues(s.font.minFont.toDouble(), s.font.maxFont.toDouble()),
+            semanticFormatterCallback: (v) => '字号 ${v.round()} px',
+            onChanged: (range) {
+              final min = range.start.round(), max = range.end.round();
+              if (min >= max || (min == s.font.minFont && max == s.font.maxFont)) return;
+              _change(() => s.font = LinearFontScalar(min, max));
+            },
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+Future<ByteData> _loadMask() async {
+  final bytes = await rootBundle.load('assets/images/charts/text/graviz-mask.png');
+  final codec = await ui.instantiateImageCodec(
+    Uint8List.sublistView(bytes),
+    targetWidth: _size.width.toInt(),
+    targetHeight: _size.height.toInt(),
+  );
+  try {
+    return await _readPixels((await codec.getNextFrame()).image);
+  } finally {
+    codec.dispose();
+  }
+}
+
+// 只在遮罩文字变化时绘制一次。保留透明背景和字形孔洞，复用原图的 alpha 判定。
+Future<ByteData> _renderMask(String text) async {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: const TextStyle(
+        fontFamily: textFont,
+        fontSize: 240,
+        height: 1,
+        fontWeight: FontWeight.w900,
+        fontVariations: [ui.FontVariation('wght', 900)],
+        color: Colors.black,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  final scale = math.min((_size.width - 32) / painter.width, (_size.height - 40) / painter.height);
+  canvas.translate(_size.width / 2, _size.height / 2);
+  canvas.scale(scale);
+  painter.paint(canvas, Offset(-painter.width / 2, -painter.height / 2));
+  painter.dispose();
+  final picture = recorder.endRecording();
+  try {
+    return await _readPixels(await picture.toImage(_size.width.toInt(), _size.height.toInt()));
+  } finally {
+    picture.dispose();
+  }
+}
+
+Future<ByteData> _readPixels(ui.Image image) async {
+  try {
+    return (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+  } finally {
+    image.dispose();
+  }
+}
+
+// 混排模式让每组三个词中的第二个按指定角度旋转。
+class _WordAngles extends AngleGenerator {
+  _WordAngles(int degrees) : super.fromList([0, degrees * math.pi / 180, 0]);
+
+  @override
+  double randomNext() => next();
+}
 ''',
   'charts/text/stem_leaf.dart': r'''import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
@@ -22480,12 +21895,9 @@ ChartOption _build() {
     LinkMark<double>(
       dataProvider: ConstDataProvider([0.4615, 0.5195]),
       encoders: [
-        Encoder.of(dim: Dim.x, accessor: (x, _) => x, scale: scale),
+        xOf((x) => x, scale: scale),
         Encoder.valueOf(dim: Dim.y, value: const [16 / 600, 584 / 600], scale: scale),
-        Encoder.valueOf(
-          dim: Dim.style,
-          value: const PaintStyle.stroke(strokeColor: Color(0xCC000000), strokeWidth: 2),
-        ),
+        styleValue(const PaintStyle.stroke(strokeColor: Color(0xCC000000), strokeWidth: 2)),
       ],
     ),
     positionedText(
@@ -22562,11 +21974,7 @@ final _trainChart = textChart([
     dataProvider: ConstDataProvider(_serviceColors.keys.toList()),
     xFun: (_, index) => Num.fixed(53.0 + index * 28.5),
     yFun: (_, _) => const Num.fixed(51),
-    encoders: [
-      Encoder.valueOf(dim: Dim.width, value: 8),
-      Encoder.valueOf(dim: Dim.height, value: 8),
-      Encoder.of(dim: Dim.style, accessor: (service, _) => _serviceColors[service]),
-    ],
+    encoders: [...sizeValue(8), styleOf((service) => _serviceColors[service])],
   ),
   positionedText(
     ConstDataProvider(_serviceColors.keys.toList()),
@@ -22830,7 +22238,7 @@ final ganttExample = ExampleItem(
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 ''',
@@ -22882,7 +22290,7 @@ final historicalRangeBarExample = ExampleItem(
         ),
         encoders: [
           xField('civilization', scale: ScaleSpec(outerPadding: 0.2, innerPadding: 0.2)),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => [(e)['start'], e['end']]),
+          yOf((e) => [(e)['start'], e['end']]),
           styleField('region'),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/world-history.json'),
@@ -22979,15 +22387,15 @@ final poissonExample = ExampleItem(
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: "x", accessor: (datum, _) => datum["x"]),
-          Encoder.of(dim: Dim.y, fieldName: "y", accessor: (datum, _) => datum["y"]),
-          Encoder.of(dim: Dim.style, fieldName: "black", accessor: (datum, _) => datum["black"]),
+          xOf((datum) => datum["x"], fieldName: "x"),
+          yOf((datum) => datum["y"], fieldName: "y"),
+          styleOf((datum) => datum["black"], fieldName: "black"),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/alipay/poisson-disk.json'),
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 ''',
@@ -23006,8 +22414,8 @@ ChartOption _build() {
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['longitude']),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => e['latitude']),
+          xOf((e) => e['longitude']),
+          yOf((e) => e['latitude']),
           Encoder.of(
             dim: Dim.width,
             accessor: (e, _) => _speed(e),
@@ -23018,7 +22426,7 @@ ChartOption _build() {
             accessor: (e, _) => _speed(e),
             scale: const ScaleSpec(ranges: [6, 20]),
           ),
-          Encoder.of(dim: Dim.style, accessor: (e, _) => _windStyle(_speed(e))),
+          styleOf((e) => _windStyle(_speed(e))),
           Encoder.of(dim: Dim.rotate, accessor: (e, _) => _rotate(e)),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/alipay/wind.json'),
@@ -23031,8 +22439,8 @@ ChartOption _build() {
         axisStyles: [const AxisSpec.ofX(splitLine: null), const AxisSpec.ofY(splitLine: null)],
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
     toolTip: Tooltip(confine: true),
   );
 }
@@ -23060,57 +22468,311 @@ PaintStyle _windStyle(double speed) {
   );
 }
 ''',
-  'charts/venn/venn.dart': r'''import '../../../model/base.dart';
-
-import 'package:examples/src/data/asset_data_provider.dart';
+  'charts/venn/venn.dart': r'''import 'package:examples/src/data/asset_data_provider.dart';
+import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
+import 'package:graviz_venn/graviz_venn.dart';
 
-// TODO 实现有问题
+import '../../../model/base.dart';
+
+const _vennColors = [
+  Color(0xFF0083FB),
+  Color(0xFF00C9C7),
+  Color(0xFFF78755),
+  Color(0xFFD97FFB),
+  Color(0xFF7563FB),
+  Color(0xFF4FC33D),
+  Color(0xFFC18F33),
+  Color(0xFFFF7FC7),
+  Color(0xFF0091B1),
+  Color(0xFF00C773),
+  Color(0xFFA9B929),
+  Color(0xFFBD7BF7),
+  Color(0xFF007BB9),
+];
+
+const _labelStyle = LabelStyle(
+  textStyle: TextStyle(fontFamily: 'NotoSansSC', fontSize: 12, color: Color(0xFF1D2129)),
+);
+
+final _lastFmVennData = TransformDataProvider<Map<String, Object?>, VennData>(
+  source: AssetDataProvider(asset: 'assets/data/antv/lastfm.json'),
+  converter: (rows) {
+    final labels = <Object, String>{};
+    for (final row in rows) {
+      final sets = row['sets'];
+      final label = row['label'];
+      if (sets is List && sets.length == 1 && label is String) {
+        labels[sets.first] = label;
+      }
+    }
+    return [
+      for (final row in rows)
+        if (row['sets'] is List && row['size'] is num)
+          VennData(
+            sets: [for (final id in row['sets'] as List) labels[id] ?? '$id'],
+            size: (row['size'] as num).toDouble(),
+          ),
+    ];
+  },
+);
+
 final vennExample = ExampleItem(
-  "韦恩图",
+  '韦恩图',
   'assets/previews/charts/venn/venn.png',
-  option: ChartOption(
+  option: ChartOption.custom(
+    padding: const EdgeInsets.fromLTRB(24, 20, 24, 25),
+    legend: Legend.none,
     marks: [
-      IntervalMark<Map<String, Object?>>(
+      ShapeMark<VennData>(
+        dataProvider: _lastFmVennData,
+        layoutTransform: VennMarkLayout(VennConfig(), padding: 16),
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: "category", accessor: (datum, _) => datum["category"]),
-          Encoder.of(dim: Dim.y, fieldName: "value", accessor: (datum, _) => datum["value"]),
-          Encoder.of(dim: Dim.style, fieldName: "key", accessor: (datum, _) => datum["key"]),
+          styleOf(
+            (datum) => datum.sets.join(' ∩ '),
+            fieldName: '集合',
+            scale: const ScaleSpec(ranges: _vennColors),
+          ),
+          opacityOf((datum) => datum.sets.length > 1 ? 0.001 : 0.5),
+          labelOf((datum) => datum.sets.length == 1 ? datum.sets.first : ''),
         ],
-        dataProvider: AssetDataProvider(asset: 'assets/data/antv/lastfm.json'),
-        transforms: [],
+        label: DataLabel(
+          position: (_) => LabelPosition.inside,
+          offset: (element) =>
+              element.boundary.boxCenter -
+              element.shape.labelPosition(LabelPosition.inside).position,
+          style: (_) => _labelStyle,
+          text: (element) {
+            if (element is! LeafElement) return null;
+            final datum = element.datum.origin;
+            if (datum is! VennData || datum.sets.length != 1) return null;
+            return LabelData([LabelItem(datum.sets.first)]);
+          },
+        ),
+        tooltip: Tooltip(
+          item: TooltipItemSpec.format<VennData>(
+            title: (datum) => datum.sets.join(' ∩ '),
+            value: (datum) => datum.size.round(),
+          ),
+        ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 ''',
-  'charts/venn/venn_hollow.dart': r'''import '../../../model/base.dart';
+  'charts/venn/venn_hollow.dart': r'''import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
+import 'package:graviz_venn/graviz_venn.dart';
 
-// TODO 实现有问题
+import '../../../model/base.dart';
+
+const _hollowKeys = ['A', 'B', 'C', 'A&B', 'A&C', 'B&C', 'A&B&C'];
+
+const _hollowColors = [
+  Color(0xFF0083FB),
+  Color(0xFF00C9C7),
+  Color(0xFFF78755),
+  Color(0xFFD97FFB),
+  Color(0xFF7563FB),
+  Color(0xFF4FC33D),
+  Color(0xFFC18F33),
+];
+
+const _hollowData = [
+  VennData(sets: ['A'], size: 15),
+  VennData(sets: ['B'], size: 12),
+  VennData(sets: ['C'], size: 10),
+  VennData(sets: ['A', 'B'], size: 2),
+  VennData(sets: ['A', 'C'], size: 2),
+  VennData(sets: ['B', 'C'], size: 1),
+  VennData(sets: ['A', 'B', 'C'], size: 1),
+];
+
+const _labelStyle = LabelStyle(
+  textStyle: TextStyle(fontFamily: 'NotoSansSC', fontSize: 12, color: Color(0xFF1D2129)),
+);
+
+const _legendTextStyle = LabelStyle(
+  textStyle: TextStyle(fontFamily: 'NotoSansSC', fontSize: 12, color: Color(0xFF333333)),
+);
+
+final _hollowStyles = [
+  for (final color in _hollowColors) PaintStyle.stroke(strokeColor: color, strokeWidth: 8),
+];
+
+final _legendIconStyles = {
+  for (var i = 0; i < _hollowKeys.length; i++)
+    _hollowKeys[i]: PaintStyle.stroke(
+      strokeColor: _hollowColors[i].withValues(alpha: 0.7),
+      strokeWidth: 1.8,
+    ),
+};
+
+class _HollowLegendIconSpec extends ShapeSpec {
+  const _HollowLegendIconSpec() : super('venn_hollow_legend_icon');
+
+  @override
+  Shape build(MarkView view, ShapeDesc desc) {
+    final rect = desc.boundary.asRect;
+    final path = Path()
+      ..moveTo(rect.left + 1, rect.bottom - 1)
+      ..arcToPoint(
+        Offset(rect.right - 1, rect.bottom - 1),
+        radius: Radius.circular(rect.width * 0.45),
+        clockwise: true,
+      );
+    return PathShape(path, false);
+  }
+}
+
+class _HollowVennShapeSpec extends ShapeSpec {
+  final Path path;
+
+  const _HollowVennShapeSpec(this.path) : super('venn_hollow');
+
+  @override
+  Shape build(MarkView view, ShapeDesc desc) {
+    final bounds = path.getBounds();
+    if (bounds.isEmpty) return EmptyShape();
+    final shape = PathShape(path.shift(desc.boundary.boxCenter - bounds.center), true);
+    if (desc.dash.isNotEmpty) {
+      shape.dash = desc.dash;
+    }
+    return shape;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || other is _HollowVennShapeSpec && identical(path, other.path);
+
+  @override
+  int get hashCode => Object.hash(name, identityHashCode(path));
+}
+
+class _HollowVennAttr extends ShapeLayoutAttr {
+  final Path path;
+
+  _HollowVennAttr(this.path);
+
+  @override
+  FutureOr<Shape> toShape(
+    MarkView view,
+    MarkElement element,
+    ShapeSpec shapeType,
+    LineStyle lineStyle,
+    List<double> dash,
+  ) {
+    return super.toShape(view, element, _HollowVennShapeSpec(path), lineStyle, dash);
+  }
+}
+
+class _HollowVennLayout extends StaticMarkLayout {
+  final VennConfig config;
+  final double padding;
+
+  const _HollowVennLayout(this.config, {this.padding = 8});
+
+  @override
+  void layout(CoreMarkView view, List<MarkElement> elements) {
+    final mark = view.mark as ShapeMark<VennData>;
+    if (view.width <= padding * 2 || view.height <= padding * 2) {
+      for (final element in elements) {
+        element.clearAttr();
+      }
+      return;
+    }
+    final results = VennLayout(config)
+        .layout(mark.dataProvider.value, view.width, view.height, padding);
+    final resultByData = {for (final result in results) result.data: result};
+    // 沿绘图区垂直中线镜像，使 A/B 位于上方、C 位于下方
+    final mirror = Float64List.fromList([
+      1,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      view.height,
+      0,
+      1,
+    ]);
+    for (final element in elements) {
+      if (element is! LeafElement) continue;
+      final result = resultByData[element.datum.origin];
+      if (result == null) {
+        element.clearAttr();
+        continue;
+      }
+      final path = result.toPath().transform(mirror);
+      final bounds = path.getBounds();
+      element.attr = _HollowVennAttr(path)
+        ..x = bounds.center.dx
+        ..y = bounds.center.dy
+        ..width = bounds.width
+        ..height = bounds.height;
+    }
+  }
+}
+
 final vennHollowExample = ExampleItem(
-  "空心韦恩图",
+  '空心韦恩图',
   'assets/previews/charts/venn/venn_hollow.png',
-  option: ChartOption(
+  option: ChartOption.custom(
+    padding: const EdgeInsets.fromLTRB(30, 26, 30, 22),
+    legend: Legend(
+      position: Position.top,
+      align: Align.start,
+      maxWidth: null,
+      hGap: 14,
+      margin: const EdgeInsets.only(bottom: 4),
+      icon: const _HollowLegendIconSpec(),
+      itemBuilder: DefaultLegendItemBuilder(
+        iconSize: const Size(8, 7),
+        itemGap: 8,
+        textStyle: (_, _) => _legendTextStyle,
+        iconStyle: (key, _) =>
+            _legendIconStyles[key.value] ?? const PaintStyle.stroke(strokeWidth: 1.8),
+      ),
+    ),
     marks: [
-      IntervalMark<Map<String, Object?>>(
+      vennMark(
+        data: _hollowData,
+        expectedStyleType: StyleType.side,
+        layoutTransform: _HollowVennLayout(VennConfig(), padding: 8),
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: "category", accessor: (datum, _) => datum["category"]),
-          Encoder.of(dim: Dim.y, fieldName: "value", accessor: (datum, _) => datum["value"]),
-          Encoder.of(dim: Dim.style, fieldName: "key", accessor: (datum, _) => datum["key"]),
+          styleOf(
+            (datum) => datum.sets.join('&'),
+            fieldName: '集合',
+            scale: ScaleSpec(domains: _hollowKeys, ranges: _hollowStyles),
+          ),
+          opacityValue(0.6),
+          labelOf((datum) => datum.sets.length < 3 ? datum.sets.join('&') : ''),
         ],
-        dataProvider: ConstDataProvider<Map<String, Object?>>([
-          {"category": "A", "value": 28, "series": "Alpha"},
-          {"category": "B", "value": 42, "series": "Alpha"},
-          {"category": "C", "value": 35, "series": "Alpha"},
-          {"category": "D", "value": 50, "series": "Alpha"},
-        ]),
-        transforms: [],
+        label: DataLabel.fixed<VennData>(
+          position: LabelPosition.inside,
+          style: _labelStyle,
+          formatter: (datum) => datum.sets.length < 3 ? datum.sets.join('&') : null,
+        ),
+        tooltip: Tooltip(
+          item: TooltipItemSpec.format<VennData>(
+            title: (datum) => datum.sets.join('&'),
+            value: (datum) => datum.size.round(),
+          ),
+        ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: [...Interactions.basic(shared: false), LegendFilter()],
   ),
 );
 ''',
@@ -23156,7 +22818,7 @@ final voronoiExample = ExampleItem(
   'assets/previews/charts/voronoi/voronoi.jpg',
   option: ChartOption(
     padding: const EdgeInsets.fromLTRB(19, 17, 17, 14),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     marks: [
       AggregateMark<Map<String, Object?>>(
         datas: AssetDataProvider(asset: 'assets/data/alipay/voronoi.json'),
@@ -23169,9 +22831,8 @@ final voronoiExample = ExampleItem(
         idFun: (sites) => '${sites.first['x']},${sites.first['y']}',
         expectedStyleType: StyleType.both,
         encoders: [
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (cell, _) => PaintStyle(
+          styleOf(
+            (cell) => PaintStyle(
               fillColor: Color.lerp(
                 const Color(0xFF95B6FA),
                 const Color(0xFFFFEBF4),
@@ -23181,18 +22842,14 @@ final voronoiExample = ExampleItem(
               strokeWidth: 1.5,
             ),
           ),
-          Encoder.of(
-            dim: Dim.label,
-            fieldName: '数值',
-            accessor: (cell, _) => cell.values.first.value['value'],
-          ),
+          labelOf((cell) => cell.values.first.value['value'], fieldName: '数值'),
         ],
         tooltip: const Tooltip(
           item: FieldTooltipItemSpec(titleDim: Dim.label, valueDim: Dim.label),
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 ''',
@@ -23202,7 +22859,7 @@ import 'package:graviz/graviz.dart';
 final ChartOption axisExample = ChartOption(
   padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
   animation: AnimationSpec.none,
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       axisStyles: const [
@@ -23245,16 +22902,14 @@ final ChartOption axisExample = ChartOption(
         (rank: '5', driver: 'Lewis Hamilton', time: '+50.977s', points: 10, team: 'Mercedes'),
       ]),
       encoders: [
-        Encoder.of(dim: Dim.x, accessor: (row, _) => row.rank),
-        Encoder.of(
-          dim: Dim.y,
-          accessor: (row, _) => row.points,
+        xOf((row) => row.rank),
+        yOf(
+          (row) => row.points,
           fieldName: 'pts',
           scale: const ScaleSpec(domains: [0, 25], nice: false),
         ),
-        Encoder.of(
-          dim: Dim.style,
-          accessor: (row, _) => row.rank,
+        styleOf(
+          (row) => row.rank,
           scale: const ScaleSpec(
             ranges: [
               Color(0xff152756),
@@ -23306,7 +22961,7 @@ final ChartOption axisExample = ChartOption(
       );
     }),
   ),
-  interactions: [TooltipInteraction(shared: false)],
+  interactions: Interactions.tooltip(shared: false),
 );
 
 typedef _Result = ({String rank, String driver, String time, int points, String team});
@@ -23325,7 +22980,7 @@ import 'package:examples/src/data/asset_data_provider.dart';
 
 final ChartOption axisMultiExample = ChartOption(
   animation: AnimationSpec.none,
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       axisStyles: const [
@@ -23351,7 +23006,7 @@ final ChartOption axisMultiExample = ChartOption(
           'frequency',
           scale: const ScaleSpec(domains: [0, .12702], interval: .02, nice: false),
         ),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0xff3285f9)),
+        styleValue(const Color(0xff3285f9)),
       ],
     ),
     // 透明锚点为右轴绑定独立比例尺。
@@ -23367,11 +23022,11 @@ final ChartOption axisMultiExample = ChartOption(
           independent: true,
           scale: const ScaleSpec(domains: [0, 10], interval: 2, nice: false),
         ),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0x00000000)),
+        styleValue(const Color(0x00000000)),
       ],
     ),
   ],
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 String _percent(Object? value) => '${((value as num) * 100).round()}%';
@@ -23405,7 +23060,7 @@ final WidgetBuilder axisPolarExample = (context) => LayoutBuilder(
 );
 
 final _chart = ChartOption(
-  legend: const Legend(show: false),
+  legend: Legend.none,
   animation: AnimationSpec.none,
   coord: [_DashedPolar()],
   marks: [
@@ -23414,13 +23069,13 @@ final _chart = ChartOption(
       dataProvider: ConstDataProvider(const [(5, 5), (10, 10)]),
       expectedCoordType: CoordType.polar,
       encoders: [
-        Encoder.of(dim: Dim.x, accessor: (point, _) => point.$1, scale: _scale),
-        Encoder.of(dim: Dim.y, accessor: (point, _) => point.$2, scale: _scale),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0x00000000)),
+        xOf((point) => point.$1, scale: _scale),
+        yOf((point) => point.$2, scale: _scale),
+        styleValue(const Color(0x00000000)),
       ],
     ),
   ],
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 const _scale = ScaleSpec(domains: [5, 10], interval: 1, nice: false, start0: false);
@@ -23494,11 +23149,189 @@ class _DashedRadiusAxis extends RadiusAxisView<PolarCoordView> {
   Text2? onBuildAxisTitle(Scale scale, NormalizedRange range) => null;
 }
 ''',
+  'components/axis/axis_zoom.dart': r'''import 'dart:math' as math;
+
+import 'package:graviz/graviz.dart';
+import 'package:material_ui/material_ui.dart' hide Align, Animation;
+
+final WidgetBuilder axisZoomExample = (_) => LayoutBuilder(
+  builder: (context, constraints) {
+    const content = Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.pinch_outlined, size: 18, color: Color(0xff52637a)),
+              SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  '双指缩放横轴，放大后单指左右拖动平移',
+                  style: TextStyle(color: Color(0xff52637a), fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(child: _ScalePanel(time: false)),
+        Divider(height: 1, color: Color(0xffe2e8f0)),
+        Expanded(child: _ScalePanel(time: true)),
+      ],
+    );
+    if (constraints.maxHeight >= 460) return content;
+    return const SingleChildScrollView(child: SizedBox(height: 460, child: content));
+  },
+);
+
+class _ScalePanel extends StatefulWidget {
+  const _ScalePanel({required this.time});
+
+  final bool time;
+
+  @override
+  State<_ScalePanel> createState() => _ScalePanelState();
+}
+
+class _ScalePanelState extends State<_ScalePanel> {
+  static const _presets = [1.0, 10.0, 100.0];
+  late final _color = widget.time ? const Color(0xff008579) : const Color(0xff2563eb);
+  late final _zoom = CoordZoomInteraction(maxZoom: 100, onZoomChange: _updateReadout);
+  late final _chart = Chart(_buildOption());
+  double _factor = 1;
+  String _interval = '';
+
+  void _updateReadout(CoordZoomChange change) {
+    final interval = switch (change.interval) {
+      num step => const NumberFormatter().format(step),
+      Duration step when step.inDays > 0 => '${step.inDays} 天',
+      Duration step when step.inHours > 0 => '${step.inHours} 小时',
+      Duration step => '${step.inMinutes} 分钟',
+      _ => null,
+    };
+    if (!mounted || interval == null || (_factor == change.factor && _interval == interval)) return;
+    setState(() {
+      _factor = change.factor;
+      _interval = interval;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final zoomText = const NumberFormatter().format(_factor);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.time ? 'TimeScale' : 'LinearScale',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _color),
+                    ),
+                    Text(
+                      _interval.isEmpty ? '' : '$zoomText×  ·  刻度间隔 $_interval',
+                      style: const TextStyle(fontSize: 12, color: Color(0xff52637a)),
+                    ),
+                  ],
+                ),
+              ),
+              ToggleButtons(
+                constraints: const BoxConstraints(minWidth: 46, minHeight: 36),
+                borderRadius: BorderRadius.circular(8),
+                borderColor: const Color(0xffdce3ed),
+                selectedBorderColor: _color,
+                selectedColor: _color,
+                fillColor: _color.withValues(alpha: .08),
+                color: const Color(0xff52637a),
+                textStyle: const TextStyle(
+                  fontFamily: 'NotoSansSC',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+                isSelected: [for (final factor in _presets) (_factor - factor).abs() < .001],
+                onPressed: (index) {
+                  final factor = _presets[index];
+                  if (factor == 1) {
+                    _zoom.resetZoom();
+                  } else {
+                    _zoom.zoomTo(factor);
+                  }
+                },
+                children: [for (final factor in _presets) Text('${factor.toInt()}×')],
+              ),
+            ],
+          ),
+        ),
+        Expanded(child: _chart),
+      ],
+    );
+  }
+
+  ChartOption _buildOption() {
+    // 取样足够密，放大 100 倍后仍能看到曲线细节。
+    final start = DateTime(2026, 5, 1);
+    const linear = ScaleSpec(type: ScaleType.linear, domains: [0, 100], splitCount: 5, nice: false);
+    const time = ScaleSpec(type: ScaleType.time, timeUnit: TimeUnit.day, splitCount: 5);
+    const grid = PaintStyle.stroke(strokeColor: Color(0xffe2e8f0));
+    const baseline = PaintStyle.stroke(strokeColor: Color(0xff8796ab));
+    const label = LabelStyle(
+      textStyle: TextStyle(fontSize: 12, fontFamily: 'NotoSansSC', color: Color(0xff43536a)),
+    );
+    return ChartOption(
+      padding: const EdgeInsets.fromLTRB(16, 14, 40, 14),
+      animation: AnimationSpec.none,
+      legend: Legend.none,
+      coord: [
+        Cartesian(
+          padding: EdgeInsets.zero,
+          axisStyles: const [
+            AxisSpec.ofX(
+              line: AxisLine(style: baseline),
+              tick: AxisTick(inside: false, tick: MainTick(length: 6, style: baseline)),
+              label: AxisLabel(style: label, padding: 5),
+              splitLine: SplitLine(s1: grid, s2: grid),
+            ),
+            AxisSpec.ofY(
+              tick: null,
+              label: AxisLabel(style: label),
+              splitLine: SplitLine(dash: [3, 4], s1: grid, s2: grid),
+            ),
+          ],
+        ),
+      ],
+      marks: [
+        LineMark<int>(
+          dataProvider: ConstDataProvider(List.generate(1201, (i) => i)),
+          encoders: [
+            xOf(
+              (i) => widget.time ? start.add(Duration(minutes: 6 * i)) : i / 12,
+              scale: widget.time ? time : linear,
+            ),
+            yOf((i) {
+              final t = i / 1200 * 2 * math.pi;
+              return widget.time
+                  ? 50 - 25 * math.cos(5 * t) + 10 * math.sin(2 * t) + 4 * math.sin(37 * t)
+                  : 50 + 23 * math.sin(3 * t) + 13 * math.cos(7 * t) + 5 * math.sin(41 * t);
+            }, scale: const ScaleSpec(domains: [0, 100], nice: false, splitCount: 4)),
+            styleValue(PaintStyle.stroke(strokeColor: _color, strokeWidth: 2)),
+          ],
+        ),
+      ],
+      interactions: [_zoom, CoordPanInteraction()],
+    );
+  }
+}
+''',
   'components/axis/render.dart': r'''import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
 final ChartOption renderExample = ChartOption(
-  legend: const Legend(show: false),
+  legend: Legend.none,
   animation: AnimationSpec.none,
   coord: [
     Cartesian(
@@ -23549,7 +23382,7 @@ final ChartOption renderExample = ChartOption(
       ],
     ),
   ],
-  interactions: const [],
+  interactions: Interactions.none,
 );
 ''',
   'components/label/contrast_reverse.dart': r'''import 'package:flutter/painting.dart';
@@ -23643,7 +23476,7 @@ import 'package:graviz/graviz.dart';
 final ChartOption htmlLabelExample = ChartOption(
   padding: const EdgeInsets.only(top: 8),
   animation: AnimationSpec.none,
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       axisStyles: const [
@@ -23688,7 +23521,7 @@ final ChartOption htmlLabelExample = ChartOption(
       label: DataLabel(position: (_) => LabelPosition.top, ignoreViewportClip: true, text: _label),
     ),
   ],
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 // 用两个带独立样式的 LabelItem 排版仓库名和星标数。
@@ -23731,7 +23564,7 @@ import 'package:examples/src/data/asset_data_provider.dart';
 
 final ChartOption overflowHideExample = ChartOption(
   animation: AnimationSpec.none,
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       axisStyles: const [
@@ -23756,7 +23589,7 @@ final ChartOption overflowHideExample = ChartOption(
           'frequency',
           scale: const ScaleSpec(domains: [0, .12702], interval: .02, nice: false),
         ),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0xff4682b4)),
+        styleValue(const Color(0xff4682b4)),
       ],
       label: DataLabel(
         text: (element) => LabelFormatters.ofDim(element, Dim.y, formatter: _percent),
@@ -23767,7 +23600,7 @@ final ChartOption overflowHideExample = ChartOption(
       ),
     ),
   ],
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 String _percent(Object? value) => '${((value as num) * 100).round()}%';
@@ -23797,10 +23630,9 @@ final ChartOption overlapHideExample = _chart();
 ChartOption _chart() {
   final data = AssetDataProvider(asset: 'assets/data/antv/aapl.json');
   final encoders = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => DateTime.parse(row['date'].toString()),
       fieldName: 'date',
-      accessor: (row, _) => DateTime.parse(row['date'].toString()),
       scale: const ScaleSpec(timeUnit: TimeUnit.day),
     ),
     yField('close', scale: const ScaleSpec(start0: false, interval: 100, nice: false)),
@@ -23828,18 +23660,12 @@ ChartOption _chart() {
         dataProvider: data,
         encoders: [
           ...encoders,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1)),
         ],
       ),
       PointMark<Map<String, Object?>>(
         dataProvider: data,
-        encoders: [
-          ...encoders,
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-        ],
+        encoders: [...encoders, styleValue(PaintStyle.empty)],
         label: DataLabel(
           text: (element) => LabelFormatters.ofDim(
             element,
@@ -23853,7 +23679,7 @@ ChartOption _chart() {
         ),
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 
@@ -24084,7 +23910,7 @@ const _colors = [
 
 final _chart = ChartOption(
   animation: AnimationSpec.none,
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       axisStyles: const [
@@ -24138,7 +23964,7 @@ final _chart = ChartOption(
       shapeBuilder: (view, spec, desc) => RectShape.fromRect(desc.boundary.asRect.deflate(.55)),
     ),
   ],
-  interactions: [TooltipInteraction(shared: false)],
+  interactions: Interactions.tooltip(shared: false),
 );
 
 class _RibbonClipper extends CustomClipper<Path> {
@@ -24323,14 +24149,14 @@ class _StyledItem implements LegendItemBuilder {
   }
 }
 ''',
-  'components/legend/nav_style.dart': r'''import 'package:flutter/scheduler.dart';
-import 'package:material_ui/material_ui.dart' hide Align, Tooltip, Animation;
+  'components/legend/nav_style.dart': r'''import 'package:material_ui/material_ui.dart' hide Align, Tooltip, Animation;
 import 'package:graviz/graviz.dart';
 
 final ChartOption navStyleExample = ChartOption(
   padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
   animation: AnimationSpec.none,
   legend: const Legend(
+    initialPage: 2,
     layout: LegendLayout.paged,
     pageSize: 1,
     maxWidth: 300,
@@ -24375,7 +24201,7 @@ final ChartOption navStyleExample = ChartOption(
       ],
     ),
   ],
-  interactions: [LegendFilter(enableHover: false), _StartOnThirdPage()],
+  interactions: [LegendFilter(enableHover: false)],
 );
 
 class _ChinesePager implements LegendPager {
@@ -24434,28 +24260,6 @@ class _ChinesePager implements LegendPager {
       padding: EdgeInsets.zero,
     ),
   );
-}
-
-class _StartOnThirdPage extends Interaction {
-  _StartOnThirdPage() : super(events: const []);
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var initialized = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (initialized || event.type != LifecycleType.afterRender) return;
-        final items = context.legendManager.legends;
-        if (items.isEmpty) return;
-        initialized = true;
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (!identical(contextOrNull, context) || context.isDisposed) return;
-          dispatchAction(LegendAction(result: items.toList(), pageIndex: 2));
-        });
-      }),
-    );
-  }
 }
 ''',
   'components/legend/position.dart': r'''import 'package:flutter/widgets.dart' hide Align, Animation;
@@ -24615,24 +24419,20 @@ final ChartOption scrollbarExample = ChartOption(
         asset: 'assets/data/alipay/551d80c6-a6be-4f3c-a82a-abd739e12977.csv',
       ),
       encoders: [
-        Encoder.of(
-          dim: Dim.x,
+        xOf(
+          (row) => DateTime.parse(row['date'].toString()),
           fieldName: 'date',
-          accessor: (row, _) => DateTime.parse(row['date'].toString()),
           scale: const ScaleSpec(timeUnit: TimeUnit.day),
         ),
         yField(
           'close',
           scale: const ScaleSpec(domains: [75, 635], start0: false, interval: 50, nice: false),
         ),
-        Encoder.valueOf(
-          dim: Dim.style,
-          value: const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1),
-        ),
+        styleValue(const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1)),
       ],
     ),
   ],
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 const _track = DefaultSliderTrack(trackStyle: PaintStyle.fill(fillColor: Color(0x00000000)));
@@ -24695,21 +24495,17 @@ ChartOption _buildChart() {
         dataProvider: data,
         animation: AnimationSpec.none,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
+          xOf(
+            (row) => row['date'],
             fieldName: 'date',
-            accessor: (row, _) => row['date'],
             scale: const ScaleSpec(timeUnit: TimeUnit.day),
           ),
           yField('close', scale: const ScaleSpec(start0: true, nice: false, splitCount: 6)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0xFF3D91F7)),
-          ),
+          colorValue(Color(0xFF3D91F7)),
         ],
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 
@@ -24808,21 +24604,17 @@ ChartOption _buildChart() {
         dataProvider: data,
         animation: AnimationSpec.none,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
+          xOf(
+            (row) => row['date'],
             fieldName: 'date',
-            accessor: (row, _) => row['date'],
             scale: const ScaleSpec(timeUnit: TimeUnit.day),
           ),
           yField('close', scale: const ScaleSpec(start0: false, nice: false, splitCount: 11)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF6488C4), strokeWidth: 1.1),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF6488C4), strokeWidth: 1.1)),
         ],
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 
@@ -24952,9 +24744,8 @@ Future<ChartOption> _chart() async {
         encoders: [
           xField('x', scale: const ScaleSpec(domains: [325, 475], start0: false, nice: false)),
           yField('count', scale: const ScaleSpec(splitCount: 6)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(
+          styleValue(
+            const PaintStyle(
               fillColor: Color(0xff2688f8),
               strokeColor: Color(0xffffffff),
               strokeWidth: 1,
@@ -24963,37 +24754,8 @@ Future<ChartOption> _chart() async {
         ],
       ),
     ],
-    interactions: [_AdaptCounts(data, bins), TooltipInteraction(shared: false)],
+    interactions: [ViewportAutoFitInteraction(), TooltipInteraction(shared: false)],
   );
-}
-
-class _AdaptCounts extends Interaction {
-  _AdaptCounts(this.data, this.bins) : super(events: const []);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-  final List<Map<String, Object?>> bins;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    if (data.isNotEmpty && data.length != bins.length) data.setData(bins);
-    addDispose(
-      context.listenerEvent<SliderFilterEvent>((event) {
-        if (event.initValue || event.range == NormalizedRange.full && data.length == bins.length) {
-          return;
-        }
-        final first = 325 + 150 * event.range.start.value;
-        final last = 325 + 150 * event.range.end.value;
-        // 保留完整横轴定义域，仅用选区相交的箱重新推断纵轴。
-        data.setData(
-          bins.where((bin) {
-            final edges = bin['x'] as List<num>;
-            return edges.last > first && edges.first < last;
-          }),
-        );
-      }),
-    );
-  }
 }
 
 class _BinHandle extends DefaultSliderHandle {
@@ -25084,8 +24846,7 @@ ChartOption _chart() {
               ranges: [Color(0xff3285f9), Color(0xff40c5c8), Color(0xfff39159)],
             ),
           ),
-          Encoder.valueOf(dim: Dim.width, value: 5),
-          Encoder.valueOf(dim: Dim.height, value: 5),
+          ...sizeValue(5),
         ],
       ),
     ],
@@ -25180,21 +24941,17 @@ ChartOption _chart() {
       LineMark<Map<String, Object?>>(
         dataProvider: data,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
+          xOf(
+            (row) => DateTime.parse(row['date'].toString()),
             fieldName: 'date',
-            accessor: (row, _) => DateTime.parse(row['date'].toString()),
             scale: const ScaleSpec(timeUnit: TimeUnit.day),
           ),
           yField('close', scale: const ScaleSpec(domains: [50, 350], nice: false, interval: 50)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff667eea), strokeWidth: 1.7),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff667eea), strokeWidth: 1.7)),
         ],
       ),
     ],
-    interactions: [TooltipInteraction(shared: true, crosshairsX: true)],
+    interactions: Interactions.tooltip(crosshair: Crosshair.x),
   );
 }
 
@@ -25320,16 +25077,32 @@ ChartOption _chart() {
     encoders: [
       xField('date', scale: position),
       yField('profit', scaleId: 'profit', independent: true),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.stroke(strokeColor: Color(0xfff14f54), strokeWidth: 2),
-      ),
+      styleValue(const PaintStyle.stroke(strokeColor: Color(0xfff14f54), strokeWidth: 2)),
     ],
   );
+  final marks = <Mark>[
+    IntervalMark<Map<String, Object?>>(
+      dataProvider: data,
+      encoders: [
+        xField('date', scale: position),
+        yField('sales'),
+        styleValue(const Color(0xa61890ff)),
+      ],
+    ),
+    profit,
+    AreaMark<Map<String, Object?>>(
+      dataProvider: data,
+      encoders: [
+        xField('date', scale: position),
+        yField('revenue', scaleId: 'revenue', independent: true),
+        styleValue(const Color(0x6652c41a)),
+      ],
+    ),
+  ];
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(10, 14, 14, 8),
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -25360,60 +25133,13 @@ ChartOption _chart() {
         ],
       ),
     ],
-    marks: [
-      IntervalMark<Map<String, Object?>>(
-        dataProvider: data,
-        encoders: [
-          xField('date', scale: position),
-          yField('sales'),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xa61890ff)),
-        ],
-      ),
-      profit,
-      AreaMark<Map<String, Object?>>(
-        dataProvider: data,
-        encoders: [
-          xField('date', scale: position),
-          yField('revenue', scaleId: 'revenue', independent: true),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0x6652c41a)),
-        ],
-      ),
-    ],
+    marks: marks,
     interactions: [
-      _AdaptFromProfit(profit, data, points),
-      TooltipInteraction(shared: true, crosshairsX: true),
+      // 只调整共享日期轴的这三个图层，分别计算销量、利润和收入的可见范围。
+      ViewportAutoFitInteraction(marks: marks, filterOutside: true),
+      TooltipInteraction(shared: true, crosshair: Crosshair.x),
     ],
   );
-}
-
-class _AdaptFromProfit extends Interaction {
-  _AdaptFromProfit(this.profit, this.data, this.points) : super(events: const []);
-
-  final LineMark<Map<String, Object?>> profit;
-  final ConstDataProvider<Map<String, Object?>> data;
-  final List<Map<String, Object?>> points;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    if (data.isNotEmpty && data.length != points.length) data.setData(points);
-    var first = 0;
-    var last = points.length;
-    addDispose(
-      context.listenerEvent<SliderFilterEvent>((event) {
-        if (event.initValue) return;
-        // 从折线的横轴比例尺读取选区，所有使用同一日期域的图形同步更新。
-        final view = context.viewManager.markViewMap[profit];
-        if (view == null || view.coord.coord.id != event.coord.id) return;
-        final start = (event.range.start.value * points.length).floor().clamp(0, points.length - 1);
-        final end = (event.range.end.value * points.length).ceil().clamp(start + 1, points.length);
-        if (start == first && end == last) return;
-        first = start;
-        last = end;
-        data.setData(points.getRange(first, last));
-      }),
-    );
-  }
 }
 
 class _DayHandle extends DefaultSliderHandle {
@@ -25474,16 +25200,13 @@ ChartOption _chart() {
     encoders: [
       xField('date', scale: position),
       yField('profit', scaleId: 'profit', independent: true),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.stroke(strokeColor: Color(0xfff14f54), strokeWidth: 2),
-      ),
+      styleValue(const PaintStyle.stroke(strokeColor: Color(0xfff14f54), strokeWidth: 2)),
     ],
   );
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(10, 14, 14, 8),
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -25521,7 +25244,7 @@ ChartOption _chart() {
         encoders: [
           xField('date', scale: position),
           yField('sales'),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xa61890ff)),
+          styleValue(const Color(0xa61890ff)),
         ],
       ),
       profit,
@@ -25530,43 +25253,15 @@ ChartOption _chart() {
         encoders: [
           xField('date', scale: position),
           yField('revenue', scaleId: 'revenue', independent: true),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0x6652c41a)),
+          styleValue(const Color(0x6652c41a)),
         ],
       ),
     ],
     interactions: [
-      _AdaptViewRange(data, points),
-      TooltipInteraction(shared: true, crosshairsX: true),
+      ViewportAutoFitInteraction(filterOutside: true),
+      TooltipInteraction(shared: true, crosshair: Crosshair.x),
     ],
   );
-}
-
-class _AdaptViewRange extends Interaction {
-  _AdaptViewRange(this.data, this.points) : super(events: const []);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-  final List<Map<String, Object?>> points;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    if (data.isNotEmpty && data.length != points.length) data.setData(points);
-    var first = 0;
-    var last = points.length;
-    addDispose(
-      context.listenerEvent<SliderFilterEvent>((event) {
-        if (event.initValue) return;
-        // 整个视图共享日期选区，各图形按自己的纵轴重新推断范围。
-
-        final start = (event.range.start.value * points.length).floor().clamp(0, points.length - 1);
-        final end = (event.range.end.value * points.length).ceil().clamp(start + 1, points.length);
-        if (start == first && end == last) return;
-        first = start;
-        last = end;
-        data.setData(points.getRange(first, last));
-      }),
-    );
-  }
 }
 
 class _DayHandle extends DefaultSliderHandle {
@@ -25674,24 +25369,20 @@ ChartOption _chart() {
       LineMark<Map<String, Object?>>(
         dataProvider: data,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
+          xOf(
+            (row) => DateTime.parse(row['date'].toString()),
             fieldName: 'date',
-            accessor: (row, _) => DateTime.parse(row['date'].toString()),
             scale: const ScaleSpec(timeUnit: TimeUnit.day),
           ),
           yField('close', scale: const ScaleSpec(domains: [0, 700], interval: 100, nice: false)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff6488b0), strokeWidth: 1.1),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff6488b0), strokeWidth: 1.1)),
         ],
       ),
     ],
     interactions: [
       SliderWheel(wheelSensitivity: .08, minRange: .02, y: SliderWheelDirection.never),
-      _FitPriceRange(data),
-      TooltipInteraction(shared: true, crosshairsX: true),
+      ViewportAutoFitInteraction(padding: .08, minPadding: 4, useViewport: true),
+      TooltipInteraction(shared: true, crosshair: Crosshair.x),
     ],
   );
 }
@@ -25792,69 +25483,6 @@ class _DateHandle implements SliderHandle {
 PaintStyle _dateGrid(ScaleData tick) => _dateTick(tick.value).isEmpty
     ? PaintStyle.empty
     : const PaintStyle.stroke(strokeColor: Color(0xffeeeeee));
-
-// 横轴缩放或拖动结束后，纵轴显示可见交易日的价格范围。
-class _FitPriceRange extends Interaction {
-  _FitPriceRange(this.data) : super(events: const []);
-
-  final AssetDataProvider data;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var registered = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (registered || event.type != LifecycleType.afterRender || data.isEmpty) return;
-        final coord = context.viewManager.coordView;
-        if (coord == null) return;
-        registered = true;
-
-        final first = DateTime.parse(data[0]['date'].toString());
-        final last = DateTime.parse(data[data.length - 1]['date'].toString());
-        final period = last.difference(first).inDays;
-        final prices = [
-          for (final row in data.value)
-            (
-              at: DateTime.parse(row['date'].toString()).difference(first).inDays / period,
-              close: (row['close'] as num).toDouble(),
-            ),
-        ];
-        var previous = NormalizedRange.full;
-        addDispose(
-          coord.viewport.listen((event) {
-            if (!event.hasX) return;
-            final range = coord.xViewPort.dataRange;
-            if (range == previous) return;
-            previous = range;
-            final values = prices
-                .where((price) => price.at >= range.start.value && price.at <= range.end.value)
-                .map((price) => price.close);
-            if (values.isEmpty) return;
-            final low = values.reduce(math.min);
-            final high = values.reduce(math.max);
-            final padding = math.max(4, (high - low) * .08);
-            const upperLimit = 700;
-            final target = range == NormalizedRange.full
-                ? NormalizedRange.full
-                : NormalizedRange.of(
-                    1 - (high + padding).clamp(0, upperLimit) / upperLimit,
-                    1 - (low - padding).clamp(0, upperLimit) / upperLimit,
-                  );
-            dispatchAction(
-              CoordZoomToRangeAction(
-                coord: coord.coord,
-                direction: AxisDim.y,
-                range: target,
-                expandMaxZoom: true,
-              ),
-            );
-          }, Priority.low),
-        );
-      }),
-    );
-  }
-}
 ''',
   'components/title/title.dart': r'''import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
@@ -26000,10 +25628,7 @@ ChartOption _chart() {
     encoders: [
       xField('letter'),
       yField('frequency', scale: const ScaleSpec(domains: [0, .12702], nice: false, interval: .02)),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.fill(fillColor: Color(0xff3285f9)),
-      ),
+      colorValue(Color(0xff3285f9)),
     ],
   );
   return ChartOption(
@@ -26035,7 +25660,7 @@ ChartOption _chart() {
       ),
       transitionDuration: Duration.zero,
     ),
-    interactions: [TooltipInteraction(shared: false, clickLock: true)],
+    interactions: Interactions.tooltip(shared: false, clickLock: true),
   );
 }
 
@@ -26079,8 +25704,7 @@ final ChartOption tooltip2DExample = ChartOption(
           scale: const ScaleSpec(domains: [40, 121], nice: false, interval: 20, start0: false),
         ),
         styleField('gender', scale: const ScaleSpec(ranges: _colors)),
-        Encoder.valueOf(dim: Dim.width, value: 5),
-        Encoder.valueOf(dim: Dim.height, value: 5),
+        ...sizeValue(5),
       ],
     ),
   ],
@@ -26128,9 +25752,7 @@ Widget _dimension(String name, Object? value, Color? color) {
   );
 }
 ''',
-  'components/tooltip/tooltip_click.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart' hide Align, Animation;
+  'components/tooltip/tooltip_click.dart': r'''import 'package:flutter/widgets.dart' hide Align, Animation;
 import 'package:graviz/graviz.dart';
 
 import 'package:examples/src/data/asset_data_provider.dart';
@@ -26143,10 +25765,7 @@ ChartOption _chart() {
     encoders: [
       xField('letter'),
       yField('frequency', scale: const ScaleSpec(domains: [0, .12702], nice: false, interval: .02)),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.fill(fillColor: Color(0xff3285f9)),
-      ),
+      colorValue(Color(0xff3285f9)),
     ],
   );
   return ChartOption(
@@ -26169,55 +25788,24 @@ ChartOption _chart() {
     ],
     marks: [mark],
     toolTip: _customTooltip(),
-    interactions: [_PreviewTooltip(mark)],
+    interactions: [
+      TooltipInteraction(
+        events: const [TriggerEvent.tap],
+        showOnTap: true,
+        crosshair: Crosshair.x,
+        initialTarget: TooltipTarget.where((datum) => datum.rowDimData(Dim.x) == 'O'),
+        anchor: (view, position, target) => target == null
+            ? position
+            : view.localToGlobal(
+                target.boundary.asRect.topCenter.translate(0, 1),
+                includeScroll: true,
+              ),
+      ),
+    ],
   );
 }
 
 String _percent(Object? value) => '${((value as num) * 100).round()}%';
-
-class _PreviewTooltip extends TooltipInteraction {
-  _PreviewTooltip(this.mark)
-    : super(shared: false, crosshairsX: true, events: const [TriggerEvent.tap]);
-
-  final Mark mark;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        final element = view
-            ?.getAllElements()
-            .expand((element) => element is ElementGroup ? element.elementList : [element])
-            .whereType<LeafElement>()
-            .where((element) => element.datum.rowDimData(Dim.x) == 'O')
-            .firstOrNull;
-        if (view == null || element == null) return;
-        shown = true;
-        final position = view.localToGlobal(
-          element.boundary.asRect.topCenter.translate(0, 1),
-          includeScroll: true,
-        );
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-
-  @override
-  void onTap(Context context, GestureEvent event) => onHoverUpdate(context, event);
-}
 
 Tooltip _customTooltip() => Tooltip(
   title: '',
@@ -26255,9 +25843,7 @@ Tooltip _customTooltip() => Tooltip(
   ),
 );
 ''',
-  'components/tooltip/tooltip_click_line.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/painting.dart';
+  'components/tooltip/tooltip_click_line.dart': r'''import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
 import 'package:examples/src/data/asset_data_provider.dart';
@@ -26270,21 +25856,11 @@ ChartOption _chart() {
     xField('letter'),
     yField('frequency', scale: const ScaleSpec(domains: [0, .12702], nice: false, interval: .02)),
   ];
-  final anchors = PointMark<Map<String, Object?>>(
-    dataProvider: data,
-    encoders: [
-      ...axes,
-      Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-    ],
-  );
   final mark = LineMark<Map<String, Object?>>(
     dataProvider: data,
     encoders: [
       ...axes,
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1.2),
-      ),
+      styleValue(const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1.2)),
     ],
   );
   return ChartOption(
@@ -26305,7 +25881,7 @@ ChartOption _chart() {
         ],
       ),
     ],
-    marks: [mark, anchors],
+    marks: [mark],
     toolTip: const Tooltip(
       minWidth: 118,
       item: FieldTooltipItemSpec(
@@ -26316,75 +25892,23 @@ ChartOption _chart() {
       ),
       transitionDuration: Duration.zero,
     ),
-    interactions: [_PreviewTooltip(anchors)],
+    interactions: [
+      TooltipInteraction(
+        events: const [TriggerEvent.tap],
+        showOnTap: true,
+        shared: true,
+        crosshair: Crosshair.x,
+        initialTarget: TooltipTarget.where((datum) => datum.rowDimData(Dim.x) == 'Q'),
+        anchor: (view, position, _) =>
+            Offset(position.dx, view.coord.globalOffset.dy + view.coord.windowBox.top + 12),
+      ),
+    ],
   );
 }
 
 String _percent(Object? value) => '${((value as num) * 100).round()}%';
-
-class _PreviewTooltip extends TooltipInteraction {
-  _PreviewTooltip(this.mark)
-    : super(shared: true, crosshairsX: true, events: const [TriggerEvent.tap]);
-
-  final Mark mark;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) =>
-      super.markViewsOfCoord(coord).where((view) => identical(view.mark, mark));
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        final element = view
-            ?.getAllElements()
-            .whereType<LeafElement>()
-            .where((element) => element.datum.rowDimData(Dim.x) == 'Q')
-            .firstOrNull;
-        if (view == null || element == null) return;
-        shown = true;
-        final position = _nearTop(
-          view.coord,
-          view.localToGlobal(element.boundary.boxCenter, includeScroll: true),
-        );
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-
-  @override
-  void onTap(Context context, GestureEvent event) {
-    final coord = searchCoords(context, event.position).firstOrNull;
-    if (coord == null) return;
-    onHoverUpdate(
-      context,
-      GestureEvent(
-        type: GestureType.hoverMove,
-        rawEvent: PointerHoverEvent(position: _nearTop(coord, event.position)),
-      ),
-    );
-  }
-
-  Offset _nearTop(CoordView coord, Offset position) =>
-      Offset(position.dx, coord.globalOffset.dy + coord.windowBox.top + 12);
-}
 ''',
-  'components/tooltip/tooltip_crosshairs.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/painting.dart';
+  'components/tooltip/tooltip_crosshairs.dart': r'''import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
 import 'package:examples/src/data/asset_data_provider.dart';
@@ -26394,10 +25918,9 @@ final ChartOption tooltipCrosshairsExample = _chart();
 ChartOption _chart() {
   final prices = AssetDataProvider(asset: 'assets/data/antv/indices.json');
   final axes = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => DateTime.parse(row['Date'].toString()),
       fieldName: 'Date',
-      accessor: (row, _) => DateTime.parse(row['Date'].toString()),
       scale: const ScaleSpec(timeUnit: TimeUnit.day),
     ),
     yField(
@@ -26419,17 +25942,6 @@ ChartOption _chart() {
         'Symbol',
         scale: const ScaleSpec(domains: _symbols, ranges: _colors),
       ),
-    ],
-    transforms: const [normalize],
-    clip: false,
-  );
-  // 为每个交易日提供提示锚点，折线路径只负责展示走势。
-  final anchors = PointMark<Map<String, Object?>>(
-    dataProvider: prices,
-    encoders: [
-      ...axes,
-      seriesField('Symbol'),
-      Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
     ],
     transforms: const [normalize],
     label: DataLabel(
@@ -26465,7 +25977,7 @@ ChartOption _chart() {
         ],
       ),
     ],
-    marks: [line, anchors],
+    marks: [line],
     toolTip: Tooltip(
       minWidth: 155,
       transitionDuration: Duration.zero,
@@ -26487,7 +25999,30 @@ ChartOption _chart() {
         );
       }),
     ),
-    interactions: [_PreviewTooltip(anchors)],
+    interactions: [
+      TooltipInteraction(
+        shared: true,
+        crosshair: Crosshair.all,
+        clickLock: true,
+        initialTarget: TooltipTarget.where(
+          (datum) =>
+              datum.rowDimData(Dim.x) == DateTime.utc(2017, 7, 17) &&
+              datum.rowDimData(Dim.series) == 'AMZN',
+        ),
+        indicators: const [
+          Indicator(
+            axisDim: AxisDim.x,
+            label: LabelStyle.hidden,
+            style: PaintStyle.stroke(strokeColor: Color(0xff778bff)),
+          ),
+          Indicator(
+            axisDim: AxisDim.y,
+            label: LabelStyle.hidden,
+            style: PaintStyle.stroke(strokeColor: Color(0xffff7272)),
+          ),
+        ],
+      ),
+    ],
   );
 }
 
@@ -26502,67 +26037,6 @@ const _colors = [
 
 String _year(Object? value) =>
     value is DateTime && value.month == 1 && value.day == 1 ? '${value.year}' : '';
-
-class _PreviewTooltip extends TooltipInteraction {
-  _PreviewTooltip(this.mark)
-    : super(
-        shared: true,
-        crosshairs: true,
-        clickLock: true,
-        indicators: const [
-          Indicator(
-            axisDim: AxisDim.x,
-            label: LabelStyle(show: false),
-            style: PaintStyle.stroke(strokeColor: Color(0xff778bff)),
-          ),
-          Indicator(
-            axisDim: AxisDim.y,
-            label: LabelStyle(show: false),
-            style: PaintStyle.stroke(strokeColor: Color(0xffff7272)),
-          ),
-        ],
-      );
-
-  final Mark mark;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) =>
-      super.markViewsOfCoord(coord).where((view) => identical(view.mark, mark));
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        final element = view
-            ?.getAllElements()
-            .whereType<LeafElement>()
-            .where(
-              (element) =>
-                  element.datum.rowDimData(Dim.x) == DateTime.utc(2017, 7, 17) &&
-                  element.datum.rowDimData(Dim.series) == 'AMZN',
-            )
-            .firstOrNull;
-        if (view == null || element == null) return;
-        shown = true;
-        final position = view.localToGlobal(element.boundary.boxCenter, includeScroll: true);
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-}
 
 PaintStyle _dateGrid(ScaleData tick) => _year(tick.value).isEmpty
     ? PaintStyle.empty
@@ -26607,9 +26081,8 @@ ChartOption _chart() {
         encoders: [
           xField('Expt', scale: xScale),
           yField('Speed', scale: yScale),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(fillColor: Color(0xff3285f9), strokeColor: Color(0xff455363)),
+          styleValue(
+            const PaintStyle(fillColor: Color(0xff3285f9), strokeColor: Color(0xff455363)),
           ),
         ],
       ),
@@ -26619,12 +26092,8 @@ ChartOption _chart() {
         encoders: [
           xField('Expt', scale: xScale),
           yField('Speed', scale: yScale),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff3285f9)),
-          ),
-          Encoder.valueOf(dim: Dim.width, value: 5),
-          Encoder.valueOf(dim: Dim.height, value: 5),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff3285f9))),
+          ...sizeValue(5),
         ],
       ),
     ],
@@ -26648,7 +26117,7 @@ ChartOption _chart() {
         );
       },
     ),
-    interactions: [TooltipInteraction(shared: false, clickLock: true)],
+    interactions: Interactions.tooltip(shared: false, clickLock: true),
   );
 }
 
@@ -26704,9 +26173,7 @@ num _quartile(List<num> values, double quantile) {
   return values[left] + (values[index.ceil()] - values[left]) * (index - left);
 }
 ''',
-  'components/tooltip/tooltip_line_marker.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart' hide Align, Animation;
+  'components/tooltip/tooltip_line_marker.dart': r'''import 'package:flutter/widgets.dart' hide Align, Animation;
 import 'package:graviz/graviz.dart';
 
 final ChartOption tooltipLineMarkerExample = _chart();
@@ -26732,7 +26199,6 @@ ChartOption _chart() {
   };
   const xScale = ScaleSpec(type: ScaleType.band, domains: months);
   const yScale = ScaleSpec(domains: [3, 27], interval: 5, nice: false, start0: false);
-  final points = ConstDataProvider<Map<String, Object?>>([]);
   const colors = {'Tokyo': Color(0xff3285f9), 'London': Color(0xff40c5c8)};
   final data = ConstDataProvider([
     for (final entry in temperatures.entries)
@@ -26747,26 +26213,8 @@ ChartOption _chart() {
     dataProvider: data,
     encoders: [
       ...axes,
-      styleField('city', scale: const ScaleSpec(ranges: [Color(0xff3285f9), Color(0xff40c5c8)])),
-    ],
-  );
-  final anchors = PointMark<Map<String, Object?>>(
-    dataProvider: data,
-    encoders: [
-      ...axes,
       seriesField('city'),
-      Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-    ],
-  );
-  final marker = PointMark<Map<String, Object?>>(
-    dataProvider: points,
-    expectedStyleType: StyleType.both,
-    encoders: [
-      xField('x', scale: xScale),
-      yField('y', scale: yScale),
-      styleField('marker'),
-      Encoder.valueOf(dim: Dim.width, value: 7),
-      Encoder.valueOf(dim: Dim.height, value: 7),
+      styleField('city', scale: const ScaleSpec(ranges: [Color(0xff3285f9), Color(0xff40c5c8)])),
     ],
   );
   return ChartOption(
@@ -26786,7 +26234,7 @@ ChartOption _chart() {
         ],
       ),
     ],
-    marks: [line, anchors, marker],
+    marks: [line],
     toolTip: Tooltip(
       title: '',
       minWidth: 120,
@@ -26812,105 +26260,26 @@ ChartOption _chart() {
     ),
     interactions: [
       LegendFilter(enableHover: false),
-      _PreviewTooltip(anchors),
-      _TooltipPoints(points),
+      TooltipInteraction(
+        shared: true,
+        crosshair: Crosshair.x,
+        clickLock: true,
+        initialTarget: TooltipTarget.where(
+          (datum) => datum.rowDimData(Dim.x) == 'Jun' && datum.rowDimData(Dim.series) == 'Tokyo',
+        ),
+        activeMarker: true,
+        markerRadius: 3.5,
+        markerStyleBuilder: (item) => PaintStyle(
+          fillColor: item.style.pickColor,
+          strokeColor: const Color(0xffffffff),
+          strokeWidth: 1.5,
+        ),
+      ),
     ],
   );
 }
-
-class _PreviewTooltip extends TooltipInteraction {
-  _PreviewTooltip(this.mark)
-    : super(
-        shared: true,
-        crosshairsX: true,
-        clickLock: true,
-        filter: (item) => !item.element.context.legendManager.legends.any(
-          (legend) => legend.disabled && legend.displayName == item.title,
-        ),
-      );
-
-  final Mark mark;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) =>
-      super.markViewsOfCoord(coord).where((view) => identical(view.mark, mark));
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        final element = view
-            ?.getAllElements()
-            .whereType<LeafElement>()
-            .where(
-              (element) =>
-                  element.datum.rowDimData(Dim.x) == 'Jun' &&
-                  element.datum.rowDimData(Dim.series) == 'Tokyo',
-            )
-            .firstOrNull;
-        if (view == null || element == null) return;
-        shown = true;
-        final position = view.localToGlobal(element.boundary.boxCenter, includeScroll: true);
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-}
-
-class _TooltipPoints extends Interaction {
-  _TooltipPoints(this.data) : super(events: const []);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    if (data.isNotEmpty) data.setData(const []);
-    Object? active;
-    addDispose(
-      context.listenerEvent<TooltipEvent>((event) {
-        if (event.op == TooltipOp.hide) {
-          if (active != null) data.setData(const []);
-          active = null;
-          return;
-        }
-        if (event.items.isEmpty) return;
-        final x = event.items.first.element.datum.rowDimData(Dim.x);
-        if (x == active) return;
-        active = x;
-        data.setData([
-          for (final item in event.items)
-            {
-              'x': x,
-              'y': item.element.datum.rowDimData(Dim.y),
-              'marker': PaintStyle(
-                fillColor: item.style.pickColor,
-                strokeColor: const Color(0xffffffff),
-                strokeWidth: 1.5,
-              ),
-            },
-        ]);
-      }),
-    );
-  }
-}
 ''',
-  'components/tooltip/tooltip_marker.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/painting.dart';
+  'components/tooltip/tooltip_marker.dart': r'''import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
 final ChartOption tooltipMarkerExample = _chart();
@@ -26946,22 +26315,13 @@ ChartOption _chart() {
     encoders: [
       xField('item', scale: xScale),
       yField('score', scale: yScale),
+      seriesField('series'),
       styleField('series', scale: const ScaleSpec(ranges: colors)),
     ],
   );
-  final anchors = PointMark<Map<String, Object?>>(
-    dataProvider: data,
-    encoders: [
-      xField('item', scale: xScale),
-      yField('score', scale: yScale),
-      seriesField('series'),
-      Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-    ],
-  );
-  final points = ConstDataProvider<Map<String, Object?>>([]);
   return ChartOption(
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Polar(
         outerRadius: const Num.percent(.85),
@@ -26982,32 +26342,12 @@ ChartOption _chart() {
         closed: true,
         encoders: [
           xField('item', scale: xScale),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'score',
-            accessor: (row, _) => [0, row['score']],
-            scale: yScale,
-          ),
+          yOf((row) => [0, row['score']], fieldName: 'score', scale: yScale),
           seriesField('series'),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => colors[row['series'] == 'a' ? 0 : 1].withValues(alpha: .5),
-          ),
+          styleOf((row) => colors[row['series'] == 'a' ? 0 : 1].withValues(alpha: .5)),
         ],
       ),
       line,
-      anchors,
-      PointMark<Map<String, Object?>>(
-        dataProvider: points,
-        expectedStyleType: StyleType.both,
-        encoders: [
-          xField('x', scale: xScale),
-          yField('y', scale: yScale),
-          styleField('marker'),
-          Encoder.valueOf(dim: Dim.width, value: 9),
-          Encoder.valueOf(dim: Dim.height, value: 9),
-        ],
-      ),
     ],
     toolTip: Tooltip(
       minWidth: 140,
@@ -27029,105 +26369,30 @@ ChartOption _chart() {
         );
       }),
     ),
-    interactions: [_PreviewTooltip(anchors), _TooltipPoints(points)],
+    interactions: [
+      TooltipInteraction(
+        shared: true,
+        crosshair: Crosshair.all,
+        clickLock: true,
+        initialTarget: TooltipTarget.where(
+          (datum) =>
+              datum.rowDimData(Dim.x) == 'Development' && datum.rowDimData(Dim.series) == 'b',
+        ),
+        activeMarker: true,
+        marks: [line],
+        markerRadius: 4.5,
+        indicators: const [
+          Indicator(axisDim: AxisDim.x, label: LabelStyle.hidden, dash: [4, 4], style: _dash),
+          Indicator(axisDim: AxisDim.y, label: LabelStyle.hidden, dash: [4, 4], style: _dash),
+        ],
+      ),
+    ],
   );
 }
 
 const _gridStyle = PaintStyle.stroke(strokeColor: Color(0xffe9eaec));
 const _grid = SplitLine(s1: _gridStyle, s2: _gridStyle);
 const _dash = PaintStyle.stroke(strokeColor: Color(0xffee7272));
-
-class _PreviewTooltip extends TooltipInteraction {
-  _PreviewTooltip(this.mark)
-    : super(
-        shared: true,
-        crosshairs: true,
-        clickLock: true,
-        filter: (item) => identical(item.mark, mark),
-        indicators: const [
-          Indicator(axisDim: AxisDim.x, label: LabelStyle(show: false), dash: [4, 4], style: _dash),
-          Indicator(axisDim: AxisDim.y, label: LabelStyle(show: false), dash: [4, 4], style: _dash),
-        ],
-      );
-
-  final Mark mark;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) =>
-      super.markViewsOfCoord(coord).where((view) => identical(view.mark, mark));
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        final element = view
-            ?.getAllElements()
-            .whereType<LeafElement>()
-            .where(
-              (element) =>
-                  element.datum.rowDimData(Dim.x) == 'Development' &&
-                  element.datum.rowDimData(Dim.series) == 'b',
-            )
-            .firstOrNull;
-        if (view == null || element == null) return;
-        shown = true;
-        final position = view.localToGlobal(element.boundary.boxCenter, includeScroll: true);
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-}
-
-class _TooltipPoints extends Interaction {
-  _TooltipPoints(this.data) : super(events: const []);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    if (data.isNotEmpty) data.setData(const []);
-    Object? active;
-    addDispose(
-      context.listenerEvent<TooltipEvent>((event) {
-        if (event.op == TooltipOp.hide) {
-          if (active != null) data.setData(const []);
-          active = null;
-          return;
-        }
-        if (event.items.isEmpty) return;
-        final x = event.items.first.element.datum.rowDimData(Dim.x);
-        if (x == active) return;
-        active = x;
-        data.setData([
-          for (final item in event.items)
-            {
-              'x': x,
-              'y': item.element.datum.rowDimData(Dim.y),
-              'marker': PaintStyle(
-                fillColor: const Color(0xffffffff),
-                strokeColor: item.style.pickColor,
-                strokeWidth: 1.5,
-              ),
-            },
-        ]);
-      }),
-    );
-  }
-}
 ''',
   'components/tooltip/tooltip_render.dart': r'''import 'package:flutter/widgets.dart' hide Align, Animation;
 import 'package:graviz/graviz.dart';
@@ -27149,10 +26414,7 @@ ChartOption _chart() {
     encoders: [
       xField('letter'),
       yField('frequency', scale: const ScaleSpec(domains: [0, .12702], nice: false, interval: .02)),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.fill(fillColor: Color(0xff3285f9)),
-      ),
+      colorValue(Color(0xff3285f9)),
     ],
   );
   return ChartOption(
@@ -27172,7 +26434,7 @@ ChartOption _chart() {
     ],
     marks: [mark],
     toolTip: _customTooltip(),
-    interactions: [TooltipInteraction(shared: false, clickLock: true)],
+    interactions: Interactions.tooltip(shared: false, clickLock: true),
   );
 }
 
@@ -27223,10 +26485,9 @@ final ChartOption tooltipSeriesExample = _chart();
 ChartOption _chart() {
   final prices = AssetDataProvider(asset: 'assets/data/antv/indices.json');
   final axes = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => DateTime.parse(row['Date'].toString()),
       fieldName: 'Date',
-      accessor: (row, _) => DateTime.parse(row['Date'].toString()),
       scale: const ScaleSpec(timeUnit: TimeUnit.day),
     ),
     yField(
@@ -27248,17 +26509,6 @@ ChartOption _chart() {
         'Symbol',
         scale: const ScaleSpec(domains: _symbols, ranges: _colors),
       ),
-    ],
-    transforms: const [normalize],
-    clip: false,
-  );
-  // 为每个交易日提供提示锚点，折线路径只负责展示走势。
-  final anchors = PointMark<Map<String, Object?>>(
-    dataProvider: prices,
-    encoders: [
-      ...axes,
-      seriesField('Symbol'),
-      Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
     ],
     transforms: const [normalize],
     label: DataLabel(
@@ -27293,7 +26543,7 @@ ChartOption _chart() {
         ],
       ),
     ],
-    marks: [line, anchors],
+    marks: [line],
     toolTip: Tooltip(
       minWidth: 155,
       transitionDuration: Duration.zero,
@@ -27315,7 +26565,10 @@ ChartOption _chart() {
         );
       }),
     ),
-    interactions: [LegendFilter(enableHover: false), _TradingDayTooltip(anchors)],
+    interactions: [
+      LegendFilter(enableHover: false),
+      TooltipInteraction(shared: true, crosshair: Crosshair.x, clickLock: true),
+    ],
   );
 }
 
@@ -27330,24 +26583,6 @@ const _colors = [
 
 String _year(Object? value) =>
     value is DateTime && value.month == 1 && value.day == 1 ? '${value.year}' : '';
-
-class _TradingDayTooltip extends TooltipInteraction {
-  _TradingDayTooltip(this.anchors)
-    : super(
-        shared: true,
-        crosshairsX: true,
-        clickLock: true,
-        filter: (item) => !item.element.context.legendManager.legends.any(
-          (legend) => legend.disabled && legend.displayName == item.title,
-        ),
-      );
-
-  final Mark anchors;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) =>
-      super.markViewsOfCoord(coord).where((view) => identical(view.mark, anchors));
-}
 
 PaintStyle _dateGrid(ScaleData tick) => _year(tick.value).isEmpty
     ? PaintStyle.empty
@@ -27478,9 +26713,7 @@ const _states = ['CA', 'TX', 'NY', 'FL', 'PA', 'IL'];
 
 String _millions(Object? value) => value == 0 ? '0' : '${(value as num) ~/ 1000000}M';
 ''',
-  'components/tooltip/tooltip_two.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart' hide Align, Animation;
+  'components/tooltip/tooltip_two.dart': r'''import 'package:flutter/widgets.dart' hide Align, Animation;
 import 'package:graviz/graviz.dart';
 
 final ChartOption tooltipTwoExample = _chart();
@@ -27503,25 +26736,11 @@ ChartOption _chart() {
     lineStyle: const MonotoneXCurve(smooth: .6),
     encoders: [
       xField('time', scale: xScale),
-      Encoder.of(
-        dim: Dim.y,
-        fieldName: 'value',
-        accessor: (row, _) => [0, row['value']],
-        scale: yScale,
-      ),
+      yOf((row) => [0, row['value']], fieldName: 'value', scale: yScale),
+      seriesField('side'),
       styleField('side', scale: const ScaleSpec(ranges: _colors)),
     ],
   );
-  final anchors = PointMark<Map<String, Object?>>(
-    dataProvider: data,
-    encoders: [
-      xField('time', scale: xScale),
-      yField('value', scale: yScale),
-      seriesField('side'),
-      Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-    ],
-  );
-  final points = ConstDataProvider<Map<String, Object?>>([]);
   return ChartOption(
     animation: AnimationSpec.none,
     legend: Legend(
@@ -27543,21 +26762,7 @@ ChartOption _chart() {
         ],
       ),
     ],
-    marks: [
-      areas,
-      anchors,
-      PointMark<Map<String, Object?>>(
-        dataProvider: points,
-        expectedStyleType: StyleType.both,
-        encoders: [
-          xField('x', scale: xScale),
-          yField('y', scale: yScale),
-          styleField('marker'),
-          Encoder.valueOf(dim: Dim.width, value: 7),
-          Encoder.valueOf(dim: Dim.height, value: 7),
-        ],
-      ),
-    ],
+    marks: [areas],
     toolTip: Tooltip(
       title: '',
       minWidth: 110,
@@ -27568,7 +26773,7 @@ ChartOption _chart() {
       item: TooltipItemSpec.mapper((context, view, element, tooltip) {
         final leaf = element as LeafElement;
         final datum = leaf.datum;
-        final value = datum.rowDimData(Dim.y);
+        final value = (datum.origin as Map<String, Object?>)['value'];
         return TooltipItem(
           title: datum.rowDimData(Dim.series).toString(),
           value: value,
@@ -27587,8 +26792,24 @@ ChartOption _chart() {
     ),
     interactions: [
       LegendFilter(enableHover: false),
-      _PreviewTooltip(anchors),
-      _TooltipPoints(points),
+      TooltipInteraction(
+        shared: true,
+        crosshair: Crosshair.x,
+        clickLock: true,
+        initialTarget: TooltipTarget.where(
+          (datum) => datum.rowDimData(Dim.x) == '22' && datum.rowDimData(Dim.series) == 'north',
+        ),
+        activeMarker: true,
+        markerRadius: 3.5,
+        markerStyleBuilder: (item) => PaintStyle(
+          fillColor: item.style.pickColor,
+          strokeColor: const Color(0xffffffff),
+          strokeWidth: 1.5,
+        ),
+        anchor: (view, position, target) => target == null
+            ? position
+            : Offset(position.dx, view.coord.globalOffset.dy + view.coord.windowBox.center.dy),
+      ),
     ],
   );
 }
@@ -27624,99 +26845,6 @@ Widget _card(TooltipItem item, int index) => Container(
     ],
   ),
 );
-
-class _PreviewTooltip extends TooltipInteraction {
-  _PreviewTooltip(this.mark)
-    : super(
-        shared: true,
-        crosshairsX: true,
-        clickLock: true,
-        filter: (item) => !item.element.context.legendManager.legends.any(
-          (legend) => legend.disabled && legend.displayName == item.title,
-        ),
-      );
-
-  final Mark mark;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) =>
-      super.markViewsOfCoord(coord).where((view) => identical(view.mark, mark));
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        final element = view
-            ?.getAllElements()
-            .whereType<LeafElement>()
-            .where(
-              (element) =>
-                  element.datum.rowDimData(Dim.x) == '22' &&
-                  element.datum.rowDimData(Dim.series) == 'north',
-            )
-            .firstOrNull;
-        if (view == null || element == null) return;
-        shown = true;
-        final position = view.localToGlobal(
-          Offset(element.boundary.boxCenter.dx, view.coord.windowBox.center.dy),
-          includeScroll: true,
-        );
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-}
-
-class _TooltipPoints extends Interaction {
-  _TooltipPoints(this.data) : super(events: const []);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    if (data.isNotEmpty) data.setData(const []);
-    Object? active;
-    addDispose(
-      context.listenerEvent<TooltipEvent>((event) {
-        if (event.op == TooltipOp.hide) {
-          if (active != null) data.setData(const []);
-          active = null;
-          return;
-        }
-        if (event.items.isEmpty) return;
-        final x = event.items.first.element.datum.rowDimData(Dim.x);
-        if (x == active) return;
-        active = x;
-        data.setData([
-          for (final item in event.items)
-            {
-              'x': x,
-              'y': item.element.datum.rowDimData(Dim.y),
-              'marker': PaintStyle(
-                fillColor: item.style.pickColor,
-                strokeColor: const Color(0xffffffff),
-                strokeWidth: 1.5,
-              ),
-            },
-        ]);
-      }),
-    );
-  }
-}
 ''',
   'creative/charts/epicyclic_gearing.dart': r'''import 'dart:math' as math;
 
@@ -27794,9 +26922,9 @@ class _EpicyclicGearingState extends State<_EpicyclicGearing> with SingleTickerP
         coord: [CustomCoord()],
         animation: AnimationSpec.none,
         advanceConfig: const EngineConfig(enableMarkTiling: false),
-        legend: const Legend(show: false),
+        legend: Legend.none,
         toolTip: null,
-        interactions: const [],
+        interactions: Interactions.none,
       ),
       controller: _controller,
     );
@@ -28190,15 +27318,10 @@ class _PolarClockState extends State<_PolarClock> {
         IntervalMark<_PolarRing>(
           dataProvider: _ringProvider,
           encoders: [
-            Encoder<_PolarRing>.of(dim: Dim.x, accessor: (_, _) => [0, 1], scale: positionScale),
-            Encoder<_PolarRing>.of(
-              dim: Dim.y,
-              accessor: (ring, _) => [ring.radius, ring.radius],
-              scale: positionScale,
-            ),
-            Encoder<_PolarRing>.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Colors.black, strokeWidth: 1.5),
+            xOf<_PolarRing>((_) => [0, 1], scale: positionScale),
+            yOf<_PolarRing>((ring) => [ring.radius, ring.radius], scale: positionScale),
+            styleValue<_PolarRing>(
+              const PaintStyle.stroke(strokeColor: Colors.black, strokeWidth: 1.5),
             ),
           ],
           animation: AnimationSpec.none,
@@ -28207,19 +27330,10 @@ class _PolarClockState extends State<_PolarClock> {
         PointMark<_PolarDot>(
           dataProvider: _dotProvider,
           encoders: [
-            Encoder<_PolarDot>.of(
-              dim: Dim.x,
-              accessor: (dot, _) => dot.angle,
-              scale: positionScale,
-            ),
-            Encoder<_PolarDot>.of(
-              dim: Dim.y,
-              accessor: (dot, _) => dot.radius,
-              scale: positionScale,
-            ),
-            Encoder<_PolarDot>.of(dim: Dim.style, accessor: (dot, _) => dot.style),
-            Encoder<_PolarDot>.valueOf(dim: Dim.width, value: 11.0),
-            Encoder<_PolarDot>.valueOf(dim: Dim.height, value: 11.0),
+            xOf<_PolarDot>((dot) => dot.angle, scale: positionScale),
+            yOf<_PolarDot>((dot) => dot.radius, scale: positionScale),
+            styleOf<_PolarDot>((dot) => dot.style),
+            ...sizeValue<_PolarDot>(11.0),
           ],
           animation: updateAnimation,
           clip: false,
@@ -28227,17 +27341,9 @@ class _PolarClockState extends State<_PolarClock> {
         TextMark<_PolarLabel>(
           dataProvider: _labelProvider,
           encoders: [
-            Encoder<_PolarLabel>.of(
-              dim: Dim.x,
-              accessor: (label, _) => label.angle,
-              scale: positionScale,
-            ),
-            Encoder<_PolarLabel>.of(
-              dim: Dim.y,
-              accessor: (label, _) => label.radius,
-              scale: positionScale,
-            ),
-            Encoder<_PolarLabel>.of(dim: Dim.label, accessor: (label, _) => label.text),
+            xOf<_PolarLabel>((label) => label.angle, scale: positionScale),
+            yOf<_PolarLabel>((label) => label.radius, scale: positionScale),
+            labelOf<_PolarLabel>((label) => label.text),
           ],
           align: (_, _) => Alignment.center,
           style: (_, _) => const LabelStyle(
@@ -28254,37 +27360,23 @@ class _PolarClockState extends State<_PolarClock> {
         PointMark<_PolarFocus>(
           dataProvider: _focusProvider,
           encoders: [
-            Encoder<_PolarFocus>.of(
-              dim: Dim.x,
-              accessor: (focus, _) => focus.angle,
-              scale: positionScale,
+            xOf<_PolarFocus>((focus) => focus.angle, scale: positionScale),
+            yOf<_PolarFocus>((focus) => focus.radius, scale: positionScale),
+            styleValue<_PolarFocus>(
+              const PaintStyle.stroke(strokeColor: Colors.black, strokeWidth: 2.5),
             ),
-            Encoder<_PolarFocus>.of(
-              dim: Dim.y,
-              accessor: (focus, _) => focus.radius,
-              scale: positionScale,
-            ),
-            Encoder<_PolarFocus>.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Colors.black, strokeWidth: 2.5),
-            ),
-            Encoder<_PolarFocus>.valueOf(dim: Dim.width, value: 17.0),
-            Encoder<_PolarFocus>.valueOf(dim: Dim.height, value: 17.0),
+            ...sizeValue<_PolarFocus>(17.0),
           ],
           animation: updateAnimation,
           clip: false,
         ),
       ],
       coord: [
-        Polar(
-          padding: EdgeInsets.zero,
-          outerRadius: const Num.percent(1.2),
-          axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
-        ),
+        Polar(padding: EdgeInsets.zero, outerRadius: const Num.percent(1.2), axisStyles: noneAxes),
       ],
-      legend: const Legend(show: false),
+      legend: Legend.none,
       toolTip: null,
-      interactions: const [],
+      interactions: Interactions.none,
     );
   }
 
@@ -29150,8 +28242,7 @@ class _ExampleState extends State<_Example> {
         xField('weight', scale: const ScaleSpec(start0: false, nice: false)),
         yField('height', scale: const ScaleSpec(start0: false, nice: false, splitCount: 7)),
         styleField('gender', scale: const ScaleSpec(ranges: _styles)),
-        Encoder.valueOf(dim: Dim.width, value: 6),
-        Encoder.valueOf(dim: Dim.height, value: 6),
+        ...sizeValue(6),
       ],
     );
     return ChartOption(
@@ -29172,7 +28263,20 @@ class _ExampleState extends State<_Example> {
           ],
         ),
       ],
-      interactions: [_BrushReport(_report, mark)],
+      interactions: [
+        BrushHighlightInteraction(
+          brush: _brush,
+          onBrushStart: (_) => _report.value = null,
+          onBrushRemove: () => _report.value = null,
+          onBrushEnd: (selection) {
+            final rows = selection.datums.map((datum) {
+              final row = datum.origin as Map<String, Object?>;
+              return "x:${row['weight']},y:${row['height']}";
+            }).toList();
+            _report.value = (rect: selection.globalRect, rows: rows);
+          },
+        ),
+      ],
     );
   }
 
@@ -29224,38 +28328,6 @@ class _ExampleState extends State<_Example> {
       ),
     ),
   );
-}
-
-class _BrushReport extends BrushHighlightInteraction {
-  _BrushReport(this.report, this.mark) : super(brush: _brush);
-
-  final ValueNotifier<({Rect rect, List<String> rows})?> report;
-  final Mark mark;
-
-  @override
-  void didEndBrush(Context context, CoordView coord, Rect rect) {
-    super.didEndBrush(context, coord, rect);
-    final view = context.viewManager.markViewMap[mark];
-    final rows = <String>[];
-    for (final point in (view?.getAllElements() ?? const []).whereType<LeafElement>()) {
-      if (!point.containsState(NodeState.active)) continue;
-      final row = point.datum.origin as Map<String, Object?>;
-      rows.add("x:${row['weight']},y:${row['height']}");
-    }
-    report.value = (rect: rect, rows: rows);
-  }
-
-  @override
-  void didStartBrush(Context context, CoordView coord, Rect? rect) {
-    super.didStartBrush(context, coord, rect);
-    report.value = null;
-  }
-
-  @override
-  void didRemoveBrush(Context? context, CoordView? coord, bool emit) {
-    super.didRemoveBrush(context, coord, emit);
-    if (context?.isDisposed == false) report.value = null;
-  }
 }
 ''',
   'interaction/brush/brush_emit.dart': r'''import 'package:material_ui/material_ui.dart' hide Align, Tooltip;
@@ -29321,13 +28393,9 @@ class _ExampleState extends State<_Example> {
           },
       ]),
       encoders: [
-        Encoder.of(
-          dim: Dim.x,
-          fieldName: 'date',
-          accessor: (row, _) => DateTime.parse(row['date'] as String),
-        ),
+        xOf((row) => DateTime.parse(row['date'] as String), fieldName: 'date'),
         yField('close', scale: const ScaleSpec(domains: [92, 104], nice: false, splitCount: 6)),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0xFF398AF2)),
+        styleValue(const Color(0xFF398AF2)),
       ],
     );
     return ChartOption(
@@ -29345,7 +28413,20 @@ class _ExampleState extends State<_Example> {
           ],
         ),
       ],
-      interactions: [_BrushReport(_report, mark)],
+      interactions: [
+        BrushInteraction(
+          brush: _brush,
+          onBrushStart: (_) => _report.value = null,
+          onBrushRemove: () => _report.value = null,
+          onBrushEnd: (selection) {
+            final rows = selection.datums.map((datum) {
+              final row = datum.origin as Map<String, Object?>;
+              return row['date'] as String;
+            }).toList();
+            _report.value = (rect: selection.globalRect, rows: rows);
+          },
+        ),
+      ],
     );
   }
 
@@ -29398,41 +28479,6 @@ class _ExampleState extends State<_Example> {
     ),
   );
 }
-
-class _BrushReport extends AbstractBrushInteraction {
-  _BrushReport(this.report, this.mark) : super(brush: _brush);
-
-  final ValueNotifier<({Rect rect, List<String> rows})?> report;
-  final Mark mark;
-
-  @override
-  void didEndBrush(Context context, CoordView coord, Rect rect) {
-    super.didEndBrush(context, coord, rect);
-    final selection = const BrushSelectionMapper().selectionOf(context, coord, rect);
-    final xScale = context.scaleOf(mark, Dim.x);
-    final rows = <String>[];
-    for (final datum in context.dataManager.allMarkDatums(mark)) {
-      final x = PositionPicker.pick(datum, xScale, isX: true);
-      if (x == null || x < selection.domainX.minValue || x > selection.domainX.maxValue) continue;
-
-      final row = datum.origin as Map<String, Object?>;
-      rows.add(row['date'] as String);
-    }
-    report.value = (rect: rect, rows: rows);
-  }
-
-  @override
-  void didStartBrush(Context context, CoordView coord, Rect? rect) {
-    super.didStartBrush(context, coord, rect);
-    report.value = null;
-  }
-
-  @override
-  void didRemoveBrush(Context? context, CoordView? coord, bool emit) {
-    super.didRemoveBrush(context, coord, emit);
-    if (context?.isDisposed == false) report.value = null;
-  }
-}
 ''',
   'interaction/brush/reset_brush.dart': r'''import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart' hide Align, Tooltip;
@@ -29466,20 +28512,57 @@ class _Example extends StatefulWidget {
 }
 
 class _ExampleState extends State<_Example> {
+  final _zoom = BrushZoomInteraction(brush: _brush);
   late final _option = _build();
-  late final _brushInteraction = _BrushZoom();
+
+  @override
+  void initState() {
+    super.initState();
+    SchedulerBinding.instance.addPostFrameCallback(_showInitialSelection);
+  }
+
+  void _showInitialSelection(Duration _) {
+    if (!mounted) return;
+    final chart = chartScope.getContext(_option);
+    if (chart == null) return;
+    final view = chart.viewManager.coordView;
+    if (view == null || !view.hasSize) {
+      // 散点数据异步加载，等绘图区可用后只应用一次初始选区。
+      late final EventSubscription subscription;
+      subscription = chart.listenerEvent<LifecycleEvent>((event) {
+        if (event.type != LifecycleType.afterRender) return;
+        if (chart.viewManager.coordView?.hasSize != true) return;
+        subscription.dispose();
+        SchedulerBinding.instance.addPostFrameCallback(_showInitialSelection);
+      });
+      return;
+    }
+
+    NormalizedRange? range(Dim dim, num lower, num upper) {
+      final scale = chart.scaleOf(_option.marks.single, dim);
+      if (scale == null) return null;
+      final start = ScaleAdapter.mapPosition(scale, lower);
+      final end = ScaleAdapter.mapPosition(scale, upper);
+      return start == null || end == null ? null : NormalizedRange.of(start, end);
+    }
+
+    final x = range(Dim.x, 68, 78);
+    final y = range(Dim.y, 175.45, 178.35);
+    if (x == null || y == null) return;
+    final selection = DomainRangeSelection(domainX: x, domainY: y);
+    final rect = const BrushSelectionMapper().pixelsOf(chart, view, selection);
+    _zoom.moveToSelection(chart, view.coord, rect, notifyEvent: false);
+  }
 
   ChartOption _build() {
     final mark = PointMark<Map<String, Object?>>(
       animation: AnimationSpec.none,
-
       dataProvider: AssetDataProvider(asset: 'assets/data/alipay/scatter.json'),
       encoders: [
         xField('weight', scale: const ScaleSpec(start0: false, nice: false)),
         yField('height', scale: const ScaleSpec(start0: false, nice: false, splitCount: 7)),
         styleField('gender', scale: const ScaleSpec(ranges: _styles)),
-        Encoder.valueOf(dim: Dim.width, value: 6),
-        Encoder.valueOf(dim: Dim.height, value: 6),
+        ...sizeValue(6),
       ],
     );
     return ChartOption(
@@ -29500,7 +28583,7 @@ class _ExampleState extends State<_Example> {
           ],
         ),
       ],
-      interactions: [_brushInteraction],
+      interactions: [_zoom],
     );
   }
 
@@ -29513,9 +28596,7 @@ class _ExampleState extends State<_Example> {
         Padding(
           padding: const EdgeInsets.only(left: 12, top: 4),
           child: OutlinedButton(
-            onPressed: () {
-              _brushInteraction.reset();
-            },
+            onPressed: _zoom.reset,
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(52, 25),
               padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -29534,66 +28615,6 @@ class _ExampleState extends State<_Example> {
       ],
     ),
   );
-}
-
-class _BrushZoom extends AbstractBrushInteraction {
-  _BrushZoom() : super(brush: _brush);
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var initialized = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (initialized || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.coordView;
-        if (view == null || context.marks.isEmpty) return;
-        final mark = context.marks.first;
-        final x = _range(context.scaleOf(mark, Dim.x), 68, 78);
-        final y = _range(context.scaleOf(mark, Dim.y), 175.45, 178.35);
-        if (x == null || y == null) return;
-        initialized = true;
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (identical(contextOrNull, context) && !context.isDisposed) {
-            // 笛卡尔 Y 轴的视口从顶部开始，数值比例尺从底部开始。
-            _zoom(view, x, NormalizedRange.of(1 - y.maxValue.value, 1 - y.minValue.value));
-          }
-        });
-      }),
-    );
-  }
-
-  NormalizedRange? _range(Scale? scale, num lower, num upper) {
-    if (scale == null) return null;
-    final start = ScaleAdapter.mapPosition(scale, lower);
-    final end = ScaleAdapter.mapPosition(scale, upper);
-    return start == null || end == null ? null : NormalizedRange.of(start, end);
-  }
-
-  @override
-  void didEndBrush(Context context, CoordView coord, Rect rect) {
-    final range = const BrushSelectionMapper().selectionOf(context, coord, rect);
-    removeBrush(c: context, notifyEvent: false);
-    _zoom(coord, range.domainX, range.domainY);
-  }
-
-  void reset() {
-    final view = context.viewManager.coordView;
-    if (view != null) _zoom(view, NormalizedRange.full, NormalizedRange.full);
-  }
-
-  void _zoom(CoordView view, NormalizedRange x, NormalizedRange y) {
-    for (final (dim, range) in [(AxisDim.x, x), (AxisDim.y, y)]) {
-      dispatchAction(
-        CoordZoomToRangeAction(
-          coord: view.coord,
-          direction: dim,
-          range: range,
-          expandMaxZoom: true,
-        ),
-      );
-    }
-  }
 }
 ''',
   'interaction/component/legend.dart': r'''import 'package:graviz/graviz.dart';
@@ -29711,8 +28732,7 @@ String? _compact(Object? value) {
   return '${(value / 1000000).toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '')}M';
 }
 ''',
-  'interaction/data/area_element_point_move.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart' hide Align, Element;
+  'interaction/data/area_element_point_move.dart': r'''import 'package:flutter/widgets.dart' hide Align, Element;
 import 'package:graviz/graviz.dart';
 
 import '../../../model/base.dart';
@@ -29738,7 +28758,7 @@ class _ExampleState extends State<_Example> {
       ColoredBox(color: const Color(0xFFFFFFFF), child: Chart(_option));
 }
 
-typedef _Row = ({int year, String series, double value, bool active});
+typedef _Row = ({int year, String series, double value});
 
 const _colors = {'type1': Color(0xFF3285F5), 'type2': Color(0xFF40C5C7)};
 const _axisText = LabelStyle(
@@ -29756,24 +28776,21 @@ ChartOption _buildChart() {
   final data = ConstDataProvider<_Row>([
     for (final entry in values.entries)
       for (var i = 0; i < entry.value.length; i++)
-        (year: 1991 + i, series: entry.key, value: entry.value[i], active: entry.key == 'type2'),
+        (year: 1991 + i, series: entry.key, value: entry.value[i]),
   ], idGetter: (row) => '${row.series}:${row.year}');
-  final x = Encoder<_Row>.of(
-    dim: Dim.x,
+  final x = xOf<_Row>(
+    (row) => row.year,
     fieldName: 'year',
-    accessor: (row, _) => row.year,
     scale: const ScaleSpec(domains: [1991, 1999], nice: false, tickMethod: _YearTicks()),
   );
-  final y = Encoder<_Row>.of(
-    dim: Dim.y,
+  final y = yOf<_Row>(
+    (row) => row.value,
     fieldName: 'value',
-    accessor: (row, _) => row.value,
     scale: const ScaleSpec(start0: true, nice: false, interval: 2),
   );
-  final color = Encoder<_Row>.of(
-    dim: Dim.style,
+  final color = styleOf<_Row>(
+    (row) => row.series,
     fieldName: 'type',
-    accessor: (row, _) => row.series,
     scale: ScaleSpec(
       ranges: [
         for (final color in _colors.values)
@@ -29787,44 +28804,13 @@ ChartOption _buildChart() {
     animation: AnimationSpec.none,
     encoders: [
       x,
-      Encoder<_Row>.of(
-        dim: Dim.y,
-        fieldName: 'value',
-        accessor: (row, _) => [0.0, row.value],
-        scale: y.scale,
-      ),
+      yOf<_Row>((row) => [0.0, row.value], fieldName: 'value', scale: y.scale),
       color,
     ],
   );
 
-  final handles = PointMark<_Row>(
-    dataProvider: data,
-    animation: AnimationSpec.none,
-    clip: false,
-    tileCache: false,
-    encoders: [
-      x,
-      y,
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (row, _) => PaintStyle(
-          fillColor: _colors[row.series],
-          strokeColor: const Color(0x660F3B42),
-          strokeWidth: 1,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.opacity,
-        accessor: (row, _) => row.active ? 1.0 : 0.0,
-        scale: const ScaleSpec(domains: [0, 1], ranges: [0.0, 1.0]),
-      ),
-      Encoder.valueOf(dim: Dim.width, value: 11),
-      Encoder.valueOf(dim: Dim.height, value: 11),
-    ],
-  );
-
   return ChartOption(
-    marks: [plot, handles],
+    marks: [plot],
     composition: SpaceLayer(
       children: [
         LayerItem(
@@ -29870,7 +28856,7 @@ ChartOption _buildChart() {
       item: TooltipItemSpec.mapper((context, view, element, tooltip) {
         final leaf = element as LeafElement;
         final row = leaf.datum.origin as _Row;
-        final value = row.value;
+        final value = data.encodedValue(leaf.datum.rowData.index, y) as num;
         return TooltipItem(
           element: leaf,
           markIndex: leaf.datum.markIndex,
@@ -29885,12 +28871,22 @@ ChartOption _buildChart() {
       }),
     ),
     interactions: [
-      _PointDrag(data, plot, handles),
-      TooltipInteraction(
-        shared: true,
-        crosshairsX: true,
-        filter: (item) => identical(item.mark, handles),
+      PointDragEditInteraction<_Row>(
+        marks: [plot],
+        autoHandles: true,
+        keepHandles: true,
+        handleSize: 11,
+        initialHandle: (row) => row.series == 'type2',
+        handleStyle: (row) => PaintStyle(
+          fillColor: _colors[row.series],
+          strokeColor: const Color(0x660F3B42),
+          strokeWidth: 1,
+        ),
+        axis: AxisDim.y,
+        minValue: 0,
+        maxValue: 40,
       ),
+      TooltipInteraction(shared: true, crosshair: Crosshair.x, marks: [plot]),
     ],
   );
 }
@@ -29898,120 +28894,6 @@ ChartOption _buildChart() {
 String? _yearLabel(Object? value) => value is num ? value.toStringAsFixed(0) : null;
 
 String _formatValue(num value) => value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
-
-class _PointDrag extends Interaction {
-  _PointDrag(this.data, this.plot, this.handles) : super(events: const [TriggerEvent.point]);
-
-  final ConstDataProvider<_Row> data;
-  final Mark<_Row> plot;
-  final PointMark<_Row> handles;
-  String _activeSeries = 'type2';
-  ({int pointer, Offset start, Offset units, int index, double value})? _drag;
-
-  @override
-  void onPoint(Context c, PointerEvent event) {
-    final drag = _drag;
-    if (drag != null) {
-      if (drag.pointer != event.pointer) return;
-      if (event is PointerMoveEvent || event is PointerUpEvent || event is PointerCancelEvent) {
-        final delta = event.localPosition - drag.start;
-        _move(
-          drag,
-          delta.dx * drag.units.dx + delta.dy * drag.units.dy,
-          cancel: event is PointerCancelEvent,
-        );
-        if (event is! PointerMoveEvent) {
-          _drag = null;
-          c.controller.mouseCursorObs.value = MouseCursor.defer;
-        }
-      }
-      return;
-    }
-
-    final position = event.localPosition;
-    if (event is PointerExitEvent) {
-      c.controller.mouseCursorObs.value = MouseCursor.defer;
-      return;
-    }
-    if (event is! PointerHoverEvent && event is! PointerDownEvent) return;
-
-    final view = c.viewManager.markViewMap[handles];
-    if (view == null || !view.hasSize || view.yBinding == null) return;
-    final hit = _pointAt(view, position);
-    if (event is PointerHoverEvent) {
-      if (hit != null) {
-        _selectSeries((hit.datum.origin as _Row).series);
-      } else {
-        final plotView = c.viewManager.markViewMap[plot];
-        final group = plotView
-            ?.hitTestElements(plotView.globalToLocal(position, includeScroll: true))
-            .whereType<ElementGroup>()
-            .firstOrNull;
-        if (group?.series.value case final String series) _selectSeries(series);
-      }
-      c.controller.mouseCursorObs.value = hit == null
-          ? MouseCursor.defer
-          : SystemMouseCursors.resizeUpDown;
-    } else if (event.buttons & kPrimaryButton != 0 && hit != null) {
-      final row = hit.datum.origin as _Row;
-      final index = data.value.indexWhere(
-        (item) => item.year == row.year && item.series == row.series,
-      );
-      if (index < 0) return;
-      final scale = c.scaleManager.getBy(view.yBinding!);
-      final height = view.coord.windowBox.height;
-      if (scale is! ContinuousScale || height <= 0) return;
-      final units = Offset(
-        0,
-        -(ScaleAdapter.domainMax(scale) - ScaleAdapter.domainMin(scale)) / height,
-      );
-      _selectSeries(row.series);
-      _drag = (
-        pointer: event.pointer,
-        start: position,
-        units: units,
-        index: index,
-        value: row.value,
-      );
-      c.controller.mouseCursorObs.value = SystemMouseCursors.resizeUpDown;
-    }
-  }
-
-  LeafElement? _pointAt(MarkView view, Offset position) {
-    final local = view.globalToLocal(position, includeScroll: true);
-    LeafElement? nearest;
-    var distance = 9.0;
-    for (final point in view.getAllElements().whereType<LeafElement>()) {
-      if (point.shape is EmptyShape) continue;
-      final candidate = (local - point.boundary.boxCenter).distance;
-      if (candidate <= distance) {
-        nearest = point;
-        distance = candidate;
-      }
-    }
-    return nearest;
-  }
-
-  void _selectSeries(String series) {
-    if (series == _activeSeries) return;
-    _activeSeries = series;
-    data.setData([
-      for (final row in data.value)
-        (year: row.year, series: row.series, value: row.value, active: row.series == series),
-    ]);
-  }
-
-  void _move(
-    ({int pointer, Offset start, Offset units, int index, double value}) drag,
-    double change, {
-    required bool cancel,
-  }) {
-    final row = data[drag.index];
-    final next = cancel ? drag.value : (drag.value + change).clamp(0.0, 40.0);
-    if (next == row.value) return;
-    data.setAt(drag.index, (year: row.year, series: row.series, value: next, active: true));
-  }
-}
 
 class _YearTicks implements TickMethod {
   const _YearTicks();
@@ -30022,8 +28904,7 @@ class _YearTicks implements TickMethod {
   ];
 }
 ''',
-  'interaction/data/area_normalize_y_element_point_move.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart' hide Align, Element;
+  'interaction/data/area_normalize_y_element_point_move.dart': r'''import 'package:flutter/widgets.dart' hide Align, Element;
 import 'package:graviz/graviz.dart';
 
 import '../../../model/base.dart';
@@ -30049,7 +28930,7 @@ class _ExampleState extends State<_Example> {
       ColoredBox(color: const Color(0xFFFFFFFF), child: Chart(_option));
 }
 
-typedef _Row = ({int year, String series, double value, bool active});
+typedef _Row = ({int year, String series, double value});
 
 const _colors = {
   'type1': Color(0xFF4296FF),
@@ -30072,24 +28953,21 @@ ChartOption _buildChart() {
   final data = ConstDataProvider<_Row>([
     for (final entry in values.entries)
       for (var i = 0; i < entry.value.length; i++)
-        (year: 1991 + i, series: entry.key, value: entry.value[i], active: entry.key == 'type2'),
+        (year: 1991 + i, series: entry.key, value: entry.value[i]),
   ], idGetter: (row) => '${row.series}:${row.year}');
-  final x = Encoder<_Row>.of(
-    dim: Dim.x,
+  final x = xOf<_Row>(
+    (row) => row.year,
     fieldName: 'year',
-    accessor: (row, _) => row.year,
     scale: const ScaleSpec(domains: [1991, 1999], nice: false, tickMethod: _YearTicks()),
   );
-  final y = Encoder<_Row>.of(
-    dim: Dim.y,
+  final y = yOf<_Row>(
+    (row) => row.value,
     fieldName: 'value',
-    accessor: (row, _) => row.value,
     scale: const ScaleSpec(domains: [0, 1], nice: false, interval: 0.2),
   );
-  final color = Encoder<_Row>.of(
-    dim: Dim.style,
+  final color = styleOf<_Row>(
+    (row) => row.series,
     fieldName: 'type',
-    accessor: (row, _) => row.series,
     scale: ScaleSpec(ranges: _colors.values.toList()),
   );
   const transforms = [StackMarkTransform(), NormalizeMarkTransform()];
@@ -30100,35 +28978,8 @@ ChartOption _buildChart() {
     encoders: [x, y, color],
   );
 
-  final handles = PointMark<_Row>(
-    dataProvider: data,
-    animation: AnimationSpec.none,
-    clip: false,
-    tileCache: false,
-    transforms: transforms,
-    encoders: [
-      x,
-      y,
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (row, _) => PaintStyle(
-          fillColor: _colors[row.series],
-          strokeColor: const Color(0x660F3B42),
-          strokeWidth: 1,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.opacity,
-        accessor: (row, _) => row.active ? 1.0 : 0.0,
-        scale: const ScaleSpec(domains: [0, 1], ranges: [0.0, 1.0]),
-      ),
-      Encoder.valueOf(dim: Dim.width, value: 11),
-      Encoder.valueOf(dim: Dim.height, value: 11),
-    ],
-  );
-
   return ChartOption(
-    marks: [plot, handles],
+    marks: [plot],
     composition: SpaceLayer(
       children: [
         LayerItem(
@@ -30190,12 +29041,20 @@ ChartOption _buildChart() {
       }),
     ),
     interactions: [
-      _PointDrag(data, plot, handles),
-      TooltipInteraction(
-        shared: true,
-        crosshairsX: true,
-        filter: (item) => identical(item.mark, handles),
+      PointDragEditInteraction<_Row>(
+        marks: [plot],
+        autoHandles: true,
+        keepHandles: true,
+        handleSize: 11,
+        initialHandle: (row) => row.series == 'type2',
+        handleStyle: (row) => PaintStyle(
+          fillColor: _colors[row.series],
+          strokeColor: const Color(0x660F3B42),
+          strokeWidth: 1,
+        ),
+        axis: AxisDim.y,
       ),
+      TooltipInteraction(shared: true, crosshair: Crosshair.x, marks: [plot]),
     ],
   );
 }
@@ -30203,134 +29062,6 @@ ChartOption _buildChart() {
 String? _yearLabel(Object? value) => value is num ? value.toStringAsFixed(0) : null;
 
 String _formatValue(num value) => value.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '');
-
-class _PointDrag extends Interaction {
-  _PointDrag(this.data, this.plot, this.handles) : super(events: const [TriggerEvent.point]);
-
-  final ConstDataProvider<_Row> data;
-  final Mark<_Row> plot;
-  final PointMark<_Row> handles;
-  String _activeSeries = 'type2';
-  ({int pointer, Offset start, Offset units, int year, String series, List<_Row> rows})? _drag;
-
-  @override
-  void onPoint(Context c, PointerEvent event) {
-    final drag = _drag;
-    if (drag != null) {
-      if (drag.pointer != event.pointer) return;
-      if (event is PointerMoveEvent || event is PointerUpEvent || event is PointerCancelEvent) {
-        final delta = event.localPosition - drag.start;
-        _move(
-          drag,
-          delta.dx * drag.units.dx + delta.dy * drag.units.dy,
-          cancel: event is PointerCancelEvent,
-        );
-        if (event is! PointerMoveEvent) {
-          _drag = null;
-          c.controller.mouseCursorObs.value = MouseCursor.defer;
-        }
-      }
-      return;
-    }
-
-    final position = event.localPosition;
-    if (event is PointerExitEvent) {
-      c.controller.mouseCursorObs.value = MouseCursor.defer;
-      return;
-    }
-    if (event is! PointerHoverEvent && event is! PointerDownEvent) return;
-
-    final view = c.viewManager.markViewMap[handles];
-    if (view == null || !view.hasSize || view.yBinding == null) return;
-    final hit = _pointAt(view, position);
-    if (event is PointerHoverEvent) {
-      if (hit != null) {
-        _selectSeries((hit.datum.origin as _Row).series);
-      } else {
-        final plotView = c.viewManager.markViewMap[plot];
-        final group = plotView
-            ?.hitTestElements(plotView.globalToLocal(position, includeScroll: true))
-            .whereType<ElementGroup>()
-            .firstOrNull;
-        if (group?.series.value case final String series) _selectSeries(series);
-      }
-      c.controller.mouseCursorObs.value = hit == null
-          ? MouseCursor.defer
-          : SystemMouseCursors.resizeUpDown;
-    } else if (event.buttons & kPrimaryButton != 0 && hit != null) {
-      final row = hit.datum.origin as _Row;
-
-      final scale = c.scaleManager.getBy(view.yBinding!);
-      final height = view.coord.windowBox.height;
-      if (scale is! ContinuousScale || height <= 0) return;
-      final units = Offset(
-        0,
-        -(ScaleAdapter.domainMax(scale) - ScaleAdapter.domainMin(scale)) / height,
-      );
-      _selectSeries(row.series);
-      _drag = (
-        pointer: event.pointer,
-        start: position,
-        units: units,
-        year: row.year,
-        series: row.series,
-        rows: data.value.where((candidate) => candidate.year == row.year).toList(),
-      );
-      c.controller.mouseCursorObs.value = SystemMouseCursors.resizeUpDown;
-    }
-  }
-
-  LeafElement? _pointAt(MarkView view, Offset position) {
-    final local = view.globalToLocal(position, includeScroll: true);
-    LeafElement? nearest;
-    var distance = 9.0;
-    for (final point in view.getAllElements().whereType<LeafElement>()) {
-      if (point.shape is EmptyShape) continue;
-      final candidate = (local - point.boundary.boxCenter).distance;
-      if (candidate <= distance) {
-        nearest = point;
-        distance = candidate;
-      }
-    }
-    return nearest;
-  }
-
-  void _selectSeries(String series) {
-    if (series == _activeSeries) return;
-    _activeSeries = series;
-    data.setData([
-      for (final row in data.value)
-        (year: row.year, series: row.series, value: row.value, active: row.series == series),
-    ]);
-  }
-
-  void _move(
-    ({int pointer, Offset start, Offset units, int year, String series, List<_Row> rows}) drag,
-    double change, {
-    required bool cancel,
-  }) {
-    final range = drag.rows;
-    final original = range.firstWhere((row) => row.series == drag.series).value;
-    final total = range.fold(0.0, (sum, row) => sum + row.value);
-    final share = cancel ? original / total : (original / total + change).clamp(0.01, 0.99);
-    final next = share * total;
-    final remainder = (total - next) / (total - original);
-    final bySeries = {for (final row in range) row.series: row.value};
-    // 分配同一年的剩余占比，百分比堆叠始终填满绘图区。
-    data.setData([
-      for (final row in data.value)
-        if (row.year == drag.year)
-          (
-            year: row.year,
-            series: row.series,
-            value: row.series == drag.series ? next : bySeries[row.series]! * remainder,
-            active: row.active,
-          )
-        else
-          row,
-    ]);
-  }
-}
 
 class _YearTicks implements TickMethod {
   const _YearTicks();
@@ -30341,8 +29072,7 @@ class _YearTicks implements TickMethod {
   ];
 }
 ''',
-  'interaction/data/bar_element_point_move.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart' hide Align;
+  'interaction/data/bar_element_point_move.dart': r'''import 'package:flutter/widgets.dart' hide Align;
 import 'package:graviz/graviz.dart';
 
 import '../../../model/base.dart';
@@ -30368,7 +29098,7 @@ class _ExampleState extends State<_Example> {
       ColoredBox(color: const Color(0xFFFFFFFF), child: Chart(_option));
 }
 
-typedef _Row = ({String month, String city, double value, bool active});
+typedef _Row = ({String month, String city, double value});
 
 const _colors = {'London': Color(0xFF368AFF), 'Berlin': Color(0xFF44CCCD)};
 const _axisText = LabelStyle(
@@ -30387,26 +29117,19 @@ ChartOption _buildChart() {
   final data = ConstDataProvider<_Row>([
     for (final entry in rainfall.entries)
       for (var i = 0; i < months.length; i++)
-        (
-          month: months[i],
-          city: entry.key,
-          value: entry.value[i],
-          active: entry.key == 'London' && months[i] == 'Jun.',
-        ),
+        (month: months[i], city: entry.key, value: entry.value[i]),
   ], idGetter: (row) => '${row.city}:${row.month}');
-  final x = Encoder<_Row>.of(
-    dim: Dim.x,
+  final x = xOf<_Row>(
+    (row) => row.month,
     fieldName: '月份',
-    accessor: (row, _) => row.month,
     scale: const ScaleSpec(
       domains: ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.', 'Jul.', 'Aug.'],
       innerPadding: 0.1,
     ),
   );
-  final y = Encoder<_Row>.of(
-    dim: Dim.y,
+  final y = yOf<_Row>(
+    (row) => row.value,
     fieldName: '月均降雨量',
-    accessor: (row, _) => row.value,
     scale: const ScaleSpec(interval: 50, nice: false),
   );
   const transforms = [StackMarkTransform()];
@@ -30420,43 +29143,15 @@ ChartOption _buildChart() {
     encoders: [
       x,
       y,
-      Encoder.of(
-        dim: Dim.style,
+      styleOf(
+        (row) => row.city,
         fieldName: '城市',
-        accessor: (row, _) => row.city,
         scale: ScaleSpec(ranges: _colors.values.toList()),
       ),
     ],
   );
-  final handles = PointMark<_Row>(
-    dataProvider: data,
-    animation: AnimationSpec.none,
-    clip: false,
-    tileCache: false,
-    transforms: transforms,
-    encoders: [
-      x,
-      y,
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (row, _) => PaintStyle(
-          fillColor: _colors[row.city],
-          strokeColor: const Color(0xE6FFFFFF),
-          strokeWidth: 1,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.opacity,
-        accessor: (row, _) => row.active ? 1.0 : 0.0,
-        scale: const ScaleSpec(domains: [0, 1], ranges: [0.0, 1.0]),
-      ),
-      Encoder.valueOf(dim: Dim.width, value: 11),
-      Encoder.valueOf(dim: Dim.height, value: 11),
-    ],
-  );
-
   return ChartOption(
-    marks: [intervals, handles],
+    marks: [intervals],
     composition: SpaceLayer(
       children: [
         LayerItem(
@@ -30496,7 +29191,7 @@ ChartOption _buildChart() {
       item: TooltipItemSpec.mapper((context, view, element, tooltip) {
         final leaf = element as LeafElement;
         final row = leaf.datum.origin as _Row;
-        final value = row.value;
+        final value = data.encodedValue(leaf.datum.rowData.index, y) as num;
         return TooltipItem(
           element: leaf,
           markIndex: leaf.datum.markIndex,
@@ -30511,114 +29206,28 @@ ChartOption _buildChart() {
       }),
     ),
     interactions: [
-      _RainfallDrag(data, intervals, handles),
+      PointDragEditInteraction<_Row>(
+        marks: [intervals],
+        autoHandles: true,
+        keepHandles: true,
+        handleSize: 11,
+        initialHandle: (row) => row.city == 'London' && row.month == 'Jun.',
+        handleStyle: (row) => PaintStyle(
+          fillColor: _colors[row.city],
+          strokeColor: const Color(0xE6FFFFFF),
+          strokeWidth: 1,
+        ),
+        axis: AxisDim.y,
+        minValue: -200,
+        maxValue: 400,
+      ),
       ElementHighlight(),
-      TooltipInteraction(filter: (item) => identical(item.mark, intervals)),
+      TooltipInteraction(marks: [intervals]),
     ],
   );
 }
-
-class _RainfallDrag extends Interaction {
-  _RainfallDrag(this.data, this.intervals, this.handles)
-    : super(events: const [TriggerEvent.point]);
-
-  final ConstDataProvider<_Row> data;
-  final IntervalMark<_Row> intervals;
-  final PointMark<_Row> handles;
-  ({int pointer, int index, double start, double value, double unitsPerPixel})? _drag;
-
-  @override
-  void onPoint(Context c, PointerEvent event) {
-    final drag = _drag;
-    if (drag != null) {
-      if (drag.pointer != event.pointer) return;
-      if (event is PointerMoveEvent || event is PointerUpEvent || event is PointerCancelEvent) {
-        final change = (event.localPosition.dx - drag.start) * drag.unitsPerPixel;
-        _move(drag, change, cancel: event is PointerCancelEvent);
-        if (event is! PointerMoveEvent) {
-          _drag = null;
-          c.controller.mouseCursorObs.value = MouseCursor.defer;
-        }
-      }
-      return;
-    }
-    if (event is PointerExitEvent) {
-      c.controller.mouseCursorObs.value = MouseCursor.defer;
-      return;
-    }
-    if (event is! PointerHoverEvent && event is! PointerDownEvent) return;
-
-    final view = c.viewManager.markViewMap[intervals];
-    if (view == null || !view.hasSize || view.yBinding == null) return;
-    final pointView = c.viewManager.markViewMap[handles];
-    final position = event.localPosition;
-    final point = pointView == null ? null : _activePointAt(pointView, position);
-    final hit =
-        point ??
-        view
-            .hitTestElements(view.globalToLocal(position, includeScroll: true))
-            .whereType<LeafElement>()
-            .firstOrNull;
-    c.controller.mouseCursorObs.value = hit == null
-        ? MouseCursor.defer
-        : SystemMouseCursors.resizeLeftRight;
-    if (hit == null) return;
-
-    final row = hit.datum.origin as _Row;
-    final index = data.value.indexWhere((item) => item.month == row.month && item.city == row.city);
-    if (index < 0) return;
-    _select(index);
-    if (event is! PointerDownEvent || event.buttons & kPrimaryButton == 0) return;
-
-    final scale = c.scaleManager.getBy(view.yBinding!);
-    final extent = view.coord.windowBox.width;
-    if (scale is! ContinuousScale || extent <= 0) return;
-
-    _drag = (
-      pointer: event.pointer,
-      index: index,
-      start: position.dx,
-      value: data[index].value,
-
-      unitsPerPixel: (ScaleAdapter.domainMax(scale) - ScaleAdapter.domainMin(scale)) / extent,
-    );
-  }
-
-  LeafElement? _activePointAt(MarkView view, Offset position) {
-    final local = view.globalToLocal(position, includeScroll: true);
-    for (final point in view.getAllElements().whereType<LeafElement>()) {
-      final row = point.datum.origin as _Row;
-      if (row.active && (local - point.boundary.boxCenter).distance <= 9) return point;
-    }
-    return null;
-  }
-
-  void _select(int index) {
-    if (data[index].active) return;
-    data.setData([
-      for (final (i, row) in data.value.indexed)
-        (month: row.month, city: row.city, value: row.value, active: i == index),
-    ]);
-  }
-
-  void _move(
-    ({int pointer, int index, double start, double value, double unitsPerPixel}) drag,
-    double change, {
-    required bool cancel,
-  }) {
-    final next = cancel ? drag.value : (drag.value + change).clamp(-200.0, 400.0);
-    _writeValue(drag.index, next);
-  }
-
-  void _writeValue(int index, double value) {
-    final row = data[index];
-    if (value == row.value) return;
-    data.setAt(index, (month: row.month, city: row.city, value: value, active: row.active));
-  }
-}
 ''',
-  'interaction/data/bar_normalize_y_element_point_move.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart' hide Align;
+  'interaction/data/bar_normalize_y_element_point_move.dart': r'''import 'package:flutter/widgets.dart' hide Align;
 import 'package:graviz/graviz.dart';
 
 import '../../../model/base.dart';
@@ -30644,7 +29253,7 @@ class _ExampleState extends State<_Example> {
       ColoredBox(color: const Color(0xFFFFFFFF), child: Chart(_option));
 }
 
-typedef _Row = ({String month, String city, double value, bool active});
+typedef _Row = ({String month, String city, double value});
 
 const _colors = {'London': Color(0xFF368AFF), 'Berlin': Color(0xFF44CCCD)};
 const _axisText = LabelStyle(
@@ -30663,26 +29272,19 @@ ChartOption _buildChart() {
   final data = ConstDataProvider<_Row>([
     for (final entry in rainfall.entries)
       for (var i = 0; i < months.length; i++)
-        (
-          month: months[i],
-          city: entry.key,
-          value: entry.value[i],
-          active: entry.key == 'London' && months[i] == 'Jun.',
-        ),
+        (month: months[i], city: entry.key, value: entry.value[i]),
   ], idGetter: (row) => '${row.city}:${row.month}');
-  final x = Encoder<_Row>.of(
-    dim: Dim.x,
+  final x = xOf<_Row>(
+    (row) => row.month,
     fieldName: '月份',
-    accessor: (row, _) => row.month,
     scale: const ScaleSpec(
       domains: ['May', 'Mar.', 'Jun.', 'Jul.', 'Jan.', 'Feb.', 'Aug.', 'Apr.'],
       innerPadding: 0.1,
     ),
   );
-  final y = Encoder<_Row>.of(
-    dim: Dim.y,
+  final y = yOf<_Row>(
+    (row) => row.value,
     fieldName: '月均降雨量',
-    accessor: (row, _) => row.value,
     scale: const ScaleSpec(domains: [0, 1], interval: 0.2, nice: false),
   );
   const transforms = [StackMarkTransform(), NormalizeMarkTransform()];
@@ -30696,43 +29298,15 @@ ChartOption _buildChart() {
     encoders: [
       x,
       y,
-      Encoder.of(
-        dim: Dim.style,
+      styleOf(
+        (row) => row.city,
         fieldName: '城市',
-        accessor: (row, _) => row.city,
         scale: ScaleSpec(ranges: _colors.values.toList()),
       ),
     ],
   );
-  final handles = PointMark<_Row>(
-    dataProvider: data,
-    animation: AnimationSpec.none,
-    clip: false,
-    tileCache: false,
-    transforms: transforms,
-    encoders: [
-      x,
-      y,
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (row, _) => PaintStyle(
-          fillColor: _colors[row.city],
-          strokeColor: const Color(0xE6FFFFFF),
-          strokeWidth: 1,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.opacity,
-        accessor: (row, _) => row.active ? 1.0 : 0.0,
-        scale: const ScaleSpec(domains: [0, 1], ranges: [0.0, 1.0]),
-      ),
-      Encoder.valueOf(dim: Dim.width, value: 11),
-      Encoder.valueOf(dim: Dim.height, value: 11),
-    ],
-  );
-
   return ChartOption(
-    marks: [intervals, handles],
+    marks: [intervals],
     composition: SpaceLayer(
       children: [
         LayerItem(
@@ -30787,139 +29361,26 @@ ChartOption _buildChart() {
       }),
     ),
     interactions: [
-      _RainfallDrag(data, intervals, handles),
+      PointDragEditInteraction<_Row>(
+        marks: [intervals],
+        autoHandles: true,
+        keepHandles: true,
+        handleSize: 11,
+        initialHandle: (row) => row.city == 'London' && row.month == 'Jun.',
+        handleStyle: (row) => PaintStyle(
+          fillColor: _colors[row.city],
+          strokeColor: const Color(0xE6FFFFFF),
+          strokeWidth: 1,
+        ),
+        axis: AxisDim.y,
+      ),
       ElementHighlight(),
-      TooltipInteraction(filter: (item) => identical(item.mark, intervals)),
+      TooltipInteraction(marks: [intervals]),
     ],
   );
 }
-
-class _RainfallDrag extends Interaction {
-  _RainfallDrag(this.data, this.intervals, this.handles)
-    : super(events: const [TriggerEvent.point]);
-
-  final ConstDataProvider<_Row> data;
-  final IntervalMark<_Row> intervals;
-  final PointMark<_Row> handles;
-  ({
-    int pointer,
-    int index,
-    int otherIndex,
-    double otherValue,
-    double start,
-    double value,
-    double unitsPerPixel,
-  })?
-  _drag;
-
-  @override
-  void onPoint(Context c, PointerEvent event) {
-    final drag = _drag;
-    if (drag != null) {
-      if (drag.pointer != event.pointer) return;
-      if (event is PointerMoveEvent || event is PointerUpEvent || event is PointerCancelEvent) {
-        final change = (event.localPosition.dx - drag.start) * drag.unitsPerPixel;
-        _move(drag, change, cancel: event is PointerCancelEvent);
-        if (event is! PointerMoveEvent) {
-          _drag = null;
-          c.controller.mouseCursorObs.value = MouseCursor.defer;
-        }
-      }
-      return;
-    }
-    if (event is PointerExitEvent) {
-      c.controller.mouseCursorObs.value = MouseCursor.defer;
-      return;
-    }
-    if (event is! PointerHoverEvent && event is! PointerDownEvent) return;
-
-    final view = c.viewManager.markViewMap[intervals];
-    if (view == null || !view.hasSize || view.yBinding == null) return;
-    final pointView = c.viewManager.markViewMap[handles];
-    final position = event.localPosition;
-    final point = pointView == null ? null : _activePointAt(pointView, position);
-    final hit =
-        point ??
-        view
-            .hitTestElements(view.globalToLocal(position, includeScroll: true))
-            .whereType<LeafElement>()
-            .firstOrNull;
-    c.controller.mouseCursorObs.value = hit == null
-        ? MouseCursor.defer
-        : SystemMouseCursors.resizeLeftRight;
-    if (hit == null) return;
-
-    final row = hit.datum.origin as _Row;
-    final index = data.value.indexWhere((item) => item.month == row.month && item.city == row.city);
-    if (index < 0) return;
-    _select(index);
-    if (event is! PointerDownEvent || event.buttons & kPrimaryButton == 0) return;
-
-    final scale = c.scaleManager.getBy(view.yBinding!);
-    final extent = view.coord.windowBox.width;
-    if (scale is! ContinuousScale || extent <= 0) return;
-    final otherIndex = data.value.indexWhere(
-      (item) => item.month == row.month && item.city != row.city,
-    );
-    _drag = (
-      pointer: event.pointer,
-      index: index,
-      start: position.dx,
-      value: data[index].value,
-      otherIndex: otherIndex,
-      otherValue: data[otherIndex].value,
-      unitsPerPixel: (ScaleAdapter.domainMax(scale) - ScaleAdapter.domainMin(scale)) / extent,
-    );
-  }
-
-  LeafElement? _activePointAt(MarkView view, Offset position) {
-    final local = view.globalToLocal(position, includeScroll: true);
-    for (final point in view.getAllElements().whereType<LeafElement>()) {
-      final row = point.datum.origin as _Row;
-      if (row.active && (local - point.boundary.boxCenter).distance <= 9) return point;
-    }
-    return null;
-  }
-
-  void _select(int index) {
-    if (data[index].active) return;
-    data.setData([
-      for (final (i, row) in data.value.indexed)
-        (month: row.month, city: row.city, value: row.value, active: i == index),
-    ]);
-  }
-
-  void _move(
-    ({
-      int pointer,
-      int index,
-      int otherIndex,
-      double otherValue,
-      double start,
-      double value,
-      double unitsPerPixel,
-    })
-    drag,
-    double change, {
-    required bool cancel,
-  }) {
-    final total = drag.value + drag.otherValue;
-    final share = (drag.value / total + change).clamp(0.01, 0.99);
-    // 同月两段共享 100%，拖动选中段时同步更新另一段。
-    final next = cancel ? drag.value : share * total;
-    _writeValue(drag.index, next);
-    _writeValue(drag.otherIndex, cancel ? drag.otherValue : total - next);
-  }
-
-  void _writeValue(int index, double value) {
-    final row = data[index];
-    if (value == row.value) return;
-    data.setAt(index, (month: row.month, city: row.city, value: value, active: row.active));
-  }
-}
 ''',
-  'interaction/data/column_element_point_move.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart' hide Align;
+  'interaction/data/column_element_point_move.dart': r'''import 'package:flutter/widgets.dart' hide Align;
 import 'package:graviz/graviz.dart';
 
 import '../../../model/base.dart';
@@ -30945,7 +29406,7 @@ class _ExampleState extends State<_Example> {
       ColoredBox(color: const Color(0xFFFFFFFF), child: Chart(_option));
 }
 
-typedef _Row = ({String month, String city, double value, bool active});
+typedef _Row = ({String month, String city, double value});
 
 const _colors = {'London': Color(0xFF368AFF), 'Berlin': Color(0xFF44CCCD)};
 const _axisText = LabelStyle(
@@ -30964,26 +29425,19 @@ ChartOption _buildChart() {
   final data = ConstDataProvider<_Row>([
     for (final entry in rainfall.entries)
       for (var i = 0; i < months.length; i++)
-        (
-          month: months[i],
-          city: entry.key,
-          value: entry.value[i],
-          active: entry.key == 'London' && months[i] == 'Jun.',
-        ),
+        (month: months[i], city: entry.key, value: entry.value[i]),
   ], idGetter: (row) => '${row.city}:${row.month}');
-  final x = Encoder<_Row>.of(
-    dim: Dim.x,
+  final x = xOf<_Row>(
+    (row) => row.month,
     fieldName: '月份',
-    accessor: (row, _) => row.month,
     scale: const ScaleSpec(
       domains: ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.', 'Jul.', 'Aug.'],
       innerPadding: 0.1,
     ),
   );
-  final y = Encoder<_Row>.of(
-    dim: Dim.y,
+  final y = yOf<_Row>(
+    (row) => row.value,
     fieldName: '月均降雨量',
-    accessor: (row, _) => row.value,
     scale: const ScaleSpec(interval: 50, nice: false),
   );
   const transforms = [StackMarkTransform()];
@@ -30997,43 +29451,15 @@ ChartOption _buildChart() {
     encoders: [
       x,
       y,
-      Encoder.of(
-        dim: Dim.style,
+      styleOf(
+        (row) => row.city,
         fieldName: '城市',
-        accessor: (row, _) => row.city,
         scale: ScaleSpec(ranges: _colors.values.toList()),
       ),
     ],
   );
-  final handles = PointMark<_Row>(
-    dataProvider: data,
-    animation: AnimationSpec.none,
-    clip: false,
-    tileCache: false,
-    transforms: transforms,
-    encoders: [
-      x,
-      y,
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (row, _) => PaintStyle(
-          fillColor: _colors[row.city],
-          strokeColor: const Color(0xE6FFFFFF),
-          strokeWidth: 1,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.opacity,
-        accessor: (row, _) => row.active ? 1.0 : 0.0,
-        scale: const ScaleSpec(domains: [0, 1], ranges: [0.0, 1.0]),
-      ),
-      Encoder.valueOf(dim: Dim.width, value: 11),
-      Encoder.valueOf(dim: Dim.height, value: 11),
-    ],
-  );
-
   return ChartOption(
-    marks: [intervals, handles],
+    marks: [intervals],
     composition: SpaceLayer(
       children: [
         LayerItem(
@@ -31072,7 +29498,7 @@ ChartOption _buildChart() {
       item: TooltipItemSpec.mapper((context, view, element, tooltip) {
         final leaf = element as LeafElement;
         final row = leaf.datum.origin as _Row;
-        final value = row.value;
+        final value = data.encodedValue(leaf.datum.rowData.index, y) as num;
         return TooltipItem(
           element: leaf,
           markIndex: leaf.datum.markIndex,
@@ -31087,114 +29513,28 @@ ChartOption _buildChart() {
       }),
     ),
     interactions: [
-      _RainfallDrag(data, intervals, handles),
+      PointDragEditInteraction<_Row>(
+        marks: [intervals],
+        autoHandles: true,
+        keepHandles: true,
+        handleSize: 11,
+        initialHandle: (row) => row.city == 'London' && row.month == 'Jun.',
+        handleStyle: (row) => PaintStyle(
+          fillColor: _colors[row.city],
+          strokeColor: const Color(0xE6FFFFFF),
+          strokeWidth: 1,
+        ),
+        axis: AxisDim.y,
+        minValue: -200,
+        maxValue: 400,
+      ),
       ElementHighlight(),
-      TooltipInteraction(filter: (item) => identical(item.mark, intervals)),
+      TooltipInteraction(marks: [intervals]),
     ],
   );
 }
-
-class _RainfallDrag extends Interaction {
-  _RainfallDrag(this.data, this.intervals, this.handles)
-    : super(events: const [TriggerEvent.point]);
-
-  final ConstDataProvider<_Row> data;
-  final IntervalMark<_Row> intervals;
-  final PointMark<_Row> handles;
-  ({int pointer, int index, double start, double value, double unitsPerPixel})? _drag;
-
-  @override
-  void onPoint(Context c, PointerEvent event) {
-    final drag = _drag;
-    if (drag != null) {
-      if (drag.pointer != event.pointer) return;
-      if (event is PointerMoveEvent || event is PointerUpEvent || event is PointerCancelEvent) {
-        final change = (event.localPosition.dy - drag.start) * drag.unitsPerPixel;
-        _move(drag, change, cancel: event is PointerCancelEvent);
-        if (event is! PointerMoveEvent) {
-          _drag = null;
-          c.controller.mouseCursorObs.value = MouseCursor.defer;
-        }
-      }
-      return;
-    }
-    if (event is PointerExitEvent) {
-      c.controller.mouseCursorObs.value = MouseCursor.defer;
-      return;
-    }
-    if (event is! PointerHoverEvent && event is! PointerDownEvent) return;
-
-    final view = c.viewManager.markViewMap[intervals];
-    if (view == null || !view.hasSize || view.yBinding == null) return;
-    final pointView = c.viewManager.markViewMap[handles];
-    final position = event.localPosition;
-    final point = pointView == null ? null : _activePointAt(pointView, position);
-    final hit =
-        point ??
-        view
-            .hitTestElements(view.globalToLocal(position, includeScroll: true))
-            .whereType<LeafElement>()
-            .firstOrNull;
-    c.controller.mouseCursorObs.value = hit == null
-        ? MouseCursor.defer
-        : SystemMouseCursors.resizeUpDown;
-    if (hit == null) return;
-
-    final row = hit.datum.origin as _Row;
-    final index = data.value.indexWhere((item) => item.month == row.month && item.city == row.city);
-    if (index < 0) return;
-    _select(index);
-    if (event is! PointerDownEvent || event.buttons & kPrimaryButton == 0) return;
-
-    final scale = c.scaleManager.getBy(view.yBinding!);
-    final extent = view.coord.windowBox.height;
-    if (scale is! ContinuousScale || extent <= 0) return;
-
-    _drag = (
-      pointer: event.pointer,
-      index: index,
-      start: position.dy,
-      value: data[index].value,
-
-      unitsPerPixel: -(ScaleAdapter.domainMax(scale) - ScaleAdapter.domainMin(scale)) / extent,
-    );
-  }
-
-  LeafElement? _activePointAt(MarkView view, Offset position) {
-    final local = view.globalToLocal(position, includeScroll: true);
-    for (final point in view.getAllElements().whereType<LeafElement>()) {
-      final row = point.datum.origin as _Row;
-      if (row.active && (local - point.boundary.boxCenter).distance <= 9) return point;
-    }
-    return null;
-  }
-
-  void _select(int index) {
-    if (data[index].active) return;
-    data.setData([
-      for (final (i, row) in data.value.indexed)
-        (month: row.month, city: row.city, value: row.value, active: i == index),
-    ]);
-  }
-
-  void _move(
-    ({int pointer, int index, double start, double value, double unitsPerPixel}) drag,
-    double change, {
-    required bool cancel,
-  }) {
-    final next = cancel ? drag.value : (drag.value + change).clamp(-200.0, 400.0);
-    _writeValue(drag.index, next);
-  }
-
-  void _writeValue(int index, double value) {
-    final row = data[index];
-    if (value == row.value) return;
-    data.setAt(index, (month: row.month, city: row.city, value: value, active: row.active));
-  }
-}
 ''',
-  'interaction/data/column_normalize_y_element_point_move.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart' hide Align;
+  'interaction/data/column_normalize_y_element_point_move.dart': r'''import 'package:flutter/widgets.dart' hide Align;
 import 'package:graviz/graviz.dart';
 
 import '../../../model/base.dart';
@@ -31220,7 +29560,7 @@ class _ExampleState extends State<_Example> {
       ColoredBox(color: const Color(0xFFFFFFFF), child: Chart(_option));
 }
 
-typedef _Row = ({String month, String city, double value, bool active});
+typedef _Row = ({String month, String city, double value});
 
 const _colors = {'London': Color(0xFF368AFF), 'Berlin': Color(0xFF44CCCD)};
 const _axisText = LabelStyle(
@@ -31239,26 +29579,19 @@ ChartOption _buildChart() {
   final data = ConstDataProvider<_Row>([
     for (final entry in rainfall.entries)
       for (var i = 0; i < months.length; i++)
-        (
-          month: months[i],
-          city: entry.key,
-          value: entry.value[i],
-          active: entry.key == 'London' && months[i] == 'Jun.',
-        ),
+        (month: months[i], city: entry.key, value: entry.value[i]),
   ], idGetter: (row) => '${row.city}:${row.month}');
-  final x = Encoder<_Row>.of(
-    dim: Dim.x,
+  final x = xOf<_Row>(
+    (row) => row.month,
     fieldName: '月份',
-    accessor: (row, _) => row.month,
     scale: const ScaleSpec(
       domains: ['May', 'Mar.', 'Jun.', 'Jul.', 'Jan.', 'Feb.', 'Aug.', 'Apr.'],
       innerPadding: 0.1,
     ),
   );
-  final y = Encoder<_Row>.of(
-    dim: Dim.y,
+  final y = yOf<_Row>(
+    (row) => row.value,
     fieldName: '月均降雨量',
-    accessor: (row, _) => row.value,
     scale: const ScaleSpec(domains: [0, 1], interval: 0.2, nice: false),
   );
   const transforms = [StackMarkTransform(), NormalizeMarkTransform()];
@@ -31272,43 +29605,15 @@ ChartOption _buildChart() {
     encoders: [
       x,
       y,
-      Encoder.of(
-        dim: Dim.style,
+      styleOf(
+        (row) => row.city,
         fieldName: '城市',
-        accessor: (row, _) => row.city,
         scale: ScaleSpec(ranges: _colors.values.toList()),
       ),
     ],
   );
-  final handles = PointMark<_Row>(
-    dataProvider: data,
-    animation: AnimationSpec.none,
-    clip: false,
-    tileCache: false,
-    transforms: transforms,
-    encoders: [
-      x,
-      y,
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (row, _) => PaintStyle(
-          fillColor: _colors[row.city],
-          strokeColor: const Color(0xE6FFFFFF),
-          strokeWidth: 1,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.opacity,
-        accessor: (row, _) => row.active ? 1.0 : 0.0,
-        scale: const ScaleSpec(domains: [0, 1], ranges: [0.0, 1.0]),
-      ),
-      Encoder.valueOf(dim: Dim.width, value: 11),
-      Encoder.valueOf(dim: Dim.height, value: 11),
-    ],
-  );
-
   return ChartOption(
-    marks: [intervals, handles],
+    marks: [intervals],
     composition: SpaceLayer(
       children: [
         LayerItem(
@@ -31362,139 +29667,26 @@ ChartOption _buildChart() {
       }),
     ),
     interactions: [
-      _RainfallDrag(data, intervals, handles),
+      PointDragEditInteraction<_Row>(
+        marks: [intervals],
+        autoHandles: true,
+        keepHandles: true,
+        handleSize: 11,
+        initialHandle: (row) => row.city == 'London' && row.month == 'Jun.',
+        handleStyle: (row) => PaintStyle(
+          fillColor: _colors[row.city],
+          strokeColor: const Color(0xE6FFFFFF),
+          strokeWidth: 1,
+        ),
+        axis: AxisDim.y,
+      ),
       ElementHighlight(),
-      TooltipInteraction(filter: (item) => identical(item.mark, intervals)),
+      TooltipInteraction(marks: [intervals]),
     ],
   );
 }
-
-class _RainfallDrag extends Interaction {
-  _RainfallDrag(this.data, this.intervals, this.handles)
-    : super(events: const [TriggerEvent.point]);
-
-  final ConstDataProvider<_Row> data;
-  final IntervalMark<_Row> intervals;
-  final PointMark<_Row> handles;
-  ({
-    int pointer,
-    int index,
-    int otherIndex,
-    double otherValue,
-    double start,
-    double value,
-    double unitsPerPixel,
-  })?
-  _drag;
-
-  @override
-  void onPoint(Context c, PointerEvent event) {
-    final drag = _drag;
-    if (drag != null) {
-      if (drag.pointer != event.pointer) return;
-      if (event is PointerMoveEvent || event is PointerUpEvent || event is PointerCancelEvent) {
-        final change = (event.localPosition.dy - drag.start) * drag.unitsPerPixel;
-        _move(drag, change, cancel: event is PointerCancelEvent);
-        if (event is! PointerMoveEvent) {
-          _drag = null;
-          c.controller.mouseCursorObs.value = MouseCursor.defer;
-        }
-      }
-      return;
-    }
-    if (event is PointerExitEvent) {
-      c.controller.mouseCursorObs.value = MouseCursor.defer;
-      return;
-    }
-    if (event is! PointerHoverEvent && event is! PointerDownEvent) return;
-
-    final view = c.viewManager.markViewMap[intervals];
-    if (view == null || !view.hasSize || view.yBinding == null) return;
-    final pointView = c.viewManager.markViewMap[handles];
-    final position = event.localPosition;
-    final point = pointView == null ? null : _activePointAt(pointView, position);
-    final hit =
-        point ??
-        view
-            .hitTestElements(view.globalToLocal(position, includeScroll: true))
-            .whereType<LeafElement>()
-            .firstOrNull;
-    c.controller.mouseCursorObs.value = hit == null
-        ? MouseCursor.defer
-        : SystemMouseCursors.resizeUpDown;
-    if (hit == null) return;
-
-    final row = hit.datum.origin as _Row;
-    final index = data.value.indexWhere((item) => item.month == row.month && item.city == row.city);
-    if (index < 0) return;
-    _select(index);
-    if (event is! PointerDownEvent || event.buttons & kPrimaryButton == 0) return;
-
-    final scale = c.scaleManager.getBy(view.yBinding!);
-    final extent = view.coord.windowBox.height;
-    if (scale is! ContinuousScale || extent <= 0) return;
-    final otherIndex = data.value.indexWhere(
-      (item) => item.month == row.month && item.city != row.city,
-    );
-    _drag = (
-      pointer: event.pointer,
-      index: index,
-      start: position.dy,
-      value: data[index].value,
-      otherIndex: otherIndex,
-      otherValue: data[otherIndex].value,
-      unitsPerPixel: -(ScaleAdapter.domainMax(scale) - ScaleAdapter.domainMin(scale)) / extent,
-    );
-  }
-
-  LeafElement? _activePointAt(MarkView view, Offset position) {
-    final local = view.globalToLocal(position, includeScroll: true);
-    for (final point in view.getAllElements().whereType<LeafElement>()) {
-      final row = point.datum.origin as _Row;
-      if (row.active && (local - point.boundary.boxCenter).distance <= 9) return point;
-    }
-    return null;
-  }
-
-  void _select(int index) {
-    if (data[index].active) return;
-    data.setData([
-      for (final (i, row) in data.value.indexed)
-        (month: row.month, city: row.city, value: row.value, active: i == index),
-    ]);
-  }
-
-  void _move(
-    ({
-      int pointer,
-      int index,
-      int otherIndex,
-      double otherValue,
-      double start,
-      double value,
-      double unitsPerPixel,
-    })
-    drag,
-    double change, {
-    required bool cancel,
-  }) {
-    final total = drag.value + drag.otherValue;
-    final share = (drag.value / total + change).clamp(0.01, 0.99);
-    // 同月两段共享 100%，拖动选中段时同步更新另一段。
-    final next = cancel ? drag.value : share * total;
-    _writeValue(drag.index, next);
-    _writeValue(drag.otherIndex, cancel ? drag.otherValue : total - next);
-  }
-
-  void _writeValue(int index, double value) {
-    final row = data[index];
-    if (value == row.value) return;
-    data.setAt(index, (month: row.month, city: row.city, value: value, active: row.active));
-  }
-}
 ''',
-  'interaction/data/line_element_point_move.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart' hide Align, Element;
+  'interaction/data/line_element_point_move.dart': r'''import 'package:flutter/widgets.dart' hide Align, Element;
 import 'package:graviz/graviz.dart';
 
 import '../../../model/base.dart';
@@ -31520,7 +29712,7 @@ class _ExampleState extends State<_Example> {
       ColoredBox(color: const Color(0xFFFFFFFF), child: Chart(_option));
 }
 
-typedef _Row = ({int year, String series, double value, bool active});
+typedef _Row = ({int year, String series, double value});
 
 const _colors = {'type1': Color(0xFF3285F5), 'type2': Color(0xFF40C5C7)};
 const _axisText = LabelStyle(
@@ -31538,24 +29730,21 @@ ChartOption _buildChart() {
   final data = ConstDataProvider<_Row>([
     for (final entry in values.entries)
       for (var i = 0; i < entry.value.length; i++)
-        (year: 1991 + i, series: entry.key, value: entry.value[i], active: entry.key == 'type2'),
+        (year: 1991 + i, series: entry.key, value: entry.value[i]),
   ], idGetter: (row) => '${row.series}:${row.year}');
-  final x = Encoder<_Row>.of(
-    dim: Dim.x,
+  final x = xOf<_Row>(
+    (row) => row.year,
     fieldName: 'year',
-    accessor: (row, _) => row.year,
     scale: const ScaleSpec(domains: [1990.5, 1999.5], nice: false, tickMethod: _YearTicks()),
   );
-  final y = Encoder<_Row>.of(
-    dim: Dim.y,
+  final y = yOf<_Row>(
+    (row) => row.value,
     fieldName: 'value',
-    accessor: (row, _) => row.value,
     scale: const ScaleSpec(start0: false, nice: false, interval: 2),
   );
-  final color = Encoder<_Row>.of(
-    dim: Dim.style,
+  final color = styleOf<_Row>(
+    (row) => row.series,
     fieldName: 'type',
-    accessor: (row, _) => row.series,
     scale: ScaleSpec(ranges: _colors.values.toList()),
   );
 
@@ -31565,34 +29754,8 @@ ChartOption _buildChart() {
     encoders: [x, y, color],
   );
 
-  final handles = PointMark<_Row>(
-    dataProvider: data,
-    animation: AnimationSpec.none,
-    clip: false,
-    tileCache: false,
-    encoders: [
-      x,
-      y,
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (row, _) => PaintStyle(
-          fillColor: _colors[row.series],
-          strokeColor: const Color(0x660F3B42),
-          strokeWidth: 1,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.opacity,
-        accessor: (row, _) => row.active ? 1.0 : 0.0,
-        scale: const ScaleSpec(domains: [0, 1], ranges: [0.0, 1.0]),
-      ),
-      Encoder.valueOf(dim: Dim.width, value: 11),
-      Encoder.valueOf(dim: Dim.height, value: 11),
-    ],
-  );
-
   return ChartOption(
-    marks: [plot, handles],
+    marks: [plot],
     composition: SpaceLayer(
       children: [
         LayerItem(
@@ -31642,7 +29805,7 @@ ChartOption _buildChart() {
       item: TooltipItemSpec.mapper((context, view, element, tooltip) {
         final leaf = element as LeafElement;
         final row = leaf.datum.origin as _Row;
-        final value = row.value;
+        final value = data.encodedValue(leaf.datum.rowData.index, y) as num;
         return TooltipItem(
           element: leaf,
           markIndex: leaf.datum.markIndex,
@@ -31657,12 +29820,22 @@ ChartOption _buildChart() {
       }),
     ),
     interactions: [
-      _PointDrag(data, plot, handles),
-      TooltipInteraction(
-        shared: true,
-        crosshairsX: true,
-        filter: (item) => identical(item.mark, handles),
+      PointDragEditInteraction<_Row>(
+        marks: [plot],
+        autoHandles: true,
+        keepHandles: true,
+        handleSize: 11,
+        initialHandle: (row) => row.series == 'type2',
+        handleStyle: (row) => PaintStyle(
+          fillColor: _colors[row.series],
+          strokeColor: const Color(0x660F3B42),
+          strokeWidth: 1,
+        ),
+        axis: AxisDim.y,
+        minValue: 0,
+        maxValue: 40,
       ),
+      TooltipInteraction(shared: true, crosshair: Crosshair.x, marks: [plot]),
     ],
   );
 }
@@ -31674,120 +29847,6 @@ String? _yearLabel(Object? value) => value is num ? value.toStringAsFixed(0) : n
 
 String _formatValue(num value) => value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
 
-class _PointDrag extends Interaction {
-  _PointDrag(this.data, this.plot, this.handles) : super(events: const [TriggerEvent.point]);
-
-  final ConstDataProvider<_Row> data;
-  final Mark<_Row> plot;
-  final PointMark<_Row> handles;
-  String _activeSeries = 'type2';
-  ({int pointer, Offset start, Offset units, int index, double value})? _drag;
-
-  @override
-  void onPoint(Context c, PointerEvent event) {
-    final drag = _drag;
-    if (drag != null) {
-      if (drag.pointer != event.pointer) return;
-      if (event is PointerMoveEvent || event is PointerUpEvent || event is PointerCancelEvent) {
-        final delta = event.localPosition - drag.start;
-        _move(
-          drag,
-          delta.dx * drag.units.dx + delta.dy * drag.units.dy,
-          cancel: event is PointerCancelEvent,
-        );
-        if (event is! PointerMoveEvent) {
-          _drag = null;
-          c.controller.mouseCursorObs.value = MouseCursor.defer;
-        }
-      }
-      return;
-    }
-
-    final position = event.localPosition;
-    if (event is PointerExitEvent) {
-      c.controller.mouseCursorObs.value = MouseCursor.defer;
-      return;
-    }
-    if (event is! PointerHoverEvent && event is! PointerDownEvent) return;
-
-    final view = c.viewManager.markViewMap[handles];
-    if (view == null || !view.hasSize || view.yBinding == null) return;
-    final hit = _pointAt(view, position);
-    if (event is PointerHoverEvent) {
-      if (hit != null) {
-        _selectSeries((hit.datum.origin as _Row).series);
-      } else {
-        final plotView = c.viewManager.markViewMap[plot];
-        final group = plotView
-            ?.hitTestElements(plotView.globalToLocal(position, includeScroll: true))
-            .whereType<ElementGroup>()
-            .firstOrNull;
-        if (group?.series.value case final String series) _selectSeries(series);
-      }
-      c.controller.mouseCursorObs.value = hit == null
-          ? MouseCursor.defer
-          : SystemMouseCursors.resizeUpDown;
-    } else if (event.buttons & kPrimaryButton != 0 && hit != null) {
-      final row = hit.datum.origin as _Row;
-      final index = data.value.indexWhere(
-        (item) => item.year == row.year && item.series == row.series,
-      );
-      if (index < 0) return;
-      final scale = c.scaleManager.getBy(view.yBinding!);
-      final height = view.coord.windowBox.height;
-      if (scale is! ContinuousScale || height <= 0) return;
-      final units = Offset(
-        0,
-        -(ScaleAdapter.domainMax(scale) - ScaleAdapter.domainMin(scale)) / height,
-      );
-      _selectSeries(row.series);
-      _drag = (
-        pointer: event.pointer,
-        start: position,
-        units: units,
-        index: index,
-        value: row.value,
-      );
-      c.controller.mouseCursorObs.value = SystemMouseCursors.resizeUpDown;
-    }
-  }
-
-  LeafElement? _pointAt(MarkView view, Offset position) {
-    final local = view.globalToLocal(position, includeScroll: true);
-    LeafElement? nearest;
-    var distance = 9.0;
-    for (final point in view.getAllElements().whereType<LeafElement>()) {
-      if (point.shape is EmptyShape) continue;
-      final candidate = (local - point.boundary.boxCenter).distance;
-      if (candidate <= distance) {
-        nearest = point;
-        distance = candidate;
-      }
-    }
-    return nearest;
-  }
-
-  void _selectSeries(String series) {
-    if (series == _activeSeries) return;
-    _activeSeries = series;
-    data.setData([
-      for (final row in data.value)
-        (year: row.year, series: row.series, value: row.value, active: row.series == series),
-    ]);
-  }
-
-  void _move(
-    ({int pointer, Offset start, Offset units, int index, double value}) drag,
-    double change, {
-    required bool cancel,
-  }) {
-    final row = data[drag.index];
-    final next = cancel ? drag.value : (drag.value + change).clamp(0.0, 40.0);
-    if (next == row.value) return;
-    data.setAt(drag.index, (year: row.year, series: row.series, value: next, active: true));
-  }
-}
-
 class _YearTicks implements TickMethod {
   const _YearTicks();
 
@@ -31797,8 +29856,7 @@ class _YearTicks implements TickMethod {
   ];
 }
 ''',
-  'interaction/data/line_element_point_move_polar.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart' hide Align, Element;
+  'interaction/data/line_element_point_move_polar.dart': r'''import 'package:flutter/widgets.dart' hide Align, Element;
 import 'package:graviz/graviz.dart';
 
 import '../../../model/base.dart';
@@ -31824,7 +29882,7 @@ class _ExampleState extends State<_Example> {
       ColoredBox(color: const Color(0xFFFFFFFF), child: Chart(_option));
 }
 
-typedef _Row = ({String item, String series, double value, bool active});
+typedef _Row = ({String item, String series, double value});
 
 const _colors = {'a': Color(0xFF3285F5), 'b': Color(0xFF40C5C7)};
 const _axisText = LabelStyle(
@@ -31851,24 +29909,21 @@ ChartOption _buildChart() {
   final data = ConstDataProvider<_Row>([
     for (final entry in values.entries)
       for (var i = 0; i < entry.value.length; i++)
-        (item: items[i], series: entry.key, value: entry.value[i], active: entry.key == 'b'),
+        (item: items[i], series: entry.key, value: entry.value[i]),
   ], idGetter: (row) => '${row.series}:${row.item}');
-  final x = Encoder<_Row>.of(
-    dim: Dim.x,
+  final x = xOf<_Row>(
+    (row) => row.item,
     fieldName: 'item',
-    accessor: (row, _) => row.item,
     scale: ScaleSpec(domains: items, ranges: [0, 0.9], bandAxisMode: BandMode.bb, innerPadding: 0),
   );
-  final y = Encoder<_Row>.of(
-    dim: Dim.y,
+  final y = yOf<_Row>(
+    (row) => row.value,
     fieldName: 'score',
-    accessor: (row, _) => row.value,
     scale: const ScaleSpec(domains: [0, 80], nice: false, interval: 20),
   );
-  final color = Encoder<_Row>.of(
-    dim: Dim.style,
+  final color = styleOf<_Row>(
+    (row) => row.series,
     fieldName: 'type',
-    accessor: (row, _) => row.series,
     scale: ScaleSpec(ranges: _colors.values.toList()),
   );
 
@@ -31878,14 +29933,9 @@ ChartOption _buildChart() {
     closed: true,
     encoders: [
       x,
-      Encoder<_Row>.of(
-        dim: Dim.y,
-        fieldName: 'score',
-        accessor: (row, _) => [0.0, row.value],
-        scale: y.scale,
-      ),
+      yOf<_Row>((row) => [0.0, row.value], fieldName: 'score', scale: y.scale),
       color,
-      Encoder.valueOf(dim: Dim.opacity, value: 0.5),
+      opacityValue(0.5),
     ],
   );
   final outline = LineMark<_Row>(
@@ -31895,10 +29945,9 @@ ChartOption _buildChart() {
     encoders: [
       x,
       y,
-      Encoder.of(
-        dim: Dim.style,
+      styleOf(
+        (row) => row.series,
         scaleId: 'outline',
-        accessor: (row, _) => row.series,
         scale: ScaleSpec(
           ranges: [
             for (final color in _colors.values)
@@ -31908,34 +29957,8 @@ ChartOption _buildChart() {
       ),
     ],
   );
-  final handles = PointMark<_Row>(
-    dataProvider: data,
-    animation: AnimationSpec.none,
-    clip: false,
-    tileCache: false,
-    encoders: [
-      x,
-      y,
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (row, _) => PaintStyle(
-          fillColor: _colors[row.series],
-          strokeColor: const Color(0x660F3B42),
-          strokeWidth: 1,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.opacity,
-        accessor: (row, _) => row.active ? 1.0 : 0.0,
-        scale: const ScaleSpec(domains: [0, 1], ranges: [0.0, 1.0]),
-      ),
-      Encoder.valueOf(dim: Dim.width, value: 11),
-      Encoder.valueOf(dim: Dim.height, value: 11),
-    ],
-  );
-
   return ChartOption(
-    marks: [plot, outline, handles],
+    marks: [plot, outline],
     coord: [
       Polar(
         splitUseLine: true,
@@ -31972,7 +29995,7 @@ ChartOption _buildChart() {
       item: TooltipItemSpec.mapper((context, view, element, tooltip) {
         final leaf = element as LeafElement;
         final row = leaf.datum.origin as _Row;
-        final value = row.value;
+        final value = data.encodedValue(leaf.datum.rowData.index, y) as num;
         return TooltipItem(
           element: leaf,
           markIndex: leaf.datum.markIndex,
@@ -31987,134 +30010,29 @@ ChartOption _buildChart() {
       }),
     ),
     interactions: [
-      _PointDrag(data, plot, handles),
-      TooltipInteraction(
-        shared: true,
-        crosshairsX: true,
-        filter: (item) => identical(item.mark, handles),
+      PointDragEditInteraction<_Row>(
+        marks: [plot],
+        autoHandles: true,
+        keepHandles: true,
+        handleSize: 11,
+        initialHandle: (row) => row.series == 'b',
+        handleStyle: (row) => PaintStyle(
+          fillColor: _colors[row.series],
+          strokeColor: const Color(0x660F3B42),
+          strokeWidth: 1,
+        ),
+        axis: AxisDim.y,
+        minValue: 0,
+        maxValue: 80,
       ),
+      TooltipInteraction(shared: true, crosshair: Crosshair.x, marks: [plot]),
     ],
   );
 }
 
 String _formatValue(num value) => value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
-
-class _PointDrag extends Interaction {
-  _PointDrag(this.data, this.plot, this.handles) : super(events: const [TriggerEvent.point]);
-
-  final ConstDataProvider<_Row> data;
-  final Mark<_Row> plot;
-  final PointMark<_Row> handles;
-  String _activeSeries = 'b';
-  ({int pointer, Offset start, Offset units, int index, double value})? _drag;
-
-  @override
-  void onPoint(Context c, PointerEvent event) {
-    final drag = _drag;
-    if (drag != null) {
-      if (drag.pointer != event.pointer) return;
-      if (event is PointerMoveEvent || event is PointerUpEvent || event is PointerCancelEvent) {
-        final delta = event.localPosition - drag.start;
-        _move(
-          drag,
-          delta.dx * drag.units.dx + delta.dy * drag.units.dy,
-          cancel: event is PointerCancelEvent,
-        );
-        if (event is! PointerMoveEvent) {
-          _drag = null;
-          c.controller.mouseCursorObs.value = MouseCursor.defer;
-        }
-      }
-      return;
-    }
-
-    final position = event.localPosition;
-    if (event is PointerExitEvent) {
-      c.controller.mouseCursorObs.value = MouseCursor.defer;
-      return;
-    }
-    if (event is! PointerHoverEvent && event is! PointerDownEvent) return;
-
-    final view = c.viewManager.markViewMap[handles];
-    if (view == null || !view.hasSize || view.yBinding == null) return;
-    final hit = _pointAt(view, position);
-    if (event is PointerHoverEvent) {
-      if (hit != null) {
-        _selectSeries((hit.datum.origin as _Row).series);
-      } else {
-        final plotView = c.viewManager.markViewMap[plot];
-        final group = plotView
-            ?.hitTestElements(plotView.globalToLocal(position, includeScroll: true))
-            .whereType<ElementGroup>()
-            .firstOrNull;
-        if (group?.elementList.first.datum.origin case final _Row row) _selectSeries(row.series);
-      }
-      c.controller.mouseCursorObs.value = hit == null ? MouseCursor.defer : SystemMouseCursors.move;
-    } else if (event.buttons & kPrimaryButton != 0 && hit != null) {
-      final row = hit.datum.origin as _Row;
-      final index = data.value.indexWhere(
-        (item) => item.item == row.item && item.series == row.series,
-      );
-      if (index < 0) return;
-      final polar = view.coord as BasicPolarView;
-      final binding = view.xBinding;
-      if (binding == null || polar.radius.length <= 0) return;
-      final angle = PositionPicker.pick(hit.datum, c.scaleManager.getBy(binding), isX: true);
-      if (angle == null) return;
-      final direction = polar.angleAt(angle);
-      final units = Offset(direction.cos, direction.sin) * (80 / polar.radius.length);
-      _selectSeries(row.series);
-      _drag = (
-        pointer: event.pointer,
-        start: position,
-        units: units,
-        index: index,
-        value: row.value,
-      );
-      c.controller.mouseCursorObs.value = SystemMouseCursors.move;
-    }
-  }
-
-  LeafElement? _pointAt(MarkView view, Offset position) {
-    final local = view.globalToLocal(position, includeScroll: true);
-    LeafElement? nearest;
-    var distance = 9.0;
-    for (final point in view.getAllElements().whereType<LeafElement>()) {
-      if (point.shape is EmptyShape) continue;
-      final candidate = (local - point.boundary.boxCenter).distance;
-      if (candidate <= distance) {
-        nearest = point;
-        distance = candidate;
-      }
-    }
-    return nearest;
-  }
-
-  void _selectSeries(String series) {
-    if (series == _activeSeries) return;
-    _activeSeries = series;
-    data.setData([
-      for (final row in data.value)
-        (item: row.item, series: row.series, value: row.value, active: row.series == series),
-    ]);
-  }
-
-  void _move(
-    ({int pointer, Offset start, Offset units, int index, double value}) drag,
-    double change, {
-    required bool cancel,
-  }) {
-    final row = data[drag.index];
-    final next = cancel ? drag.value : (drag.value + change).clamp(0.0, 80.0);
-    if (next == row.value) return;
-    data.setAt(drag.index, (item: row.item, series: row.series, value: next, active: true));
-  }
-}
 ''',
-  'interaction/data/pie_element_point_move.dart': r'''import 'dart:math' as math;
-
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart' hide Align;
+  'interaction/data/pie_element_point_move.dart': r'''import 'package:flutter/widgets.dart' hide Align;
 import 'package:graviz/graviz.dart';
 
 import '../../../model/base.dart';
@@ -32140,7 +30058,7 @@ class _ExampleState extends State<_Example> {
       ColoredBox(color: const Color(0xFFFFFFFF), child: Chart(_option));
 }
 
-typedef _Slice = ({String name, double share, bool active});
+typedef _Slice = ({String name, double share});
 
 const _colors = {
   '事例一': Color(0xFF368AFF),
@@ -32152,16 +30070,15 @@ const _colors = {
 
 ChartOption _buildChart() {
   final data = ConstDataProvider<_Slice>(const [
-    (name: '事例一', share: 40, active: false),
-    (name: '事例二', share: 21, active: true),
-    (name: '事例三', share: 17, active: false),
-    (name: '事例四', share: 13, active: false),
-    (name: '事例五', share: 9, active: false),
+    (name: '事例一', share: 40),
+    (name: '事例二', share: 21),
+    (name: '事例三', share: 17),
+    (name: '事例四', share: 13),
+    (name: '事例五', share: 9),
   ], idGetter: (slice) => slice.name);
-  final angle = Encoder<_Slice>.of(
-    dim: Dim.y,
+  final angle = yOf<_Slice>(
+    (row) => row.share,
     fieldName: '占比',
-    accessor: (row, _) => row.share,
     scale: const ScaleSpec(domains: [0, 100], nice: false),
   );
   const stack = [StackMarkTransform(groupBy: [])];
@@ -32174,52 +30091,20 @@ ChartOption _buildChart() {
         : null,
     encoders: [
       angle,
-      Encoder.of(
-        dim: Dim.style,
+      styleOf(
+        (row) => row.name,
         fieldName: '事例',
-        accessor: (row, _) => row.name,
         scale: ScaleSpec(ranges: _colors.values.toList()),
       ),
     ],
   );
-  final handles = PointMark<_Slice>(
-    dataProvider: data,
-    animation: AnimationSpec.none,
-    transforms: stack,
-    clip: false,
-    tileCache: false,
-    encoders: [
-      angle,
-      Encoder.valueOf(
-        dim: Dim.x,
-        value: 1,
-        scale: const ScaleSpec(domains: [0, 1], nice: false),
-      ),
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (row, _) => PaintStyle(
-          fillColor: _colors[row.name],
-          strokeColor: const Color(0xE6FFFFFF),
-          strokeWidth: 1,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.opacity,
-        accessor: (row, _) => row.active ? 1.0 : 0.0,
-        scale: const ScaleSpec(domains: [0, 1], ranges: [0.0, 1.0]),
-      ),
-      Encoder.valueOf(dim: Dim.width, value: 11),
-      Encoder.valueOf(dim: Dim.height, value: 11),
-    ],
-  );
-
   return ChartOption(
-    marks: [slices, handles],
+    marks: [slices],
     coord: [
       Theta(
         outerRadius: const Num.percent(0.80),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
     legend: const Legend(icon: ShapeSpec.rect, margin: EdgeInsets.fromLTRB(15, 14, 12, 5)),
@@ -32234,12 +30119,13 @@ ChartOption _buildChart() {
       item: TooltipItemSpec.mapper((context, view, element, tooltip) {
         final leaf = element as LeafElement;
         final row = leaf.datum.origin as _Slice;
-        final share = row.share.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
+        final value = data.encodedValue(leaf.datum.rowData.index, angle) as num;
+        final share = value.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
         return TooltipItem(
           element: leaf,
           markIndex: leaf.datum.markIndex,
           title: row.name,
-          value: row.share,
+          value: value,
           desc: '$share%',
           shape: ShapeSpec.circle,
           style: PaintStyle.fill(fillColor: _colors[row.name]),
@@ -32249,118 +30135,23 @@ ChartOption _buildChart() {
       }),
     ),
     interactions: [
-      _SliceDrag(data, slices, handles),
+      PointDragEditInteraction<_Slice>(
+        marks: [slices],
+        autoHandles: true,
+        keepHandles: true,
+        handleSize: 11,
+        initialHandle: (row) => row.name == '事例二',
+        handleStyle: (row) => PaintStyle(
+          fillColor: _colors[row.name],
+          strokeColor: const Color(0xE6FFFFFF),
+          strokeWidth: 1,
+        ),
+        axis: AxisDim.y,
+      ),
       ElementHighlight(),
-      TooltipInteraction(filter: (item) => identical(item.mark, slices)),
+      TooltipInteraction(marks: [slices]),
     ],
   );
-}
-
-class _SliceDrag extends Interaction {
-  _SliceDrag(this.data, this.slices, this.handles) : super(events: const [TriggerEvent.point]);
-
-  final ConstDataProvider<_Slice> data;
-  final IntervalMark<_Slice> slices;
-  final PointMark<_Slice> handles;
-  ({int pointer, int index, Offset center, List<_Slice> original})? _drag;
-  double _lastAngle = 0;
-  double _angleDelta = 0;
-
-  @override
-  void onPoint(Context c, PointerEvent event) {
-    final drag = _drag;
-    final position = event.localPosition;
-    if (drag != null) {
-      if (drag.pointer != event.pointer) return;
-      if (event is PointerMoveEvent || event is PointerUpEvent) {
-        final offset = position - drag.center;
-        if (offset.distance > 8) {
-          final angle = _turn(offset);
-          // 跨越 12 点方向时沿用连续的拖动角度。
-          _angleDelta += (angle - _lastAngle + 1.5) % 1 - 0.5;
-          _lastAngle = angle;
-          _resize(drag.index, drag.original);
-        }
-      }
-      if (event is PointerCancelEvent) data.setData(drag.original);
-      if (event is PointerUpEvent || event is PointerCancelEvent) {
-        _drag = null;
-        c.controller.mouseCursorObs.value = MouseCursor.defer;
-      }
-      return;
-    }
-    if (event is PointerExitEvent) {
-      c.controller.mouseCursorObs.value = MouseCursor.defer;
-      return;
-    }
-    if (event is! PointerHoverEvent && event is! PointerDownEvent) return;
-
-    final view = c.viewManager.markViewMap[slices];
-    final handleView = c.viewManager.markViewMap[handles];
-    if (view == null || !view.hasSize || handleView == null) return;
-    final local = view.globalToLocal(position, includeScroll: true);
-    final leaf =
-        _handleAt(handleView, position) ??
-        view.hitTestElements(local).whereType<LeafElement>().firstOrNull;
-    c.controller.mouseCursorObs.value = leaf == null ? MouseCursor.defer : SystemMouseCursors.move;
-    if (leaf == null) return;
-    final slice = leaf.datum.origin as _Slice;
-    final index = data.value.indexWhere((row) => row.name == slice.name);
-    if (index < 0) return;
-    // 起始角固定在 12 点方向，最后一块扇区的手柄位于它的起边。
-    final boundary = math.min(index, data.length - 2);
-    _select(boundary);
-    if (event is! PointerDownEvent || event.buttons & kPrimaryButton == 0) return;
-
-    final polar = view.coord as BasicPolarView;
-    final center = view.localToGlobal(polar.coordCenter, includeScroll: true);
-    _lastAngle = _turn(position - center);
-    _angleDelta = 0;
-    _drag = (
-      pointer: event.pointer,
-      index: boundary,
-      center: center,
-      original: data.value.toList(),
-    );
-  }
-
-  double _turn(Offset offset) => math.atan2(offset.dx, -offset.dy) / (2 * math.pi);
-
-  LeafElement? _handleAt(MarkView view, Offset position) {
-    final local = view.globalToLocal(position, includeScroll: true);
-    for (final point in view.getAllElements().whereType<LeafElement>()) {
-      final row = point.datum.origin as _Slice;
-      if (row.active && (local - point.boundary.boxCenter).distance <= 9) return point;
-    }
-    return null;
-  }
-
-  void _select(int index) {
-    if (data[index].active) return;
-    data.setData([
-      for (final (i, row) in data.value.indexed)
-        (name: row.name, share: row.share, active: i == index),
-    ]);
-  }
-
-  void _resize(int index, List<_Slice> original) {
-    final start = original.take(index).fold(0.0, (sum, row) => sum + row.share);
-    final end = start + original[index].share;
-    final remaining = 100 - end;
-    if (remaining <= 1e-9) return;
-    final minEnd = start + math.min(original[index].share, 0.1);
-    final maxEnd = 100 - math.min(remaining, 0.1);
-    final nextEnd = (end + 100 * _angleDelta).clamp(minEnd, maxEnd);
-    if ((data[index].share - (nextEnd - start)).abs() < 1e-9) return;
-    final ratio = (100 - nextEnd) / remaining;
-    // 保留起边之前的扇区，按比例缩放剩余扇区，让整张图始终合计 100%。
-    data.setData([
-      ...original.take(index),
-      (name: original[index].name, share: nextEnd - start, active: true),
-      for (final row in original.skip(index + 1))
-        (name: row.name, share: row.share * ratio, active: false),
-    ]);
-  }
 }
 ''',
   'interaction/element/donut_hover_scale.dart': r'''import 'package:graviz/graviz.dart';
@@ -32405,10 +30196,9 @@ ChartOption _buildChart() {
         stateResolver: (_) => null,
         dataProvider: data,
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
+          yOf(
+            (row) => row['percent'],
             fieldName: 'percent',
-            accessor: (row, _) => row['visible'] == false ? 0 : row['percent'],
             scale: const ScaleSpec(domains: [0, 1], nice: false),
           ),
           styleField(
@@ -32424,7 +30214,7 @@ ChartOption _buildChart() {
               ],
             ),
           ),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => "${row['item']}: ${row['percent']}%"),
+          labelOf((row) => "${row['item']}: ${row['percent']}%"),
         ],
         transforms: const [
           StackMarkTransform(groupBy: []),
@@ -32443,7 +30233,7 @@ ChartOption _buildChart() {
         outerRadius: const Num.percent(0.83),
         innerRadius: const Num.percent(0.52),
         padding: const EdgeInsets.symmetric(horizontal: 78, vertical: 8),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
     toolTip: Tooltip(
@@ -32464,52 +30254,12 @@ ChartOption _buildChart() {
         );
       }),
     ),
-    interactions: [_PieLegendFilter(data), _SectorScale(), TooltipInteraction()],
+    interactions: [
+      LegendFilter(mode: LegendFilterMode.relayout, allowEmptySelection: false),
+      ElementHoverScale(hoverScaleRatio: 1.045),
+      TooltipInteraction(),
+    ],
   );
-}
-
-class _SectorScale extends ElementHoverScale {
-  _SectorScale() : super(hoverScaleRatio: 1.045);
-
-  @override
-  void repaintDirty(MarkView view, List<Rect> dirty) {
-    for (final element in view.getAllElements().whereType<MarkElement>()) {
-      final sector = element.boundary;
-      if (sector is! PolarBoundary) continue;
-      final active = element.containsState(NodeState.active);
-      final scale = active ? hoverScaleRatio : 1.0;
-      if (element.shape.scaleX == scale) continue;
-      dirty.add(element.paintBounds);
-      element.shape
-        ..transformOrigin = sector.center
-        ..scale = scale;
-
-      dirty.add(element.paintBounds);
-    }
-    super.repaintDirty(view, dirty);
-  }
-}
-
-class _PieLegendFilter extends LegendFilter {
-  _PieLegendFilter(this.data) : super(allowEmptySelection: false);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-
-  @override
-  void onSelectionChanged({
-    required LegendItem item,
-    required bool selected,
-    required Map<String, bool> selectedMap,
-  }) {
-    _applySelection(selectedMap);
-  }
-
-  void _applySelection(Map<String, bool> selected) {
-    // 在堆叠前把隐藏项的角度设为零，剩余扇区重新填满整圆。
-    data.setData([
-      for (final row in data.value) {...row, 'visible': selected[row['item']] ?? true},
-    ]);
-  }
 }
 ''',
   'interaction/element/group_hover_scale.dart': r'''import 'package:graviz/graviz.dart';
@@ -32569,7 +30319,16 @@ final groupHoverScaleExample = ExampleItem(
       transitionDuration: Duration.zero,
       item: TooltipItemSpec.field(titleDim: Dim.y, valueDim: Dim.y, shape: ShapeSpec.circle),
     ),
-    interactions: [_GroupScale(), TooltipInteraction()],
+    interactions: [
+      ElementHoverScale(
+        hoverScaleRatio: 1.08,
+        groupBy: (datum) => datum.rowDimData(Dim.style),
+        transformOrigin: (element) => element.containsState(NodeState.active)
+            ? element.boundary.boxCenter
+            : element.boundary.asRect.bottomCenter,
+      ),
+      TooltipInteraction(),
+    ],
   ),
 );
 
@@ -32579,32 +30338,6 @@ const _axisText = LabelStyle(
 const _axisTitle = LabelStyle(
   textStyle: TextStyle(fontSize: 12, color: Color(0xFF282828), fontFamily: 'NotoSansSC'),
 );
-
-class _GroupScale extends ElementHoverScale {
-  _GroupScale() : super(hoverScaleRatio: 1.08);
-
-  @override
-  void repaintDirty(MarkView view, List<Rect> dirty) {
-    final elements = view.getAllElements().whereType<LeafElement>().toList();
-    final series = elements
-        .where((e) => e.containsState(NodeState.active))
-        .firstOrNull
-        ?.datum
-        .rowDimData(Dim.style);
-    for (final element in elements) {
-      final scale = series != null && element.datum.rowDimData(Dim.style) == series
-          ? hoverScaleRatio
-          : 1.0;
-      if (element.shape.scaleX == scale) continue;
-      dirty.add(element.paintBounds);
-      element.shape
-        ..transformOrigin = element.boundary.asRect.bottomCenter
-        ..scale = scale;
-      dirty.add(element.paintBounds);
-    }
-    super.repaintDirty(view, dirty);
-  }
-}
 ''',
   'interaction/element/highlight.dart': r'''import 'package:graviz/graviz.dart';
 import 'package:flutter/painting.dart';
@@ -32629,7 +30362,7 @@ final highlightExample = ExampleItem(
         encoders: [
           xField('letter'),
           yField('frequency', scale: const ScaleSpec(nice: false, splitCount: 13)),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF6391F3)),
+          styleValue(const Color(0xFF6391F3)),
         ],
       ),
     ],
@@ -32673,7 +30406,7 @@ class _BandHighlight extends AxisIndicatorInteraction {
           Indicator(
             axisDim: AxisDim.x,
             style: PaintStyle.fill(fillColor: Color(0x184D83BA)),
-            label: LabelStyle(show: false),
+            label: LabelStyle.hidden,
             snapMode: SnapMode.nearestX,
           ),
         ],
@@ -32722,10 +30455,9 @@ ChartOption _buildChart() {
         stateResolver: (_) => null,
         dataProvider: data,
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
+          yOf(
+            (row) => row['percent'],
             fieldName: 'percent',
-            accessor: (row, _) => row['visible'] == false ? 0 : row['percent'],
             scale: const ScaleSpec(domains: [0, 1], nice: false),
           ),
           styleField(
@@ -32741,7 +30473,7 @@ ChartOption _buildChart() {
               ],
             ),
           ),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => "${row['item']}: ${row['percent']}%"),
+          labelOf((row) => "${row['item']}: ${row['percent']}%"),
         ],
         transforms: const [
           StackMarkTransform(groupBy: []),
@@ -32760,7 +30492,7 @@ ChartOption _buildChart() {
         outerRadius: const Num.percent(0.83),
         innerRadius: const Num.percent(0),
         padding: const EdgeInsets.symmetric(horizontal: 78, vertical: 8),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
     toolTip: Tooltip(
@@ -32781,54 +30513,12 @@ ChartOption _buildChart() {
         );
       }),
     ),
-    interactions: [_PieLegendFilter(data), _SectorScale(), TooltipInteraction()],
+    interactions: [
+      LegendFilter(mode: LegendFilterMode.relayout, allowEmptySelection: false),
+      ElementHoverScale(hoverScaleRatio: 1.16),
+      TooltipInteraction(),
+    ],
   );
-}
-
-class _SectorScale extends ElementHoverScale {
-  _SectorScale() : super(hoverScaleRatio: 1.16);
-
-  @override
-  void repaintDirty(MarkView view, List<Rect> dirty) {
-    for (final element in view.getAllElements().whereType<MarkElement>()) {
-      final sector = element.boundary;
-      if (sector is! PolarBoundary) continue;
-      final active = element.containsState(NodeState.active);
-      final scale = active ? hoverScaleRatio : 1.0;
-      if (element.shape.scaleX == scale) continue;
-      dirty.add(element.paintBounds);
-      element.shape
-        ..transformOrigin = sector.center
-        ..scale = scale;
-      element.style = element.style.copyWith(
-        strokeColor: active ? const Color(0xFF252525) : const Color(0xFFFFFFFF),
-      );
-      dirty.add(element.paintBounds);
-    }
-    super.repaintDirty(view, dirty);
-  }
-}
-
-class _PieLegendFilter extends LegendFilter {
-  _PieLegendFilter(this.data) : super(allowEmptySelection: false);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-
-  @override
-  void onSelectionChanged({
-    required LegendItem item,
-    required bool selected,
-    required Map<String, bool> selectedMap,
-  }) {
-    _applySelection(selectedMap);
-  }
-
-  void _applySelection(Map<String, bool> selected) {
-    // 在堆叠前把隐藏项的角度设为零，剩余扇区重新填满整圆。
-    data.setData([
-      for (final row in data.value) {...row, 'visible': selected[row['item']] ?? true},
-    ]);
-  }
 }
 ''',
   'interaction/element/select.dart': r'''import 'package:graviz/graviz.dart';
@@ -32854,7 +30544,7 @@ final selectExample = ExampleItem(
         encoders: [
           xField('letter'),
           yField('frequency', scale: const ScaleSpec(nice: false, splitCount: 13)),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF6391F3)),
+          styleValue(const Color(0xFF6391F3)),
         ],
         stateResolver: (states) => switch (states) {
           final s? when s.contains(NodeState.selected) => const TintFilter(Color(0xFFF5BE5D)),
@@ -32895,9 +30585,7 @@ const _axisTitle = LabelStyle(
   textStyle: TextStyle(fontSize: 12, color: Color(0xFF282828), fontFamily: 'NotoSansSC'),
 );
 ''',
-  'interaction/event/auto_tooltip.dart': r'''import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart' hide Align;
+  'interaction/event/auto_tooltip.dart': r'''import 'package:flutter/widgets.dart' hide Align;
 import 'package:graviz/graviz.dart';
 
 import '../../../model/base.dart';
@@ -32945,13 +30633,11 @@ class _ExampleState extends State<_Example> {
         ),
       ),
     ];
-    final marks = [
-      IntervalMark<Map<String, Object?>>(
-        dataProvider: data,
-        animation: AnimationSpec.none,
-        encoders: encoders,
-      ),
-    ];
+    final bars = IntervalMark<Map<String, Object?>>(
+      dataProvider: data,
+      animation: AnimationSpec.none,
+      encoders: encoders,
+    );
     return ChartOption(
       padding: const EdgeInsets.fromLTRB(16, 10, 24, 14),
       legend: const Legend(
@@ -32965,89 +30651,36 @@ class _ExampleState extends State<_Example> {
             const AxisSpec.ofX(title: AxisTitle('genre', align: Align.center)),
             AxisSpec.ofY(
               title: const AxisTitle.ofY('sold'),
-
               splitLine: const SplitLine(dash: [3, 4]),
             ),
           ],
         ),
       ],
-      marks: marks,
+      marks: [bars],
       toolTip: Tooltip(
         minWidth: 130,
         transitionDuration: Duration.zero,
         fixPosition: const [Num.percent(.56), Num.percent(.28)],
-        item: TooltipItemSpec.mapper((context, view, element, tooltip) {
-          final leaf = element as LeafElement;
-          final row = leaf.datum.origin as Map<String, Object?>;
-          final value = row['sold'];
-          return TooltipItem(
-            element: leaf,
-            markIndex: leaf.datum.markIndex,
-            title: 'sold',
-            value: value,
-            desc: value.toString(),
-            style: leaf.style,
-            shape: ShapeSpec.circle,
-            titleStyle: tooltip.getTitleStyle(context),
-            descStyle: tooltip.getItemDescStyle(context),
-          );
-        }),
+        item: TooltipItemSpec.format<Map<String, Object?>>(
+          title: (_) => 'sold',
+          value: (row) => row['sold'],
+          desc: (row) => '${row['sold']}',
+          shape: ShapeSpec.circle,
+        ),
       ),
-      interactions: [_InitialTooltip(marks.last)],
+      interactions: [
+        TooltipInteraction(
+          showOnTap: true,
+          initialTarget: TooltipTarget.where((datum) => datum.rowDimData(Dim.x) == 'Action'),
+          disableAutoHide: true,
+        ),
+      ],
     );
   }
-}
-
-class _InitialTooltip extends TooltipInteraction {
-  _InitialTooltip(this.mark)
-    : super(
-        shared: false,
-        crosshairsX: false,
-        disableAutoHide: true,
-        filter: (item) => identical(item.mark, mark),
-      );
-  final Mark mark;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        if (view == null) return;
-        final item = view
-            .getAllElements()
-            .whereType<LeafElement>()
-            .where((element) => element.datum.rowDimData(Dim.x) == 'Action')
-            .firstOrNull;
-        if (item == null) return;
-        shown = true;
-        final position = view.localToGlobal(item.boundary.boxCenter, includeScroll: true);
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (!identical(contextOrNull, context) || context.isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-
-  @override
-  void onTap(Context context, GestureEvent event) => onHoverUpdate(context, event);
 }
 ''',
   'interaction/event/get_data_by_xy.dart': r'''import 'dart:convert';
 
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart' hide Align;
 import 'package:graviz/graviz.dart';
 
@@ -33126,26 +30759,19 @@ class _ExampleState extends State<_Example> {
       yField('temperature', scale: const ScaleSpec(domains: [0, 30], nice: false, splitCount: 6)),
       styleField('city', scale: const ScaleSpec(ranges: [Color(0xFF2788FC), Color(0xFF22C5C7)])),
     ];
-    final marks = [
-      LineMark<Map<String, Object?>>(
-        dataProvider: data,
-        animation: AnimationSpec.none,
-        encoders: encoders,
-        lineStyle: const MonotoneXCurve(smooth: 0.55),
-      ),
-      PointMark<Map<String, Object?>>(
-        dataProvider: data,
-        animation: AnimationSpec.none,
-        encoders: [
-          ...encoders,
-          Encoder.valueOf(dim: Dim.width, value: 5),
-          Encoder.valueOf(dim: Dim.height, value: 5),
-        ],
-      ),
-    ];
+    final line = LineMark<Map<String, Object?>>(
+      dataProvider: data,
+      animation: AnimationSpec.none,
+      encoders: encoders,
+      lineStyle: const MonotoneXCurve(smooth: 0.55),
+    );
+    final points = PointMark<Map<String, Object?>>(
+      dataProvider: data,
+      animation: AnimationSpec.none,
+      encoders: [...encoders, ...sizeValue(5)],
+    );
     return ChartOption(
       padding: const EdgeInsets.fromLTRB(16, 10, 24, 14),
-
       coord: [
         Cartesian(
           axisStyles: [
@@ -33158,11 +30784,10 @@ class _ExampleState extends State<_Example> {
           ],
         ),
       ],
-      marks: marks,
+      marks: [line, points],
       toolTip: Tooltip(
         minWidth: 130,
         transitionDuration: Duration.zero,
-
         item: TooltipItemSpec.mapper((context, view, element, tooltip) {
           final leaf = element as LeafElement;
           final row = leaf.datum.origin as Map<String, Object?>;
@@ -33180,62 +30805,24 @@ class _ExampleState extends State<_Example> {
           );
         }),
       ),
-      interactions: [_InitialTooltip(marks.last, _readout)],
+      interactions: [
+        TooltipInteraction(
+          marks: [points],
+          shared: true,
+          crosshair: Crosshair.x,
+          showOnTap: true,
+          initialTarget: TooltipTarget.where(
+            (datum) => datum.rowDimData(Dim.x) == 'Jul' && datum.rowDimData(Dim.style) == 'Tokyo',
+          ),
+          onChange: (event) {
+            final rows = event.items.map((item) => item.element.datum.origin).toList();
+            _readout.value =
+                'X: ${event.position.dx.toStringAsFixed(2)}, Y: ${event.position.dy.toStringAsFixed(2)}\n\nEventData: ${jsonEncode(rows)}';
+          },
+        ),
+      ],
     );
   }
-}
-
-class _InitialTooltip extends TooltipInteraction {
-  _InitialTooltip(this.mark, this.readout)
-    : super(
-        shared: true,
-        crosshairsX: true,
-        disableAutoHide: false,
-        filter: (item) => identical(item.mark, mark),
-      );
-  final Mark mark;
-  final ValueNotifier<String> readout;
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<TooltipEvent>((event) {
-        if (event.items.isEmpty) return;
-        final rows = event.items.map((item) => item.element.datum.origin).toList();
-        readout.value =
-            'X: ${event.position.dx.toStringAsFixed(2)}, Y: ${event.position.dy.toStringAsFixed(2)}\n\nEventData: ${jsonEncode(rows)}';
-      }),
-    );
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        if (view == null) return;
-        final item = view
-            .getAllElements()
-            .whereType<LeafElement>()
-            .where((element) => element.datum.rowDimData(Dim.x) == 'Jul')
-            .firstOrNull;
-        if (item == null) return;
-        shown = true;
-        final position = view.localToGlobal(item.boundary.boxCenter, includeScroll: true);
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (!identical(contextOrNull, context) || context.isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-
-  @override
-  void onTap(Context context, GestureEvent event) => onHoverUpdate(context, event);
 }
 ''',
   'interaction/event/legend_click.dart': r'''import 'package:graviz/graviz.dart';
@@ -33280,10 +30867,9 @@ ChartOption _buildChart() {
         stateResolver: (_) => null,
         dataProvider: data,
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
+          yOf(
+            (row) => row['percent'],
             fieldName: 'percent',
-            accessor: (row, _) => row['visible'] == false ? 0 : row['percent'],
             scale: const ScaleSpec(domains: [0, 1], nice: false),
           ),
           styleField(
@@ -33299,7 +30885,7 @@ ChartOption _buildChart() {
               ],
             ),
           ),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => "${row['item']}: ${row['percent']}%"),
+          labelOf((row) => "${row['item']}: ${row['percent']}%"),
         ],
         transforms: const [
           StackMarkTransform(groupBy: []),
@@ -33318,7 +30904,7 @@ ChartOption _buildChart() {
         outerRadius: const Num.percent(0.88),
         innerRadius: const Num.percent(0),
         padding: const EdgeInsets.symmetric(horizontal: 78, vertical: 8),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
     toolTip: Tooltip(
@@ -33340,43 +30926,14 @@ ChartOption _buildChart() {
       }),
     ),
     interactions: [
-      _PieLegendFilter(data, initiallyHidden: "事例三"),
+      LegendFilter(
+        mode: LegendFilterMode.relayout,
+        allowEmptySelection: false,
+        initialSelection: const {'事例三': false},
+      ),
       TooltipInteraction(),
     ],
   );
-}
-
-class _PieLegendFilter extends LegendFilter {
-  _PieLegendFilter(this.data, {this.initiallyHidden}) : super(allowEmptySelection: false);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-  final String? initiallyHidden;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    final hidden = initiallyHidden;
-    if (hidden != null) {
-      reset(nextSelectedMap: {hidden: false});
-      _applySelection(selectedMap);
-    }
-  }
-
-  @override
-  void onSelectionChanged({
-    required LegendItem item,
-    required bool selected,
-    required Map<String, bool> selectedMap,
-  }) {
-    _applySelection(selectedMap);
-  }
-
-  void _applySelection(Map<String, bool> selected) {
-    // 在堆叠前把隐藏项的角度设为零，剩余扇区重新填满整圆。
-    data.setData([
-      for (final row in data.value) {...row, 'visible': selected[row['item']] ?? true},
-    ]);
-  }
 }
 ''',
   'interaction/event/reset_brush_filter.dart': r'''import 'package:material_ui/material_ui.dart' hide Align, Tooltip;
@@ -33411,19 +30968,17 @@ class _Example extends StatefulWidget {
 
 class _ExampleState extends State<_Example> {
   late final _option = _build();
-  late final _brushInteraction = _ScatterFilter();
+  late final _brushInteraction = BrushFilterInteraction(brush: _brush);
 
   ChartOption _build() {
     final mark = PointMark<Map<String, Object?>>(
       animation: AnimationSpec.none,
-
       dataProvider: AssetDataProvider(asset: 'assets/data/alipay/scatter.json'),
       encoders: [
         xField('height', scale: const ScaleSpec(domains: [140, 200], nice: false)),
         yField('weight', scale: const ScaleSpec(domains: [0, 150], nice: false, splitCount: 7)),
         styleField('gender', scale: const ScaleSpec(ranges: _styles)),
-        Encoder.valueOf(dim: Dim.width, value: 6),
-        Encoder.valueOf(dim: Dim.height, value: 6),
+        ...sizeValue(6),
       ],
     );
     return ChartOption(
@@ -33457,9 +31012,7 @@ class _ExampleState extends State<_Example> {
         Padding(
           padding: const EdgeInsets.only(left: 12, top: 4),
           child: OutlinedButton(
-            onPressed: () {
-              _brushInteraction.removeBrush(c: _option.context);
-            },
+            onPressed: _brushInteraction.removeBrush,
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(52, 25),
               padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -33478,26 +31031,6 @@ class _ExampleState extends State<_Example> {
       ],
     ),
   );
-}
-
-class _ScatterFilter extends BrushFilterInteraction {
-  _ScatterFilter() : super(brush: _brush);
-
-  @override
-  void didEndBrush(Context c, CoordView coord, Rect rect) {
-    super.didEndBrush(c, coord, _dataRect(coord, rect));
-  }
-
-  @override
-  void didSyncBrush(Context c, CoordView coord, Rect rect) {
-    super.didSyncBrush(c, coord, _dataRect(coord, rect));
-  }
-
-  // 筛选使用从低到高的数值比例，选框则使用从上到下的屏幕位置。
-  Rect _dataRect(CoordView coord, Rect rect) {
-    final centerY = coord.globalOffset.dy + coord.windowBox.center.dy;
-    return Rect.fromLTRB(rect.left, 2 * centerY - rect.bottom, rect.right, 2 * centerY - rect.top);
-  }
 }
 ''',
   'interaction/other/chart_capture.dart': r'''import 'dart:typed_data';
@@ -33872,7 +31405,7 @@ ChartOption _buildChart() {
     ('May', 65, 74, 30),
     ('Jun', 85, 80, 37),
   ]);
-  final month = Encoder<_Month>.of(dim: Dim.x, accessor: (row, _) => row.$1);
+  final month = xOf<_Month>((row) => row.$1);
   const axisTitle = LabelStyle(
     textStyle: TextStyle(color: Color(0xFF374151), fontFamily: 'NotoSansSC', fontSize: 12),
   );
@@ -33897,14 +31430,7 @@ ChartOption _buildChart() {
         axisStyles: const [AxisSpec.ofY(title: AxisTitle.ofY('访问量', labelStyle: axisTitle))],
       ),
     ],
-    composition: SpaceFlex(
-      direction: Direction.v,
-      gap: 10,
-      children: [
-        FlexItem(composition: CoordComposition('sales')),
-        FlexItem(composition: CoordComposition('visits')),
-      ],
-    ),
+    composition: SpaceFlex.column(['sales', 'visits'], gap: 10),
     marks: [
       IntervalMark<_Month>(
         id: 'sales-bars',
@@ -33913,12 +31439,8 @@ ChartOption _buildChart() {
         animation: AnimationSpec.none,
         encoders: [
           month,
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (row, _) => row.$2,
-            scale: const ScaleSpec(start0: true),
-          ),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF3275D9)),
+          yOf((row) => row.$2, scale: const ScaleSpec(start0: true)),
+          styleValue(const Color(0xFF3275D9)),
         ],
       ),
       LineMark<_Month>(
@@ -33928,15 +31450,8 @@ ChartOption _buildChart() {
         animation: AnimationSpec.none,
         encoders: [
           month,
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (row, _) => row.$3,
-            scale: const ScaleSpec(start0: true),
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFC5571A), strokeWidth: 3),
-          ),
+          yOf((row) => row.$3, scale: const ScaleSpec(start0: true)),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFC5571A), strokeWidth: 3)),
         ],
       ),
       LineMark<_Month>(
@@ -33946,11 +31461,8 @@ ChartOption _buildChart() {
         animation: AnimationSpec.none,
         encoders: [
           month,
-          Encoder.of(dim: Dim.y, accessor: (row, _) => row.$4),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF168878), strokeWidth: 3),
-          ),
+          yOf((row) => row.$4),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF168878), strokeWidth: 3)),
         ],
       ),
     ],
@@ -33989,16 +31501,14 @@ class _ExampleState extends State<_Example> {
 
 ChartOption _build() {
   final prices = _IndexData();
-  final x = Encoder<_Row>.of(
-    dim: Dim.x,
+  final x = xOf<_Row>(
+    (row) => row.date,
     fieldName: 'Date',
-    accessor: (row, _) => row.date,
     scale: const ScaleSpec(timeUnit: TimeUnit.day),
   );
-  final y = Encoder<_Row>.of(
-    dim: Dim.y,
+  final y = yOf<_Row>(
+    (row) => row.ratio,
     fieldName: 'Change in price (%)',
-    accessor: (row, _) => row.ratio,
     scale: const ScaleSpec(
       type: ScaleType.log,
       domains: [0.18, 6.5],
@@ -34030,10 +31540,9 @@ ChartOption _build() {
         encoders: [
           x,
           y,
-          Encoder.of(
-            dim: Dim.style,
+          styleOf(
+            (row) => row.symbol,
             fieldName: 'Symbol',
-            accessor: (row, _) => row.symbol,
             scale: const ScaleSpec(
               ranges: [
                 Color(0xFF368AFF),
@@ -34055,12 +31564,7 @@ ChartOption _build() {
         animation: AnimationSpec.none,
         clip: false,
         tileCache: false,
-        encoders: [
-          x,
-          y,
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => row.symbol),
-        ],
+        encoders: [x, y, styleValue(PaintStyle.empty), labelOf((row) => row.symbol)],
         label: DataLabel.of(
           dim: Dim.label,
           ignoreViewportClip: true,
@@ -34317,7 +31821,13 @@ final fisheyeExample = ExampleItem(
         ],
       ),
     ],
-    interactions: [_BubbleFisheye()],
+    interactions: [
+      FisheyeInteraction(
+        forceLayout: true,
+        xFisheye: FisheyeScale(radius: 0.8, distortion: 0.65),
+        yFisheye: FisheyeScale(radius: 0.8, distortion: 0.65),
+      ),
+    ],
   ),
 );
 
@@ -34329,44 +31839,6 @@ const _axisTitle = LabelStyle(
 );
 
 const _colors = [Color(0xFF368AFF), Color(0xFF44CCCD), Color(0xFFF39159), Color(0xFFD687FE)];
-
-class _BubbleFisheye extends FisheyeInteraction {
-  _BubbleFisheye()
-    : super(
-        xFisheye: FisheyeScale(radius: 0.8, distortion: 0.65),
-        yFisheye: FisheyeScale(radius: 0.8, distortion: 0.65),
-      );
-
-  late final _layout = FrameCoalescer<Context>(
-    callback: (c) {
-      if (!c.isDisposed) c.viewManager.coordView?.requestLayout(LayoutReason.forceLayout);
-    },
-  );
-
-  @override
-  void onHoverStart(Context c, GestureEvent event) {
-    super.onHoverStart(c, event);
-    _layout.call(c);
-  }
-
-  @override
-  void onHoverUpdate(Context c, GestureEvent event) {
-    super.onHoverUpdate(c, event);
-    _layout.call(c);
-  }
-
-  @override
-  void onHoverEnd(Context c, GestureEvent event) {
-    super.onHoverEnd(c, event);
-    _layout.call(c);
-  }
-
-  @override
-  void onDetach(Context context) {
-    _layout.cancel();
-    super.onDetach(context);
-  }
-}
 
 class _BubbleLayout extends PointLayout {
   const _BubbleLayout();
@@ -34690,7 +32162,7 @@ ChartOption _buildChart(_MapData data, _ColorScheme scheme, double scale) {
         ),
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     interactions: [
       TooltipInteraction(
         filter: (item) =>
@@ -34913,8 +32385,8 @@ Future<LocalGeoScene> _loadBubbleMap() async {
           tooltip: geoTooltip(value: 'populationText', suffix: ' 人'),
         ),
       ],
-      legend: const Legend(show: false),
-      interactions: [],
+      legend: Legend.none,
+      interactions: Interactions.none,
     ),
     overlays: [
       Positioned(
@@ -35022,8 +32494,8 @@ Future<LocalGeoScene> _loadUsaChoropleth() async {
           ),
         ),
       ],
-      legend: const Legend(show: false),
-      interactions: [ElementHighlight(), TooltipInteraction()],
+      legend: Legend.none,
+      interactions: Interactions.basic(shared: false),
     ),
     overlays: [
       Positioned(
@@ -35154,8 +32626,8 @@ Future<LocalGeoScene> _loadWorldChoropleth() async {
           style: (_, _) => const PaintStyle.stroke(strokeColor: Color(0xffffffff), strokeWidth: 1),
         ),
       ],
-      legend: const Legend(show: false),
-      interactions: [ElementHighlight(), TooltipInteraction()],
+      legend: Legend.none,
+      interactions: Interactions.basic(shared: false),
     ),
     overlays: [
       Positioned(
@@ -35258,8 +32730,8 @@ ChartOption _buildFlightsAirports() {
         tooltip: geoTooltip(value: 'iata'),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
   );
 }
 ''',
@@ -35311,8 +32783,8 @@ Future<LocalGeoScene> _loadGeotiffContours() async {
           tooltip: geoTooltip(value: 'value'),
         ),
       ],
-      legend: const Legend(show: false),
-      interactions: [TooltipInteraction()],
+      legend: Legend.none,
+      interactions: Interactions.tooltip(shared: false),
     ),
   );
 }
@@ -35358,8 +32830,8 @@ final hexbinChinaExample = ExampleItem(
         tooltip: geoTooltip(value: 'count', suffix: ' 个采样点'),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
   ),
 );
 
@@ -35608,8 +33080,8 @@ _HexbinMapData _buildMap(List<Map<String, Object?>> stores, List<GeoFeature> sta
           tooltip: geoTooltip(value: 'medianYear', suffix: ' 年开业中位数'),
         ),
       ],
-      legend: const Legend(show: false),
-      interactions: [ElementHighlight(), TooltipInteraction()],
+      legend: Legend.none,
+      interactions: Interactions.basic(shared: false),
     ),
   );
 }
@@ -35736,8 +33208,8 @@ final hexjsonUsaExample = ExampleItem(
         tooltip: geoTooltip(value: 'capital'),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
   ),
 );
 
@@ -35804,9 +33276,8 @@ ChartOption _buildLondonTubeLines() {
         projection: projection,
         padding: padding,
         encoders: [
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(
+          styleValue(
+            const PaintStyle(
               fillColor: Color(0xffe5e7eb),
               strokeColor: Color(0xffffffff),
               strokeWidth: 1,
@@ -35823,9 +33294,8 @@ ChartOption _buildLondonTubeLines() {
         projection: projection,
         padding: padding,
         encoders: [
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (feature, _) => PaintStyle.stroke(
+          styleOf(
+            (feature) => PaintStyle.stroke(
               strokeColor: lineColors[feature.id] ?? const Color(0xff64748b),
               strokeWidth: 2,
             ),
@@ -35860,8 +33330,8 @@ ChartOption _buildLondonTubeLines() {
         ),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
   );
 }
 ''',
@@ -35918,8 +33388,8 @@ ChartOption _buildProjectionComparison() {
         ),
       ],
     ],
-    legend: const Legend(show: false),
-    interactions: const [],
+    legend: Legend.none,
+    interactions: Interactions.none,
   );
 }
 ''',
@@ -35950,8 +33420,8 @@ final statesUsaPolygonExample = ExampleItem(
         tooltip: geoTooltip(value: 'density', suffix: ' 人/平方英里'),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
   ),
 );
 ''',
@@ -36008,8 +33478,8 @@ ChartOption _buildWorldMap() {
         style: (_, _) => const PaintStyle.stroke(strokeColor: Color(0xff374151), strokeWidth: 1),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: const [],
+    legend: Legend.none,
+    interactions: Interactions.none,
   );
 }
 ''',
@@ -36982,10 +34452,9 @@ class _SankeyOptionsState extends State<_SankeyOptions> {
           edgeStyle: _edgeStyle,
           label: _nodeLabel,
           encoders: [
-            Encoder.of(dim: Dim.animationKey, accessor: (vertex, _) => vertex.id),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (vertex, _) => PaintStyle(
+            keyOf((vertex) => vertex.id),
+            styleOf(
+              (vertex) => PaintStyle(
                 fillColor: _colorOf(vertex.id),
                 strokeColor: const Color(0xff000000),
                 strokeWidth: 1,
@@ -36995,9 +34464,9 @@ class _SankeyOptionsState extends State<_SankeyOptions> {
         ),
       ],
       coord: [CustomCoord()],
-      legend: const Legend(show: false),
+      legend: Legend.none,
       toolTip: null,
-      interactions: const [],
+      interactions: Interactions.none,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
     );
   }
@@ -37192,19 +34661,16 @@ class _CollisionCanvasState extends State<_CollisionCanvas> {
           dataProvider: _provider,
           animation: AnimationSpec.none,
           encoders: [
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (vertex, _) {
-                final circle = vertex.data!;
-                return circle.group == 0
-                    ? PaintStyle.empty
-                    : PaintStyle.fill(fillColor: Palette.schemeTableau10[(circle.group + 2) % 4]);
-              },
-            ),
+            styleOf((vertex) {
+              final circle = vertex.data!;
+              return circle.group == 0
+                  ? PaintStyle.empty
+                  : PaintStyle.fill(fillColor: Palette.schemeTableau10[(circle.group + 2) % 4]);
+            }),
           ],
         ),
       ],
-      legend: const Legend(show: false),
+      legend: Legend.none,
       toolTip: null,
       interactions: [GNodeFollowPointerInteraction(nodeId: '0', pinOnEnd: true)],
     );
@@ -37222,6 +34688,395 @@ class _CollisionCanvasState extends State<_CollisionCanvas> {
 
   @override
   Widget build(BuildContext context) => Chart(_option);
+}
+''',
+  'relationships/network/combo_combined.dart': r'''import 'package:graviz/graviz.dart' as g;
+import 'package:graviz_graph/graviz_graph.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../model/base.dart';
+import 'force_controls.dart';
+
+void main() => runApp(
+  MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(fontFamily: 'NotoSansSC'),
+    home: const Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(child: _ComboExample()),
+    ),
+  ),
+);
+
+final comboCombinedExample = ExampleItem.of(
+  'Combo Combined 组合布局',
+  'assets/previews/relationships/network/combo_combined.png',
+  builder: (_) => const _ComboExample(),
+);
+
+enum _Algorithm {
+  grid('网格'),
+  circular('环形'),
+  concentric('同心圆'),
+  force('力导向');
+
+  const _Algorithm(this.label);
+  final String label;
+}
+
+const _teams = {
+  '研发': (color: Color(0xFF2874DE), layout: _Algorithm.grid, count: 9),
+  '设计': (color: Color(0xFF8454D6), layout: _Algorithm.circular, count: 8),
+  '产品': (color: Color(0xFF069D8C), layout: _Algorithm.concentric, count: 9),
+  '运营': (color: Color(0xFFE87930), layout: _Algorithm.force, count: 8),
+};
+
+final _defaults = {for (final team in _teams.entries) team.key: team.value.layout};
+
+void _setBridges(g.Graph<String, String> graph, bool visible) {
+  for (final (a, b) in [('研发6', '设计5'), ('研发8', '产品8'), ('设计3', '运营2'), ('产品2', '运营8')]) {
+    if (visible) {
+      graph.addEdge(id: '$a-$b', fromVid: a, toVid: b);
+    } else {
+      graph.removeEdge('$a-$b');
+    }
+  }
+}
+
+// 用显式顶点绘制组框。成员的 data 保存所属团队，跨组边仍连接原来的成员。
+g.Graph<String, String> _teamGraph(bool bridges) {
+  final graph = g.Graph<String, String>();
+  for (final team in _teams.keys) {
+    graph.addVertex(team);
+    for (var i = 1; i <= _teams[team]!.count; i++) {
+      // 切换到同心圆布局时，将各组的 1 号成员放在圆心。
+      graph.addVertex('$team$i', value: team, weight: i == 1 ? 1 : 0);
+    }
+  }
+
+  void link(String team, int a, int b) =>
+      graph.addEdge(id: '$team$a-$b', fromVid: '$team$a', toVid: '$team$b', value: team);
+
+  for (var i = 1; i <= 9; i++) {
+    if (i % 3 != 0) link('研发', i, i + 1);
+    if (i <= 6) link('研发', i, i + 3);
+    if (i > 1) link('产品', 1, i);
+    if (i <= 8) link('设计', i, i % 8 + 1);
+  }
+  for (final (a, b) in [(1, 2), (1, 3), (1, 4), (2, 5), (3, 6), (4, 7), (4, 8), (5, 6)]) {
+    link('运营', a, b);
+  }
+  if (bridges) _setBridges(graph, true);
+  return graph;
+}
+
+class _TeamGraph extends StatefulWidget {
+  const _TeamGraph({
+    required super.key,
+    required this.circular,
+    required this.algorithms,
+    required this.seed,
+    required this.bridges,
+    required this.padding,
+    required this.diameter,
+  });
+
+  final bool circular;
+  final Map<String, _Algorithm> algorithms;
+  final int seed;
+  final bool bridges;
+  final double padding;
+  final double diameter;
+
+  @override
+  State<_TeamGraph> createState() => _TeamGraphState();
+}
+
+class _TeamGraphState extends State<_TeamGraph> {
+  late final _provider = ConstGraphDataProvider(_teamGraph(widget.bridges));
+
+  GraphLayout<String, String, g.LayoutAttr, g.LayoutAttr> _outerLayout() => widget.circular
+      ? GCircularLayout<String, String>(
+          radius: const g.Num.fixed(186),
+          startAngle: const g.Angle.degrees(-90),
+          sort: (nodes) => {
+            for (final v in nodes) v: const ['研发', '设计', '运营', '产品'].indexOf(v.id).toDouble(),
+          },
+        )
+      : GraphGridLayout<String, String>(cols: 2, fullCanvas: false, nodeSpaceFun: (_) => 78);
+
+  GraphLayout<String, String, g.LayoutAttr, g.LayoutAttr> _groupLayout(String id) =>
+      switch (widget.algorithms[id]!) {
+        _Algorithm.grid => GraphGridLayout<String, String>(
+          cols: 3,
+          fullCanvas: false,
+          nodeSpaceFun: (_) => 26,
+        ),
+        _Algorithm.circular => GCircularLayout<String, String>(
+          radius: const g.Num.fixed(56),
+          sort: (nodes) => {for (final (i, v) in nodes.indexed) v: i.toDouble()},
+        ),
+        _Algorithm.concentric => GConcentricLayout<String, String>(minRadiusGap: 30),
+        _Algorithm.force => FruchtermanLayout<String, String>(
+          width: 104,
+          height: 104,
+          gravity: 3,
+          speed: 60,
+          maxIterations: 180,
+          seed: widget.seed,
+        ),
+      };
+
+  late final _layout = ComboCombinedLayout<String, String>(
+    isCombo: (node) => node.data == null,
+    groupId: (node) => node.data,
+    comboPaddingFun: (_) => widget.padding,
+    nodeSizeFun: (_) => Size.square(widget.diameter),
+    outerLayout: _outerLayout(),
+    layout: _groupLayout,
+  );
+
+  late final _option = g.ChartOption.custom(
+    animation: g.AnimationSpec.none,
+    legend: g.Legend.none,
+    toolTip: null,
+    interactions: [
+      g.CoordZoomInteraction(enableY: true, allowLessOne: true),
+      g.CoordPanInteraction(enableYDrag: true),
+    ],
+    marks: [
+      GraphMark<String, String>(
+        id: 'teams',
+        layout: _layout,
+        dataProvider: _provider,
+        encoders: [
+          g.keyOf((node) => node.id),
+          g.shapeOf((node) => node.data == null ? g.ShapeSpec.rrect : g.ShapeSpec.circle),
+          g.styleOf((node) {
+            final color = _teams[node.data ?? node.id]!.color;
+            return node.data == null
+                ? g.PaintStyle(
+                    fillColor: color.withValues(alpha: .07),
+                    strokeColor: color.withValues(alpha: .42),
+                  )
+                : g.PaintStyle(fillColor: color, strokeColor: Colors.white, strokeWidth: 1.6);
+          }),
+        ],
+        edgeStyle: (edge) => edge.data == null
+            ? const g.PaintStyle.stroke(strokeColor: Color(0xFF98A8BE), strokeWidth: 1.8)
+            : g.PaintStyle.stroke(
+                strokeColor: _teams[edge.data]!.color.withValues(alpha: .5),
+                strokeWidth: 1.8,
+              ),
+        label: g.DataLabel.fixed<g.Vertex<String>>(
+          formatter: (node) => node.data == null ? null : node.id.substring(node.data!.length),
+          position: g.LabelPosition.center,
+          style: g.LabelStyle.text(
+            color: Colors.white,
+            fontSize: 12,
+            fontFamily: 'NotoSansSC',
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  @override
+  void didUpdateWidget(_TeamGraph oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 切换外层算法时保留组内坐标。重播只为使用力导向的组更换随机种子。
+    var changed = widget.padding != oldWidget.padding || widget.diameter != oldWidget.diameter;
+    if (widget.circular != oldWidget.circular) {
+      _layout.replaceLayout(null, _outerLayout());
+      changed = true;
+    }
+    for (final id in _teams.keys) {
+      final algorithm = widget.algorithms[id]!;
+      final replay = widget.seed != oldWidget.seed && algorithm == _Algorithm.force;
+      if (algorithm == oldWidget.algorithms[id] && !replay) continue;
+      _layout.replaceLayout(id, _groupLayout(id));
+      changed = true;
+    }
+    if (widget.bridges != oldWidget.bridges) {
+      // 保留成员对象和组内连线，切换跨组边时复用各组的布局结果。
+      _setBridges(_provider.graph, widget.bridges);
+      _provider.setData(_provider.graph.vertexIterator);
+    } else if (changed) {
+      _option.requestLayout('teams');
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final interaction in _option.interactions) {
+      interaction.dispose();
+    }
+    _layout.dispose();
+    _provider.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => g.Chart(_option);
+}
+
+class _ComboExample extends StatefulWidget {
+  const _ComboExample();
+
+  @override
+  State<_ComboExample> createState() => _ComboExampleState();
+}
+
+class _ComboExampleState extends State<_ComboExample> {
+  Map<String, _Algorithm> _algorithms = _defaults;
+  bool _circular = false;
+  bool _bridges = true;
+  double _padding = 18;
+  double _diameter = 26;
+  int _seed = 7;
+  int _resetCount = 0;
+
+  bool get _hasForce => _algorithms.containsValue(_Algorithm.force);
+
+  void _reset() => setState(() {
+    // 即使只平移或缩放过画布，也要恢复初始视角和力布局的初始坐标。
+    _resetCount++;
+    _algorithms = _defaults;
+    _circular = false;
+    _bridges = true;
+    _padding = 18;
+    _diameter = 26;
+    _seed = 7;
+  });
+
+  Widget _selector(String id) => Row(
+    children: [
+      Icon(Icons.circle, color: _teams[id]!.color, size: 10),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(id, style: const TextStyle(fontWeight: FontWeight.w500)),
+      ),
+      Container(
+        width: 154,
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: const Color(0xFFD3DDEB)),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: DropdownButton<_Algorithm>(
+          key: ValueKey('$id-布局'),
+          value: _algorithms[id],
+          isDense: true,
+          isExpanded: true,
+          underline: const SizedBox.shrink(),
+          icon: const Icon(Icons.expand_more_rounded, size: 19),
+          borderRadius: BorderRadius.circular(10),
+          items: [
+            for (final algorithm in _Algorithm.values)
+              DropdownMenuItem(
+                value: algorithm,
+                child: Row(
+                  children: [
+                    Text(algorithm.label, style: const TextStyle(fontSize: 14)),
+                    const SizedBox(width: 10),
+                    Text(
+                      algorithm == _Algorithm.force ? '动态' : '静态',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: algorithm == _Algorithm.force
+                            ? const Color(0xFF1265DC)
+                            : const Color(0xFF75849A),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          onChanged: (value) {
+            if (value == null || value == _algorithms[id]) return;
+            setState(() => _algorithms = {..._algorithms, id: value});
+          },
+        ),
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) => ForceLayoutDemo(
+    chart: _TeamGraph(
+      key: ValueKey(_resetCount),
+      algorithms: _algorithms,
+      circular: _circular,
+      seed: _seed,
+      bridges: _bridges,
+      padding: _padding,
+      diameter: _diameter,
+    ),
+    onReplay: _hasForce ? () => setState(() => _seed++) : null,
+    onReset: _reset,
+    legend: [
+      for (final team in _teams.entries)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.circle, color: team.value.color, size: 11),
+            const SizedBox(width: 5),
+            Text(
+              '${team.key} · ${_algorithms[team.key]!.label}',
+              style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
+            ),
+          ],
+        ),
+    ],
+    controls: (compact) => [
+      SegmentedButton<bool>(
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(value: false, label: Text('外层网格')),
+          ButtonSegment(value: true, label: Text('外层环形')),
+        ],
+        style: forceModeStyle,
+        selected: {_circular},
+        onSelectionChanged: (value) => setState(() => _circular = value.single),
+      ),
+      SizedBox(height: compact ? 6 : 16),
+      for (final id in _teams.keys) _selector(id),
+      if (!compact) const SizedBox(height: 6),
+      const Text('切换一组的算法，其他组保留原有排列。', style: forceHintStyle),
+      const Divider(height: 16, color: Color(0xFFE4EAF2)),
+      forceSlider(
+        '组内边距',
+        _padding,
+        (v) => setState(() => _padding = v),
+        min: 4,
+        max: 22,
+        digits: 0,
+        compact: compact,
+      ),
+      forceSlider(
+        '节点直径',
+        _diameter,
+        (v) => setState(() => _diameter = v),
+        min: 18,
+        max: 28,
+        digits: 0,
+        compact: compact,
+      ),
+      Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('跨组连线', style: TextStyle(fontSize: 14)),
+          value: _bridges,
+          onChanged: (value) => setState(() => _bridges = value),
+        ),
+      ),
+      Text(_hasForce ? '灰线连接不同团队的成员。重播只会重新排列使用力导向的团队。' : '灰线连接不同团队的成员。', style: forceHintStyle),
+    ],
+  );
 }
 ''',
   'relationships/network/concentric.dart': r'''import '../../../model/base.dart';
@@ -37264,7 +35119,7 @@ final dagreLayoutExample = ExampleItem(
       GraphMark<String, double>(
         edgeStyle: randomEdgeStyle,
         layout: GDagreTransform(
-          dagre.DagreConfig(rankDir: dagre.RankDir.ttb, nodeSep: 28, rankSep: 55, edgeSep: 16),
+          dagre.GraphAttr(rankDir: dagre.RankDir.ttb, nodeSep: 28, rankSep: 55, edgeSep: 16),
           (source, target) => const DagreEdgeConfig(
             minLen: 1,
             labelOffset: 8,
@@ -37295,51 +35150,447 @@ final disjointForceDirectedGraphExample = ExampleItem.of(
   ),
 );
 ''',
-  'relationships/network/force/force_atlas2.dart': r'''import '../../../../model/base.dart';
-
-import 'package:graviz/graviz.dart';
+  'relationships/network/force/force_atlas2.dart': r'''import 'package:graviz/graviz.dart' as g;
 import 'package:graviz_graph/graviz_graph.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../common.dart';
+import '../../../../model/base.dart';
+import '../force_controls.dart';
+import 'miserables.dart';
 
-final forceAtlas2Example = ExampleItem(
-  "ForceAtlas2 布局",
+void main() => runApp(
+  MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(fontFamily: 'NotoSansSC'),
+    home: const Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(child: _ForceAtlas2Example()),
+    ),
+  ),
+);
+
+final forceAtlas2Example = ExampleItem.of(
+  'ForceAtlas2 布局',
   'assets/previews/relationships/network/force/force_atlas2.png',
-  option: ChartOption(
-    marks: [
-      GraphMark<String, double>(
-        edgeStyle: randomEdgeStyle,
-        layout: ForceAtlas2Layout(),
-        dataProvider: ConstGraphDataProvider(buildMiserablesGraph()),
-        encoders: networkEncoders(),
-      ),
-    ],
-    coord: [CustomCoord()],
-  ),
+  builder: (_) => const _ForceAtlas2Example(),
 );
+
+enum _Attraction { linear, linLog, dissuadeHubs }
+
+class _Settings {
+  _Attraction attraction = _Attraction.linear;
+  double scalingRatio = 20;
+  double gravity = 1;
+  double speed = 0.1;
+  double jitterTolerance = 0.1;
+  double maxDisplacement = 10;
+  bool preventOverlap = true;
+}
+
+typedef _Runtime = GraphLayoutRuntime<String, double, FALayoutAttr, g.LineLayoutAttr>;
+
+// 在 LinLog 等分布较散的模式下，缩放画面时保留可辨认的圆点，模拟仍用原始尺寸。
+class _PersonAttr extends FALayoutAttr {
+  _PersonAttr({required super.id, required super.size});
+
+  @override
+  g.RectBoundary createBoundary(g.MarkView view) {
+    final bounds = super.createBoundary(view);
+    final minSize = size.width * 0.55;
+    if (bounds.width >= minSize) return bounds;
+    return g.RectBoundary.fromCenter(center: bounds.center, width: minSize, height: minSize);
+  }
+
+  @override
+  bool updateShapePosition(g.MarkView view, g.MarkElement element) {
+    final shape = element.shape;
+    if (shape is! g.CircleShape) return false;
+    final bounds = createBoundary(view);
+    shape.updateGeometry(bounds.center, bounds.width / 2);
+    return true;
+  }
+}
+
+class _PreviewLayout extends ForceAtlas2Layout<String, double> {
+  _PreviewLayout(this.graph) : super(maxFrameBudget: Duration.zero);
+
+  final g.Graph<String, double> graph;
+
+  @override
+  FALayoutAttr buildVertexAttr(ele, g.Vertex<String> vertex) =>
+      _PersonAttr(id: vertex.id, size: personSize(graph, vertex));
+
+  var settings = _Settings();
+  bool restart = false;
+
+  @override
+  double get scalingRatio => settings.scalingRatio;
+  @override
+  double get gravity => settings.gravity;
+  @override
+  double get speed => settings.speed;
+  @override
+  double get jitterTolerance => settings.jitterTolerance;
+  @override
+  double get maxDisplacement => settings.maxDisplacement;
+  @override
+  bool get preventOverlap => settings.preventOverlap;
+  @override
+  bool get useLinLogMode => settings.attraction == _Attraction.linLog;
+  @override
+  bool get dissuadeHubs => settings.attraction == _Attraction.dissuadeHubs;
+
+  @override
+  Size onBuildTickData(g.CoreMarkView view, _Runtime layout) {
+    // 调参沿用已有坐标，只有重播和重置会从相同的初始位置出发。
+    if (restart) {
+      restart = false;
+      for (final entry in layout.vertexNodeMap.entries) {
+        layout[entry.key] = buildVertexAttr(entry.value, entry.key);
+      }
+    }
+    return super.onBuildTickData(view, layout);
+  }
+
+  @override
+  g.HandleResult onTickLayout(
+    g.CoreMarkView view,
+    _Runtime layout,
+    int tickIndex,
+    double deltaTime,
+    Size tickData,
+  ) {
+    // 每帧推进四步，保留算法的停止条件，让不同设备上的演示节奏一致。
+    const steps = 4;
+    for (var i = 0; i < steps; i++) {
+      final result = super.onTickLayout(view, layout, tickIndex * steps + i, deltaTime, tickData);
+      if (result.isStopped) return result;
+    }
+    return g.HandleResult.continuance;
+  }
+}
+
+class _ForceAtlas2Example extends StatefulWidget {
+  const _ForceAtlas2Example();
+
+  @override
+  State<_ForceAtlas2Example> createState() => _ForceAtlas2ExampleState();
+}
+
+class _ForceAtlas2ExampleState extends MiserablesForceState<_ForceAtlas2Example> {
+  _ForceAtlas2ExampleState() : super('force-atlas2');
+
+  @override
+  late final _PreviewLayout layout = _PreviewLayout(graph);
+
+  @override
+  void restart({required bool reset}) {
+    if (reset) layout.settings = _Settings();
+    layout.restart = true;
+  }
+
+  @override
+  List<Widget> controls(bool compact) {
+    final s = layout.settings;
+    return [
+      SegmentedButton<_Attraction>(
+        showSelectedIcon: false,
+        style: forceModeStyle.copyWith(
+          padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)),
+        ),
+        segments: const [
+          ButtonSegment(value: _Attraction.linear, label: Text('线性'), tooltip: '距离越远，相连节点间的引力越大'),
+          ButtonSegment(
+            value: _Attraction.linLog,
+            label: Text('LinLog'),
+            tooltip: '减弱远距离吸引，突出群组结构',
+          ),
+          ButtonSegment(
+            value: _Attraction.dissuadeHubs,
+            label: Text('抑制枢纽'),
+            tooltip: '减弱连接较多的节点受到的吸引',
+          ),
+        ],
+        selected: {s.attraction},
+        onSelectionChanged: (values) => change(() => s.attraction = values.single),
+      ),
+      forceSlider(
+        '斥力系数',
+        s.scalingRatio,
+        (v) => change(() => s.scalingRatio = v),
+        min: 1,
+        max: 80,
+        digits: 0,
+        compact: compact,
+        hint: '越大，节点之间的距离越远。',
+      ),
+      forceSlider(
+        '全局重力',
+        s.gravity,
+        (v) => change(() => s.gravity = v),
+        max: 10,
+        compact: compact,
+        hint: '越大，节点越靠近画布中心。',
+      ),
+      forceSlider(
+        '速度',
+        s.speed,
+        (v) => change(() => s.speed = v),
+        max: 0.5,
+        digits: 2,
+        compact: compact,
+        hint: '控制节点移动速度，设为 0 暂停。',
+      ),
+      forceSlider(
+        '抖动容忍度',
+        s.jitterTolerance,
+        (v) => change(() => s.jitterTolerance = v),
+        min: 0.01,
+        max: 0.5,
+        digits: 2,
+        compact: compact,
+      ),
+      forceSlider(
+        '最大位移',
+        s.maxDisplacement,
+        (v) => change(() => s.maxDisplacement = v),
+        min: 1,
+        max: 24,
+        digits: 0,
+        compact: compact,
+      ),
+      Row(
+        children: [
+          const Text(
+            '防止重叠',
+            style: TextStyle(fontWeight: FontWeight.w500, color: Color(0xFF24364B)),
+          ),
+          const Spacer(),
+          Switch(value: s.preventOverlap, onChanged: (v) => change(() => s.preventOverlap = v)),
+        ],
+      ),
+    ];
+  }
+}
 ''',
-  'relationships/network/force/force_directed.dart': r'''import '../../../../model/base.dart';
+  'relationships/network/force/force_directed.dart': r'''import 'dart:math' show min, pi;
 
-import 'package:graviz/graviz.dart';
+import 'package:graviz/graviz.dart' as g;
 import 'package:graviz_graph/graviz_graph.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../common.dart';
+import '../../../../model/base.dart';
+import '../force_controls.dart';
+import 'miserables.dart';
 
-final forceDirectedExample = ExampleItem(
-  "力导向布局",
-  'assets/previews/relationships/network/force/force_directed.png',
-  option: ChartOption(
-    marks: [
-      GraphMark<String, double>(
-        edgeStyle: randomEdgeStyle,
-        layout: GraphForceDirectedLayout(),
-        dataProvider: ConstGraphDataProvider(buildMiserablesGraph()),
-        encoders: networkEncoders(),
-      ),
-    ],
-    coord: [CustomCoord()],
+void main() => runApp(
+  MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(fontFamily: 'NotoSansSC'),
+    home: const Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(child: _ForceDirectedExample()),
+    ),
   ),
 );
+
+final forceDirectedExample = ExampleItem.of(
+  '力导向布局',
+  'assets/previews/relationships/network/force/force_directed.png',
+  builder: (_) => const _ForceDirectedExample(),
+);
+
+// 三种预设只调整边长、斥力和重力，保留用户选择的冷却系数与近似阈值。
+enum _Preset {
+  compact('紧凑', 60, 1200, 1.5),
+  balanced('均衡', 100, 2000, 0.1),
+  spread('舒展', 145, 5600, 0.05);
+
+  const _Preset(this.label, this.linkDistance, this.repulsion, this.gravity);
+  final String label;
+  final double linkDistance;
+  final double repulsion;
+  final double gravity;
+}
+
+class _Settings {
+  _Settings() {
+    apply(_Preset.balanced);
+  }
+
+  late double linkDistance;
+  late double repulsion;
+  late double gravity;
+  double coolingFactor = 0.95;
+  double theta = 0.8;
+
+  void apply(_Preset preset) {
+    linkDistance = preset.linkDistance;
+    repulsion = preset.repulsion;
+    gravity = preset.gravity;
+  }
+
+  bool matches(_Preset p) =>
+      linkDistance == p.linkDistance && repulsion == p.repulsion && gravity == p.gravity;
+}
+
+class _PreviewLayout extends GraphForceDirectedLayout<String, double> {
+  _PreviewLayout(g.Graph<String, double> graph)
+    : super(nodeSizeFun: (node) => personSize(graph, node) * 0.75, maxFrameBudget: Duration.zero);
+
+  var settings = _Settings();
+  bool restart = true;
+  double _autoZoom = 1;
+
+  @override
+  double get linkDistance => settings.linkDistance;
+  @override
+  double get repulsion => settings.repulsion;
+  @override
+  double get gravity => settings.gravity;
+  @override
+  double get coolingFactor => settings.coolingFactor;
+  @override
+  double get theta => settings.theta;
+
+  @override
+  ForceDirectData onBuildTickData(g.CoreMarkView view, GRectRuntime<String, double> layout) {
+    // 仅初次运行、重播和重置时给出同一组圆周起点，调参时接着当前坐标模拟。
+    if (restart) {
+      restart = false;
+      _autoZoom = 1;
+      final origin = view.size.center(Offset.zero);
+      final nodes = layout.unmodifiedVertices;
+      for (var i = 0; i < nodes.length; i++) {
+        final point =
+            origin + Offset.fromDirection(i * 2 * pi / nodes.length, view.size.shortestSide * 0.36);
+        layout[nodes[i]]
+          ..x = point.dx
+          ..y = point.dy;
+      }
+    }
+    return super.onBuildTickData(view, layout);
+  }
+
+  @override
+  g.HandleResult onTickLayout(
+    g.CoreMarkView view,
+    GRectRuntime<String, double> layout,
+    int tickIndex,
+    double deltaTime,
+    ForceDirectData tickData,
+  ) {
+    // 每帧模拟四步，冷却后提前结束。
+    const steps = 4;
+    var result = g.HandleResult.continuance;
+    for (var i = 0; i < steps; i++) {
+      result = super.onTickLayout(view, layout, tickIndex * steps + i, deltaTime, tickData);
+      if (result.isStopped) break;
+    }
+
+    // 边长或斥力较大时缩小视图。用户手动缩放后保留其视角。
+    final camera = view.coord.worldCamera;
+    if (camera == null || camera.x.zoom != _autoZoom) return result;
+    final center = tickData.center;
+    var zoom = 1.0;
+    for (final vertex in layout.unmodifiedVertices) {
+      final attr = layout[vertex];
+      final margin = attr.r + 8;
+      zoom = min(zoom, center.dx / ((attr.x - center.dx).abs() + margin));
+      zoom = min(zoom, center.dy / ((attr.y - center.dy).abs() + margin));
+    }
+    if (zoom < _autoZoom || zoom > _autoZoom + 0.04 || result.isStopped) {
+      camera.zoomAtView(zoom);
+      _autoZoom = camera.x.zoom;
+    }
+    return result;
+  }
+}
+
+class _ForceDirectedExample extends StatefulWidget {
+  const _ForceDirectedExample();
+
+  @override
+  State<_ForceDirectedExample> createState() => _ForceDirectedExampleState();
+}
+
+class _ForceDirectedExampleState extends MiserablesForceState<_ForceDirectedExample> {
+  _ForceDirectedExampleState() : super('force-directed');
+
+  @override
+  late final _PreviewLayout layout = _PreviewLayout(graph);
+
+  @override
+  void restart({required bool reset}) {
+    if (reset) layout.settings = _Settings();
+    layout.restart = true;
+  }
+
+  @override
+  List<Widget> controls(bool compact) {
+    final s = layout.settings;
+    return [
+      SegmentedButton<_Preset>(
+        showSelectedIcon: false,
+        style: compact
+            ? forceModeStyle
+            : forceModeStyle.copyWith(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+        segments: [for (final p in _Preset.values) ButtonSegment(value: p, label: Text(p.label))],
+        emptySelectionAllowed: true,
+        selected: _Preset.values.where(s.matches).toSet(),
+        onSelectionChanged: (values) {
+          if (values.isNotEmpty) change(() => s.apply(values.single));
+        },
+      ),
+      forceSlider(
+        '理想边长',
+        s.linkDistance,
+        (v) => change(() => s.linkDistance = v),
+        min: 20,
+        max: 180,
+        digits: 0,
+        compact: compact,
+        hint: '相连节点之间的目标距离，单位为像素。',
+      ),
+      forceSlider(
+        '斥力系数',
+        s.repulsion,
+        (v) => change(() => s.repulsion = v),
+        max: 9000,
+        digits: 0,
+        compact: compact,
+        hint: '越大，节点之间的距离越远。',
+      ),
+      forceSlider(
+        '全局重力',
+        s.gravity,
+        (v) => change(() => s.gravity = v),
+        max: 5,
+        digits: 2,
+        compact: compact,
+        hint: '越大，节点越靠近画布中心。',
+      ),
+      forceSlider(
+        '冷却系数',
+        s.coolingFactor,
+        (v) => change(() => s.coolingFactor = v),
+        min: 0.8,
+        max: 0.99,
+        digits: 2,
+        compact: compact,
+        hint: '越接近 1，节点持续移动的时间越长。',
+      ),
+      forceSlider(
+        '近似阈值',
+        s.theta,
+        (v) => change(() => s.theta = v),
+        max: 1.5,
+        compact: compact,
+        hint: '阈值越小，斥力计算越精确。',
+      ),
+    ];
+  }
+}
 ''',
   'relationships/network/force/force_directed_graph.dart': r'''import '../../../../model/base.dart';
 import 'd3_force_graph.dart';
@@ -37423,6 +35674,289 @@ final mobilePatentSuitsExample = ExampleItem.of(
     variant: D3ForceVariant.patents,
   ),
 );
+''',
+  'relationships/network/fruchterman.dart': r'''import 'dart:math' show min;
+
+import 'package:graviz/graviz.dart' as g;
+import 'package:graviz_graph/graviz_graph.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../model/base.dart';
+import 'force_controls.dart';
+
+void main() => runApp(
+  MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(fontFamily: 'NotoSansSC'),
+    home: const Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(child: _FruchtermanExample()),
+    ),
+  ),
+);
+
+final fruchtermanExample = ExampleItem.of(
+  'Fruchterman 聚类布局',
+  'assets/previews/relationships/network/fruchterman.png',
+  builder: (_) => const _FruchtermanExample(),
+);
+
+const _teams = {
+  '研发': Color(0xFF3673EC),
+  '设计': Color(0xFF8858DE),
+  '产品': Color(0xFFF38338),
+  '运营': Color(0xFF0AAF92),
+};
+
+// 每个节点代表一名成员，彩色连线表示组内协作，灰线表示跨组协作。
+g.Graph<String, String> _collaborationGraph() {
+  final graph = g.Graph<String, String>();
+  final teams = _teams.keys.toList();
+  for (final team in teams) {
+    for (var i = 0; i < 16; i++) {
+      graph.addVertex('$team$i', value: team);
+    }
+  }
+
+  void link(String a, String b, [String? team]) =>
+      graph.addEdge(id: '$a-$b', fromVid: a, toVid: b, value: team);
+
+  for (var t = 0; t < teams.length; t++) {
+    final team = teams[t];
+    for (var i = 1; i < 16; i++) {
+      link('$team${(i - 1) ~/ 3}', '$team$i', team);
+    }
+    for (final (a, b) in [(0, 4), (0, 7), (0, 10), (2, 5), (3, 9), (6, 13), (8, 11), (12, 15)]) {
+      link('$team$a', '$team$b', team);
+    }
+    final next = teams[(t + 1) % teams.length];
+    for (final (a, b) in [(5, 8), (9, 14), (11, 6), (15, 12)]) {
+      link('$team$a', '$next$b');
+    }
+  }
+  return graph;
+}
+
+class _Settings {
+  bool clustering = true;
+  double clusterGravity = 5;
+  double gravity = 5.4;
+  double speed = 98;
+}
+
+// 滑块更新时，FruchtermanLayout 会从已有坐标继续模拟。
+// 切换布局、重播和重置时才清空坐标，让两种模式从同一组初始位置出发。
+class _PreviewLayout extends FruchtermanLayout<String, String> {
+  _PreviewLayout(g.Graph<String, String> graph)
+    : super(
+        seed: 54,
+        nodeClusterBy: (node) => node.data,
+        maxIterations: 63,
+        maxFrameBudget: Duration.zero,
+        nodeSizeFun: (node) => Size.square(8 + 2.3 * graph.degreeOf(node.id).outDegree),
+      );
+
+  var settings = _Settings();
+  bool restart = false;
+
+  @override
+  bool get clustering => settings.clustering;
+  @override
+  double get clusterGravity => settings.clusterGravity;
+  @override
+  double get gravity => settings.gravity;
+  @override
+  double get speed => settings.speed;
+
+  @override
+  FruchtermanSimulation onBuildTickData(
+    g.CoreMarkView view,
+    FruchtermanRuntime<String, String> layout,
+  ) {
+    if (restart) {
+      _autoZoom = 1;
+      restart = false;
+      for (final entry in layout.vertexNodeMap.entries) {
+        layout[entry.key] = buildVertexAttr(entry.value, entry.key);
+      }
+    }
+    return super.onBuildTickData(view, layout);
+  }
+
+  double _autoZoom = 1;
+
+  @override
+  g.HandleResult onTickLayout(
+    g.CoreMarkView view,
+    FruchtermanRuntime<String, String> layout,
+    int tickIndex,
+    double deltaTime,
+    FruchtermanSimulation tickData,
+  ) {
+    final result = super.onTickLayout(view, layout, tickIndex, deltaTime, tickData);
+    final camera = view.coord.worldCamera;
+    // 低重力会让节点扩散到画布外。只调整相机，用户手动缩放后保留其视角。
+    if (camera == null || camera.x.zoom != _autoZoom) return result;
+    final cx = view.width / 2;
+    final cy = view.height / 2;
+    var zoom = 1.0;
+    for (final vertex in layout.vertexNodeMap.keys) {
+      final attr = layout[vertex];
+      final margin = attr.r + 8;
+      zoom = min(zoom, cx / ((attr.x - cx).abs() + margin));
+      zoom = min(zoom, cy / ((attr.y - cy).abs() + margin));
+    }
+    // 留出少量缩放余量，避免节点在边缘振荡时画面不断抖动。
+    if (zoom < _autoZoom || zoom > _autoZoom + 0.04 || result.isStopped) {
+      camera.zoomAtView(zoom);
+      _autoZoom = camera.x.zoom;
+    }
+    return result;
+  }
+}
+
+class _FruchtermanExample extends StatefulWidget {
+  const _FruchtermanExample();
+
+  @override
+  State<_FruchtermanExample> createState() => _FruchtermanExampleState();
+}
+
+class _FruchtermanExampleState extends State<_FruchtermanExample> {
+  final _graph = _collaborationGraph();
+  late final _provider = ConstGraphDataProvider(_graph);
+  late final _layout = _PreviewLayout(_graph);
+  final _zoom = g.CoordZoomInteraction(enableY: true, allowLessOne: true);
+  late final _option = g.ChartOption.custom(
+    animation: g.AnimationSpec.none,
+    legend: g.Legend.none,
+    toolTip: null,
+    interactions: [
+      GNodeDragInteraction<String, String>(),
+      _zoom,
+      g.CoordPanInteraction(enableYDrag: true),
+    ],
+    marks: [
+      GraphMark<String, String>(
+        id: 'fruchterman',
+        layout: _layout,
+        dataProvider: _provider,
+        encoders: [
+          g.keyOf((node) => node.id),
+          g.styleOf(
+            (node) => g.PaintStyle(
+              fillColor: _teams[node.data],
+              strokeColor: Colors.white,
+              strokeWidth: 1.6,
+            ),
+          ),
+        ],
+        edgeStyle: (edge) => edge.data == null
+            ? const g.PaintStyle.stroke(strokeColor: Color(0xFFCBD4E0), strokeWidth: 1.2)
+            : g.PaintStyle.stroke(
+                strokeColor: _teams[edge.data]!.withValues(alpha: 0.42),
+                strokeWidth: 1.6,
+              ),
+      ),
+    ],
+  );
+
+  void _change(VoidCallback update) {
+    setState(update);
+    _option.requestLayout('fruchterman');
+  }
+
+  void _replay() {
+    _zoom.resetZoom();
+    _layout.restart = true;
+    _option.requestLayout('fruchterman');
+  }
+
+  void _reset() {
+    setState(() => _layout.settings = _Settings());
+    _replay();
+  }
+
+  @override
+  void dispose() {
+    for (final interaction in _option.interactions) {
+      interaction.dispose();
+    }
+    _layout.dispose();
+    _provider.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ForceLayoutDemo(
+    chart: g.Chart(_option),
+    onReplay: _replay,
+    onReset: _reset,
+    legend: [
+      for (final team in _teams.entries)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.circle, color: team.value, size: 11),
+            const SizedBox(width: 5),
+            Text(team.key, style: const TextStyle(fontSize: 13, color: Color(0xFF334155))),
+          ],
+        ),
+    ],
+    controls: _controls,
+  );
+
+  List<Widget> _controls(bool compact) {
+    final s = _layout.settings;
+    return [
+      SegmentedButton<bool>(
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(value: false, label: Text('普通布局')),
+          ButtonSegment(value: true, label: Text('按团队聚类')),
+        ],
+        style: forceModeStyle,
+        selected: {s.clustering},
+        onSelectionChanged: (values) {
+          setState(() => s.clustering = values.single);
+          _replay();
+        },
+      ),
+      forceSlider(
+        '聚类引力',
+        s.clusterGravity,
+        (v) => _change(() => s.clusterGravity = v),
+        max: 12,
+        compact: compact,
+        enabled: s.clustering,
+        hint: s.clustering ? '越大，同一团队的成员越靠近。' : '切换到按团队聚类后可调节。',
+      ),
+      forceSlider(
+        '全局重力',
+        s.gravity,
+        (v) => _change(() => s.gravity = v),
+        max: 12,
+        compact: compact,
+        hint: '越大，整个网络越靠近画布中心。',
+      ),
+      forceSlider(
+        '速度',
+        s.speed,
+        (v) => _change(() => s.speed = v),
+        max: 180,
+        compact: compact,
+        digits: 0,
+        hint: '控制每一步的移动上限，设为 0 暂停。',
+      ),
+      if (!compact) ...[
+        const SizedBox(height: 24),
+        const Divider(height: 1, color: Color(0xFFE4EAF2)),
+        const SizedBox(height: 16),
+        const Text('拖动节点或平移画布，滚轮或双指缩放。\n点击图例旁的回放按钮，用当前参数重新演示。', style: forceHintStyle),
+      ],
+    ];
+  }
+}
 ''',
   'relationships/network/grid.dart': r'''import '../../../model/base.dart';
 
@@ -37523,13 +36057,10 @@ class _HexagonLayoutsState extends State<_HexagonLayouts> {
             curve: Curves.easeInOutCubic,
           ),
         ),
-        encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (vertex, _) => vertex.id),
-          Encoder.of(dim: Dim.style, accessor: (vertex, _) => vertex.id),
-        ],
+        encoders: [keyOf((vertex) => vertex.id), styleOf((vertex) => vertex.id)],
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
   );
 
   @override
@@ -37572,51 +36103,899 @@ class _HexagonLayoutsState extends State<_HexagonLayouts> {
   );
 }
 ''',
-  'relationships/network/mds.dart': r'''import '../../../model/base.dart';
+  'relationships/network/mds.dart': r'''import 'dart:math' show max, min, sqrt;
 
-import 'package:graviz/graviz.dart';
+import 'package:graviz/graviz.dart' as g;
 import 'package:graviz_graph/graviz_graph.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../model/base.dart';
 import 'common.dart';
 
-final mdsLayoutExample = ExampleItem(
-  "MDS 布局",
+void main() => runApp(
+  MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(fontFamily: 'NotoSansSC'),
+    home: const Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(child: _MdsExample()),
+    ),
+  ),
+);
+
+final mdsLayoutExample = ExampleItem.of(
+  'MDS 布局',
   'assets/previews/relationships/network/mds.png',
-  option: ChartOption(
+  builder: (_) => const _MdsExample(),
+);
+
+const _route = Color(0xFF184691);
+const _direct = Color(0xFFDE6226);
+const _ink = Color(0xFF182F50);
+const _hint = TextStyle(fontSize: 13, color: Color(0xFF586D88), height: 1.55);
+const _defaultStep = 110.0;
+
+// 复用图和布局实例。异步布局完成后读取真实坐标，供测距和标注使用。
+class _Projection extends GraphMDSLayout<String, double> {
+  _Projection(g.Graph<String, double> graph, this.onReady)
+    : super(
+        center: const [g.Num.percent(.54), g.Num.percent(.58)],
+        nodeSizeFun: (v) => Size.square(18 + 3 * sqrt(graph.degreeOf(v.id).outDegree)),
+      );
+
+  final ValueChanged<Map<String, Offset>> onReady;
+  double step = _defaultStep;
+  bool separate = true;
+
+  @override
+  double get linkDistance => step;
+  @override
+  bool get preventOverlap => separate;
+
+  @override
+  Future<void> onLayout(
+    g.CoreMarkView view,
+    GRectRuntime<String, double> runtime,
+    g.LayoutCallback callback,
+  ) async {
+    await super.onLayout(view, runtime, callback);
+    if (!callback.active || view.isDisposed) return;
+    onReady({for (final v in runtime.vertexNodeMap.keys) v.id: runtime[v].center});
+  }
+}
+
+class _MdsExample extends StatefulWidget {
+  const _MdsExample();
+
+  @override
+  State<_MdsExample> createState() => _MdsExampleState();
+}
+
+class _MdsExampleState extends State<_MdsExample> {
+  final _graph = buildMiserablesGraph();
+  final _zoom = TransformationController();
+  late final _provider = ConstGraphDataProvider(_graph);
+  late final _selection = GSelectionModel(_graph);
+  // 和 MDS 一样，最短路径只统计连线数，忽略原始数据中的共现次数。
+  late final _measure = GPathHighlightInteraction<String, double>(
+    selection: _selection,
+    direction: GTraversalDir.both,
+    useEdgeWeights: false,
+  );
+  Map<String, Offset> _points = {};
+  bool _updating = false;
+  late final _layout = _Projection(_graph, (points) {
+    if (!mounted) return;
+    setState(() {
+      _points = points;
+      _updating = false;
+    });
+  });
+
+  // group 保存在节点的 weight 中。节点越大，直接相连的人物越多。
+  static const _groups = [
+    Color(0xFF64748B),
+    Color(0xFF8858DE),
+    Color(0xFF3673EC),
+    Color(0xFFF38338),
+    Color(0xFFDF5489),
+    Color(0xFF0AAF92),
+    Color(0xFF0EA5C0),
+    Color(0xFFB8784E),
+    Color(0xFFE9A01A),
+    Color(0xFF78AE42),
+    Color(0xFFDC595D),
+  ];
+  late final _option = g.ChartOption.custom(
+    animation: g.AnimationSpec.none,
+    legend: g.Legend.none,
+    theme: g.ChartTheme.light.copyWith(background: Colors.transparent),
+    interactions: [
+      _measure,
+      g.TooltipInteraction(events: const [g.TriggerEvent.hover]),
+    ],
     marks: [
       GraphMark<String, double>(
-        edgeStyle: randomEdgeStyle,
-        layout: GraphMDSLayout(linkDistance: 70),
-        dataProvider: ConstGraphDataProvider(buildMiserablesGraph()),
-        encoders: networkEncoders(),
+        id: 'mds',
+        // 最短路径单独描线，选取人物时保留所有节点的分组色。
+        stateResolver: (_) => null,
+        layout: _layout,
+        dataProvider: _provider,
+        encoders: [
+          g.keyOf((v) => v.id),
+          g.styleOf(
+            (v) => g.PaintStyle(
+              fillColor: _groups[v.weight.toInt()],
+              strokeColor: Colors.white,
+              strokeWidth: 1.7,
+            ),
+          ),
+        ],
+        edgeStyle: (_) =>
+            const g.PaintStyle.stroke(strokeColor: Color(0x6055749D), strokeWidth: 1.2),
+        tooltip: g.Tooltip(
+          item: g.TooltipItemSpec.format<g.Vertex<String>>(
+            title: (v) => v.id,
+            value: (v) => '直接关系 ${_graph.degreeOf(v.id).outDegree} 人',
+          ),
+        ),
       ),
     ],
-    coord: [CustomCoord()],
-  ),
-);
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _defaultPair();
+    _selection.addListener(_refresh);
+  }
+
+  void _defaultPair() => _measure.showPath(_graph.vertexOf('Jondrette'), _graph.vertexOf('Myriel'));
+
+  void _refresh() => setState(() {});
+
+  void _change({double? step, bool? separate}) {
+    setState(() {
+      _updating = true;
+      _layout.step = step ?? _layout.step;
+      _layout.separate = separate ?? _layout.separate;
+    });
+    _option.requestLayout('mds');
+  }
+
+  void _reset() {
+    _zoom.value = Matrix4.identity();
+    _defaultPair();
+    _change(step: _defaultStep, separate: true);
+  }
+
+  @override
+  void dispose() {
+    _selection.removeListener(_refresh);
+    for (final interaction in _option.interactions) {
+      interaction.dispose();
+    }
+    _selection.dispose();
+    _provider.dispose();
+    _layout.dispose();
+    _zoom.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final path = _measure.path;
+    final nodes = path?.nodes ?? _selection.selectedNodes.toList();
+    final points = [
+      for (final v in nodes)
+        if (_points[v.id] != null) _points[v.id]!,
+    ];
+    final distance = path == null || points.isEmpty || _updating
+        ? null
+        : (points.first - points.last).distance;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 740;
+        return Flex(
+          direction: wide ? Axis.horizontal : Axis.vertical,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: _plot(points, wide)),
+            SizedBox(
+              width: wide ? 288 : null,
+              height: wide ? null : min(236, constraints.maxHeight * .44),
+              child: _panel(path, distance, wide),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _plot(List<Offset> points, bool wide) => Column(
+    children: [
+      Padding(
+        padding: EdgeInsets.symmetric(vertical: wide ? 10 : 2),
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          children: [
+            const Text(
+              '《悲惨世界》人物关系',
+              style: TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            Text('${_graph.vertexCount} 人 · ${_graph.edgeCount} 条关系', style: _hint),
+          ],
+        ),
+      ),
+      if (!wide) const Text('蓝色实线为最短路径，橙色虚线为投影距离。', style: _hint),
+      Expanded(
+        child: InteractiveViewer(
+          transformationController: _zoom,
+          maxScale: 4,
+          child: FittedBox(
+            child: SizedBox(
+              width: 640,
+              height: 600,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CustomPaint(painter: _DistanceLines(points)),
+                  g.Chart(_option),
+                  if (points.length > 1 && (points.first - points.last).distance < 22)
+                    _marker((points.first + points.last) / 2, 'AB')
+                  else ...[
+                    if (points.isNotEmpty) _marker(points.first, 'A'),
+                    if (points.length > 1) _marker(points.last, 'B'),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _marker(Offset p, String letter) => Positioned(
+    left: p.dx - 17,
+    top: p.dy - 17,
+    child: IgnorePointer(
+      child: Container(
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: _ink,
+          border: Border.all(color: Colors.white, width: 2),
+        ),
+        child: Text(
+          letter,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: letter.length > 1 ? 13 : 17,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _panel(GraphPathResult<String, double>? path, double? distance, bool wide) {
+    final hops = path?.edges.length;
+    final target = hops == null ? null : hops * _layout.step;
+    final scale = max(1.0, max(target ?? 0.0, distance ?? 0.0));
+    final prompt = _measure.start == null ? '点击人物选择起点 A' : '再次点击，选择终点 B';
+    final instruction = path == null ? prompt : '依次点击两个人物，比较距离。';
+    final label = path == null
+        ? (_measure.start?.id ?? '未选择人物')
+        : '${_measure.start!.id}  →  ${_measure.end!.id}';
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F9FD),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: ListView(
+        padding: EdgeInsets.symmetric(horizontal: wide ? 20 : 12, vertical: wide ? 18 : 0),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  wide ? '距离对比' : label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: _ink,
+                    fontSize: wide ? 18 : 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _reset,
+                icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                label: const Text('重置'),
+                style: TextButton.styleFrom(foregroundColor: _route),
+              ),
+            ],
+          ),
+          if (wide) ...[
+            const Divider(color: Color(0xFFDFE6F1)),
+            const SizedBox(height: 12),
+            Text(
+              label,
+              style: const TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 4),
+            Text(instruction, style: _hint),
+            const SizedBox(height: 22),
+          ],
+          _reading(hops == null ? '理想距离' : '理想距离 · $hops 跳', target, scale, _route, wide),
+          _reading('投影距离', distance, scale, _direct, wide),
+          if (wide) ...[
+            const SizedBox(height: 12),
+            const Text('蓝色实线标出最短路径。跳数乘以每跳长度，得到理想距离。MDS 尽量让每对人物的直线距离（橙色虚线）接近这个值。', style: _hint),
+            const SizedBox(height: 24),
+            const Divider(color: Color(0xFFDFE6F1)),
+            const SizedBox(height: 18),
+          ],
+          Row(
+            children: [
+              const Text(
+                '每跳长度',
+                style: TextStyle(color: _ink, fontWeight: FontWeight.w500),
+              ),
+              if (wide) const Spacer() else Expanded(child: _slider()),
+              Text(
+                '${_layout.step.round()}',
+                style: const TextStyle(fontWeight: FontWeight.w600, color: _route),
+              ),
+            ],
+          ),
+          if (wide) _slider(),
+          Row(
+            children: [
+              const Text(
+                '防止重叠',
+                style: TextStyle(color: _ink, fontWeight: FontWeight.w500),
+              ),
+              const Spacer(),
+              Switch(
+                value: _layout.separate,
+                activeTrackColor: _route,
+                onChanged: (v) => _change(separate: v),
+              ),
+            ],
+          ),
+          if (wide)
+            const Text('关闭后可查看原始 MDS 坐标。颜色表示人物分组，节点大小反映直接关系的数量。', style: _hint)
+          else
+            Text(instruction, style: _hint),
+        ],
+      ),
+    );
+  }
+
+  Widget _slider() => Slider(
+    min: 60,
+    max: 120,
+    divisions: 12,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    activeColor: _route,
+    value: _layout.step,
+    onChanged: (value) => _change(step: value),
+  );
+
+  Widget _reading(String title, double? value, double scale, Color color, bool wide) {
+    final bar = LinearProgressIndicator(
+      value: (value ?? 0) / scale,
+      color: color,
+      backgroundColor: const Color(0xFFE4EBF5),
+      stopIndicatorColor: Colors.transparent,
+      trackGap: 0,
+      minHeight: 6,
+      borderRadius: BorderRadius.circular(4),
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: wide ? 58 : 32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: wide ? null : 94,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(title, style: const TextStyle(color: _ink, fontSize: 13)),
+                ),
+              ),
+              if (wide)
+                const Spacer()
+              else
+                Expanded(
+                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: bar),
+                ),
+              SizedBox(
+                width: wide ? null : 42,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    value?.round().toString() ?? '—',
+                    style: TextStyle(
+                      color: color,
+                      fontSize: wide ? 18 : 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (wide) ...[const SizedBox(height: 8), bar],
+        ],
+      ),
+    );
+  }
+}
+
+// 两种标注与图表共用布局坐标，缩放和平移后仍对齐节点中心。
+class _DistanceLines extends CustomPainter {
+  final List<Offset> points;
+  const _DistanceLines(this.points);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.length < 2) return;
+    final pen = Paint()
+      ..color = _route
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    for (var i = 1; i < points.length; i++) {
+      canvas.drawLine(points[i - 1], points[i], pen);
+    }
+    final delta = points.last - points.first;
+    final length = delta.distance;
+    if (length == 0) return;
+    final direction = delta / length;
+    pen
+      ..color = _direct
+      ..strokeWidth = 3;
+    for (var d = 0.0; d < length; d += 12) {
+      canvas.drawLine(
+        points.first + direction * d,
+        points.first + direction * min(d + 6, length),
+        pen,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DistanceLines oldDelegate) => oldDelegate.points != points;
+}
 ''',
-  'relationships/network/radial.dart': r'''import '../../../model/base.dart';
+  'relationships/network/radial.dart': r'''import 'dart:math' show max, min, pi, sin;
 
-import 'package:graviz/graviz.dart';
+import 'package:graviz/graviz.dart' as g;
 import 'package:graviz_graph/graviz_graph.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../model/base.dart';
 import 'common.dart';
 
-final radialLayoutExample = ExampleItem(
-  "径向布局",
-  'assets/previews/relationships/network/radial.png',
-  option: ChartOption(
-    marks: [
-      GraphMark<String, double>(
-        edgeStyle: randomEdgeStyle,
-        layout: GRadialLayout(),
-        dataProvider: ConstGraphDataProvider(buildMiserablesGraph()),
-        encoders: networkEncoders(),
-      ),
-    ],
-    coord: [CustomCoord()],
+void main() => runApp(
+  MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(fontFamily: 'NotoSansSC'),
+    home: const Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(child: _RadialExample()),
+    ),
   ),
 );
+
+final radialLayoutExample = ExampleItem.of(
+  '径向布局',
+  'assets/previews/relationships/network/radial.png',
+  builder: (_) => const _RadialExample(),
+);
+
+const _initial = 'Eponine';
+const _colors = [
+  Color(0xFFEC6343), // 焦点
+  Color(0xFF2765DF),
+  Color(0xFF009C94),
+  Color(0xFF8860D9),
+  Color(0xFFE39924),
+  Color(0xFFD5568E),
+];
+
+class _RadialExample extends StatefulWidget {
+  const _RadialExample();
+
+  @override
+  State<_RadialExample> createState() => _RadialExampleState();
+}
+
+class _RadialExampleState extends State<_RadialExample> {
+  final _graph = buildMiserablesGraph();
+  final _zoom = TransformationController();
+  late final _people = _graph.vertexIterator.map((v) => v.id).toList()..sort();
+  var _focus = _initial;
+  var _links = true;
+
+  // 与径向布局使用同一套无权距离。原始边权表示人物共同出现的次数。
+  late final _neighbors = graphAdjacency(_graph, GTraversalDir.both);
+  late Map<String, int> _hops = _distances(_initial);
+
+  Map<String, int> _distances(String focus) {
+    final levels = {focus: 0};
+    final queue = [focus];
+    for (var i = 0; i < queue.length; i++) {
+      final id = queue[i];
+      for (final (next, _) in _neighbors[id]!) {
+        if (levels.containsKey(next)) continue;
+        levels[next] = levels[id]! + 1;
+        queue.add(next);
+      }
+    }
+    return levels;
+  }
+
+  void _select(String id, {bool reset = false}) {
+    if (!reset && _focus == id) return;
+    _zoom.value = Matrix4.identity();
+    setState(() {
+      if (reset) _links = true;
+      _focus = id;
+      _hops = _distances(id);
+    });
+  }
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final counts = <int, int>{};
+    for (final hop in _hops.values) {
+      counts[hop] = (counts[hop] ?? 0) + 1;
+    }
+    final network = _Network(
+      key: ValueKey((_focus, _links)),
+      graph: _graph,
+      focus: _focus,
+      links: _links,
+      onSelect: _select,
+      hops: _hops,
+      counts: counts,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 740;
+        return Flex(
+          direction: wide ? Axis.horizontal : Axis.vertical,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: InteractiveViewer(
+                transformationController: _zoom,
+                maxScale: 4,
+                child: network,
+              ),
+            ),
+            SizedBox(
+              width: wide ? 284 : null,
+              height: wide ? null : min(196, constraints.maxHeight * .42),
+              child: _panel(counts, wide),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _panel(Map<int, int> counts, bool wide) {
+    final selector = DropdownButtonHideUnderline(
+      child: DropdownButton<String>(
+        value: _focus,
+        isExpanded: true,
+        menuMaxHeight: 350,
+        icon: const Icon(Icons.expand_more_rounded),
+        style: const TextStyle(
+          fontFamily: 'NotoSansSC',
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF192D49),
+          fontSize: 16,
+        ),
+        items: [
+          for (final name in _people)
+            DropdownMenuItem(
+              value: name,
+              child: Text(name, overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: (id) {
+          if (id != null) _select(id);
+        },
+      ),
+    );
+    final focus = Row(
+      children: [
+        Icon(Icons.circle, size: 15, color: _colors.first),
+        const SizedBox(width: 8),
+        Expanded(child: selector),
+        IconButton(
+          tooltip: '重置',
+          icon: const Icon(Icons.restart_alt_rounded, size: 21),
+          onPressed: () => _select(_initial, reset: true),
+        ),
+      ],
+    );
+    final links = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('显示连线', style: TextStyle(fontSize: 13, color: Color(0xFF465978))),
+        const SizedBox(width: 8),
+        Switch.adaptive(
+          value: _links,
+          activeTrackColor: _colors[1],
+          onChanged: (value) => setState(() => _links = value),
+        ),
+      ],
+    );
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F9FD),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: ListView(
+        padding: EdgeInsets.symmetric(horizontal: wide ? 22 : 12, vertical: wide ? 26 : 8),
+        children: [
+          if (wide) ...[
+            const Text(
+              '《悲惨世界》人物关系',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Color(0xFF142943)),
+            ),
+            const SizedBox(height: 6),
+            Text('${_graph.vertexCount} 个人物  ·  ${_graph.edgeCount} 条关系', style: _muted),
+            const SizedBox(height: 30),
+            const Text('焦点人物', style: _muted),
+          ] else
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    '《悲惨世界》人物关系',
+                    style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF142943)),
+                  ),
+                ),
+                Text('${_graph.vertexCount} 人', style: _muted),
+              ],
+            ),
+          focus,
+          if (wide) ...[
+            const Text('点击图中节点，或从列表选择人物。', style: _muted),
+            const SizedBox(height: 22),
+            const Divider(color: Color(0xFFDFE6F1)),
+            const SizedBox(height: 16),
+            const Row(
+              children: [
+                Text('与焦点的距离', style: _muted),
+                Spacer(),
+                Text('人数', style: _muted),
+              ],
+            ),
+          ],
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: wide ? 10 : 4),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: wide ? 0 : 6,
+              children: [for (var i = 1; i < counts.length; i++) _level(i, counts[i]!, wide)],
+            ),
+          ),
+          if (wide) ...[
+            const Text('每向外一圈，到焦点的最短路径就多经过一条连线。', style: _muted),
+            const SizedBox(height: 22),
+            const Divider(color: Color(0xFFDFE6F1)),
+            links,
+          ] else
+            Row(
+              children: [
+                const Expanded(child: Text('点击节点切换焦点', style: _muted)),
+                links,
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  static const _muted = TextStyle(color: Color(0xFF586D88), fontSize: 13, height: 1.6);
+
+  Widget _level(int hop, int count, bool wide) => SizedBox(
+    height: wide ? 42 : 22,
+    child: Row(
+      mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
+      children: [
+        Icon(Icons.circle, color: _colors[hop], size: 11),
+        const SizedBox(width: 5),
+        Text('$hop 跳', style: _muted),
+        if (wide)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: LinearProgressIndicator(
+                value: count / (_graph.vertexCount - 1),
+                minHeight: 6,
+                color: _colors[hop],
+                backgroundColor: const Color(0xFFE6EBF4),
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+        SizedBox(
+          width: 24,
+          child: Text(
+            '$count',
+            textAlign: TextAlign.end,
+            style: const TextStyle(color: Color(0xFF1D3351), fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Network extends StatefulWidget {
+  final g.Graph<String, double> graph;
+  final String focus;
+  final bool links;
+  final ValueChanged<String> onSelect;
+  final Map<String, int> hops;
+  final Map<int, int> counts;
+
+  const _Network({
+    super.key,
+    required this.graph,
+    required this.focus,
+    required this.links,
+    required this.onSelect,
+    required this.hops,
+    required this.counts,
+  });
+
+  @override
+  State<_Network> createState() => _NetworkState();
+}
+
+class _NetworkState extends State<_Network> {
+  // 图表与参考圆共用坐标系，缩放时节点仍能对齐各自的圆环。
+  static const _size = 640.0;
+  late final _gap = (_size / 2 - 26) / (widget.counts.length - 1);
+  late final _provider = ConstGraphDataProvider(widget.graph);
+  // 根据每圈人数分配弦长。人物较多时缩小节点，较少时留出更多间距。
+  double _chord(int level) {
+    final n = widget.counts[level]!;
+    return n < 2 ? double.infinity : 2 * level * _gap * sin(pi / n);
+  }
+
+  double _diameter(int level) => level == 0 ? 48 : min(30.0 - 2 * level, _chord(level) - 3);
+
+  late final _layout = GRadialLayout<String, double>(
+    focusNode: widget.focus,
+    unitRadius: _gap,
+    strictRadial: true,
+    preventOverlap: true,
+    maxIterations: 300,
+    nodeSizeFun: (node) => Size.square(_diameter(widget.hops[node.id]!)),
+    nodeSpaceFun: (node) {
+      final level = widget.hops[node.id]!;
+      return max(3, min(62, .95 * _chord(level) - _diameter(level)));
+    },
+  );
+  late final _option = g.ChartOption.custom(
+    animation: g.AnimationSpec.none,
+    legend: g.Legend.none,
+    theme: g.ChartTheme.light.copyWith(background: Colors.transparent),
+    interactions: [
+      _SelectPerson(widget.onSelect),
+      g.TooltipInteraction(events: const [g.TriggerEvent.hover]),
+    ],
+    marks: [
+      GraphMark<String, double>(
+        layout: _layout,
+        dataProvider: _provider,
+        encoders: [
+          g.keyOf((v) => v.id),
+          g.styleOf(
+            (v) => g.PaintStyle(
+              fillColor: _colors[widget.hops[v.id]!],
+              strokeColor: Colors.white,
+              strokeWidth: 2,
+            ),
+          ),
+        ],
+        drawEdge: widget.links,
+        tooltip: g.Tooltip(
+          item: g.TooltipItemSpec.format<g.Vertex<String>>(
+            title: (node) => node.id,
+            value: (node) => node.id == widget.focus ? '焦点人物' : '${widget.hops[node.id]} 跳',
+          ),
+        ),
+        edgeStyle: (e) => e.from == widget.focus || e.to == widget.focus
+            ? const g.PaintStyle.stroke(strokeColor: Color(0x991E64DD), strokeWidth: 2)
+            : const g.PaintStyle.stroke(strokeColor: Color(0x50557096), strokeWidth: 1.1),
+        label: g.DataLabel.fixed<g.Vertex<String>>(
+          formatter: (v) => v.id == widget.focus ? v.id[0] : null,
+          position: g.LabelPosition.center,
+          style: g.LabelStyle.text(
+            color: Colors.white,
+            fontFamily: 'NotoSansSC',
+            fontSize: 22,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    for (final interaction in _option.interactions) {
+      interaction.dispose();
+    }
+    _layout.dispose();
+    _provider.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    child: SizedBox.square(
+      dimension: _size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          for (var i = widget.counts.length - 1; i > 0; i--)
+            Container(
+              width: 2 * i * _gap,
+              height: 2 * i * _gap,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: _colors[i].withValues(alpha: .25), width: 1.4),
+                color: _colors[i].withValues(alpha: .018),
+              ),
+            ),
+          Positioned.fill(child: g.Chart(_option)),
+        ],
+      ),
+    ),
+  );
+}
+
+class _SelectPerson extends GraphInteraction<String, double> {
+  final ValueChanged<String> select;
+
+  _SelectPerson(this.select) : super(events: const [g.TriggerEvent.tap]);
+
+  @override
+  void onTap(g.Context c, g.GestureEvent event) {
+    final hit = hitNode(c, event.position);
+    if (hit != null) select(hit.node.id);
+  }
+}
 ''',
   'relationships/network/random.dart': r'''import '../../../model/base.dart';
 
@@ -37640,6 +37019,428 @@ final randomLayoutExample = ExampleItem(
     coord: [CustomCoord()],
   ),
 );
+''',
+  'relationships/network/snake.dart': r'''import 'package:graviz/graviz.dart';
+import 'package:graviz_graph/graviz_graph.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../model/base.dart';
+
+// 在 examples 下可直接运行 flutter run -t lib/src/examples/relationships/network/snake.dart
+void main() => runApp(
+  MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(fontFamily: 'NotoSansSC'),
+    home: const Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(child: _SnakeExample()),
+    ),
+  ),
+);
+
+final snakeLayoutExample = ExampleItem.of(
+  'Snake 蛇形布局',
+  'assets/previews/relationships/network/snake.png',
+  builder: (_) => const _SnakeExample(),
+);
+
+class _Settings {
+  int count = 16;
+  int? columns = 5;
+  TextDirection firstRow = TextDirection.ltr;
+  VerticalDirection direction = VerticalDirection.down;
+  SnakeFitMode fit = SnakeFitMode.auto;
+  SnakeLastRowAlignment lastRow = SnakeLastRowAlignment.start;
+  double? rowGap;
+  double? columnGap;
+  double diameter = 30;
+  double space = 0;
+  double horizontalPadding = 36;
+  double verticalPadding = 32;
+  Alignment alignment = Alignment.center;
+  bool preventOverlap = false;
+  bool reverse = false;
+  bool labels = true;
+
+  GraphSnakeLayout<int, int> layout() => GraphSnakeLayout(
+    nodesPerRow: columns,
+    firstRowDirection: firstRow,
+    verticalDirection: direction,
+    fitMode: fit,
+    lastRowAlignment: lastRow,
+    rowSpacing: rowGap,
+    columnSpacing: columnGap,
+    padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: verticalPadding),
+    alignment: alignment,
+    preventOverlap: preventOverlap,
+    nodeSizeFun: (_) => Size.square(diameter),
+    nodeSpaceFun: (_) => space,
+    sort: reverse ? (nodes) => {for (final node in nodes) node: -node.data!.toDouble()} : null,
+  );
+}
+
+// 复用图表与已有节点，拖动滑块只重新执行布局。
+class _PreviewLayout extends RectStaticGraphLayout<int, int> {
+  GraphSnakeLayout<int, int> algorithm;
+
+  _PreviewLayout(this.algorithm);
+
+  @override
+  void onLayout(CoreMarkView view, GRectRuntime<int, int> runtime, LayoutCallback callback) {
+    for (final entry in runtime.vertexNodeMap.entries) {
+      final size = algorithm.getNodeSize(entry.value, entry.key);
+      runtime[entry.key]
+        ..width = size.width
+        ..height = size.height;
+    }
+    algorithm.onLayout(view, runtime, callback);
+  }
+}
+
+class _ChainProvider extends GraphDataProvider<int, int> {
+  int count;
+
+  _ChainProvider(this.count);
+
+  @override
+  Graph<int, int> buildGraph() {
+    final graph = Graph<int, int>(
+      vertices: [for (var i = 0; i < count; i++) Vertex(id: '$i', data: i)],
+    );
+    for (var i = 1; i < count; i++) {
+      graph.addEdge(id: 'e$i', fromVid: '${i - 1}', toVid: '$i');
+    }
+    return graph;
+  }
+
+  void resize(int next) {
+    count = next;
+    graph = buildGraph();
+    setData(graph.vertexIterator);
+  }
+}
+
+class _SnakeExample extends StatefulWidget {
+  const _SnakeExample();
+
+  @override
+  State<_SnakeExample> createState() => _SnakeExampleState();
+}
+
+class _SnakeExampleState extends State<_SnakeExample> {
+  var _settings = _Settings();
+  late final _provider = _ChainProvider(_settings.count);
+  late final _layout = _PreviewLayout(_settings.layout());
+  final _zoom = CoordZoomInteraction(enableY: true, allowLessOne: true);
+  late final _option = ChartOption.custom(
+    animation: AnimationSpec.none,
+    legend: Legend.none,
+    toolTip: null,
+    interactions: [_zoom, CoordPanInteraction(enableXDrag: true, enableYDrag: true)],
+    marks: [
+      GraphMark<int, int>(
+        id: 'snake',
+        layout: _layout,
+        dataProvider: _provider,
+        encoders: [
+          keyOf((node) => node.id),
+          styleValue(const PaintStyle.fill(fillColor: Color(0xFF1677FF))),
+        ],
+        edgeStyle: (_) => const PaintStyle.stroke(strokeColor: Color(0xFFABC9F6), strokeWidth: 1.5),
+        label: DataLabel.fixed<Vertex<int>>(
+          formatter: (node) => _settings.labels ? node.id : null,
+          position: LabelPosition.center,
+          style: LabelStyle.text(
+            color: Colors.white,
+            fontFamily: 'NotoSansSC',
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  void _change(VoidCallback update) {
+    setState(update);
+    _layout.algorithm = _settings.layout();
+    if (_provider.count != _settings.count) {
+      _provider.resize(_settings.count);
+    } else {
+      _option.requestLayout('snake');
+    }
+  }
+
+  void _reset() {
+    _zoom.resetZoom();
+    _change(() => _settings = _Settings());
+  }
+
+  @override
+  void dispose() {
+    for (final interaction in _option.interactions) {
+      interaction.dispose();
+    }
+    _layout.dispose();
+    _provider.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final wide = constraints.maxWidth >= 720;
+      return Flex(
+        direction: wide ? Axis.horizontal : Axis.vertical,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: ClipRect(child: Chart(_option))),
+          SizedBox(
+            width: wide ? 304 : null,
+            height: wide ? null : constraints.maxHeight * .46,
+            child: _panel(),
+          ),
+        ],
+      );
+    },
+  );
+
+  Widget _panel() => Theme(
+    data: Theme.of(context).copyWith(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF1677FF),
+        primary: const Color(0xFF1265DC),
+      ),
+    ),
+    child: DefaultTabController(
+      length: 2,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8FAFD),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE4EAF2)),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: TabBar(
+                    tabs: [
+                      Tab(text: '布局'),
+                      Tab(text: '细节'),
+                    ],
+                    dividerColor: Colors.transparent,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _reset,
+                  icon: const Icon(Icons.restart_alt, size: 18),
+                  label: const Text('重置'),
+                ),
+              ],
+            ),
+            const Divider(height: 1, color: Color(0xFFE4EAF2)),
+            Expanded(
+              child: TabBarView(
+                physics: const NeverScrollableScrollPhysics(),
+                children: [_layoutControls(), _detailControls()],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _layoutControls() {
+    final s = _settings;
+    final fillWidth = s.fit == SnakeFitMode.stretch || s.fit == SnakeFitMode.fitWidth;
+    final fillHeight = s.fit == SnakeFitMode.stretch || s.fit == SnakeFitMode.fitHeight;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      children: [
+        _slider('节点总数', s.count.toDouble(), (v) => s.count = v.toInt(), min: 1, max: 60),
+        _slider(
+          '每行节点数',
+          s.columns?.toDouble(),
+          (v) => s.columns = v.toInt(),
+          min: 1,
+          max: 16,
+          manualValue: 5,
+          onAuto: () => s.columns = null,
+        ),
+        _choice('首行方向', s.firstRow, const {
+          TextDirection.ltr: '从左到右',
+          TextDirection.rtl: '从右到左',
+        }, (v) => s.firstRow = v),
+        _choice('换行方向', s.direction, const {
+          VerticalDirection.down: '向下',
+          VerticalDirection.up: '向上',
+        }, (v) => s.direction = v),
+        _dropdown('填充模式', s.fit, const {
+          SnakeFitMode.auto: '自动',
+          SnakeFitMode.stretch: '铺满宽高',
+          SnakeFitMode.fitWidth: '铺满宽度',
+          SnakeFitMode.fitHeight: '铺满高度',
+          SnakeFitMode.contain: '等比适配',
+          SnakeFitMode.none: '固定间距',
+        }, (v) => s.fit = v),
+        _slider(
+          '行间距',
+          s.fit == SnakeFitMode.auto ? s.rowGap : s.rowGap ?? 24,
+          (v) => s.rowGap = v,
+          disabled: fillHeight,
+          onAuto: s.fit == SnakeFitMode.auto ? () => s.rowGap = null : null,
+        ),
+        _slider(
+          '列间距',
+          s.fit == SnakeFitMode.auto ? s.columnGap : s.columnGap ?? 24,
+          (v) => s.columnGap = v,
+          disabled: fillWidth && s.columns != null,
+          onAuto: s.fit == SnakeFitMode.auto ? () => s.columnGap = null : null,
+        ),
+        _dropdown('末行对齐', s.lastRow, const {
+          SnakeLastRowAlignment.start: '从转弯处开始',
+          SnakeLastRowAlignment.center: '居中',
+          SnakeLastRowAlignment.end: '靠行尾',
+          SnakeLastRowAlignment.spaceBetween: '两端对齐',
+        }, (v) => s.lastRow = v),
+        _toggle('防止重叠', s.preventOverlap, (v) => s.preventOverlap = v),
+        const SizedBox(height: 8),
+        const Text('拖动画布可平移，用滚轮或双指缩放。', style: TextStyle(fontSize: 12, color: Color(0xFF63738A))),
+      ],
+    );
+  }
+
+  Widget _detailControls() {
+    final s = _settings;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      children: [
+        _slider('节点直径', s.diameter, (v) => s.diameter = v, min: 18, max: 56),
+        _slider('节点留白', s.space, (v) => s.space = v, max: 24),
+        _slider('水平内边距', s.horizontalPadding, (v) => s.horizontalPadding = v, max: 80),
+        _slider('垂直内边距', s.verticalPadding, (v) => s.verticalPadding = v, max: 80),
+        _dropdown('整体对齐', s.alignment, {
+          Alignment.topLeft: '左上',
+          Alignment.topCenter: '顶部居中',
+          Alignment.topRight: '右上',
+          Alignment.centerLeft: '左侧居中',
+          Alignment.center: '居中',
+          Alignment.centerRight: '右侧居中',
+          Alignment.bottomLeft: '左下',
+          Alignment.bottomCenter: '底部居中',
+          Alignment.bottomRight: '右下',
+        }, (v) => s.alignment = v),
+        _choice('节点顺序', s.reverse, const {false: '升序', true: '降序'}, (v) => s.reverse = v),
+        _toggle('显示编号', s.labels, (v) => s.labels = v),
+      ],
+    );
+  }
+
+  Widget _slider(
+    String label,
+    double? value,
+    ValueChanged<double> update, {
+    double min = 0,
+    double max = 120,
+    VoidCallback? onAuto,
+    double manualValue = 24,
+    bool disabled = false,
+  }) => Column(
+    children: [
+      SizedBox(
+        height: 32,
+        child: Row(
+          children: [
+            Text(label),
+            const Spacer(),
+            if (disabled)
+              const Text('随视图填充', style: TextStyle(color: Colors.black45, fontSize: 12))
+            else ...[
+              if (value != null)
+                Text('${value.round()}', style: const TextStyle(fontWeight: FontWeight.w600)),
+              if (onAuto != null) ...[
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  key: ValueKey('$label-自动'),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(56, 32),
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    foregroundColor: value == null ? null : const Color(0xFF63738A),
+                  ),
+                  onPressed: () => _change(value == null ? () => update(manualValue) : onAuto),
+                  icon: Icon(
+                    value == null ? Icons.check_box : Icons.check_box_outline_blank,
+                    size: 16,
+                  ),
+                  label: const Text('自动', style: TextStyle(fontSize: 12)),
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
+      SizedBox(
+        height: 32,
+        child: Slider(
+          key: ValueKey(label),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          min: min,
+          max: max,
+          value: disabled ? min : value ?? min,
+          semanticFormatterCallback: (v) => disabled
+              ? '$label 随视图填充'
+              : value == null
+              ? '$label 自动'
+              : '$label ${v.round()}',
+          onChanged: disabled ? null : (v) => _change(() => update(v.roundToDouble())),
+        ),
+      ),
+    ],
+  );
+
+  Widget _choice<T>(String label, T value, Map<T, String> items, ValueChanged<T> update) => _row(
+    label,
+    SegmentedButton<T>(
+      segments: [for (final e in items.entries) ButtonSegment(value: e.key, label: Text(e.value))],
+      selected: {value},
+      showSelectedIcon: false,
+      style: const ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12, fontFamily: 'NotoSansSC')),
+        backgroundColor: WidgetStateProperty.fromMap({
+          WidgetState.selected: Color(0xFFDCEBFF),
+          WidgetState.any: Colors.white,
+        }),
+      ),
+      onSelectionChanged: (values) => _change(() => update(values.single)),
+    ),
+  );
+
+  Widget _dropdown<T>(String label, T value, Map<T, String> items, ValueChanged<T> update) => _row(
+    label,
+    DropdownButton<T>(
+      value: value,
+      isDense: true,
+      underline: const SizedBox.shrink(),
+      items: [for (final e in items.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+      onChanged: (v) {
+        if (v != null) _change(() => update(v));
+      },
+    ),
+  );
+
+  Widget _toggle(String label, bool value, ValueChanged<bool> update) =>
+      _row(label, Switch(value: value, onChanged: (v) => _change(() => update(v))));
+
+  Widget _row(String label, Widget control) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 48),
+    child: Row(children: [Text(label), const Spacer(), control]),
+  );
+}
 ''',
   'relationships/packing/bubble_chart.dart': r'''import '../../../data/flare.dart';
 import '../../../model/base.dart';
@@ -37761,23 +37562,20 @@ final _chartOption = ChartOption(
         },
       ),
       encoders: [
-        Encoder.of(
-          dim: Dim.style,
-          accessor: (node, _) {
-            if (node.isRoot) {
-              return PaintStyle.empty;
-            }
-            final color = _groupColors[node.data.group] ?? const Color(0xffbab0ab);
-            return PaintStyle.fill(fillColor: color.withValues(alpha: 0.7));
-          },
-        ),
+        styleOf((node) {
+          if (node.isRoot) {
+            return PaintStyle.empty;
+          }
+          final color = _groupColors[node.data.group] ?? const Color(0xffbab0ab);
+          return PaintStyle.fill(fillColor: color.withValues(alpha: 0.7));
+        }),
       ],
     ),
   ],
   coord: [CustomCoord()],
-  legend: const Legend(show: false),
+  legend: Legend.none,
   toolTip: null,
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 class _BubbleNode {
@@ -37869,7 +37667,7 @@ final circlePackingExample = ExampleItem(
   'assets/previews/relationships/packing/circle_packing.jpg',
   option: ChartOption.custom(
     padding: const EdgeInsets.fromLTRB(58, 57, 0, 25),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     marks: [
       TreeMapMark<TreeDataMap>(
         dataProvider: _FlarePackData(),
@@ -37909,7 +37707,7 @@ final circlePackingExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [],
+    interactions: Interactions.none,
   ),
 );
 
@@ -38016,7 +37814,7 @@ final sunburstInteractionExample = ExampleItem(
         boxShadow: [BoxShadow(color: Color(0x20000000), blurRadius: 12, offset: Offset(0, 4))],
       ),
     ),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
     stateResolver: (states) =>
         states?.contains(NodeState.active) == true ? const _ActiveOutline() : null,
   ),
@@ -38277,11 +38075,9 @@ class _SequencesSunburstState extends State<_SequencesSunburst> {
             onlyDrawLeaf: false,
             animation: AnimationSpec.none,
             encoders: [
-              Encoder.of(
-                dim: Dim.style,
+              styleOf(
+                (node) => PaintStyle.fill(fillColor: _colors[node.data.name] ?? Colors.transparent),
                 fieldName: 'name',
-                accessor: (node, _) =>
-                    PaintStyle.fill(fillColor: _colors[node.data.name] ?? Colors.transparent),
               ),
             ],
             stateResolver: (states) => states?.contains(NodeState.inactive) == true
@@ -38292,7 +38088,7 @@ class _SequencesSunburstState extends State<_SequencesSunburst> {
           ),
         ],
         coord: [CustomCoord()],
-        legend: const Legend(show: false),
+        legend: Legend.none,
         toolTip: null,
         interactions: [_SequenceInteraction(_select)],
       ),
@@ -38552,95 +38348,130 @@ class _BreadcrumbPainter extends CustomPainter {
       color != oldDelegate.color || first != oldDelegate.first;
 }
 ''',
-  'relationships/tree/compact_tree.dart': r'''import '../../../model/base.dart';
+  'relationships/tree/compact_tree.dart': r'''import 'dart:ui';
 
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-import '../shared.dart';
+import 'shared.dart';
 
-final compactTreeExample = ExampleItem(
-  "紧凑树",
+final compactTreeExample = TreeExample<String>(
+  '紧凑树 · 分层',
   'assets/previews/relationships/tree/compact_tree.png',
-  option: ChartOption(
+  option: ChartOption.custom(
     animation: AnimationSpec.none,
+    legend: Legend.none,
     marks: [
-      TreeMark<TreeItem>(
-        layout: TreeCompactLayout(),
-        dataProvider: flareTreeProvider(),
-        encoders: [depthStyleEncoder()],
+      TreeMark<String>(
+        layout: TidyTreeLayout<String>.layered(
+          fitMode: TreeFitMode.stretch,
+          nodeSize: const Size(104, 40),
+          nodeGap: 30,
+          levelGap: 118,
+          padding: 44,
+        ),
+        dataProvider: treeData(const {
+          '研发中心': ['产品组', '工程组', '设计组'],
+          '产品组': ['调研', '运营'],
+          '工程组': ['前端', '后端', '测试'],
+          '设计组': ['交互', '视觉'],
+          '前端': ['网页端', '移动端'],
+          '后端': ['服务', '数据'],
+        }),
+        defaultShape: const TreeNodeShapeSpec<String>(TreeNodeKind.rounded),
+        encoders: [treeCards()],
+        edgeStyle: (_) => const PaintStyle.stroke(strokeColor: Color(0xFF66839F), strokeWidth: 2),
+        label: treeNames(),
       ),
     ],
-    coord: [CustomCoord()],
   ),
 );
 ''',
-  'relationships/tree/d3_dendrogram.dart': r'''import '../../../model/base.dart';
-
+  'relationships/tree/d3_dendrogram.dart': r'''import 'package:flutter/painting.dart' show EdgeInsets;
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-import '../shared.dart';
+import 'shared.dart';
 
-final d3DendrogramExample = ExampleItem(
-  "D3 树状图",
+final d3DendrogramExample = TreeExample<String>(
+  'D3 聚类树 · 叶节点对齐',
   'assets/previews/relationships/tree/d3_dendrogram.png',
-  option: ChartOption(
+  option: ChartOption.custom(
     animation: AnimationSpec.none,
+    legend: Legend.none,
+    padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 20),
     marks: [
-      TreeMark<TreeItem>(
-        layout: TreeD3DendrogramLayout(),
-        dataProvider: flareTreeProvider(),
-        encoders: [depthStyleEncoder()],
+      TreeMark<String>(
+        clip: false,
+        tileCache: false,
+        layout: ClusterLayout<String>(
+          direction: Direction.ltr,
+          sizeFun: treeDotSize,
+          padding: 24,
+          splitFun: (a, b) => a.parent == b.parent ? 1.0 : 1.35,
+        ),
+        dataProvider: treeData(libraryTree),
+        encoders: [treeDots()],
+        edgeStyle: treeStroke,
+        label: treeNames(leavesOnly: true),
       ),
     ],
-    coord: [CustomCoord()],
   ),
 );
 ''',
-  'relationships/tree/d3_tree.dart': r'''import '../../../model/base.dart';
-
-import 'package:graviz/graviz.dart';
+  'relationships/tree/d3_tree.dart': r'''import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-import '../shared.dart';
+import 'shared.dart';
 
-final d3TreeExample = ExampleItem(
-  "D3 树",
+final d3TreeExample = TreeExample<String>(
+  'D3 整齐树',
   'assets/previews/relationships/tree/d3_tree.png',
-  option: ChartOption(
+  option: ChartOption.custom(
     animation: AnimationSpec.none,
+    legend: Legend.none,
     marks: [
-      TreeMark<TreeItem>(
-        layout: TreeD3Layout(),
-        dataProvider: flareTreeProvider(),
-        encoders: [depthStyleEncoder()],
+      TreeMark<String>(
+        layout: TidyTreeLayout<String>.uniform(
+          fitMode: TreeFitMode.stretch,
+          sizeFun: treeDotSize,
+          padding: 48,
+        ),
+        dataProvider: treeData(libraryTree),
+        encoders: [treeDots()],
+        edgeStyle: treeStroke,
+        label: treeNames(leavesOnly: true),
       ),
     ],
-    coord: [CustomCoord()],
   ),
 );
 ''',
-  'relationships/tree/dendrogram.dart': r'''import '../../../model/base.dart';
-
-import 'package:graviz/graviz.dart';
+  'relationships/tree/dendrogram.dart': r'''import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-import '../shared.dart';
+import 'shared.dart';
 
-final dendrogramExample = ExampleItem(
-  "树状图",
+final dendrogramExample = TreeExample<String>(
+  '生态树 · 按深度排列',
   'assets/previews/relationships/tree/dendrogram.png',
-  option: ChartOption(
+  option: ChartOption.custom(
     animation: AnimationSpec.none,
+    legend: Legend.none,
     marks: [
-      TreeMark<TreeItem>(
-        layout: TreeDendrogramLayout(),
-        dataProvider: flareTreeProvider(),
-        encoders: [depthStyleEncoder()],
+      TreeMark<String>(
+        layout: ClusterLayout<String>(
+          direction: Direction.btt,
+          alignLeaves: false,
+          splitFun: (a, b) => a.parent == b.parent ? 1.0 : 1.35,
+          sizeFun: treeDotSize,
+          padding: 54,
+        ),
+        dataProvider: treeData(libraryTree),
+        encoders: [treeDots()],
+        edgeStyle: treeStroke,
+        label: treeNames(leavesOnly: true),
       ),
     ],
-    coord: [CustomCoord()],
   ),
 );
 ''',
@@ -38657,6 +38488,8 @@ import 'package:graviz_graph/graviz_graph.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
 import '../../../model/base.dart';
+
+import 'controls.dart';
 
 // 合并自 D3 的 Hierarchical edge bundling 与 Hierarchical edge bundling II
 // https://observablehq.com/@d3/hierarchical-edge-bundling
@@ -38743,72 +38576,116 @@ class _EdgeBundlingViewState extends State<_EdgeBundlingView> {
   @override
   Widget build(BuildContext context) {
     final layout = _layout;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-          child: Row(
-            children: [
-              const Text('颜色'),
-              const SizedBox(width: 8),
-              SegmentedButton<_ColorMode>(
-                segments: [
-                  for (final mode in _ColorMode.values)
-                    ButtonSegment(value: mode, label: Text(mode.label)),
-                ],
-                selected: {_mode},
-                showSelectedIcon: false,
-                style: const ButtonStyle(
-                  visualDensity: VisualDensity.compact,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                onSelectionChanged: (selection) => setState(() {
-                  _mode = selection.first;
-                  _layout?.updateHighlight(_mode, _hovered);
-                }),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  _status,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-              ),
-            ],
+    if (layout == null) {
+      return Center(
+        child: _loadFailed
+            ? TextButton(onPressed: _loadLayout, child: const Text('本地数据加载失败，点击重试'))
+            : const CircularProgressIndicator(),
+      );
+    }
+
+    void update(VoidCallback edit) {
+      setState(edit);
+      _option!.requestLayout(_graphId);
+    }
+
+    final settings = layout.settings;
+    return TreePanel(
+      onReset: () => update(() {
+        layout.settings = _BundleSettings();
+        _mode = _ColorMode.classic;
+        _hovered = null;
+        layout.updateHighlight(_mode, null);
+      }),
+      controls: [
+        section('连线'),
+        choice('连线样式', settings.bundled, const {
+          true: '层级捆绑',
+          false: '直线',
+        }, (v) => update(() => settings.bundled = v)),
+        if (settings.bundled)
+          slider(
+            '捆绑强度',
+            settings.strength,
+            (v) => update(() => settings.strength = v),
+            max: 1,
+            unit: '',
+            digits: 2,
           ),
+        choice(
+          '配色',
+          _mode,
+          {for (final mode in _ColorMode.values) mode: mode.label},
+          (v) => setState(() {
+            _mode = v;
+            layout.updateHighlight(v, _hovered);
+          }),
         ),
-        Expanded(
-          child: layout == null
-              ? Center(
-                  child: _loadFailed
-                      ? TextButton(onPressed: _loadLayout, child: const Text('本地数据加载失败，点击重试'))
-                      : const CircularProgressIndicator(),
-                )
-              : Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      child: SizedBox.square(
-                        dimension: _EdgeBundlingLayout.size,
-                        child: MouseRegion(
-                          onHover: _handleHover,
-                          onExit: _clearHover,
-                          child: RepaintBoundary(
-                            child: ColoredBox(color: Colors.white, child: Chart(_option!)),
-                          ),
-                        ),
+        section('布局'),
+        choice('布局方向', settings.clockwise, const {
+          true: '顺时针',
+          false: '逆时针',
+        }, (v) => update(() => settings.clockwise = v)),
+        slider(
+          '旋转角度',
+          settings.rotate,
+          (v) => update(() => settings.rotate = v),
+          min: -180,
+          max: 180,
+          unit: '°',
+        ),
+        slider(
+          '叶节点半径',
+          settings.radius,
+          (v) => update(() => settings.radius = v),
+          min: 240,
+          max: _EdgeBundlingLayout.leafRadius,
+        ),
+      ],
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: Text(
+              _status,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Center(
+                child: FittedBox(
+                  child: SizedBox.square(
+                    dimension: _EdgeBundlingLayout.size,
+                    child: MouseRegion(
+                      onHover: _handleHover,
+                      onExit: _clearHover,
+                      child: RepaintBoundary(
+                        child: ColoredBox(color: Colors.white, child: Chart(_option!)),
                       ),
                     ),
                   ),
                 ),
-        ),
-      ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
+}
+
+const _graphId = 'edge-bundling-graph';
+
+class _BundleSettings {
+  bool bundled = true;
+  double strength = .85;
+  double radius = _EdgeBundlingLayout.leafRadius;
+  double rotate = 0;
+  bool clockwise = true;
 }
 
 const _incomingColor = Color(0xFF0000FF);
@@ -38842,6 +38719,7 @@ class _EdgeBundlingLayout {
   final List<_BundleLink> links;
   List<_BundleLabel> labels = [];
   late final _layout = _BundleGraphLayout(this);
+  var settings = _BundleSettings();
   _ColorMode mode = _ColorMode.classic;
   _BundleNode? hovered;
 
@@ -38909,28 +38787,21 @@ class _EdgeBundlingLayout {
   ChartOption buildOption() => ChartOption(
     coord: [CustomCoord()],
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
-    interactions: const [],
+    interactions: Interactions.none,
     advanceConfig: const EngineConfig(enableMarkTiling: false),
     marks: [
       GraphMark<_BundleNode, _BundleLink>(
-        id: 'edge-bundling-graph',
+        id: _graphId,
         dataProvider: ConstGraphDataProvider(graph),
         layout: _layout,
-        lineStyle: const _D3BundleCurve(),
+        lineStyle: _D3BundleCurve(this),
         animation: AnimationSpec.none,
         tileCache: false,
-        stateResolver: (_) => hovered == null
-            ? const _BundleBlendFilter(BlendMode.multiply)
-            : const _BundleBlendFilter(BlendMode.srcOver),
-        encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (node, _) => node.id),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Colors.black),
-          ),
-        ],
+        // 白底上叠加 20% 黑色等效于用 #CCC 正片叠底，避免逐条连线读取背景
+        stateResolver: (_) => hovered == null ? const TintFilter(Color(0x33000000)) : null,
+        encoders: [keyOf((node) => node.id), colorValue(Colors.black)],
         edgeStyle: (edge) =>
             _bundleEdgeStyles[mode != _ColorMode.classic
                 ? 0
@@ -38993,12 +38864,15 @@ class _BundleGraphLayout
       edgeBuilder: (_, _) => LineLayoutAttr(),
       nodeIdGetter: (node) => node.data.id,
     );
-    TreeD3DendrogramLayout<_BundleNode>().onLayout(view, treeRuntime, ref);
+    ClusterLayout<_BundleNode>().layoutNodes(view, treeRuntime, model.tree, 0);
+    final settings = model.settings;
+    final angleStep = (settings.clockwise ? 1 : -1) * math.pi * 2 / view.width;
+    final start = settings.rotate * math.pi / 180;
     for (final node in treeNodes) {
       final attr = treeRuntime[node];
       node.data
-        ..angle = attr.x / view.width * math.pi * 2
-        ..radius = attr.y / view.height * _EdgeBundlingLayout.leafRadius;
+        ..angle = (start + attr.x * angleStep) % (math.pi * 2)
+        ..radius = attr.y / view.height * settings.radius;
     }
     model.labels = [for (final node in model.leaves) _BundleLabel(node)];
     final labelByNode = {for (final label in model.labels) label.node: label};
@@ -39029,7 +38903,9 @@ class _BundleGraphLayout
     for (final edge in runtime.edgeList) {
       if (view.isDisposed || !identical(view.renderData, runtime)) return;
       final shape = runtime.edgeMap[edge]?.shape;
-      if (shape is _BundleEdgeShape && shape.curves.isNotEmpty) shape.prepareGradient();
+      if (shape is _BundleEdgeShape && shape.curves.isNotEmpty) {
+        shape.prepareGradient();
+      }
       // 首帧后分批准备渐变，每批让出事件循环以响应鼠标与页面绘制
       if (watch.elapsedMicroseconds >= 3000) {
         await Future<void>.delayed(Duration.zero);
@@ -39155,7 +39031,8 @@ class _BundleEdgeShape extends Shape with ShapeMixin {
       i * 3 + 5,
     ],
   ]);
-  static final _paint = Paint()..blendMode = BlendMode.darken;
+  // 渐变由顶点颜色插值，叠加到画布时使用默认的 srcOver
+  static final _paint = Paint();
   final _EdgeBundlingLayout model;
   final List<Curve> curves;
   final Path path;
@@ -39249,16 +39126,21 @@ Path _curvePath(List<Curve> curves) {
 
 // 框架 LineStyle 的 D3 curveBundle 适配，补足其 Basis 端点处理
 class _D3BundleCurve implements LineStyle {
-  const _D3BundleCurve();
+  final _EdgeBundlingLayout model;
+  const _D3BundleCurve(this.model);
 
   @override
   List<Curve> apply(List<Offset> input) {
     if (input.length < 2) return [];
+    final strength = model.settings.strength;
+    if (!model.settings.bundled || strength == 0) {
+      return [CurveUtil.ofLine(input.first, input.last)];
+    }
     final first = input.first;
     final delta = input.last - first;
     final points = [
       for (var i = 0; i < input.length; i++)
-        input[i] * 0.85 + (first + delta * (i / (input.length - 1))) * 0.15,
+        Offset.lerp(first + delta * (i / (input.length - 1)), input[i], strength)!,
     ];
     Curve line(Offset a, Offset b) =>
         Curve.of(a, Offset.lerp(a, b, 1 / 3)!, Offset.lerp(a, b, 2 / 3)!, b);
@@ -39280,13 +39162,6 @@ class _D3BundleCurve implements LineStyle {
     curves.add(line(end, points.last));
     return curves;
   }
-}
-
-class _BundleBlendFilter implements StyleFilter {
-  final BlendMode mode;
-  const _BundleBlendFilter(this.mode);
-  @override
-  Paint apply(Paint paint) => Paint.from(paint)..blendMode = mode;
 }
 
 class _BundleNode {
@@ -39420,148 +39295,217 @@ double _easeQuadInOut(double t) {
   return (x <= 1 ? x * x : (x - 1) * (2 - (x - 1)) + 1) / 2;
 }
 ''',
-  'relationships/tree/fishbone.dart': r'''import '../../../model/base.dart';
+  'relationships/tree/fishbone.dart': r'''import 'dart:ui';
 
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-import '../shared.dart';
+import 'shared.dart';
 
-final fishboneExample = ExampleItem(
-  "鱼骨图",
+final fishboneExample = TreeExample<String>(
+  '鱼骨图',
   'assets/previews/relationships/tree/fishbone.png',
-  option: ChartOption(
+  option: ChartOption.custom(
     animation: AnimationSpec.none,
+    legend: Legend.none,
     marks: [
-      TreeMark<TreeItem>(
-        layout: TreeFishboneLayout(),
-        dataProvider: flareTreeProvider(),
-        encoders: [depthStyleEncoder()],
+      TreeMark<String>(
+        layout: TreeFishboneLayout<String>(
+          fitMode: TreeFitMode.stretch,
+          nodeSize: const Size(94, 36),
+          spineGap: 58,
+          ribGap: 116,
+          rootToFirstRibGap: 65,
+          levelGap: 121,
+          nodeGap: 24,
+          padding: 40,
+        ),
+        dataProvider: treeData(const {
+          '交付延期': ['需求', '协作', '开发', '资源', '测试', '发布'],
+          '需求': ['范围变化', '目标模糊'],
+          '协作': ['沟通滞后', '职责不清'],
+          '开发': ['技术债', '返工'],
+          '资源': ['人员不足', '设备紧缺'],
+          '测试': ['环境故障', '缺陷积压'],
+          '发布': ['审批延误', '配置错误'],
+        }),
+        defaultShape: const TreeNodeShapeSpec<String>(TreeNodeKind.rounded),
+        encoders: [treeCards()],
+        edgeStyle: (_) => const PaintStyle.stroke(strokeColor: Color(0xFF52708C), strokeWidth: 2),
+        label: treeNames(),
       ),
     ],
-    coord: [CustomCoord()],
   ),
 );
 ''',
-  'relationships/tree/indented.dart': r'''import '../../../model/base.dart';
+  'relationships/tree/indented.dart': r'''import 'dart:ui';
 
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-import '../shared.dart';
+import 'shared.dart';
 
-final indentedTreeExample = ExampleItem(
-  "缩进树",
+final indentedTreeExample = TreeExample<String>(
+  '缩进树',
   'assets/previews/relationships/tree/indented.png',
-  option: ChartOption(
+  option: ChartOption.custom(
     animation: AnimationSpec.none,
+    legend: Legend.none,
     marks: [
-      TreeMark<TreeItem>(
-        layout: TreeIndentedLayout(),
-        dataProvider: flareTreeProvider(),
-        encoders: [depthStyleEncoder()],
+      TreeMark<String>(
+        layout: TreeIndentedLayout<String>(
+          direction: Direction.h,
+          fitMode: TreeFitMode.stretch,
+          nodeSize: const Size(98, 34),
+          nodeGap: 36,
+          levelGap: 22,
+          padding: 36,
+        ),
+        dataProvider: treeData(const {
+          '工作空间': ['项目', '资料', '团队', '归档'],
+          '项目': ['客户端', '服务端'],
+          '客户端': ['桌面端', '移动端'],
+          '资料': ['设计稿', '文档'],
+          '文档': ['规范', '指南', '手册'],
+          '团队': ['会议', '周报', '成员', '入职'],
+          '归档': ['版本'],
+          '版本': ['正式版', '测试版'],
+        }),
+        defaultShape: const TreeNodeShapeSpec<String>(TreeNodeKind.rounded),
+        encoders: [treeCards()],
+        edgeStyle: (_) => const PaintStyle.stroke(strokeColor: Color(0xFF66839F), strokeWidth: 2),
+        label: treeNames(),
       ),
     ],
-    coord: [CustomCoord()],
   ),
 );
 ''',
-  'relationships/tree/mind_map.dart': r'''import '../../../model/base.dart';
+  'relationships/tree/mind_map.dart': r'''import 'dart:ui';
 
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-import '../shared.dart';
+import 'shared.dart';
 
-final mindMapExample = ExampleItem(
-  "思维导图",
+final mindMapExample = TreeExample<String>(
+  '思维导图',
   'assets/previews/relationships/tree/mind_map.png',
-  option: ChartOption(
+  option: ChartOption.custom(
     animation: AnimationSpec.none,
+    legend: Legend.none,
     marks: [
-      TreeMark<TreeItem>(
-        layout: TreeMindMapLayout(),
-        dataProvider: flareTreeProvider(),
-        encoders: [depthStyleEncoder()],
+      TreeMark<String>(
+        layout: TreeMindMapLayout<String>(
+          fitMode: TreeFitMode.stretch,
+          nodeSize: const Size(110, 36),
+          levelGap: 72,
+          nodeGap: 25,
+          padding: 40,
+        ),
+        dataProvider: treeData(const {
+          '旅行计划': ['目的地', '交通', '住宿', '行李', '行程', '预算'],
+          '目的地': ['古城', '海岸', '山林'],
+          '交通': ['高铁', '租车'],
+          '住宿': ['民宿', '酒店', '露营', '青旅'],
+          '行李': ['证件', '衣物', '相机'],
+          '行程': ['博物馆', '徒步'],
+          '徒步': ['路线', '装备'],
+          '预算': ['车票', '房费', '餐饮'],
+        }),
+        defaultShape: const TreeNodeShapeSpec<String>(TreeNodeKind.rounded),
+        encoders: [treeCards()],
+        edgeStyle: treeStroke,
+        label: treeNames(),
       ),
     ],
-    coord: [CustomCoord()],
   ),
 );
 ''',
-  'relationships/tree/radial_tree.dart': r'''import '../../../model/base.dart';
-
-import 'package:graviz/graviz.dart';
+  'relationships/tree/radial_tree.dart': r'''import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-import '../shared.dart';
+import 'shared.dart';
 
-final radialTreeExample = ExampleItem(
-  "径向树",
+final radialTreeExample = TreeExample<String>(
+  '径向树',
   'assets/previews/relationships/tree/radial_tree.png',
-  option: ChartOption(
+  option: ChartOption.custom(
     animation: AnimationSpec.none,
+    legend: Legend.none,
     marks: [
-      TreeMark<TreeItem>(
-        layout: TreeRadialLayout(),
-        dataProvider: flareTreeProvider(),
-        encoders: [depthStyleEncoder()],
+      TreeMark<String>(
+        layout: TreeRadialLayout<String>(levelGap: 121, sizeFun: treeDotSize),
+        dataProvider: treeData(libraryTree),
+        encoders: [treeDots()],
+        edgeStyle: treeStroke,
       ),
     ],
-    coord: [CustomCoord()],
   ),
 );
 ''',
-  'relationships/tree/tidy_tree.dart': r'''import '../../../model/base.dart';
+  'relationships/tree/tidy_tree.dart': r'''import 'dart:ui';
 
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-import '../shared.dart';
+import 'shared.dart';
 
-final tidyTreeExample = ExampleItem(
-  "整齐树",
+final tidyTreeExample = TreeExample<String>(
+  '紧凑树 · 非分层',
   'assets/previews/relationships/tree/tidy_tree.png',
-  option: ChartOption(
+  option: ChartOption.custom(
     animation: AnimationSpec.none,
+    legend: Legend.none,
     marks: [
-      TreeMark<TreeItem>(
-        layout: TidyLayout(),
-        dataProvider: flareTreeProvider(),
-        encoders: [depthStyleEncoder()],
+      TreeMark<String>(
+        layout: TidyTreeLayout<String>.nonLayered(
+          direction: Direction.ltr,
+          fitMode: TreeFitMode.stretch,
+          padding: 44,
+          sizeFun: (node) => Size(46 + 19.0 * node.data.length, node.isLeaf ? 34 : 46),
+          nodeGap: 22,
+          levelGap: 112,
+        ),
+        dataProvider: treeData(const {
+          '城市交通': ['公共交通', '慢行', '共享出行'],
+          '公共交通': ['轨道交通', '公交'],
+          '轨道交通': ['地铁', '有轨电车'],
+          '公交': ['快速公交', '社区巴士'],
+          '慢行': ['步行', '自行车'],
+          '自行车': ['通勤', '休闲'],
+          '共享出行': ['共享单车', '分时租车'],
+        }),
+        defaultShape: const TreeNodeShapeSpec<String>(TreeNodeKind.rounded),
+        encoders: [treeCards()],
+        edgeStyle: treeStroke,
+        label: treeNames(),
       ),
     ],
-    coord: [CustomCoord()],
   ),
 );
 ''',
-  'relationships/tree/tree.dart': r'''import '../../../model/base.dart';
-
-import 'package:examples/src/data/asset_tree_data_provider.dart';
-import 'package:flutter/widgets.dart' hide Curve;
+  'relationships/tree/tree.dart': r'''import 'package:examples/src/data/asset_tree_data_provider.dart';
+import 'package:flutter/widgets.dart';
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-final treeExample = ExampleItem(
+import 'shared.dart';
+
+final treeExample = TreeExample<TreeDataMap>(
   "树图",
   'assets/previews/relationships/tree/tree.png',
   option: _treeOption,
-  builder: (_) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: SizedBox(
-      width: 800,
-      child: SingleChildScrollView(child: SizedBox(height: 1500, child: Chart(_treeOption))),
-    ),
-  ),
+  size: const Size(1960, 1580),
+  dense: true,
 );
 
 final _treeOption = ChartOption(
   animation: AnimationSpec.none,
-  padding: const EdgeInsets.fromLTRB(50, 10, 120, 10),
+  padding: const EdgeInsets.symmetric(horizontal: 168, vertical: 48),
   coord: [CustomCoord()],
-  legend: const Legend(show: false),
+  legend: Legend.none,
   toolTip: null,
-  interactions: const [],
+  interactions: Interactions.none,
   gestureConfig: const GestureConfig(enableScroll: false, enableZoom: false),
   marks: [
     TreeMark<TreeDataMap>(
@@ -39569,20 +39513,18 @@ final _treeOption = ChartOption(
       clip: false,
       tileCache: false,
       dataProvider: _FlareTreeDataProvider(),
-      layout: TreeD3Layout<TreeDataMap>(
+      layout: TidyTreeLayout<TreeDataMap>.uniform(
         direction: Direction.ltr,
-        useNodeSize: false,
-        nodeSize: const Size.square(4),
-        lineStyle: const _TreeLinkStyle(),
+        fitMode: TreeFitMode.stretch,
+        nodeSize: const Size.square(6),
       ),
-      edgeStyle: (_) => const PaintStyle.stroke(strokeColor: Color(0xFF999999), strokeWidth: 1),
+      edgeStyle: (_) => const PaintStyle.stroke(strokeColor: Color(0xFF8297B5), strokeWidth: 1.8),
       encoders: [
-        Encoder.of(
-          dim: Dim.style,
-          fieldName: '',
-          accessor: (node, _) => PaintStyle.fill(
-            fillColor: node.isLeaf ? const Color(0xFF999999) : const Color(0xFF000000),
+        styleOf(
+          (node) => PaintStyle.fill(
+            fillColor: node.isLeaf ? const Color(0xFF258B84) : const Color(0xFF193655),
           ),
+          fieldName: '',
         ),
       ],
       label: DataLabel(
@@ -39592,10 +39534,9 @@ final _treeOption = ChartOption(
           final name = node.data['name'] as String?;
           return LabelData([LabelItem(name == null || name.isEmpty ? '-' : name)]);
         },
-        position: (element) => _labelNode(element)?.isLeaf == true
-            ? LabelPosition.centerRight
-            : LabelPosition.centerLeft,
-        offset: (element) => Offset(_labelNode(element)?.isLeaf == true ? 5 : -5, 0),
+        position: (element) =>
+            _labelOnRight(element) ? LabelPosition.centerRight : LabelPosition.centerLeft,
+        offset: (element) => Offset(_labelOnRight(element) ? 5 : -5, 0),
         style: (element) {
           final leaf = _labelNode(element)?.isLeaf == true;
           return LabelStyle(
@@ -39604,7 +39545,7 @@ final _treeOption = ChartOption(
               fontSize: leaf ? 7 : 12,
               fontFamily: 'NotoSansSC',
             ),
-            textAlign: leaf ? TextAlign.start : TextAlign.end,
+            textAlign: _labelOnRight(element) ? TextAlign.start : TextAlign.end,
             maxLines: 1,
             decoration: const BoxDecoration(color: Color(0xFFFFFFFF)),
           );
@@ -39613,6 +39554,9 @@ final _treeOption = ChartOption(
     ),
   ],
 );
+
+bool _labelOnRight(MarkElement element) =>
+    (_labelNode(element)?.isLeaf == true) != (treeDirection(element.mark) == Direction.rtl);
 
 TreeNode<TreeDataMap>? _labelNode(MarkElement element) {
   if (element is! LeafElement) return null;
@@ -39638,21 +39582,6 @@ class _FlareTreeDataProvider extends AssetTreeDataProvider {
     return tree;
   }
 }
-
-class _TreeLinkStyle implements LineStyle {
-  const _TreeLinkStyle();
-
-  @override
-  List<Curve> apply(List<Offset> points) {
-    if (points.length < 2) return const [];
-    final start = points.first;
-    final end = points.last;
-    final middle = (start.dx + end.dx) / 2;
-    return [
-      Curve(start: start, c1: Offset(middle, start.dy), c2: Offset(middle, end.dy), end: end),
-    ];
-  }
-}
 ''',
   'relationships/tree/tree_layouts.dart': r'''import 'dart:convert';
 import 'dart:math' as math;
@@ -39663,6 +39592,9 @@ import 'package:material_ui/material_ui.dart' hide Animation, Curve, Element;
 import 'package:flutter/services.dart';
 import 'package:graviz/graviz.dart' hide Align, Stack;
 import 'package:graviz_tree/graviz_tree.dart';
+
+import 'controls.dart';
+import 'playground.dart';
 
 part 'tree_layouts/drawing.dart';
 part 'tree_layouts/hierarchy.dart';
@@ -39679,7 +39611,7 @@ final treeLayoutsExample = ExampleItem.of(
 
 enum _LayoutMode {
   radialCluster('径向聚类树', '叶节点排列在同一个圆周上'),
-  cluster('水平聚类树', '叶节点对齐到同一列'),
+  cluster('水平聚类树', '可按深度排列或将叶节点对齐到同一列'),
   radialTree('径向整齐树', '按节点深度确定半径，紧凑排列分支'),
   tree('水平整齐树', '按节点深度分层，紧凑排列分支'),
   tangled('Tangled Tree（多父节点）', '保留多个父节点，以彩色捆绑曲线连接家族');
@@ -39690,7 +39622,28 @@ enum _LayoutMode {
   const _LayoutMode(this.label, this.description);
 
   bool get radial => this == radialCluster || this == radialTree;
-  bool get clustered => this == radialCluster || this == cluster;
+  RectTreeLayout<_TreeDatum> layout(Size size, int depth) {
+    const dot = Size.square(5);
+    if (radial) {
+      // 为最外圈标签预留空间，层间距由树的实际深度决定。
+      final diameter = size.shortestSide - 300;
+      return TreeRadialLayout<_TreeDatum>(
+        useTidy: this == radialTree,
+        rotateAngle: const Angle.radians(-math.pi / 2),
+        nodeSize: dot,
+        levelGap: (diameter - (depth + 1) * dot.width) / math.max(1, depth),
+        splitFun: (a, b) => (a.parent == b.parent ? 1.0 : 2.0) / math.max(1, a.depth),
+      );
+    }
+    if (this == cluster) {
+      return ClusterLayout<_TreeDatum>(direction: Direction.ltr, nodeSize: dot);
+    }
+    return TidyTreeLayout<_TreeDatum>.uniform(
+      direction: Direction.ltr,
+      fitMode: TreeFitMode.stretch,
+      nodeSize: dot,
+    );
+  }
 }
 
 typedef _Diagram = ({ChartOption option, Size size, int nodes, int links});
@@ -39707,6 +39660,8 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
   final _transform = TransformationController();
   _LayoutMode _mode = _LayoutMode.radialCluster;
   _Diagram? _diagram;
+  Size _content = Size.zero;
+  var _family = _FamilySettings();
   Size _viewport = Size.zero;
 
   Future<List<Object?>> _loadAssets() async => Future.wait([
@@ -39715,8 +39670,8 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
   ]);
 
   void _fit({bool actualSize = false}) {
-    final size = _diagram?.size;
-    if (size == null || _viewport.isEmpty) return;
+    final size = _content;
+    if (size.isEmpty || _viewport.isEmpty) return;
     final scale = actualSize
         ? 1.0
         : math.min(_viewport.width / size.width, _viewport.height / size.height) * 0.96;
@@ -39729,6 +39684,29 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
       )
       ..scaleByDouble(scale, scale, 1, 1);
   }
+
+  Widget _canvas(ChartOption option, Size size) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (size != _content || constraints.biggest != _viewport) {
+        _content = size;
+        _viewport = constraints.biggest;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _fit();
+        });
+      }
+      return InteractiveViewer(
+        transformationController: _transform,
+        constrained: false,
+        minScale: 0.01,
+        maxScale: 8,
+        boundaryMargin: EdgeInsets.all(size.longestSide),
+        child: SizedBox.fromSize(
+          size: size,
+          child: RepaintBoundary(child: Chart(option, key: ValueKey(_mode))),
+        ),
+      );
+    },
+  );
 
   @override
   void dispose() {
@@ -39748,6 +39726,7 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
             children: [
               const Text('布局算法'),
               DropdownButton<_LayoutMode>(
+                key: const ValueKey('布局算法'),
                 value: _mode,
                 items: [
                   for (final mode in _LayoutMode.values)
@@ -39757,6 +39736,8 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
                   if (mode == null || mode == _mode) return;
                   setState(() {
                     _mode = mode;
+                    _family = _FamilySettings();
+                    _content = Size.zero;
                     _diagram = null;
                   });
                 },
@@ -39791,9 +39772,8 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
               }
               final data = snapshot.data;
               if (data == null) return const Center(child: CircularProgressIndicator());
-              final changed = _diagram == null;
               _diagram ??= _mode == _LayoutMode.tangled
-                  ? _tangledDiagram(data[2] as List)
+                  ? _tangledDiagram(data[2] as List, _family)
                   : _hierarchyDiagram(data[_mode.radial ? 0 : 1] as Map<String, dynamic>, _mode);
               final diagram = _diagram!;
               return Column(
@@ -39803,32 +39783,29 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
                     style: const TextStyle(fontSize: 11, color: Colors.black54),
                   ),
                   Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final viewport = constraints.biggest;
-                        if (changed || viewport != _viewport) {
-                          _viewport = viewport;
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (mounted) _fit();
-                          });
-                        }
-                        return InteractiveViewer(
-                          transformationController: _transform,
-                          constrained: false,
-                          minScale: 0.05,
-                          maxScale: 8,
-                          boundaryMargin: EdgeInsets.all(
-                            math.max(diagram.size.width, diagram.size.height),
-                          ),
-                          child: SizedBox.fromSize(
-                            size: diagram.size,
-                            child: RepaintBoundary(
-                              child: Chart(diagram.option, key: ValueKey(_mode)),
+                    child: _mode == _LayoutMode.tangled
+                        ? TreePanel(
+                            controls: _family.controls(
+                              (edit) => setState(() {
+                                edit();
+                                _diagram = null;
+                              }),
                             ),
+                            onReset: () => setState(() {
+                              _family = _FamilySettings();
+                              _diagram = null;
+                              _content = Size.zero;
+                            }),
+                            child: _canvas(diagram.option, diagram.size),
+                          )
+                        : TreePlayground<_TreeDatum>(
+                            key: ValueKey(_mode),
+                            option: diagram.option,
+                            size: diagram.size,
+                            dense: true,
+                            canvas: _canvas,
+                            onReset: _fit,
                           ),
-                        );
-                      },
-                    ),
                   ),
                 ],
               );
@@ -39840,13 +39817,14 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
   }
 }
 
-ChartOption _chartOption(Mark mark) => ChartOption(
+ChartOption _chartOption(Mark mark, {EdgeInsets padding = EdgeInsets.zero}) => ChartOption(
+  padding: padding,
   marks: [mark],
   coord: [CustomCoord()],
   animation: AnimationSpec.none,
-  legend: const Legend(show: false),
+  legend: Legend.none,
   toolTip: null,
-  interactions: const [],
+  interactions: Interactions.none,
   gestureConfig: const GestureConfig(enableScroll: false, enableZoom: false),
 );
 ''',
@@ -39868,7 +39846,7 @@ final partitionExample = ExampleItem(
   'assets/previews/relationships/treemap/partition_chart.png',
   option: ChartOption(
     padding: const EdgeInsets.fromLTRB(16, 16, 20, 12),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         containLabel: true,
@@ -39892,7 +39870,7 @@ final partitionExample = ExampleItem(
         encoders: [
           xField('x', scale: const ScaleSpec(type: ScaleType.linear, nice: false)),
           yField('y', scale: const ScaleSpec(type: ScaleType.linear, nice: false)),
-          Encoder.of(dim: Dim.label, fieldName: 'name', accessor: (row, _) => row['name']),
+          labelOf((row) => row['name'], fieldName: 'name'),
           styleField(
             'name',
             scale: const ScaleSpec(
@@ -39938,7 +39916,7 @@ final partitionExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 
@@ -40026,7 +40004,7 @@ final partitionSortedExample = ExampleItem(
   'assets/previews/relationships/treemap/partition_sorted.png',
   option: ChartOption(
     padding: const EdgeInsets.fromLTRB(16, 16, 20, 12),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         containLabel: true,
@@ -40050,7 +40028,7 @@ final partitionSortedExample = ExampleItem(
         encoders: [
           xField('x', scale: const ScaleSpec(type: ScaleType.linear, nice: false)),
           yField('y', scale: const ScaleSpec(type: ScaleType.linear, nice: false)),
-          Encoder.of(dim: Dim.label, fieldName: 'name', accessor: (row, _) => row['name']),
+          labelOf((row) => row['name'], fieldName: 'name'),
           styleField(
             'name',
             scale: const ScaleSpec(
@@ -40096,7 +40074,7 @@ final partitionSortedExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 
@@ -40211,10 +40189,9 @@ final treemapExample = ExampleItem(
         ),
         expectedStyleType: StyleType.both,
         encoders: [
-          Encoder.of(
-            dim: Dim.style,
+          styleOf(
+            (node) => _schoolOf(node),
             fieldName: '学派',
-            accessor: (node, _) => _schoolOf(node),
             scale: ScaleSpec(
               type: ScaleType.ordinal,
               domains: _schoolColors.keys.toList(),
@@ -40228,7 +40205,7 @@ final treemapExample = ExampleItem(
               ],
             ),
           ),
-          Encoder.of(dim: Dim.label, fieldName: '哲学家', accessor: (node, _) => node.data['name']),
+          labelOf((node) => node.data['name'], fieldName: '哲学家'),
         ],
         label: DataLabel(
           position: (_) => LabelPosition.bottomRight,
@@ -40437,7 +40414,7 @@ class _RectTreeMapsState extends State<_RectTreeMaps> {
         ),
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
   );
 
   @override
@@ -40507,7 +40484,7 @@ final treemapExample = ExampleItem(
   'assets/previews/relationships/treemap/treemap_chart.png',
   option: ChartOption.custom(
     padding: const EdgeInsets.fromLTRB(22, 27, 33, 29),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     marks: [
       TreeMapMark<TreeDataMap>(
         dataProvider: _FlarePathData(),
@@ -40518,20 +40495,16 @@ final treemapExample = ExampleItem(
           round: false,
         ),
         encoders: [
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: 'package',
-            accessor: (node, _) {
-              final path = (node.data['name'] as String).split('.');
-              final color = path.length > 1 ? _colors[path[1]] : null;
-              return PaintStyle(
-                fillColor: (color ?? const Color(0xFFBAB0AB)).withValues(alpha: 0.5),
-                strokeColor: const Color(0xFFFFFFFF),
-                strokeWidth: 1,
-              );
-            },
-          ),
-          Encoder.of(dim: Dim.label, fieldName: 'name', accessor: (node, _) => node.data['name']),
+          styleOf((node) {
+            final path = (node.data['name'] as String).split('.');
+            final color = path.length > 1 ? _colors[path[1]] : null;
+            return PaintStyle(
+              fillColor: (color ?? const Color(0xFFBAB0AB)).withValues(alpha: 0.5),
+              strokeColor: const Color(0xFFFFFFFF),
+              strokeWidth: 1,
+            );
+          }, fieldName: 'package'),
+          labelOf((node) => node.data['name'], fieldName: 'name'),
           Encoder.of(
             dim: Dim.of('size', isNumType: true),
             fieldName: 'size',
@@ -40572,7 +40545,7 @@ final treemapExample = ExampleItem(
         tooltip: Tooltip(item: TooltipItemSpec.field(valueDim: Dim.of('size', isNumType: true))),
       ),
     ],
-    interactions: [TooltipInteraction(shared: false)],
+    interactions: Interactions.tooltip(shared: false),
   ),
 );
 
@@ -40739,14 +40712,10 @@ class _ProductTreemapState extends State<_ProductTreemap> {
           paddingInner: (_) => 1,
         ),
         encoders: [
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: '商品分类',
-            accessor: (node, _) {
-              final index = node.parent?.children.indexOf(node) ?? 0;
-              return PaintStyle.fill(fillColor: _palette[index % _palette.length]);
-            },
-          ),
+          styleOf((node) {
+            final index = node.parent?.children.indexOf(node) ?? 0;
+            return PaintStyle.fill(fillColor: _palette[index % _palette.length]);
+          }, fieldName: '商品分类'),
         ],
         label: DataLabel(
           labelEmit: false,
@@ -40787,7 +40756,7 @@ class _ProductTreemapState extends State<_ProductTreemap> {
         ),
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     interactions: [
       DrillDownInteraction<_Product>(
         leafBehavior: TreeLeafDrillBehavior.ignore,
@@ -40955,7 +40924,7 @@ class _FunnelConversionExampleState extends SceneExampleState<_FunnelConversionE
 ChartOption _buildFunnelOption(DataProvider<Map<String, Object?>> provider) {
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(16, 16, 48, 16),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         transposed: true,
@@ -40980,7 +40949,7 @@ ChartOption _buildFunnelOption(DataProvider<Map<String, Object?>> provider) {
         dataProvider: provider,
         corner: const Corner.all(6),
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['index']),
+          keyOf((row) => row['index']),
           xField(
             'stage',
             fieldName: '转化阶段',
@@ -41054,7 +41023,7 @@ ChartOption _buildFunnelOption(DataProvider<Map<String, Object?>> provider) {
         );
       },
     ),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -41242,7 +41211,7 @@ class _HeartbeatMonitorExampleState extends SceneExampleState<_HeartbeatMonitorE
 ChartOption _buildHeartbeatOption(DataProvider<Map<String, Object?>> provider) {
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(16, 56, 16, 12),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: [
@@ -41259,7 +41228,7 @@ ChartOption _buildHeartbeatOption(DataProvider<Map<String, Object?>> provider) {
       LinkMark<Map<String, Object?>>(
         dataProvider: provider,
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+          keyOf((row) => row['key']),
           // 按相邻采样点连接线段，确保状态颜色在形变动画中也能正确保留
           xFields(
             ['time', 'nextTime'],
@@ -41317,7 +41286,7 @@ ChartOption _buildHeartbeatOption(DataProvider<Map<String, Object?>> provider) {
         );
       },
     ),
-    interactions: [TooltipInteraction(crosshairsX: true)],
+    interactions: Interactions.tooltip(shared: false, crosshair: Crosshair.x),
   );
 }
 
@@ -41572,9 +41541,9 @@ class _HorizonChartState extends State<_HorizonChart> {
                   ),
                 ],
                 coord: [CustomCoord()],
-                legend: const Legend(show: false),
+                legend: Legend.none,
                 toolTip: null,
-                interactions: const [],
+                interactions: Interactions.none,
                 gestureConfig: const GestureConfig(enableScroll: false, enableZoom: false),
               );
               return LayoutBuilder(
@@ -41868,13 +41837,9 @@ ChartOption _buildNetworkOption(
     theme: ChartTheme.dark.copyWith(background: _backgroundColor, plotBackground: _backgroundColor),
     padding: const EdgeInsets.all(8),
     coord: [
-      Cartesian(
-        padding: EdgeInsets.zero,
-        background: _backgroundColor,
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
-      ),
+      Cartesian(padding: EdgeInsets.zero, background: _backgroundColor, axisStyles: noneAxes),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     marks: [
       // 静态连接单独绘制，避免每一帧重新生成连接线上的采样点
       LinkMark<Map<String, Object?>>(
@@ -41883,19 +41848,15 @@ ChartOption _buildNetworkOption(
         encoders: [
           xFields(['x', 'toX'], scale: _positionScale),
           yFields(['y', 'toY'], scale: _positionScale),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff2a2a3e), strokeWidth: 1),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff2a2a3e), strokeWidth: 1)),
         ],
       ),
       PointMark<Map<String, Object?>>(
         dataProvider: pulseProvider,
         encoders: [
           ..._pointEncoders(),
-          Encoder.of(
-            dim: Dim.opacity,
-            accessor: (row, _) => row['opacity'],
+          opacityOf(
+            (row) => row['opacity'],
             scale: const ScaleSpec(
               type: ScaleType.linear,
               domains: [0, 1],
@@ -41903,13 +41864,8 @@ ChartOption _buildNetworkOption(
               nice: false,
             ),
           ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(
-              fillColor: _pulseColor,
-              strokeColor: _pulseColor,
-              strokeWidth: 1,
-            ),
+          styleValue(
+            const PaintStyle(fillColor: _pulseColor, strokeColor: _pulseColor, strokeWidth: 1),
           ),
         ],
         animation: const AnimationSpec(
@@ -41973,12 +41929,12 @@ ChartOption _buildNetworkOption(
         );
       },
     ),
-    interactions: [SceneMarkTooltipInteraction(_nodeMarkId)],
+    interactions: [TooltipInteraction(markFilter: (mark) => mark.id == _nodeMarkId)],
   );
 }
 
 List<Encoder<Map<String, Object?>>> _pointEncoders() => [
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+  keyOf((row) => row['key']),
   xField('x', scale: _positionScale),
   yField('y', scale: _positionScale),
   Encoder.of(dim: Dim.width, accessor: (row, _) => row['size'], scale: _sizeScale),
@@ -42146,14 +42102,14 @@ ChartOption _buildPlayerOption(DataProvider<Map<String, Object?>> provider) {
       ),
     ],
     // 自动图例会随当前帧的系列增减和重排，改由固定组件显示全部能量等级
-    legend: const Legend(show: false),
+    legend: Legend.none,
     marks: [
       IntervalMark<Map<String, Object?>>(
         dataProvider: provider,
         corner: const Corner.all(4),
         encoders: [
           // 对应 G2 的 key 编码，能量等级变化时仍然追踪同一频段
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['band']),
+          keyOf((row) => row['band']),
           xField(
             'band',
             fieldName: '频段',
@@ -42198,7 +42154,7 @@ ChartOption _buildPlayerOption(DataProvider<Map<String, Object?>> provider) {
         );
       },
     ),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -42361,13 +42317,9 @@ ChartOption _buildRadarOption(
   return ChartOption(
     theme: ChartTheme.dark.copyWith(background: _backgroundColor, plotBackground: _backgroundColor),
     padding: EdgeInsets.zero,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
-      Polar(
-        background: _backgroundColor,
-        padding: const EdgeInsets.all(8),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
-      ),
+      Polar(background: _backgroundColor, padding: const EdgeInsets.all(8), axisStyles: noneAxes),
     ],
     marks: [
       // 固定网格（刻度环、方位辐条、中心点）使用独立数据源，不参与逐帧动画
@@ -42384,18 +42336,15 @@ ChartOption _buildRadarOption(
               _ => 2.0,
             };
           }),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) {
-              final alpha = switch (row['kind']) {
-                'rim' => 0.45,
-                'center' => 0.9,
-                'spoke' => 0.1,
-                _ => 0.18,
-              };
-              return PaintStyle.fill(fillColor: _scanColor.withValues(alpha: alpha));
-            },
-          ),
+          styleOf((row) {
+            final alpha = switch (row['kind']) {
+              'rim' => 0.45,
+              'center' => 0.9,
+              'spoke' => 0.1,
+              _ => 0.18,
+            };
+            return PaintStyle.fill(fillColor: _scanColor.withValues(alpha: alpha));
+          }),
         ],
       ),
       // 扫描光束：前缘最亮，向后拖出渐隐的尾迹
@@ -42405,9 +42354,8 @@ ChartOption _buildRadarOption(
         encoders: [
           ..._polarEncoders(),
           ..._dotSizeEncoders((row) => row['size'] as double),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) =>
+          styleOf(
+            (row) =>
                 PaintStyle.fill(fillColor: _scanColor.withValues(alpha: row['alpha'] as double)),
           ),
         ],
@@ -42419,18 +42367,15 @@ ChartOption _buildRadarOption(
         encoders: [
           ..._polarEncoders(),
           ..._dotSizeEncoders((row) => row['size'] as double),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) {
-              final color = _targetColors[row['targetType']]!;
-              final alpha = row['alpha'] as double;
-              return PaintStyle(
-                fillColor: color.withValues(alpha: 0.95 * alpha),
-                strokeColor: color.withValues(alpha: 0.5 * alpha),
-                strokeWidth: 1.5,
-              );
-            },
-          ),
+          styleOf((row) {
+            final color = _targetColors[row['targetType']]!;
+            final alpha = row['alpha'] as double;
+            return PaintStyle(
+              fillColor: color.withValues(alpha: 0.95 * alpha),
+              strokeColor: color.withValues(alpha: 0.5 * alpha),
+              strokeWidth: 1.5,
+            );
+          }),
         ],
       ),
     ],
@@ -42448,14 +42393,14 @@ ChartOption _buildRadarOption(
         );
       },
     ),
-    interactions: [SceneMarkTooltipInteraction(_targetMarkId)],
+    interactions: [TooltipInteraction(markFilter: (mark) => mark.id == _targetMarkId)],
   );
 }
 
 List<Encoder<Map<String, Object?>>> _polarEncoders() => [
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
-  Encoder.of(dim: Dim.x, accessor: (row, _) => row['angle'], scale: _angleScale),
-  Encoder.of(dim: Dim.y, accessor: (row, _) => row['distance'], scale: _distanceScale),
+  keyOf((row) => row['key']),
+  xOf((row) => row['angle'], scale: _angleScale),
+  yOf((row) => row['distance'], scale: _distanceScale),
 ];
 
 List<Encoder<Map<String, Object?>>> _dotSizeEncoders(
@@ -42644,9 +42589,9 @@ class _RealtimeHorizonChartState extends State<_RealtimeHorizonChart> {
         ),
       ],
       coord: [CustomCoord()],
-      legend: const Legend(show: false),
+      legend: Legend.none,
       toolTip: null,
-      interactions: const [],
+      interactions: Interactions.none,
       gestureConfig: const GestureConfig(enableScroll: false, enableZoom: false),
     );
     _startTimer();
@@ -43151,15 +43096,10 @@ ChartOption _buildRippleOption(
 ) {
   return ChartOption(
     padding: const EdgeInsets.all(8),
-    coord: [
-      Cartesian(
-        padding: EdgeInsets.zero,
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
-      ),
-    ],
-    legend: const Legend(show: false),
+    coord: [Cartesian(padding: EdgeInsets.zero, axisStyles: noneAxes)],
+    legend: Legend.none,
     toolTip: null,
-    interactions: const [],
+    interactions: Interactions.none,
     marks: [
       // 静态水面使用独立数据源，不参与粒子的逐帧动画
       PointMark<Map<String, Object?>>(
@@ -43168,31 +43108,23 @@ ChartOption _buildRippleOption(
         encoders: [
           xField('x', scale: _positionScale),
           yField('y', scale: _positionScale),
-          Encoder.valueOf(dim: Dim.width, value: 2.2),
-          Encoder.valueOf(dim: Dim.height, value: 2.2),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: PaintStyle.fill(fillColor: Color(0x8cd9d9d9)),
-          ),
+          ...sizeValue(2.2),
+          colorValue(Color(0x8cd9d9d9)),
         ],
       ),
       PointMark<Map<String, Object?>>(
         dataProvider: provider,
         defaultShape: ShapeSpec.circle,
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+          keyOf((row) => row['key']),
           xField('x', scale: _positionScale),
           yField('y', scale: _positionScale),
           Encoder.of(dim: Dim.width, accessor: (row, _) => row['size'], scale: _sizeScale),
           Encoder.of(dim: Dim.height, accessor: (row, _) => row['size'], scale: _sizeScale),
-          Encoder.of(
-            dim: Dim.style,
-            // 颜色与透明度按行直接计算；若交给离散样式比例尺，数值型 ring 会被当作连续域插值成调色板颜色
-            accessor: (row, _) {
-              final color = _ringColors[row['ring'] as int];
-              return PaintStyle.fill(fillColor: color.withValues(alpha: row['alpha'] as double));
-            },
-          ),
+          styleOf((row) {
+            final color = _ringColors[row['ring'] as int];
+            return PaintStyle.fill(fillColor: color.withValues(alpha: row['alpha'] as double));
+          }),
         ],
         animation: _rippleAnimation,
       ),
@@ -43328,13 +43260,9 @@ ChartOption _buildSkyOption(DataProvider<Map<String, Object?>> provider) {
   return ChartOption(
     theme: ChartTheme.dark.copyWith(background: _backgroundColor, plotBackground: _backgroundColor),
     padding: EdgeInsets.zero,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
-      Cartesian(
-        padding: EdgeInsets.zero,
-        background: _backgroundColor,
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
-      ),
+      Cartesian(padding: EdgeInsets.zero, background: _backgroundColor, axisStyles: noneAxes),
     ],
     marks: [
       PointMark<Map<String, Object?>>(
@@ -43342,28 +43270,24 @@ ChartOption _buildSkyOption(DataProvider<Map<String, Object?>> provider) {
         dataProvider: provider,
         animation: _pointAnimation,
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+          keyOf((row) => row['key']),
           xField('x', fieldName: '位置', scale: _positionScale),
           yField('y', fieldName: '位置', scale: _positionScale),
           Encoder.of(dim: Dim.width, accessor: (row, _) => row['size'], scale: _sizeScale),
           Encoder.of(dim: Dim.height, accessor: (row, _) => row['size'], scale: _sizeScale),
-          Encoder.of(
-            dim: Dim.style,
-            // 亮度逐帧变化，样式按行直接计算，而不是按类型使用离散比例尺
-            accessor: (row, _) {
-              final brightness = row['brightness'] as double;
-              if (row['type'] == 'star') {
-                return PaintStyle.fill(
-                  fillColor: _starColor.withValues(alpha: 0.6 + brightness * 0.4),
-                );
-              }
-              return PaintStyle(
-                fillColor: _meteorColor.withValues(alpha: brightness),
-                strokeColor: _meteorColor.withValues(alpha: brightness * 0.5),
-                strokeWidth: 1,
+          styleOf((row) {
+            final brightness = row['brightness'] as double;
+            if (row['type'] == 'star') {
+              return PaintStyle.fill(
+                fillColor: _starColor.withValues(alpha: 0.6 + brightness * 0.4),
               );
-            },
-          ),
+            }
+            return PaintStyle(
+              fillColor: _meteorColor.withValues(alpha: brightness),
+              strokeColor: _meteorColor.withValues(alpha: brightness * 0.5),
+              strokeWidth: 1,
+            );
+          }),
         ],
       ),
     ],
@@ -43381,7 +43305,7 @@ ChartOption _buildSkyOption(DataProvider<Map<String, Object?>> provider) {
         );
       },
     ),
-    interactions: [SceneMarkTooltipInteraction(_pointMarkId)],
+    interactions: [TooltipInteraction(markFilter: (mark) => mark.id == _pointMarkId)],
   );
 }
 
@@ -43559,7 +43483,7 @@ ChartOption _buildStockOption(
 
   return ChartOption(
     padding: const EdgeInsets.all(16),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: [
@@ -43587,21 +43511,20 @@ ChartOption _buildStockOption(
         dataProvider: provider,
         boxType: BoxType.candlestick,
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['time']),
+          keyOf((row) => row['time']),
           xField(
             'time',
             fieldName: '交易日',
             scale: const ScaleSpec(type: ScaleType.band, innerPadding: 0.35, outerPadding: 0.1),
           ),
           // K 线标记按最低价、实体下沿、实体上沿、最高价同时绘制实体和影线
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: '价格',
-            accessor: (row, _) {
+          yOf(
+            (row) {
               final open = row['start'] as double;
               final close = row['end'] as double;
               return [row['min'], math.min(open, close), math.max(open, close), row['max']];
             },
+            fieldName: '价格',
             scale: ScaleSpec(
               type: ScaleType.linear,
               start0: false,
@@ -43644,7 +43567,7 @@ ChartOption _buildStockOption(
         );
       },
     ),
-    interactions: [ElementHighlight(), TooltipInteraction(crosshairs: true)],
+    interactions: Interactions.basic(shared: false, crosshair: Crosshair.all),
   );
 }
 
@@ -43859,13 +43782,8 @@ ChartOption _buildWaveOption(
   return ChartOption(
     theme: ChartTheme.dark.copyWith(background: _backgroundColor, plotBackground: _backgroundColor),
     padding: const EdgeInsets.fromLTRB(12, 16, 16, 8),
-    legend: const Legend(show: false),
-    coord: [
-      Cartesian(
-        background: _backgroundColor,
-        axisStyles: [const AxisSpec.ofX(enable: false), const AxisSpec.ofY(enable: false)],
-      ),
-    ],
+    legend: Legend.none,
+    coord: [Cartesian(background: _backgroundColor, axisStyles: noneAxes)],
     marks: [
       // 面积按 [0, y] 的区间绘制，避免多条波浪默认堆叠
       AreaMark<Map<String, Object?>>(
@@ -43884,12 +43802,7 @@ ChartOption _buildWaveOption(
         animation: _pointAnimation,
         encoders: [
           ..._pointEncoders(),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => row['waveKey'],
-            scale: _pointStyleScale,
-            scaleId: 'wave-point-style',
-          ),
+          styleOf((row) => row['waveKey'], scaleId: 'wave-point-style', scale: _pointStyleScale),
         ],
       ),
     ],
@@ -43909,7 +43822,7 @@ ChartOption _buildWaveOption(
         );
       },
     ),
-    interactions: [SceneMarkTooltipInteraction(_pointMarkId)],
+    interactions: [TooltipInteraction(markFilter: (mark) => mark.id == _pointMarkId)],
   );
 }
 
@@ -43918,25 +43831,15 @@ List<Encoder<Map<String, Object?>>> _waveEncoders(
   required bool rangedY,
   required String styleScaleId,
 }) => [
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+  keyOf((row) => row['key']),
   xField('x', fieldName: '位置', scale: _xScale),
-  Encoder.of(
-    dim: Dim.y,
-    fieldName: '能量',
-    scale: _yScale,
-    accessor: (row, _) => rangedY ? [0.0, row['y'] as double] : row['y'],
-  ),
-  Encoder.of(dim: Dim.series, accessor: (row, _) => row['waveKey']),
-  Encoder.of(
-    dim: Dim.style,
-    accessor: (row, _) => row['waveKey'],
-    scale: styleScale,
-    scaleId: styleScaleId,
-  ),
+  yOf((row) => rangedY ? [0.0, row['y'] as double] : row['y'], fieldName: '能量', scale: _yScale),
+  seriesOf((row) => row['waveKey']),
+  styleOf((row) => row['waveKey'], scaleId: styleScaleId, scale: styleScale),
 ];
 
 List<Encoder<Map<String, Object?>>> _pointEncoders() => [
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+  keyOf((row) => row['key']),
   xField('x', scale: _xScale),
   yField('y', scale: _yScale),
   Encoder.of(dim: Dim.width, accessor: (row, _) => row['energy'], scale: _sizeScale),
@@ -44093,7 +43996,7 @@ class _WeatherForecastExampleState extends SceneExampleState<_WeatherForecastExa
 ChartOption _buildWeatherOption(DataProvider<Map<String, Object?>> provider) {
   return ChartOption(
     padding: const EdgeInsets.all(16),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: [
@@ -44123,9 +44026,8 @@ ChartOption _buildWeatherOption(DataProvider<Map<String, Object?>> provider) {
         animation: _weatherAnimation,
         encoders: [
           ..._temperatureEncoders(),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(
+          styleValue(
+            const PaintStyle.fill(
               fillGradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -44161,9 +44063,8 @@ ChartOption _buildWeatherOption(DataProvider<Map<String, Object?>> provider) {
         animation: _weatherAnimation,
         encoders: [
           ..._temperatureEncoders(),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          styleValue(
+            const PaintStyle.stroke(
               strokeColor: _temperatureColor,
               strokeWidth: 3,
               strokeCap: StrokeCap.round,
@@ -44187,22 +44088,18 @@ ChartOption _buildWeatherOption(DataProvider<Map<String, Object?>> provider) {
         );
       },
     ),
-    interactions: [_WeatherTooltipInteraction()],
+    interactions: [
+      TooltipInteraction(
+        shared: true,
+        crosshair: Crosshair.x,
+        markFilter: (mark) => mark is IntervalMark,
+      ),
+    ],
   );
 }
 
-class _WeatherTooltipInteraction extends TooltipInteraction {
-  _WeatherTooltipInteraction() : super(shared: true, crosshairsX: true);
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) {
-    // 由每小时的柱形提供完整气象提示，避免温度线和区域产生重复条目
-    return super.markViewsOfCoord(coord).where((view) => view.mark is IntervalMark);
-  }
-}
-
 List<Encoder<Map<String, Object?>>> _hourEncoders() => [
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+  keyOf((row) => row['key']),
   xField('hourKey', fieldName: '时间', scaleId: 'hour', scale: _hourScale),
 ];
 
@@ -44280,7 +44177,7 @@ import 'package:graviz/graviz.dart';
 
 final ChartOption areaExample = ChartOption(
   padding: const EdgeInsets.fromLTRB(13, 10, 12, 12),
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       axisStyles: [
@@ -44315,9 +44212,8 @@ final ChartOption areaExample = ChartOption(
           scale: const ScaleSpec(start0: false, nice: false, interval: 1),
         ),
         yField('price', scale: const ScaleSpec(domains: [0, 720], nice: false, splitCount: 7)),
-        Encoder.valueOf(
-          dim: Dim.style,
-          value: const PaintStyle.fill(
+        styleValue(
+          const PaintStyle.fill(
             fillGradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -44328,7 +44224,7 @@ final ChartOption areaExample = ChartOption(
       ],
     ),
   ],
-  interactions: [TooltipInteraction(shared: true)],
+  interactions: Interactions.tooltip(),
 );
 
 const _axisLabel = LabelStyle(
@@ -44389,7 +44285,7 @@ final ChartOption gaugeExample = ChartOption.custom(
       },
     ),
   ],
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 void _drawGauge(Canvas2 canvas, Size size, int value) {
@@ -44494,7 +44390,7 @@ final _y = yField<Map<String, Object?>>(
 
 final ChartOption lineExample = ChartOption(
   padding: const EdgeInsets.fromLTRB(42, 22, 36, 20),
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       axisStyles: const [
@@ -44519,10 +44415,7 @@ final ChartOption lineExample = ChartOption(
       ]),
       encoders: [
         _x,
-        Encoder.valueOf(
-          dim: Dim.style,
-          value: const PaintStyle.stroke(strokeColor: Color(0xffb7b7b7), strokeWidth: 1.4),
-        ),
+        styleValue(const PaintStyle.stroke(strokeColor: Color(0xffb7b7b7), strokeWidth: 1.4)),
       ],
       shapeBuilder: (view, _, desc) {
         final binding = view.xBinding;
@@ -44542,9 +44435,8 @@ final ChartOption lineExample = ChartOption(
       encoders: [
         _x,
         _y,
-        Encoder.valueOf(
-          dim: Dim.style,
-          value: const PaintStyle.stroke(
+        styleValue(
+          const PaintStyle.stroke(
             strokeColor: Color(0x209c9c9c),
             strokeWidth: 6,
             strokeCap: StrokeCap.round,
@@ -44558,9 +44450,8 @@ final ChartOption lineExample = ChartOption(
       encoders: [
         _x,
         _y,
-        Encoder.valueOf(
-          dim: Dim.style,
-          value: const PaintStyle.stroke(
+        styleValue(
+          const PaintStyle.stroke(
             strokeColor: Color(0xff87d0ef),
             strokeWidth: 4.5,
             strokeCap: StrokeCap.round,
@@ -44569,7 +44460,7 @@ final ChartOption lineExample = ChartOption(
       ],
     ),
   ],
-  interactions: [TooltipInteraction(shared: true)],
+  interactions: Interactions.tooltip(),
 );
 
 const _years = ScaleSpec(
@@ -44596,7 +44487,7 @@ import 'package:graviz/graviz.dart';
 
 final ChartOption markExample = ChartOption(
   padding: const EdgeInsets.fromLTRB(34, 14, 26, 14),
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       axisStyles: const [
@@ -44632,11 +44523,11 @@ final ChartOption markExample = ChartOption(
       encoders: [
         xField('genre'),
         yField('sold', scale: const ScaleSpec(domains: [0, 350], nice: false, splitCount: 7)),
-        Encoder.valueOf(dim: Dim.style, value: _barStyle),
+        styleValue(_barStyle),
       ],
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction()],
+  interactions: Interactions.basic(shared: false),
 );
 
 const _axisLabel = LabelStyle(
@@ -44659,7 +44550,7 @@ import 'package:graviz/graviz.dart';
 
 final ChartOption patternExample = ChartOption(
   padding: const EdgeInsets.fromLTRB(34, 14, 26, 14),
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       axisStyles: const [
@@ -44711,11 +44602,11 @@ final ChartOption patternExample = ChartOption(
       encoders: [
         xField('genre'),
         yField('sold', scale: const ScaleSpec(domains: [0, 350], nice: false, splitCount: 7)),
-        Encoder.valueOf(dim: Dim.style, value: _barStyle),
+        styleValue(_barStyle),
       ],
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction()],
+  interactions: Interactions.basic(shared: false),
 );
 
 const _axisLabel = LabelStyle(
@@ -44734,7 +44625,7 @@ import 'package:graviz/graviz.dart';
 
 final ChartOption radialGradientExample = ChartOption(
   padding: const EdgeInsets.fromLTRB(34, 14, 26, 14),
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       axisStyles: const [
@@ -44765,11 +44656,11 @@ final ChartOption radialGradientExample = ChartOption(
       encoders: [
         xField('genre'),
         yField('sold', scale: const ScaleSpec(domains: [0, 350], nice: false, splitCount: 7)),
-        Encoder.valueOf(dim: Dim.style, value: _barStyle),
+        styleValue(_barStyle),
       ],
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction()],
+  interactions: Interactions.basic(shared: false),
 );
 
 const _axisLabel = LabelStyle(
@@ -44815,21 +44706,15 @@ final Encoder<double> _y = Encoder.valueOf(dim: Dim.y, value: 0.5, scale: _unit)
 
 final _chart = ChartOption(
   animation: AnimationSpec.none,
-  coord: [
-    Cartesian(axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)]),
-  ],
+  coord: [Cartesian(axisStyles: noneAxes)],
   marks: [
     PointMark<double>(
       dataProvider: ConstDataProvider(const [0.0]),
       encoders: [
         _x,
         _y,
-        Encoder.valueOf(dim: Dim.width, value: 308),
-        Encoder.valueOf(dim: Dim.height, value: 308),
-        Encoder.valueOf(
-          dim: Dim.style,
-          value: const PaintStyle.stroke(strokeColor: Color(0xff1677ff), strokeWidth: 2),
-        ),
+        ...sizeValue(308),
+        styleValue(const PaintStyle.stroke(strokeColor: Color(0xff1677ff), strokeWidth: 2)),
       ],
     ),
     PointMark<double>(
@@ -44837,12 +44722,10 @@ final _chart = ChartOption(
       encoders: [
         _x,
         _y,
-        Encoder.valueOf(dim: Dim.width, value: 291),
-        Encoder.valueOf(dim: Dim.height, value: 291),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0xff218af8)),
-        Encoder.of(
-          dim: Dim.shape,
-          accessor: (percent, _) => LiquidShapeSpec(
+        ...sizeValue(291),
+        styleValue(const Color(0xff218af8)),
+        shapeOf(
+          (percent) => LiquidShapeSpec(
             percent: percent,
             waveCount: 2,
             waves: const [
@@ -44875,7 +44758,7 @@ final _chart = ChartOption(
       ),
     ),
   ],
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 final WidgetBuilder textExample = (_) => SizedBox.expand(
@@ -44901,7 +44784,7 @@ final WidgetBuilder customPatternWithCanvasExample = (_) => SizedBox.expand(
 final _chart = ChartOption(
   animation: AnimationSpec.none,
   padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       padding: const EdgeInsets.fromLTRB(10, 4, 15, 4),
@@ -44930,8 +44813,8 @@ final _chart = ChartOption(
           'country',
           scale: const ScaleSpec(type: ScaleType.band, innerPadding: 0.04, sortDomain: true),
         ),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0xffedaa53)),
-        Encoder.of(dim: Dim.label, accessor: (row, _) => row['value']),
+        styleValue(const Color(0xffedaa53)),
+        labelOf((row) => row['value']),
       ],
       tooltip: const Tooltip(
         item: FieldTooltipItemSpec(titleDim: Dim.x, valueDim: Dim.label),
@@ -44943,7 +44826,7 @@ final _chart = ChartOption(
       },
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction()],
+  interactions: Interactions.basic(shared: false),
 );
 
 const _axisLabel = LabelStyle(
@@ -45004,7 +44887,7 @@ final WidgetBuilder customPatternWithGApiExample = (_) => SizedBox.expand(
 final _chart = ChartOption(
   animation: AnimationSpec.none,
   padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       padding: const EdgeInsets.fromLTRB(10, 4, 15, 4),
@@ -45033,8 +44916,8 @@ final _chart = ChartOption(
           'country',
           scale: const ScaleSpec(type: ScaleType.band, innerPadding: 0.04, sortDomain: true),
         ),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0xffedaa53)),
-        Encoder.of(dim: Dim.label, accessor: (row, _) => row['value']),
+        styleValue(const Color(0xffedaa53)),
+        labelOf((row) => row['value']),
       ],
       tooltip: const Tooltip(
         item: FieldTooltipItemSpec(titleDim: Dim.x, valueDim: Dim.label),
@@ -45046,7 +44929,7 @@ final _chart = ChartOption(
       },
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction()],
+  interactions: Interactions.basic(shared: false),
 );
 
 const _axisLabel = LabelStyle(
@@ -45111,7 +44994,7 @@ import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
 final ChartOption dotsPatternExample = ChartOption(
-  legend: const Legend(show: false),
+  legend: Legend.none,
   theme: ChartTheme.light.copyWith(
     palette: const [
       Color(0xffe8bf9e),
@@ -45144,7 +45027,7 @@ final ChartOption dotsPatternExample = ChartOption(
       encoders: [
         yField('value', scale: const ScaleSpec(nice: false)),
         styleField('language'),
-        Encoder.of(dim: Dim.label, accessor: (row, _) => row['language']),
+        labelOf((row) => row['language']),
       ],
       transforms: [const StackMarkTransform()],
       label: DataLabel.of(
@@ -45167,7 +45050,7 @@ final ChartOption dotsPatternExample = ChartOption(
       ),
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction()],
+  interactions: Interactions.basic(shared: false),
 );
 
 // 保留区间标记的堆叠和极坐标布局，在布局生成扇区后替换绘制方式。
@@ -45270,7 +45153,7 @@ import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
 final ChartOption linesPatternExample = ChartOption(
-  legend: const Legend(show: false),
+  legend: Legend.none,
   theme: ChartTheme.light.copyWith(
     palette: const [
       Color(0xffe8bf9e),
@@ -45303,7 +45186,7 @@ final ChartOption linesPatternExample = ChartOption(
       encoders: [
         yField('value', scale: const ScaleSpec(nice: false)),
         styleField('language'),
-        Encoder.of(dim: Dim.label, accessor: (row, _) => row['language']),
+        labelOf((row) => row['language']),
       ],
       transforms: [const StackMarkTransform()],
       label: DataLabel.of(
@@ -45326,7 +45209,7 @@ final ChartOption linesPatternExample = ChartOption(
       ),
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction()],
+  interactions: Interactions.basic(shared: false),
 );
 
 // 保留区间标记的堆叠和极坐标布局，在布局生成扇区后替换绘制方式。
@@ -45429,7 +45312,7 @@ import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
 final ChartOption squaresPatternExample = ChartOption(
-  legend: const Legend(show: false),
+  legend: Legend.none,
   theme: ChartTheme.light.copyWith(
     palette: const [
       Color(0xffe8bf9e),
@@ -45462,7 +45345,7 @@ final ChartOption squaresPatternExample = ChartOption(
       encoders: [
         yField('value', scale: const ScaleSpec(nice: false)),
         styleField('language'),
-        Encoder.of(dim: Dim.label, accessor: (row, _) => row['language']),
+        labelOf((row) => row['language']),
       ],
       transforms: [const StackMarkTransform()],
       label: DataLabel.of(
@@ -45485,7 +45368,7 @@ final ChartOption squaresPatternExample = ChartOption(
       ),
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction()],
+  interactions: Interactions.basic(shared: false),
 );
 
 // 保留区间标记的堆叠和极坐标布局，在布局生成扇区后替换绘制方式。
@@ -45746,10 +45629,9 @@ ChartOption _buildChart() {
     asset: 'assets/data/alipay/cb99c4ab-e0a3-4c76-9586-fe7fa2ff1a8c.csv',
   );
   final position = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => int.parse((row['date'] as String).split(' ').last),
       fieldName: 'year',
-      accessor: (row, _) => int.parse((row['date'] as String).split(' ').last),
       scale: const ScaleSpec(domains: [2000, 2010.32], start0: false, nice: false, interval: 2),
     ),
     yField('price', scale: const ScaleSpec(domains: [0, 565], nice: false, interval: 100)),
@@ -45814,11 +45696,7 @@ ChartOption _buildChart() {
       PointMark<Map<String, Object?>>(
         clip: false,
         tileCache: false,
-        encoders: [
-          ...position,
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => row['price']),
-        ],
+        encoders: [...position, styleValue(PaintStyle.empty), labelOf((row) => row['price'])],
         dataProvider: data,
         transforms: [aggregate],
         label: DataLabel.of(
@@ -45903,8 +45781,7 @@ final ChartOption pointExample = ChartOption(
           'weight',
           scale: const ScaleSpec(domains: [40, 121], start0: false, nice: false, interval: 20),
         ),
-        Encoder.valueOf(dim: Dim.width, value: 7),
-        Encoder.valueOf(dim: Dim.height, value: 7),
+        ...sizeValue(7),
         styleField(
           'gender',
           scale: const ScaleSpec(
@@ -45961,7 +45838,7 @@ const _ink = Color(0xff111111);
 const _solid = {'5-9', '40-44', '80-84'};
 
 final ChartOption radialExample = ChartOption(
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [Theta(outerRadius: const Num.percent(0.96), startAngle: const Angle.degrees(-90))],
   marks: [
     _PatternInterval(
@@ -45973,8 +45850,8 @@ final ChartOption radialExample = ChartOption(
       encoders: [
         yField('value', scale: const ScaleSpec(nice: false)),
         seriesField('name'),
-        Encoder.valueOf(dim: Dim.style, value: _paper),
-        Encoder.of(dim: Dim.label, accessor: (row, _) => '${row['name']}\n${row['value']}'),
+        styleValue(_paper),
+        labelOf((row) => '${row['name']}\n${row['value']}'),
       ],
       transforms: [const StackMarkTransform()],
       label: DataLabel.of(
@@ -46003,7 +45880,7 @@ final ChartOption radialExample = ChartOption(
       ),
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction()],
+  interactions: Interactions.basic(shared: false),
 );
 
 // 保留区间标记的堆叠和极坐标布局，在布局生成扇区后替换绘制方式。
@@ -46289,7 +46166,7 @@ final ChartOption darkExample = ChartOption(
     plotBackground: _background,
     palette: _palette,
   ),
-  legend: const Legend(show: false),
+  legend: Legend.none,
   toolTip: const Tooltip(
     decoration: BoxDecoration(
       color: Color(0xff333333),
@@ -46309,19 +46186,12 @@ final ChartOption darkExample = ChartOption(
         exit: null,
       ),
       encoders: [
-        Encoder.of(
-          dim: Dim.y,
-          fieldName: 'value',
-          accessor: (datum, _) => datum['value'],
-          scale: const ScaleSpec(nice: false),
-        ),
-        Encoder.of(
-          dim: Dim.style,
+        yOf((datum) => datum['value'], fieldName: 'value', scale: const ScaleSpec(nice: false)),
+        styleOf(
+          (datum) => datum['id'],
           fieldName: 'id',
-          accessor: (datum, _) => datum['id'],
           scale: ScaleSpec(
             ranges: [
-              // 背景色描边在扇区边缘形成一像素的内缩留白
               for (final color in _palette)
                 PaintStyle(fillColor: color, strokeColor: _background, strokeWidth: 2),
             ],
@@ -46350,7 +46220,7 @@ final ChartOption darkExample = ChartOption(
       ),
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+  interactions: Interactions.basic(shared: false),
 );
 
 /// 为外侧标签保留可见区域，避免按扇区范围过滤文字和引导线
@@ -46440,7 +46310,7 @@ import 'package:graviz/graviz.dart';
 
 final ChartOption defaultColorExample = ChartOption(
   padding: const EdgeInsets.all(10),
-  legend: const Legend(show: false),
+  legend: Legend.none,
   theme: ChartTheme.light.copyWith(palette: const [Color(0xff669afa)]),
   coord: [
     Cartesian(
@@ -46459,13 +46329,12 @@ final ChartOption defaultColorExample = ChartOption(
           'Rotten Tomatoes Rating',
           scale: const ScaleSpec(domains: [0, 120], nice: false, interval: 20),
         ),
-        Encoder.valueOf(dim: Dim.width, value: 5),
-        Encoder.valueOf(dim: Dim.height, value: 5),
+        ...sizeValue(5),
       ],
       transforms: [const BinTransform(thresholdsX: 20, thresholdsY: 12)],
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction()],
+  interactions: Interactions.basic(shared: false),
 );
 
 const _label = LabelStyle(
@@ -46496,7 +46365,7 @@ ChartOption _buildChart() {
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(40, 30, 20, 10),
     theme: ChartTheme.light.copyWith(background: const Color(0xff5878a3)),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     composition: CoordComposition(coord.id),
     coord: [coord],
     marks: [
@@ -46524,10 +46393,9 @@ ChartOption _buildChart() {
             'hour',
             scale: const ScaleSpec(domains: [0, 23], nice: false, tickMethod: _HourTicks()),
           ),
-          Encoder.of(
-            dim: Dim.y,
+          yOf(
+            (row) => 6 - (row['day'] as int),
             fieldName: 'day',
-            accessor: (row, _) => 6 - (row['day'] as int),
             scale: const ScaleSpec(
               domains: [-0.5, 6.5],
               nice: false,
@@ -46537,15 +46405,15 @@ ChartOption _buildChart() {
           ),
           Encoder.of(dim: Dim.width, accessor: _diameter),
           Encoder.of(dim: Dim.height, accessor: _diameter),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xff6ca05d)),
-          Encoder.of(dim: Dim.label, fieldName: '提交数', accessor: (row, _) => row['count']),
+          styleValue(const Color(0xff6ca05d)),
+          labelOf((row) => row['count'], fieldName: '提交数'),
         ],
         tooltip: const Tooltip(
           item: FieldTooltipItemSpec(titleDim: Dim.label, valueDim: Dim.label),
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -46638,7 +46506,7 @@ import 'package:graviz/graviz.dart';
 
 final ChartOption paletteExample = ChartOption(
   padding: const EdgeInsets.fromLTRB(10, 10, 8, 8),
-  legend: const Legend(show: false),
+  legend: Legend.none,
   theme: ChartTheme.light.copyWith(
     palette: const [
       Color(0xff669afa),
@@ -46673,13 +46541,12 @@ final ChartOption paletteExample = ChartOption(
     AreaMark<Map<String, Object?>>(
       dataProvider: AssetDataProvider(asset: 'assets/data/antv/unemployment-by-industry.json'),
       encoders: [
-        Encoder.of(
-          dim: Dim.x,
-          fieldName: 'date',
-          accessor: (row, _) {
+        xOf(
+          (row) {
             final date = DateTime.parse(row['date'] as String);
             return (date.year - 2000) * 12 + date.month - 1;
           },
+          fieldName: 'date',
           scale: const ScaleSpec(nice: false, interval: 18),
         ),
         yField(
@@ -46692,7 +46559,7 @@ final ChartOption paletteExample = ChartOption(
       lineStyle: const MonotoneXCurve(smooth: 0.25),
     ),
   ],
-  interactions: [TooltipInteraction(shared: true)],
+  interactions: Interactions.tooltip(),
 );
 
 const _axisLabel = LabelStyle(
@@ -46803,10 +46670,7 @@ class _MonthPanel extends Cartesian {
     final index = _monthlyValues.keys.toList().indexOf(month);
     return _MonthView(
       context,
-      Cartesian(
-        id: id,
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
-      ),
+      Cartesian(id: id, axisStyles: noneAxes),
       month,
       Angle.degrees(-75 + index * 30),
     );
@@ -46911,8 +46775,7 @@ ChartOption _options(double unit) {
   final positions = <Encoder<Map<String, Object?>>>[
     xField('culmen_depth_mm', scale: xScale),
     yField('culmen_length_mm', scale: yScale),
-    Encoder.valueOf(dim: Dim.width, value: 5),
-    Encoder.valueOf(dim: Dim.height, value: 5),
+    ...sizeValue(5),
   ];
   return ChartOption(
     padding: EdgeInsets.fromLTRB(90 * unit, 93 * unit, 133 * unit, 138 * unit),
@@ -46939,15 +46802,12 @@ ChartOption _options(double unit) {
         dataProvider: panels,
         xFun: (_, _) => const Num.percent(.5),
         yFun: (_, _) => const Num.percent(.5),
-        encoders: [Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty)],
+        encoders: [styleValue(PaintStyle.empty)],
       ),
       PointMark<Map<String, Object?>>(
         coordId: panel.id,
         dataProvider: background,
-        encoders: [
-          ...positions,
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xffdddddd)),
-        ],
+        encoders: [...positions, styleValue(const Color(0xffdddddd))],
       ),
       PointMark<Map<String, Object?>>(
         id: 'island-points',
@@ -47214,7 +47074,7 @@ ChartOption _chart(double unit) {
         dataProvider: ConstDataProvider(cells),
         xFun: (_, _) => const Num.percent(.5),
         yFun: (_, _) => const Num.percent(.5),
-        encoders: [Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty)],
+        encoders: [styleValue(PaintStyle.empty)],
       ),
       IntervalMark<Map<String, Object?>>(
         id: 'activities',
@@ -47261,11 +47121,7 @@ class _CalendarPanel extends Cartesian {
     final date = cell['date'] as int;
     return _DayView(
       context,
-      Cartesian(
-        id: id,
-        padding: const EdgeInsets.all(2),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
-      ),
+      Cartesian(id: id, padding: const EdgeInsets.all(2), axisStyles: noneAxes),
       week: week,
       weekday: weekday,
       occupied: date >= 1 && date <= 30,
@@ -47474,8 +47330,7 @@ ChartOption _options(double unit) {
               ranges: [Color(0xff3689ff), Color(0xff45cccc)],
             ),
           ),
-          Encoder.valueOf(dim: Dim.width, value: 4.5),
-          Encoder.valueOf(dim: Dim.height, value: 4.5),
+          ...sizeValue(4.5),
         ],
       ),
     ],
@@ -47640,7 +47495,7 @@ ChartOption _chart(double unit) {
         textStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: math.max(10, 14 * unit)),
       ),
     ),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [panel],
     composition: FacetRect(
       fieldX: const CompositionField('series'),
@@ -47673,16 +47528,13 @@ ChartOption _chart(double unit) {
               interval: 2,
             ),
           ),
-          Encoder.valueOf(dim: Dim.width, value: math.max(4, 8 * unit)),
-          Encoder.valueOf(dim: Dim.height, value: math.max(4, 8 * unit)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff333333)),
-          ),
+          widthValue(math.max(4, 8 * unit)),
+          heightValue(math.max(4, 8 * unit)),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff333333))),
         ],
       ),
     ],
-    interactions: [TooltipInteraction(shared: false, clickLock: true)],
+    interactions: Interactions.tooltip(shared: false, clickLock: true),
   );
 }
 
@@ -47888,7 +47740,7 @@ ChartOption _chart(double unit) {
         dataProvider: ConstDataProvider(cells),
         xFun: (_, _) => const Num.percent(.5),
         yFun: (_, _) => const Num.percent(.5),
-        encoders: [Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty)],
+        encoders: [styleValue(PaintStyle.empty)],
       ),
       IntervalMark<Map<String, Object?>>(
         id: 'activities',
@@ -47936,7 +47788,7 @@ class _CalendarPanel extends Theta {
         id: id,
         outerRadius: const Num.percent(.98),
         padding: const EdgeInsets.all(2),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
       week: week,
       weekday: weekday,
@@ -48104,7 +47956,7 @@ ChartOption _options(ConstDataProvider<_Metric> data, double width) {
   return ChartOption(
     animation: AnimationSpec.none,
     padding: EdgeInsets.symmetric(horizontal: width * .016),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [track, gauge],
     composition: FacetRect(
       fieldX: CompositionField('name', accessor: (data, _) => (data as _Metric).name),
@@ -48116,7 +47968,7 @@ ChartOption _options(ConstDataProvider<_Metric> data, double width) {
         dataProvider: data,
         encoders: [
           Encoder.valueOf(dim: Dim.y, value: 100, scale: measure),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xffe8e8e8)),
+          styleValue(const Color(0xffe8e8e8)),
         ],
       ),
       IntervalMark<_Metric>(
@@ -48125,15 +47977,9 @@ ChartOption _options(ConstDataProvider<_Metric> data, double width) {
         dataProvider: data,
         corner: const Corner.all(13),
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: '已使用',
-            accessor: (row, _) => row.percent,
-            scale: measure,
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => PaintStyle.fill(
+          yOf((row) => row.percent, fieldName: '已使用', scale: measure),
+          styleOf(
+            (row) => PaintStyle.fill(
               fillColor: row.color,
               shadow: [
                 BoxShadow(
@@ -48153,7 +47999,7 @@ ChartOption _options(ConstDataProvider<_Metric> data, double width) {
       TextMark<_Metric>(
         coordId: gauge.id,
         dataProvider: data,
-        encoders: [Encoder.of(dim: Dim.label, accessor: (row, _) => '${row.name} ${row.percent}%')],
+        encoders: [labelOf((row) => '${row.name} ${row.percent}%')],
         xFun: (_, _) => const Num.percent(.5),
         yFun: (_, _) => const Num.percent(.5),
         align: (_, _) => Alignment.center,
@@ -48213,7 +48059,7 @@ ChartOption _chart(double unit) {
         textStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: math.max(10, 14 * unit)),
       ),
     ),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [panel],
     composition: FacetRect(
       fieldX: const CompositionField('series'),
@@ -48246,16 +48092,13 @@ ChartOption _chart(double unit) {
               interval: 1,
             ),
           ),
-          Encoder.valueOf(dim: Dim.width, value: math.max(4, 8 * unit)),
-          Encoder.valueOf(dim: Dim.height, value: math.max(4, 8 * unit)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff333333)),
-          ),
+          widthValue(math.max(4, 8 * unit)),
+          heightValue(math.max(4, 8 * unit)),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff333333))),
         ],
       ),
     ],
-    interactions: [TooltipInteraction(shared: false, clickLock: true)],
+    interactions: Interactions.tooltip(shared: false, clickLock: true),
   );
 }
 
@@ -48390,8 +48233,8 @@ ChartOption _options(double unit) {
         'species',
         scale: const ScaleSpec(domains: _species, ranges: _colors),
       ),
-      Encoder.valueOf(dim: Dim.width, value: math.max(3, 7 * unit)),
-      Encoder.valueOf(dim: Dim.height, value: math.max(3, 7 * unit)),
+      widthValue(math.max(3, 7 * unit)),
+      heightValue(math.max(3, 7 * unit)),
     ],
   );
   return ChartOption(
@@ -48747,7 +48590,7 @@ ChartOption _chart() {
 
   return ChartOption(
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     composition: CoordComposition(coord.id),
     coord: [coord],
     marks: [
@@ -48774,19 +48617,15 @@ ChartOption _chart() {
           ),
           Encoder.of(dim: Dim.width, accessor: _diameter),
           Encoder.of(dim: Dim.height, accessor: _diameter),
-          Encoder.of(
-            dim: Dim.label,
-            fieldName: '提交数',
-            accessor: (row, _) => (row['count'] as num).toInt(),
-          ),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xff7db5af)),
+          labelOf((row) => (row['count'] as num).toInt(), fieldName: '提交数'),
+          styleValue(const Color(0xff7db5af)),
         ],
         tooltip: const Tooltip(
           item: FieldTooltipItemSpec(titleDim: Dim.label, valueDim: Dim.label),
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false, clickLock: true)],
+    interactions: Interactions.basic(shared: false, clickLock: true),
   );
 }
 
@@ -48914,27 +48753,17 @@ ChartOption _chart() {
   final coord = _StyleCoord();
   final data = _StockDataProvider();
   final position = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
+    xOf(
+      (row) => _calendarYear(DateTime.parse(row['date'] as String)),
       fieldName: 'date',
-      accessor: (row, _) => _calendarYear(DateTime.parse(row['date'] as String)),
       scale: const ScaleSpec(start0: false, nice: false, interval: 1),
     ),
     yField('close', scale: const ScaleSpec(domains: [0, 636.23], nice: false, interval: 100)),
   ];
-  // 面积图由一整块图形绘制，透明散点提供按交易日定位的交互锚点。
-  final anchors = PointMark<Map<String, Object?>>(
-    coordId: coord.id,
-    dataProvider: data,
-    encoders: [
-      ...position,
-      Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-    ],
-  );
   return ChartOption(
     animation: AnimationSpec.none,
     theme: ChartTheme.light.copyWith(background: const Color(0x00000000)),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: const Tooltip(title: 'AAPL', item: CallbackTooltipItemSpec(_stockTooltip)),
     composition: CoordComposition(coord.id),
     coord: [coord],
@@ -48945,15 +48774,11 @@ ChartOption _chart() {
         dataProvider: data,
         encoders: [
           ...position,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillGradient: _blueGradient),
-          ),
+          styleValue(const PaintStyle.fill(fillGradient: _blueGradient)),
         ],
       ),
-      anchors,
     ],
-    interactions: [_TradingDayTooltip(anchors)],
+    interactions: Interactions.tooltip(clickLock: true),
   );
 }
 
@@ -48961,16 +48786,6 @@ double _calendarYear(DateTime date) {
   final start = DateTime.utc(date.year);
   final end = DateTime.utc(date.year + 1);
   return date.year + date.difference(start).inDays / end.difference(start).inDays;
-}
-
-class _TradingDayTooltip extends TooltipInteraction {
-  _TradingDayTooltip(this.anchors) : super(shared: true, clickLock: true);
-
-  final Mark anchors;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) =>
-      super.markViewsOfCoord(coord).where((view) => identical(view.mark, anchors));
 }
 
 TooltipItem? _stockTooltip(Context context, MarkView view, MarkElement element, Tooltip tooltip) {
@@ -49044,6 +48859,1319 @@ class _StockDataProvider extends DataProvider<Map<String, Object?>> {
   }
 }
 ''',
+  'views/space/constraint_layout.dart': r'''import 'dart:math' as math;
+
+import 'package:graviz/graviz.dart' as g;
+import 'package:graviz_constraint/graviz_constraint.dart' as c;
+import 'package:graviz_graph/graviz_graph.dart';
+import 'package:material_ui/material_ui.dart';
+
+// 在 examples 目录运行 flutter run -t lib/src/examples/views/space/constraint_layout.dart
+void main() => runApp(
+  MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(fontFamily: 'NotoSansSC'),
+    home: const Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(child: _ConstraintLab()),
+    ),
+  ),
+);
+
+final WidgetBuilder constraintLayoutExample = (_) => const _ConstraintLab();
+
+const _ink = Color(0xff172c49);
+const _muted = Color(0xff526982);
+const _blue = Color(0xff315dd9);
+const _line = Color(0xffdce5f1);
+const _paper = Color(0xfff6f9fe);
+const _board = Size(520, 440);
+const _parent = c.constraintParent;
+const _hub = '项目';
+const _teams = ['策划', '设计', '开发', '测试', '发布', '运营'];
+// 从十二点顺时针排列，转入上下两条水平链时，节点保持原有的左右顺序。
+const _orbit = ['设计', '开发', '运营', '发布', '测试', '策划'];
+
+class _Team extends c.ConstraintData {
+  @override
+  final String id;
+  final IconData icon;
+  final Color color;
+  const _Team(this.id, this.icon, this.color);
+
+  @override
+  void configure(c.ConstraintNode node) {} // 每个场景独立决定尺寸和锚点。
+}
+
+const _items = [
+  _Team(_hub, Icons.hub_rounded, Color(0xff203557)),
+  _Team('策划', Icons.lightbulb_outline_rounded, Color(0xff4265d7)),
+  _Team('设计', Icons.palette_outlined, Color(0xff8254c5)),
+  _Team('开发', Icons.code_rounded, Color(0xffb74577)),
+  _Team('测试', Icons.fact_check_outlined, Color(0xffc35b27)),
+  _Team('发布', Icons.rocket_launch_outlined, Color(0xff087e78)),
+  _Team('运营', Icons.insights_rounded, Color(0xff147bad)),
+];
+
+enum _Mode {
+  orbit('环形', Icons.radar_rounded, '拖动外围节点，调整半径和起始角'),
+  flow('流式', Icons.grid_view_rounded, 'Flow 按可用空间换行，也可按行列对齐'),
+  chains('链式', Icons.link_rounded, '上排演示链样式，下排按权重分配宽度'),
+  split('分栏', Icons.vertical_split_outlined, '蓝线是辅助线，橙线跟随两侧最低边界'),
+  steps('阶梯', Icons.stairs_outlined, '相邻锚点依次连接，移除中间节点可观察替代边距'),
+  focus('聚焦', Icons.filter_center_focus_rounded, '占位符接管项目节点，两个分组独立控制可见性');
+
+  const _Mode(this.title, this.icon, this.hint);
+  final String title, hint;
+  final IconData icon;
+}
+
+class _Settings {
+  double radius = 162, angle = 0;
+  double gap = 16, bias = .5, weight = 2, guide = .5, ratio = 1.6;
+  double indent = 50, goneGap = 24, slot = .48;
+  int count = 3;
+  bool vertical = false, aligned = true, skip = false;
+  bool graph = true, rtl = false, guides = true, labels = true;
+  bool keys = true, viaFlow = false, trails = false;
+  double duration = 1000;
+  Curve curve = Curves.easeInOut;
+  c.ChainStyle style = c.ChainStyle.spreadInside;
+  final groups = [c.Visibility.visible, c.Visibility.gone];
+  TextDirection get direction => rtl ? TextDirection.rtl : TextDirection.ltr;
+
+  // 所有场景共用相同的节点 ID。辅助对象只属于各自的约束集。
+  c.ConstraintSet layout(_Mode mode) => switch (mode) {
+    _Mode.orbit => c.ConstraintSet({
+      _hub: (n) => n.size(106, 86).center(),
+      for (final (i, id) in _orbit.indexed)
+        id: (n) => n.size(90, 70).circularTo(_hub, radius: radius, angle: angle + i * 60),
+    }),
+    _Mode.flow => _flow(),
+    _Mode.chains => _chains(),
+    _Mode.split => _split(),
+    _Mode.steps => _steps(),
+    _Mode.focus => _focus(),
+  };
+
+  c.ConstraintSet _flow() => c.ConstraintSet(
+    {
+      _hub: (n) =>
+          n.widthPercent(.4).height(62).centerHorizontally().topToTopOf(_parent, margin: 18),
+      for (final (i, id) in _teams.indexed)
+        id: (n) => n.size(92 + 14.0 * (i % 3), i.isEven ? 78 : 62),
+    },
+    helpers: [
+      c.ConstraintHelper(
+        'flow',
+        c.FlowConstraint(
+          nodes: _teams,
+          axis: vertical ? g.AxisDir.vertical : g.AxisDir.horizontal,
+          wrapMode: aligned ? c.FlowWrapMode.aligned : c.FlowWrapMode.chain,
+          maxElementsWrap: count,
+          horizontalGap: gap,
+          verticalGap: gap,
+          horizontalStyle: c.ChainStyle.packed,
+          verticalStyle: c.ChainStyle.packed,
+        ),
+        configure: (n) => n
+            .startToStartOf(_parent, margin: 14)
+            .endToEndOf(_parent, margin: 14)
+            .matchConstraintWidth()
+            .topToBottomOf(_hub, margin: 12)
+            .bottomToBottomOf(_parent, margin: 12)
+            .matchConstraintHeight(),
+      ),
+    ],
+  );
+
+  c.ConstraintSet _chains() {
+    final top = _teams.take(3).toList();
+    final bottom = _teams.skip(3).toList();
+    c.ConstraintHelper chain(String id, List<String> ids, {bool weighted = false}) =>
+        c.ConstraintHelper(
+          id,
+          c.ChainConstraint(
+            nodes: ids,
+            axis: g.AxisDir.horizontal,
+            startAnchor: _parent,
+            startSide: c.Anchor.start,
+            endAnchor: _parent,
+            endSide: c.Anchor.end,
+            style: weighted ? c.ChainStyle.spread : style,
+            bias: bias,
+            weights: weighted ? [1, weight, 1] : null,
+          ),
+        );
+    return c.ConstraintSet(
+      {
+        _hub: (n) => n.size(124, 76).center(),
+        for (final id in top)
+          id: (n) => n
+              .size(104, 70)
+              .topToTopOf(_parent, margin: 44)
+              .startToStartOf(_parent, margin: 10)
+              .endToEndOf(_parent, margin: 10),
+        for (final id in bottom)
+          id: (n) => n
+              .matchConstraintWidth()
+              .height(70)
+              .bottomToBottomOf(_parent, margin: 44)
+              .startToStartOf(_parent, margin: 8)
+              .endToEndOf(_parent, margin: 8),
+      },
+      helpers: [chain('top', top), chain('bottom', bottom, weighted: true)],
+    );
+  }
+
+  c.ConstraintSet _split() => c.ConstraintSet(
+    {
+      _hub: (n) => n
+          .startToStartOf(_parent, margin: 24)
+          .endToEndOf(_parent, margin: 24)
+          .matchConstraintWidth()
+          .height(54)
+          .topToTopOf(_parent, margin: 12),
+      '策划': (n) => n
+          .startToStartOf(_parent, margin: 24)
+          .endToStartOf('guide', margin: 8)
+          .matchConstraintWidth()
+          .matchConstraintHeight()
+          .dimensionRatio(ratio)
+          .maxHeight(166)
+          .topToBottomOf(_hub, margin: 22),
+      '设计': (n) => n
+          .startToEndOf('guide', margin: 8)
+          .endToEndOf(_parent, margin: 24)
+          .matchConstraintWidth()
+          .height(104)
+          .topToBottomOf(_hub, margin: 22),
+      '开发': (n) => n
+          .widthPercent(.32)
+          .height(62)
+          .startToStartOf(_parent, margin: 24)
+          .topToBottomOf('barrier', margin: 12)
+          .baselineOffset(38),
+      '测试': (n) => n
+          .widthPercent(.5)
+          .height(74)
+          .endToEndOf(_parent, margin: 24)
+          .baselineOffset(44)
+          .baselineToBaselineOf('开发'),
+      '发布': (n) => n
+          .widthPercent(.44)
+          .height(58)
+          .startToStartOf(_parent, margin: 24)
+          .topToBottomOf('测试', margin: 14),
+      '运营': (n) => n
+          .startToEndOf('发布', margin: 16)
+          .endToEndOf(_parent, margin: 24)
+          .matchConstraintWidth()
+          .height(58)
+          .topToTopOf('发布'),
+    },
+    helpers: [
+      c.ConstraintHelper(
+        'guide',
+        c.GuidelineConstraint(
+          axis: g.AxisDir.vertical,
+          mode: c.GuidelineMode.percent,
+          value: guide,
+        ),
+      ),
+      const c.ConstraintHelper(
+        'barrier',
+        c.BarrierConstraint(nodes: ['策划', '设计'], direction: c.Anchor.bottom, margin: 10),
+      ),
+    ],
+  );
+
+  c.ConstraintSet _steps() => c.ConstraintSet({
+    _hub: (n) =>
+        n.size(108, 50).topToTopOf(_parent, margin: 14).startToStartOf(_parent, margin: 20),
+    for (final (i, id) in _teams.indexed)
+      id: (n) {
+        final previous = i == 0 ? _hub : _teams[i - 1];
+        n
+            .size(108, 50)
+            .startToStartOf(previous, margin: indent, goneMargin: goneGap)
+            .topToBottomOf(previous, margin: 10, goneMargin: goneGap);
+        if (id == '开发' && skip) n.gone();
+      },
+  });
+
+  c.ConstraintSet _focus() => c.ConstraintSet(
+    {
+      'slot': (n) => n.widthPercent(slot).height(98).center(),
+      for (var i = 0; i < groups.length; i++) 'group$i': (n) => n.visibility(groups[i]),
+      for (final (i, id) in _teams.indexed)
+        id: (n) {
+          n
+              .size(108, 76)
+              .startToStartOf(_parent)
+              .endToEndOf(_parent)
+              .horizontalBias(.09 + (i % 3) * .41);
+          if (i < 3) {
+            n.topToTopOf(_parent, margin: 38);
+          } else {
+            n.bottomToBottomOf(_parent, margin: 38);
+          }
+        },
+    },
+    helpers: [
+      const c.ConstraintHelper('slot', c.PlaceholderConstraint(contentId: _hub)),
+      for (var i = 0; i < groups.length; i++)
+        c.ConstraintHelper('group$i', c.GroupConstraint(nodes: _teams.sublist(i * 3, i * 3 + 3))),
+    ],
+  );
+
+  List<c.MotionKeyframe> get frames => [
+    if (keys)
+      const c.MotionKeyframe(
+        .34,
+        targets: {
+          _hub: c.MotionKey(rotation: -8, scaleX: 1.12, scaleY: 1.12),
+          '策划': c.MotionKey(position: c.MotionPosition.pathRelative, percentY: -.18),
+          '运营': c.MotionKey(translationX: 22, opacity: .55),
+        },
+      ),
+    if (viaFlow) c.MotionKeyframe(.5, constraintSet: _flow()),
+    if (keys)
+      const c.MotionKeyframe(
+        .72,
+        targets: {
+          _hub: c.MotionKey(rotation: 5, scaleX: .9, scaleY: .9),
+          '设计': c.MotionKey(
+            position: c.MotionPosition.parentRelative,
+            percentX: .57,
+            percentY: .20,
+          ),
+          '测试': c.MotionKey(translationY: -22, opacity: .65),
+        },
+      ),
+  ];
+}
+
+// 图形和 Flutter 标签共享一个时钟。仅在切换 Mark 类型或方向时重建图表。
+class _Marks extends StatefulWidget {
+  final c.MotionController motion;
+  final bool graph;
+  final TextDirection direction;
+
+  _Marks(this.motion, this.graph, this.direction) : super(key: ValueKey((graph, direction)));
+
+  @override
+  State<_Marks> createState() => _MarksState();
+}
+
+class _MarksState extends State<_Marks> {
+  static const tile = g.RectShapeSpec.radius(g.Corner.all(16));
+
+  g.Mark _graphMark() {
+    final graph = g.Graph<_Team, int>(
+      vertices: [for (final item in _items) g.Vertex(id: item.id, data: item)],
+    );
+    for (final id in _teams) {
+      graph.addEdge(id: '$_hub-$id', fromVid: _hub, toVid: id);
+    }
+    return GraphMark<_Team, int>(
+      dataProvider: ConstGraphDataProvider(graph),
+      layout: c.GraphConstraintLayout<_Team, int>(
+        configure: (_, _) {},
+        textDirection: widget.direction,
+      ).animated(widget.motion),
+      defaultShape: tile,
+      encoders: [
+        g.keyOf((v) => v.id),
+        g.styleOf((v) => g.PaintStyle.fill(fillColor: v.data!.color)),
+      ],
+      edgeStyle: (_) => const g.PaintStyle.stroke(strokeColor: Color(0xff9bb1d3), strokeWidth: 2),
+    );
+  }
+
+  g.Mark _pointMark() => g.PointMark<_Team>(
+    dataProvider: g.ConstDataProvider(_items, idGetter: (item) => item.id),
+    layoutTransform: c.ConstraintLayout<_Team>(textDirection: widget.direction)
+        .animated(widget.motion),
+    defaultShape: tile,
+    encoders: [
+      g.keyOf((item) => item.id),
+      g.styleOf((item) => g.PaintStyle.fill(fillColor: item.color)),
+    ],
+  );
+
+  late final option = g.ChartOption.custom(
+    marks: [widget.graph ? _graphMark() : _pointMark()],
+    animation: g.AnimationSpec.none,
+    legend: g.Legend.none,
+    toolTip: null,
+    theme: g.ChartTheme.light.copyWith(background: Colors.transparent),
+    interactions: const [],
+  );
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(child: g.Chart(option));
+
+  @override
+  void dispose() {
+    for (final mark in option.marks) {
+      mark.layoutTransform?.dispose();
+      mark.dataProvider.dispose();
+    }
+    super.dispose();
+  }
+}
+
+class _ConstraintLab extends StatefulWidget {
+  const _ConstraintLab();
+
+  @override
+  State<_ConstraintLab> createState() => _ConstraintLabState();
+}
+
+class _ConstraintLabState extends State<_ConstraintLab> with SingleTickerProviderStateMixin {
+  final boardKey = GlobalKey();
+  var s = _Settings();
+  var start = _Mode.orbit, end = _Mode.chains;
+  var selected = _items.first;
+  int tab = 0;
+  bool interrupted = false;
+
+  c.MotionTransition _transition() => c.MotionTransition(
+    start: s.layout(start),
+    end: s.layout(end),
+    duration: Duration(milliseconds: s.duration.round()),
+    curve: s.curve,
+    keyframes: s.frames,
+  );
+
+  late final motion = c.MotionController(vsync: this, transition: _transition());
+  // 坐标面板独立采样，只在约束或过渡变化时求解。
+  late c.MotionTimeline timeline = _resolve();
+  c.MotionTimeline _resolve([c.MotionFrame? from]) => motion.transition.resolve(
+    (set) => c.ConstraintLayout<_Team>(
+      constraintSet: set,
+      textDirection: s.direction,
+    ).measure(_items, constraints: BoxConstraints.tight(_board)),
+    from: from,
+  );
+
+  _Mode get active => motion.progress == 0 && !interrupted ? start : end;
+
+  void _choose(_Mode mode) {
+    if (mode == end) {
+      motion.forward();
+    } else if (mode == start && !interrupted) {
+      motion.reverse();
+    } else {
+      final from = motion.currentSet == null ? timeline.sample(motion.progress) : null;
+      start = active;
+      end = mode;
+      _toEnd(from);
+    }
+    setState(() {});
+  }
+
+  void _toEnd(c.MotionFrame? from) {
+    interrupted = from != null;
+    motion.transitionTo(
+      s.layout(end),
+      duration: Duration(milliseconds: s.duration.round()),
+      curve: s.curve,
+      keyframes: s.frames,
+    );
+    timeline = _resolve(from);
+  }
+
+  void _change(VoidCallback edit, {bool reset = false}) {
+    final progress = reset ? 0.0 : motion.progress;
+    final resume = !reset && motion.isAnimating;
+    final reversing = motion.animation.status == AnimationStatus.reverse;
+    setState(() {
+      edit();
+      if (!reset && interrupted) {
+        // 从快照起点更新目标，保留中断时的节点位置和变换。
+        motion.progress = 0;
+        _toEnd(timeline.sample(0));
+      } else {
+        interrupted = false;
+        motion.play(_transition());
+        timeline = _resolve();
+      }
+      motion.progress = progress;
+      if (resume) {
+        if (reversing) {
+          motion.reverse();
+        } else {
+          motion.forward();
+        }
+      }
+    });
+  }
+
+  void _reset() => _change(() {
+    s = _Settings();
+    start = _Mode.orbit;
+    end = _Mode.chains;
+    selected = _items.first;
+    tab = 0;
+  }, reset: true);
+
+  void _drag(_Team item, DragUpdateDetails details) {
+    if (motion.currentSet == null || active != _Mode.orbit) return;
+    final box = boardKey.currentContext!.findRenderObject()! as RenderBox;
+    final offset = box.globalToLocal(details.globalPosition) - _board.center(Offset.zero);
+    _change(() {
+      selected = item;
+      s.radius = offset.distance.clamp(124, 174);
+      s.angle =
+          (math.atan2(offset.dx, -offset.dy) * 180 / math.pi - _orbit.indexOf(item.id) * 60) % 360;
+    });
+  }
+
+  @override
+  void dispose() {
+    motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      final wide = bounds.maxWidth >= 710 || (bounds.maxWidth >= 510 && bounds.maxHeight < 440);
+      final minHeight = wide ? 210.0 : 380.0;
+      if (bounds.maxHeight < minHeight) {
+        return SingleChildScrollView(
+          child: SizedBox(height: minHeight, child: _content(bounds.maxWidth, minHeight, wide)),
+        );
+      }
+      return _content(bounds.maxWidth, bounds.maxHeight, wide);
+    },
+  );
+
+  Widget _content(double width, double height, bool wide) {
+    final padding = wide ? 14.0 : 6.0;
+    return Material(
+      color: Colors.white,
+      child: SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          activeTrackColor: _blue,
+          inactiveTrackColor: _line,
+          thumbColor: _blue,
+          trackHeight: 4,
+          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+          overlayShape: const RoundSliderOverlayShape(overlayRadius: 15),
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(padding),
+          child: Flex(
+            direction: wide ? Axis.horizontal : Axis.vertical,
+            spacing: padding,
+            children: [
+              Expanded(child: _canvas()),
+              SizedBox(
+                width: wide ? math.min(width * .44, 306) : null,
+                height: wide ? null : height * .42,
+                child: _controls(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _canvas() => Container(
+    decoration: BoxDecoration(
+      color: _paper,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: _line),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            children: [
+              Icon(
+                s.graph ? Icons.hub_outlined : Icons.scatter_plot_outlined,
+                color: _blue,
+                size: 19,
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text(s.graph ? '项目协作图' : '项目节点', style: _title)),
+              ListenableBuilder(
+                listenable: motion,
+                builder: (_, _) =>
+                    Text('${interrupted ? "当前帧" : start.title}  →  ${end.title}', style: _caption),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: FittedBox(
+            child: SizedBox.fromSize(
+              key: boardKey,
+              size: _board,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (s.guides)
+                    ListenableBuilder(
+                      listenable: motion,
+                      builder: (_, _) => motion.currentSet == null
+                          ? const SizedBox.shrink()
+                          : CustomPaint(
+                              painter: _Guides(active, s, timeline.sample(motion.progress)),
+                            ),
+                    ),
+                  if (s.trails)
+                    RepaintBoundary(child: CustomPaint(painter: _Trails(timeline, selected))),
+                  _Marks(motion, s.graph, s.direction),
+                  c.MotionLayout.controlled(
+                    controller: motion,
+                    textDirection: s.direction,
+                    parentWidthMode: c.SizeMode.fixed,
+                    parentHeightMode: c.SizeMode.fixed,
+                    children: [
+                      for (final item in _items)
+                        c.ConstraintChild(id: item.id, child: _label(item)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        ListenableBuilder(listenable: motion, builder: (_, _) => _transport()),
+      ],
+    ),
+  );
+
+  Widget _label(_Team item) => GestureDetector(
+    key: ValueKey('节点-${item.id}'),
+    behavior: HitTestBehavior.opaque,
+    onTap: () => setState(() => selected = item),
+    onPanUpdate: item.id == _hub ? null : (details) => _drag(item, details),
+    child: Container(
+      margin: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: selected == item ? Border.all(color: Colors.white70, width: 1.6) : null,
+      ),
+      padding: const EdgeInsets.all(4),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(item.icon, color: Colors.white, size: item.id == _hub ? 30 : 24),
+            if (s.labels)
+              Text(
+                item.id,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _transport() {
+    final frame = timeline.sample(motion.progress)[selected.id];
+    final rect = frame.rect;
+    final playing = motion.isAnimating;
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(selected.icon, color: selected.color, size: 18),
+                const SizedBox(width: 6),
+                Text(selected.id, style: _title),
+                const SizedBox(width: 12),
+                Text(
+                  'X  ${rect.left.round()}     Y  ${rect.top.round()}      ${rect.width.round()} × ${rect.height.round()}',
+                  style: _caption,
+                ),
+                if (!frame.isVisible) Text('    ${frame.visibility.name}', style: _caption),
+              ],
+            ),
+          ),
+        ),
+        const Divider(height: 1, color: _line),
+        ColoredBox(
+          color: Colors.white,
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: '起点',
+                onPressed: () => motion.progress = 0,
+                icon: const Icon(Icons.skip_previous_rounded),
+              ),
+              IconButton.filled(
+                style: IconButton.styleFrom(backgroundColor: _blue),
+                tooltip: playing ? '暂停' : '播放',
+                onPressed: () => setState(() {
+                  if (motion.isAnimating) {
+                    motion.stop();
+                  } else {
+                    if (motion.progress == 1) motion.progress = 0;
+                    motion.forward();
+                  }
+                }),
+                icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+              ),
+              Expanded(
+                child: Slider(
+                  key: const ValueKey('动画进度'),
+                  value: motion.progress,
+                  onChanged: (value) => motion.progress = value,
+                ),
+              ),
+              Text('${(motion.progress * 100).round()}%', style: _caption),
+              IconButton(
+                tooltip: '终点',
+                onPressed: () => motion.progress = 1,
+                icon: const Icon(Icons.skip_next_rounded),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _controls() => Container(
+    decoration: BoxDecoration(
+      border: Border.all(color: _line),
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 8, right: 4),
+          child: Row(
+            spacing: 4,
+            children: [
+              for (final (index, label) in ['布局', '动画', '显示'].indexed)
+                Expanded(
+                  child: _button(label, () => setState(() => tab = index), active: tab == index),
+                ),
+              IconButton(
+                tooltip: '重置',
+                icon: const Icon(Icons.refresh_rounded, color: _muted),
+                onPressed: _reset,
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1, color: _line),
+        Expanded(
+          child: SingleChildScrollView(
+            key: ValueKey(tab),
+            padding: const EdgeInsets.all(16),
+            child: tab == 0
+                ? ListenableBuilder(listenable: motion, builder: (_, _) => _layouts())
+                : tab == 1
+                ? _animation()
+                : _display(),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _layouts() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final row in [0, 3])
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            spacing: 8,
+            children: [
+              for (final mode in _Mode.values.skip(row).take(3))
+                Expanded(
+                  child: _button(
+                    mode.title,
+                    () => _choose(mode),
+                    active: active == mode,
+                    icon: mode.icon,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      const SizedBox(height: 12),
+      Text('${active.title}约束', style: _title),
+      const SizedBox(height: 6),
+      Text(active.hint, style: _caption),
+      const SizedBox(height: 18),
+      ...switch (active) {
+        _Mode.orbit => [
+          _slider('半径', s.radius, 124, 174, (v) => s.radius = v, unit: ' px'),
+          _slider('起始角', s.angle, 0, 360, (v) => s.angle = v, unit: '°'),
+          _row([
+            for (final angle in [0, 30, 60, 90])
+              _button(
+                '$angle°',
+                () => _change(() => s.angle = angle.toDouble()),
+                active: s.angle == angle,
+              ),
+          ]),
+        ],
+        _Mode.flow => [
+          _slider(
+            s.vertical ? '每列最多' : '每行最多',
+            s.count.toDouble(),
+            2,
+            4,
+            (v) => s.count = v.round(),
+            divisions: 2,
+          ),
+          _slider('节点间距', s.gap, 4, 24, (v) => s.gap = v, unit: ' px'),
+          _toggle('纵向排列', s.vertical, (v) => s.vertical = v),
+          _toggle('行列对齐', s.aligned, (v) => s.aligned = v),
+        ],
+        _Mode.chains => [
+          _row([
+            for (final (i, style) in c.ChainStyle.values.indexed)
+              _button(
+                ['均分', '两端', '紧凑'][i],
+                () => _change(() => s.style = style),
+                active: s.style == style,
+              ),
+          ]),
+          const SizedBox(height: 16),
+          if (s.style == c.ChainStyle.packed)
+            _slider('上排偏移', s.bias, 0, 1, (v) => s.bias = v, digits: 2),
+          _slider('发布节点权重', s.weight, .5, 4, (v) => s.weight = v, digits: 1),
+        ],
+        _Mode.split => [
+          _slider('辅助线位置', s.guide * 100, 30, 70, (v) => s.guide = v / 100, unit: '%'),
+          _slider('策划宽高比', s.ratio, 1, 3, (v) => s.ratio = v, digits: 2),
+          const Text('开发跟随屏障，测试与开发基线对齐。下排演示百分比宽度和剩余空间填充。', style: _caption),
+        ],
+        _Mode.steps => [
+          _slider('水平缩进', s.indent, 12, 62, (v) => s.indent = v, unit: ' px'),
+          _toggle('移除开发节点', s.skip, (v) => s.skip = v),
+          if (s.skip) _slider('替代边距', s.goneGap, 0, 48, (v) => s.goneGap = v, unit: ' px'),
+        ],
+        _Mode.focus => [
+          _slider('占位符宽度', s.slot * 100, 24, 86, (v) => s.slot = v / 100, unit: '%'),
+          for (final (index, label) in ['上排', '下排'].indexed) ...[
+            Text(label, style: _title),
+            const SizedBox(height: 6),
+            _row([
+              for (final (i, visibility) in c.Visibility.values.indexed)
+                _button(
+                  ['可见', '隐藏', '移除'][i],
+                  () => _change(() => s.groups[index] = visibility),
+                  active: s.groups[index] == visibility,
+                ),
+            ]),
+            const SizedBox(height: 10),
+          ],
+          const Text('先选中节点再隐藏，观察保留尺寸与移除的区别。', style: _caption),
+        ],
+      },
+      const Divider(height: 32, color: _line),
+      Row(
+        children: [
+          const Icon(Icons.touch_app_outlined, size: 17, color: _muted),
+          const SizedBox(width: 6),
+          const Expanded(child: Text('点节点查坐标，切换布局看过渡', style: _caption)),
+        ],
+      ),
+    ],
+  );
+
+  Widget _animation() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _slider('过渡时长', s.duration, 300, 3000, (v) => s.duration = v, unit: ' ms', divisions: 27),
+      const Text('分段缓动', style: _title),
+      const SizedBox(height: 8),
+      _row([
+        for (final (label, curve) in [
+          ('线性', Curves.linear),
+          ('缓入出', Curves.easeInOut),
+          ('减速', Curves.decelerate),
+        ])
+          _button(label, () => _change(() => s.curve = curve), active: s.curve == curve),
+      ]),
+      const Divider(height: 32, color: _line),
+      _toggle('运动轨迹', s.trails, (v) => s.trails = v, visual: true),
+      _toggle('节点关键帧', s.keys, (v) => s.keys = v),
+      _toggle('中途经过流式布局', s.viaFlow, (v) => s.viaFlow = v),
+      if (s.keys || s.viaFlow)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: Text('跳转到关键帧', style: _title),
+        ),
+      for (final (p, title) in [
+        if (s.keys) (.34, '34%   路径偏移 · 放大 · 旋转'),
+        if (s.viaFlow) (.5, '50%   完整流式约束集'),
+        if (s.keys) (.72, '72%   相对定位 · 缩小 · 淡化'),
+      ])
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: _button(title, () => motion.progress = p),
+        ),
+      _row([
+        _button(
+          '反向播放',
+          () => setState(() {
+            if (motion.progress == 0) motion.progress = 1;
+            motion.reverse();
+          }),
+        ),
+        _button(
+          '重新播放',
+          () => setState(() {
+            motion.progress = 0;
+            motion.forward();
+          }),
+        ),
+      ]),
+      const SizedBox(height: 12),
+      const Text('拖动时间轴可逐帧查看。播放中切换到第三种布局，会从当前帧接续。', style: _caption),
+    ],
+  );
+
+  Widget _display() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Text('Graviz 渲染方式', style: _title),
+      const SizedBox(height: 10),
+      _row([
+        for (final graph in [true, false])
+          _button(
+            graph ? '关系图' : '普通 Mark',
+            () => setState(() => s.graph = graph),
+            active: s.graph == graph,
+          ),
+      ]),
+      const SizedBox(height: 12),
+      Text(
+        s.graph ? 'GraphConstraintLayout 同步更新顶点和连线。' : 'ConstraintLayout 单独排列 PointMark。',
+        style: _caption,
+      ),
+      const Divider(height: 32, color: _line),
+      _toggle('从右向左布局（RTL）', s.rtl, (v) => s.rtl = v),
+      _toggle('辅助线', s.guides, (v) => s.guides = v, visual: true),
+      _toggle('节点名称', s.labels, (v) => s.labels = v, visual: true),
+      const SizedBox(height: 12),
+      const Text('点击节点查看左上角坐标和尺寸。图表和 Flutter 标签共享 520 × 440 的逻辑画布，随窗口等比缩放。', style: _caption),
+    ],
+  );
+
+  Widget _row(List<Widget> children) =>
+      Row(spacing: 6, children: [for (final child in children) Expanded(child: child)]);
+
+  Widget _button(String label, VoidCallback onTap, {bool active = false, IconData? icon}) {
+    final color = active ? Colors.white : _ink;
+    return Material(
+      borderRadius: BorderRadius.circular(10),
+      color: active ? _blue : _paper,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: SizedBox(
+          height: icon == null ? 36 : 68,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 23, color: active ? color : _muted),
+                  const SizedBox(height: 4),
+                ],
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _slider(
+    String title,
+    double value,
+    double min,
+    double max,
+    ValueChanged<double> edit, {
+    String unit = '',
+    int digits = 0,
+    int? divisions,
+  }) => Column(
+    children: [
+      Row(
+        children: [
+          Expanded(child: Text(title, style: _title)),
+          Text('${value.toStringAsFixed(digits)}$unit', style: _title.copyWith(color: _blue)),
+        ],
+      ),
+      Slider(
+        key: ValueKey(title),
+        value: value.clamp(min, max),
+        min: min,
+        max: max,
+        divisions: divisions,
+        onChanged: (v) => _change(() => edit(v)),
+      ),
+    ],
+  );
+
+  Widget _toggle(String title, bool value, ValueChanged<bool> edit, {bool visual = false}) => Row(
+    children: [
+      Expanded(child: Text(title, style: _title)),
+      Switch(
+        key: ValueKey(title),
+        value: value,
+        activeThumbColor: _blue,
+        onChanged: (v) {
+          if (visual) {
+            setState(() => edit(v));
+          } else {
+            _change(() => edit(v));
+          }
+        },
+      ),
+    ],
+  );
+}
+
+const _title = TextStyle(color: _ink, fontWeight: FontWeight.w600, fontSize: 14);
+const _caption = TextStyle(color: _muted, fontSize: 13, height: 1.5);
+
+class _Guides extends CustomPainter {
+  final _Mode mode;
+  final _Settings settings;
+  final c.MotionFrame frame;
+
+  _Guides(this.mode, this.settings, this.frame);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = const Color(0xffc9d7eb);
+    void horizontal(double y) => canvas.drawLine(Offset(0, y), Offset(size.width, y), pen);
+    void vertical(double x) => canvas.drawLine(Offset(x, 0), Offset(x, size.height), pen);
+    switch (mode) {
+      case _Mode.orbit:
+        canvas.drawCircle(center, settings.radius, pen..strokeWidth = 2);
+        pen.strokeWidth = 1;
+        for (var i = 0; i < 90; i++) {
+          final angle = i * math.pi / 45;
+          final dir = Offset(math.cos(angle), math.sin(angle));
+          canvas.drawLine(
+            center + dir * (settings.radius - 14),
+            center + dir * (settings.radius - 10),
+            pen,
+          );
+        }
+      case _Mode.split:
+        pen.color = _blue;
+        vertical((settings.rtl ? 1 - settings.guide : settings.guide) * size.width);
+        pen.color = const Color(0xffe58532);
+        horizontal(math.max(frame['策划'].rect.bottom, frame['设计'].rect.bottom) + 10);
+      case _Mode.chains || _Mode.focus:
+        if (frame['策划'].isVisible) horizontal(frame['策划'].rect.center.dy);
+        if (frame['测试'].isVisible) horizontal(frame['测试'].rect.center.dy);
+      case _Mode.flow || _Mode.steps:
+        for (final id in _teams) {
+          if (!frame[id].isVisible) continue;
+          final rect = frame[id].rect;
+          canvas.drawRect(rect.inflate(3), pen);
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Guides oldDelegate) => true;
+}
+
+// 对同一条时间轴等间隔采样。路径只随约束和选中项变化，不需要逐帧重绘。
+class _Trails extends CustomPainter {
+  final c.MotionTimeline timeline;
+  final _Team selected;
+
+  _Trails(this.timeline, this.selected);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final frames = [for (var i = 0; i <= 40; i++) timeline.sample(i / 40)];
+    for (final item in _items) {
+      final points = [
+        for (final frame in frames)
+          if (frame[item.id].isVisible) frame[item.id].rect.center,
+      ];
+      if (points.isEmpty) continue;
+      final pen = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = selected == item ? 3 : 1.5
+        ..color = item.color.withValues(alpha: selected == item ? .82 : .45);
+      canvas.drawPath(Path()..addPolygon(points, false), pen);
+      pen.style = PaintingStyle.fill;
+      for (final point in [points.first, points.last]) {
+        canvas.drawCircle(point, 4, pen);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Trails oldDelegate) =>
+      oldDelegate.timeline != timeline || oldDelegate.selected != selected;
+}
+''',
+  'views/space/motion_layout.dart': r'''import 'package:graviz/graviz.dart' show AxisDir;
+import 'package:graviz_constraint/graviz_constraint.dart';
+import 'package:material_ui/material_ui.dart';
+
+// 在 examples 目录运行 flutter run -t lib/src/examples/views/space/motion_layout.dart
+void main() => runApp(
+  MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(fontFamily: 'NotoSansSC'),
+    home: const Scaffold(body: SafeArea(child: _SceneDemo())),
+  ),
+);
+
+final WidgetBuilder motionLayoutExample = (_) => const _SceneDemo();
+
+class _SceneDemo extends StatefulWidget {
+  const _SceneDemo();
+
+  @override
+  State<_SceneDemo> createState() => _SceneDemoState();
+}
+
+class _SceneDemoState extends State<_SceneDemo> with SingleTickerProviderStateMixin {
+  static const _colors = {'A': Color(0xff3455af), 'B': Color(0xff00796b), 'C': Color(0xffa5442c)};
+  static const _blue = Color(0xff3455af);
+  static const _ink = Color(0xff182853);
+  late final MotionController _controller;
+  late final MotionScene _scene;
+
+  ConstraintSet _flow(AxisDir axis) => ConstraintSet(
+    {'items': (node) => node.center()},
+    helpers: [
+      ConstraintHelper(
+        'items',
+        FlowConstraint(
+          nodes: _colors.keys.toList(),
+          axis: axis,
+          horizontalGap: 16,
+          verticalGap: 16,
+        ),
+      ),
+    ],
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    final row = _flow(AxisDir.horizontal);
+    final column = _flow(AxisDir.vertical);
+    final orbit = ConstraintSet({
+      'A': (n) => n.circularTo(constraintParent, radius: 80, angle: 0),
+      'B': (n) => n.circularTo(constraintParent, radius: 80, angle: 120),
+      'C': (n) => n.circularTo(constraintParent, radius: 80, angle: 240),
+    });
+    _scene = MotionScene(
+      states: {'横排': row, '竖排': column, '环形': orbit},
+      duration: const Duration(milliseconds: 680),
+      curve: Curves.easeInOut,
+      transitions: [
+        MotionTransition(
+          start: row,
+          end: column,
+          duration: const Duration(milliseconds: 900),
+          curve: Curves.easeInOut,
+          keyframes: const [
+            MotionKeyframe(
+              .5,
+              targets: {
+                'A': MotionKey(position: MotionPosition.pathRelative, percentY: -.4, rotation: -20),
+                'B': MotionKey(scaleX: 1.25, scaleY: 1.25, opacity: .7),
+                'C': MotionKey(position: MotionPosition.pathRelative, percentY: -.4, rotation: 20),
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+    // 预选横排到竖排的过渡，停在首帧，打开示例就能拖动进度条。
+    _controller = MotionController.forScene(vsync: this, scene: _scene, initialState: '横排')
+      ..transitionToState('竖排')
+      ..progress = 0;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _play() {
+    if (_controller.progress == 1) _controller.progress = 0;
+    _controller.forward();
+  }
+
+  void _reverse() {
+    if (_controller.progress == 0) _controller.progress = 1;
+    _controller.reverse();
+  }
+
+  Widget _stage() => SizedBox(
+    height: 244,
+    width: double.infinity,
+    child: MotionLayout.controlled(
+      controller: _controller,
+      children: [
+        for (final entry in _colors.entries)
+          ConstraintChild(
+            id: entry.key,
+            child: Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: entry.value,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Text(entry.key, style: const TextStyle(color: Colors.white, fontSize: 22)),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget _controls() {
+    final progress = _controller.progress;
+    return Column(
+      children: [
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          children: [
+            for (final name in _scene.states.keys)
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: _controller.currentState == name
+                      ? _blue
+                      : const Color(0xffe7edff),
+                  foregroundColor: _controller.currentState == name ? Colors.white : _ink,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                ),
+                onPressed: () => _controller.transitionToState(name),
+                child: Text(name),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              Text('进度  ${(progress * 100).round()}%', style: const TextStyle(color: _ink)),
+              const Spacer(),
+              // 只有横排和竖排之间定义了关键帧。环形走场景的默认过渡。
+              for (final key in _controller.transition.keyframes)
+                TextButton(
+                  style: TextButton.styleFrom(foregroundColor: _blue),
+                  onPressed: () => _controller.progress = key.progress,
+                  child: Text('${(key.progress * 100).round()}% 关键帧'),
+                ),
+            ],
+          ),
+        ),
+        Semantics(
+          label: '动画进度',
+          child: Slider(
+            key: const Key('progress'),
+            value: progress,
+            activeColor: _blue,
+            inactiveColor: const Color(0xffd7dff7),
+            onChanged: (value) => _controller.progress = value,
+          ),
+        ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 4,
+          children: [
+            for (final (label, icon, action) in [
+              ('反放', Icons.fast_rewind_rounded, _reverse),
+              ('暂停', Icons.pause_rounded, _controller.stop),
+              ('播放', Icons.play_arrow_rounded, _play),
+            ])
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: _blue,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                onPressed: action,
+                icon: Icon(icon),
+                label: Text(label),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: const Color(0xfff6f8ff),
+    child: Center(
+      child: SingleChildScrollView(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 520),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              const Text(
+                'MotionLayout',
+                style: TextStyle(fontSize: 24, color: _ink, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                '切换布局或拖动进度条，观察三个节点的变化',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0xff526982)),
+              ),
+              _stage(),
+              ListenableBuilder(listenable: _controller, builder: (_, _) => _controls()),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+''',
   'views/space/space_flex.dart': r'''import 'package:flutter/widgets.dart' hide Align;
 import 'package:flutter/services.dart';
 import 'package:graviz/graviz.dart';
@@ -49091,7 +50219,7 @@ ChartOption _chart(double unit) {
   return ChartOption(
     padding: EdgeInsets.fromLTRB(28 * unit, 19 * unit, 30 * unit, 44 * unit),
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         id: 'daily',
@@ -49149,12 +50277,10 @@ ChartOption _chart(double unit) {
         ),
         FlexItem(
           ratio: 1.94,
-          composition: SpaceFlex(
+          composition: SpaceFlex.row(
+            ['calendar', 'monthly'],
+            ratios: const [2.1, 1],
             gap: 27 * unit,
-            children: [
-              FlexItem(ratio: 2.1, composition: CoordComposition('calendar')),
-              FlexItem(composition: CoordComposition('monthly')),
-            ],
           ),
         ),
       ],
@@ -49166,13 +50292,9 @@ ChartOption _chart(double unit) {
         encoders: [
           xField('day', scale: dayScale),
           yField('temp_max', scale: dailyTemperature),
-          Encoder.valueOf(dim: Dim.style, value: bar),
+          styleValue(bar),
         ],
-        transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.max)],
-          ),
-        ],
+        transforms: [GroupXTransform.max(Dim.y)],
         shapeBuilder: (view, _, desc) => RectShape.fromRect(desc.boundary.asRect.deflate(.35)),
       ),
       CellMark<Map<String, Object?>>(
@@ -49183,11 +50305,7 @@ ChartOption _chart(double unit) {
           yField('month', scale: monthScale),
           styleField('temp_max', scale: ScaleSpec(colorInterpolator: Palette.gnBu())),
         ],
-        transforms: [
-          GroupTransform(
-            reducers: [ReducerItem.of(dim: Dim.style, reducer: Reducers.max)],
-          ),
-        ],
+        transforms: [GroupTransform.max(Dim.style)],
         shapeBuilder: (view, _, desc) => RectShape.fromRect(desc.boundary.asRect.deflate(.5)),
       ),
       IntervalMark<Map<String, Object?>>(
@@ -49196,17 +50314,13 @@ ChartOption _chart(double unit) {
         encoders: [
           xField('month', scale: monthScale),
           yField('temp_max', scale: monthlyTemperature),
-          Encoder.valueOf(dim: Dim.style, value: bar),
+          styleValue(bar),
         ],
-        transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.max)],
-          ),
-        ],
+        transforms: [GroupXTransform.max(Dim.y)],
         shapeBuilder: (view, _, desc) => RectShape.fromRect(desc.boundary.asRect.deflate(.9)),
       ),
     ],
-    interactions: [TooltipInteraction(shared: false)],
+    interactions: Interactions.tooltip(shared: false),
   );
 }
 ''',

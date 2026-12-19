@@ -24,16 +24,9 @@ final lineVarSizeMissingExample = ExampleItem(
       LineMark<Map<String, Object?>>(
         encoders: [
           calendarX(stockDate, months: 1),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'close1',
-            accessor: (row, _) => _isGap(stockDate(row)) ? null : row['close'],
-            scale: const ScaleSpec(domains: [93, 147], nice: false, tickMethod: LineIntervalTicks(10)),
-          ),
+          yOf((row) => _isGap(stockDate(row)) ? null : row['close'], fieldName: 'close1', scale: const ScaleSpec(domains: [93, 147], nice: false, tickMethod: LineIntervalTicks(10))),
           Encoder.valueOf(dim: Dim.series, value: 'close'),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) {
+          styleOf((row) {
               final price = row['close'] as num;
               return PaintStyle.stroke(
                 strokeColor: lineBlue,
@@ -41,8 +34,7 @@ final lineVarSizeMissingExample = ExampleItem(
                 strokeCap: StrokeCap.round,
                 strokeJoin: StrokeJoin.round,
               );
-            },
-          ),
+            }),
         ],
         dataProvider: AssetDataProvider(
           asset: stockAsset,
@@ -50,7 +42,7 @@ final lineVarSizeMissingExample = ExampleItem(
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 

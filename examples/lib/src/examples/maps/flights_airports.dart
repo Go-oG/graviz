@@ -75,7 +75,7 @@ ChartOption _buildFlightsAirports() {
         tooltip: geoTooltip(value: 'iata'),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
   );
 }

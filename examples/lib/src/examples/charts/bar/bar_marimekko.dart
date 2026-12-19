@@ -12,14 +12,9 @@ final barMarimekkoExample = ExampleItem(
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'market',
-            accessor: (e, _) => (e)['market'],
-            scale: ScaleSpec(innerPadding: 0.01, outerPadding: 0),
-          ),
-          Encoder.of(dim: Dim.y, fieldName: 'value', accessor: (e, _) => (e)['value']),
-          Encoder.of(dim: Dim.style, fieldName: 'segment', accessor: (e, _) => (e)['segment']),
+          xOf((e) => (e)['market'], fieldName: 'market', scale: ScaleSpec(innerPadding: 0.01, outerPadding: 0)),
+          yOf((e) => (e)['value'], fieldName: 'value'),
+          styleOf((e) => (e)['segment'], fieldName: 'segment'),
         ],
         //  label: DataLabel(formater:LabelFormatter() Dim.y, position: LabelPosition.topLeft, offset: Offset(8, 8)),
         dataProvider: AssetDataProvider(

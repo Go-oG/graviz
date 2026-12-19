@@ -14,38 +14,41 @@ final class EncoderManager implements Disposable {
   }
 
   void syncMarks(List<Mark> marks) {
-    final diff = Diff.diffData(_channelMaps.keys, marks);
-    if (diff.removeSet.isNotEmpty) {
-      final removedSets = <ChannelSet>[];
-      for (final mark in diff.removeSet) {
-        final removed = remove(mark);
-        if (removed != null) {
-          removedSets.add(removed);
-        }
-      }
-      if (removedSets.isNotEmpty) {
-        final activeChannels = Set<Channel>.identity();
-        for (final channelSet in _channelMaps.values) {
-          activeChannels.addAll(channelSet.channelList);
-        }
-        for (final channelSet in removedSets) {
-          for (final channel in channelSet.channelList) {
-            if (!activeChannels.contains(channel)) {
-              channel.dispose();
-            }
-          }
-        }
-      }
-    }
-
-    for (final mark in diff.addSet) {
-      _addMark(mark);
+    final active = marks.toSet();
+    final retired = Set<Channel>.identity();
+    for (final mark in _channelMaps.keys.where((m) => !active.contains(m)).toList()) {
+      retired.addAll(remove(mark)!.channelList);
     }
     for (final mark in marks) {
-      if (!_encoderMaps.containsKey(mark)) {
-        _addMark(mark);
+      final previous = _encoderMaps[mark];
+      if (previous != null) {
+        if (_sameEncoders(previous, mark.encoders)) continue;
+        retired.addAll(remove(mark)!.channelList);
       }
+      _addMark(mark);
     }
+    if (retired.isEmpty) return;
+    for (final channels in _channelMaps.values) {
+      retired.removeAll(channels.channelList);
+    }
+    for (final channel in retired) {
+      channel.dispose();
+    }
+  }
+
+  // Mark 可以原地替换编码器，ScaleBinding 按实例匹配，不能依赖 Encoder 的维度相等性。
+  bool _sameEncoders(Map<Dim, Encoder> previous, List<Encoder> current) {
+    if (previous.length != current.length) {
+      // 重复维度由最后一个编码器覆盖，与 _FrameEncoder 的选择保持一致。
+      final unique = {for (final encoder in current) encoder.dim: encoder};
+      if (previous.length != unique.length) return false;
+      current = unique.values.toList(growable: false);
+    }
+    var i = 0;
+    for (final encoder in previous.values) {
+      if (!identical(encoder, current[i++])) return false;
+    }
+    return true;
   }
 
   void _addMark(Mark mark) {
@@ -70,10 +73,7 @@ final class EncoderManager implements Disposable {
     return value is Encoder<T> ? value : null;
   }
 
-  Channel? getChannel(Mark mark, Dim dim) {
-    final value = _channelMaps[mark]?.get(dim);
-    return value is Channel ? value : null;
-  }
+  Channel? getChannel(Mark mark, Dim dim) => _channelMaps[mark]?.get(dim);
 
   Iterable<Encoder> encoders(Mark mark) {
     return _encoderMaps[mark]?.values ?? [];
@@ -163,8 +163,8 @@ final class ChannelSet implements Disposable {
     _channelMap.clear();
   }
 
-  Encoder _selectEncoder(List<Encoder> list) {
-    var v = list.lastWhereOrNull((e) => e.scaleId != null);
+  static Encoder _selectEncoder(List<Encoder> list) {
+    var v = list.lastWhereOrNull((e) => e.scaleId?.isNotEmpty == true);
     if (v != null) {
       return v;
     }
@@ -203,19 +203,6 @@ mixin EncodeMixin on ContextProvider {
         list.add(encoder);
       }
     }
-    if (list.isEmpty) {
-      return null;
-    }
-    for (var i = list.length - 1; i >= 0; i--) {
-      if (list[i].scaleId != null) {
-        return list[i];
-      }
-    }
-    for (var i = list.length - 1; i >= 0; i--) {
-      if (list[i].scale != null) {
-        return list[i];
-      }
-    }
-    return list.last;
+    return list.isEmpty ? null : ChannelSet._selectEncoder(list);
   }
 }

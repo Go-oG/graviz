@@ -2,40 +2,31 @@ import 'dart:ui';
 
 import 'package:graviz/graviz.dart';
 
-class BrushAxisHighlightInteraction extends AbstractBrushInteraction {
-  /// 用于联动框选结果，例如当某个被选中后，其对应系列的其它 Element
-  /// 也应该被选中时，使用该函数返回其它应该执行状态更改的元素。
-  final List<Element> Function(Context context, CoordView coord)? siblingElementsOf;
+class BrushAxisHighlightInteraction extends AbstractBrushHighlightInteraction {
   final bool reverse;
   final double axisHitSlop;
 
-  BrushMode? _controllerMode;
-  Rect? _controllerExtent;
-  CoordView? _axisControllerCoord;
   _AxisHit? _activeAxisHit;
-  CoordView? _highlightedCoord;
-  final Map<MarkView, _AxisBrushViewCache> _trackedViews = Map<MarkView, _AxisBrushViewCache>.identity();
 
   BrushAxisHighlightInteraction({
     required super.brush,
-    super.extentGetter,
-    this.siblingElementsOf,
+    super.siblingElementsOf,
     this.reverse = false,
     this.axisHitSlop = 8,
+    super.extentGetter,
+    super.onBrushStart,
+    super.onBrushUpdate,
+    super.onBrushEnd,
+    super.onBrushRemove,
     super.enable,
     super.events,
   });
 
   @override
-  bool hitTest(Context c, Offset globalOffset) {
-    if (!enable || isDisposed) {
-      return false;
-    }
-    if (brush.removeOnTapOutside && (controller?.hasBrush ?? false)) {
-      return true;
-    }
-    return _findAxisHit(c, globalOffset) != null;
-  }
+  bool get reverseHighlight => reverse;
+
+  @override
+  bool hasHitTarget(Context c, Offset globalOffset) => _findAxisHit(c, globalOffset) != null;
 
   @override
   CoordView? findPrimaryCoord(Context c, Offset globalOffset) {
@@ -48,184 +39,42 @@ class BrushAxisHighlightInteraction extends AbstractBrushInteraction {
   }
 
   @override
-  BrushController ensureController(CoordView coord, Context context) {
+  BrushMode resolveBrushMode(CoordView coord) {
     final axisHit = _activeAxisHit;
-    final mode = axisHit == null ? brush.mode : _brushModeOf(axisHit.axis.axisDim);
-    final extent = axisHit?.hotZone ?? extentGetter?.call(coord) ?? coord.windowBox.shift(coord.globalOffset);
+    return axisHit == null ? brush.mode : _brushModeOf(axisHit.axis.axisDim);
+  }
 
-    final current = controller;
-    if (current != null &&
-        identical(_axisControllerCoord, coord) &&
-        _controllerMode == mode &&
-        _controllerExtent == extent) {
-      return current;
+  @override
+  Rect resolveExtent(CoordView coord) => _activeAxisHit?.hotZone ?? super.resolveExtent(coord);
+
+  @override
+  void onBeforeRecreateController(Context context, CoordView? previousCoord, BrushController current) {
+    if (current.hasBrush && previousCoord != null) {
+      clearHighlight(context, previousCoord);
     }
-
-    if (current != null) {
-      final currentCoord = _axisControllerCoord ?? this.coord;
-      if (current.hasBrush && currentCoord != null) {
-        _clearHighlight(context, currentCoord);
-      }
-      current.dispose();
-      controller = null;
-    }
-
-    final created = BrushController(
-      extent: extent,
-      mode: mode,
-      hitTester: BrushHitTester(enabledHandles: BrushUtil.effectiveHandlesForMode(mode, brush.selectedHandles)),
-      minWidth: brush.minWidth,
-      minHeight: brush.minHeight,
-      stateCallback: (_) {},
-    );
-    controller = created;
-    _axisControllerCoord = coord;
-    _controllerMode = mode;
-    _controllerExtent = extent;
-    return created;
-  }
-
-  @override
-  void didUpdateBrush(Context c, CoordView coord, Rect rect) {
-    _applyHighlight(c, coord, rect);
-  }
-
-  @override
-  void didEndBrush(Context c, CoordView coord, Rect rect) {
-    _applyHighlight(c, coord, rect);
-  }
-
-  @override
-  void didSyncBrush(Context c, CoordView coord, Rect rect) {
-    _applyHighlight(c, coord, rect);
   }
 
   @override
   void didCancelBrush(Context c, CoordView coord) {
-    _clearHighlight(c, coord);
+    super.didCancelBrush(c, coord);
     _activeAxisHit = null;
   }
 
   @override
   void didRemoveBrush(Context? c, CoordView? coord, bool emit) {
-    if (coord != null) {
-      _clearHighlight(c, coord);
-    }
+    super.didRemoveBrush(c, coord, emit);
     _activeAxisHit = null;
   }
 
   @override
-  void willDisposeBrush(CoordView? coord) {
-    if (coord != null) {
-      _clearHighlight(null, coord);
-    }
-  }
+  Object? cacheTokenOf(CoordView coord) => _activeAxisHit?.axis.axisDim ?? _axisDimOf(brush.mode);
 
-  void _applyHighlight(Context c, CoordView coord, Rect brushRect) {
-    final dirty = <MarkView, List<Rect>>{};
-    final axisDim = _activeAxisHit?.axis.axisDim ?? _axisDimOf(brush.mode);
-    final siblingElements = siblingElementsOf?.call(c, coord) ?? const <Element>[];
-    final activeElements = siblingElements.isNotEmpty ? Set<Element>.identity() : null;
+  @override
+  bool isEmptyElement(Element element) => element is MarkElement && element.shape is EmptyShape;
 
-    if (!identical(_highlightedCoord, coord)) {
-      if (_highlightedCoord != null) {
-        _clearCoordElements(_highlightedCoord!, dirty);
-      }
-      _trackedViews.clear();
-      _highlightedCoord = coord;
-    }
-
-    final views = markViewsOfCoord(coord);
-    final seenViews = Set<MarkView>.identity();
-    for (final view in views) {
-      seenViews.add(view);
-      final revision = view.elementStore.revision;
-      final cached = _trackedViews[view];
-      final queryRect = _axisQueryRect(view, brushRect, axisDim);
-
-      if (cached != null && cached.storeRevision == revision && cached.axisDim == axisDim) {
-        final nextRawMatched = Set<Element>.identity();
-        if (!queryRect.isEmpty) {
-          for (final element in view.elementStore.search(queryRect)) {
-            if (_isEmptyElement(element)) {
-              continue;
-            }
-            if (_matches(view, element.boundary.asRect, brushRect, axisDim)) {
-              nextRawMatched.add(element);
-              if (!cached.rawMatched.contains(element)) {
-                _applyState(dirty, view, element, reverse ? stateApplier.setInactive : stateApplier.setActive);
-              }
-            }
-          }
-        }
-        for (final prev in cached.rawMatched) {
-          if (!nextRawMatched.contains(prev)) {
-            if (_isEmptyElement(prev)) {
-              _applyState(dirty, view, prev, stateApplier.clear);
-            } else {
-              _applyState(dirty, view, prev, reverse ? stateApplier.setActive : stateApplier.setInactive);
-            }
-          }
-        }
-        cached.rawMatched = nextRawMatched;
-        if (activeElements != null) {
-          if (!reverse) {
-            activeElements.addAll(nextRawMatched);
-          } else {
-            for (final element in view.getAllElements()) {
-              if (!_isEmptyElement(element) && !nextRawMatched.contains(element)) {
-                activeElements.add(element);
-              }
-            }
-          }
-        }
-        continue;
-      }
-
-      final nextRawMatched = Set<Element>.identity();
-      for (final element in view.getAllElements()) {
-        if (_isEmptyElement(element)) {
-          _applyState(dirty, view, element, stateApplier.clear);
-          continue;
-        }
-        final rawMatched = _matches(view, element.boundary.asRect, brushRect, axisDim);
-        if (rawMatched) {
-          nextRawMatched.add(element);
-        }
-        final active = reverse ? !rawMatched : rawMatched;
-        if (active) {
-          _applyState(dirty, view, element, stateApplier.setActive);
-          activeElements?.add(element);
-        } else {
-          _applyState(dirty, view, element, stateApplier.setInactive);
-        }
-      }
-      _trackedViews[view] = _AxisBrushViewCache(
-        storeRevision: revision,
-        axisDim: axisDim,
-        rawMatched: nextRawMatched,
-      );
-    }
-    _trackedViews.removeWhere((view, _) => !seenViews.contains(view));
-
-    if (siblingElements.isNotEmpty) {
-      final markViewMap = c.viewManager.markViewMap;
-      Map<Element, MarkView>? fallbackViewOf;
-      for (final element in siblingElements) {
-        final view = element is MarkElement
-            ? markViewMap[element.mark]
-            : (fallbackViewOf ??= InteractionUtil.elementViewMap(markViewMap.values))[element];
-        if (activeElements!.contains(element)) {
-          _applyState(dirty, view, element, stateApplier.setActive);
-        } else {
-          _applyState(dirty, view, element, stateApplier.setInactive);
-        }
-      }
-    }
-    InteractionUtil.repaintDirty(dirty);
-  }
-
-  Rect _axisQueryRect(MarkView view, Rect brushRect, AxisDim? axisDim) {
+  @override
+  Rect queryRectOf(MarkView view, Rect brushRect, Object? token) {
+    final axisDim = token as AxisDim?;
     final localRect = InteractionUtil.globalRectToLocal(view, brushRect);
     final contentBounds = view.coord.paintBoundary?.asRect ?? view.visibleContentBox;
     if (axisDim == AxisDim.x) {
@@ -241,65 +90,32 @@ class BrushAxisHighlightInteraction extends AbstractBrushInteraction {
     return localRect.inflate(1e-3);
   }
 
-  bool _matches(MarkView view, Rect rect, Rect brushRect, AxisDim? axisDim) {
-    final globalRect = InteractionUtil.localRectToGlobal(view, rect);
+  @override
+  bool matchesElement(MarkView view, Element element, Rect brushRect, Object? token) {
+    final axisDim = token as AxisDim?;
+    final globalRect = InteractionUtil.localRectToGlobal(view, element.boundary.asRect);
     if (axisDim == AxisDim.x) {
-      return globalRect.right >= brushRect.left && globalRect.left <= brushRect.right;
+      return BrushUtil.matchesRange(
+        globalRect.left,
+        globalRect.right,
+        brushRect.left,
+        brushRect.right,
+        BrushHitStrategy.intersect,
+      );
     }
     if (axisDim == AxisDim.y) {
-      return globalRect.bottom >= brushRect.top && globalRect.top <= brushRect.bottom;
+      return BrushUtil.matchesRange(
+        globalRect.top,
+        globalRect.bottom,
+        brushRect.top,
+        brushRect.bottom,
+        BrushHitStrategy.intersect,
+      );
     }
     return globalRect.right >= brushRect.left &&
         globalRect.left <= brushRect.right &&
         globalRect.bottom >= brushRect.top &&
         globalRect.top <= brushRect.bottom;
-  }
-
-  void _clearHighlight(Context? c, CoordView coord) {
-    final dirty = <MarkView, List<Rect>>{};
-    final siblingElements = c == null ? const <Element>[] : siblingElementsOf?.call(c, coord) ?? const <Element>[];
-    _clearCoordElements(coord, dirty);
-    if (siblingElements.isNotEmpty && c != null) {
-      final markViewMap = c.viewManager.markViewMap;
-      Map<Element, MarkView>? fallbackViewOf;
-      for (final element in siblingElements) {
-        final view = element is MarkElement
-            ? markViewMap[element.mark]
-            : (fallbackViewOf ??= InteractionUtil.elementViewMap(markViewMap.values))[element];
-        _applyState(dirty, view, element, stateApplier.clear);
-      }
-    }
-    InteractionUtil.repaintDirty(dirty);
-  }
-
-  void _clearCoordElements(CoordView coord, Map<MarkView, List<Rect>> dirty) {
-    _trackedViews.clear();
-    _highlightedCoord = null;
-    for (final view in markViewsOfCoord(coord)) {
-      for (final element in view.getAllElements()) {
-        _applyState(dirty, view, element, stateApplier.clear);
-      }
-    }
-  }
-
-  bool _isEmptyElement(Element element) {
-    return element is MarkElement && element.shape is EmptyShape;
-  }
-
-  void _applyState(
-    Map<MarkView, List<Rect>> dirty,
-    MarkView? view,
-    Element element,
-    bool Function(Element element) apply,
-  ) {
-    if (view == null) {
-      return;
-    }
-    final dirtyRect = stateApplier.applyState(element, apply);
-    if (dirtyRect == null) {
-      return;
-    }
-    dirty.putIfAbsent(view, () => <Rect>[]).add(dirtyRect);
   }
 
   _AxisHit? _findAxisHit(Context c, Offset globalOffset) {
@@ -327,33 +143,16 @@ class BrushAxisHighlightInteraction extends AbstractBrushInteraction {
     return rect.inflate(axisHitSlop);
   }
 
-  BrushMode _brushModeOf(AxisDim dim) {
-    if (dim == AxisDim.x) {
-      return BrushMode.x;
-    }
-    if (dim == AxisDim.y) {
-      return BrushMode.y;
-    }
-    return brush.mode;
-  }
+  BrushMode _brushModeOf(AxisDim dim) => switch (dim) {
+    AxisDim.x => BrushMode.x,
+    AxisDim.y => BrushMode.y,
+  };
 
-  AxisDim? _axisDimOf(BrushMode mode) {
-    if (mode == BrushMode.x) {
-      return AxisDim.x;
-    }
-    if (mode == BrushMode.y) {
-      return AxisDim.y;
-    }
-    return null;
-  }
-}
-
-final class _AxisBrushViewCache {
-  final int storeRevision;
-  final AxisDim? axisDim;
-  Set<Element> rawMatched;
-
-  _AxisBrushViewCache({required this.storeRevision, required this.axisDim, required this.rawMatched});
+  AxisDim? _axisDimOf(BrushMode mode) => switch (mode) {
+    BrushMode.x => AxisDim.x,
+    BrushMode.y => AxisDim.y,
+    BrushMode.xy => null,
+  };
 }
 
 final class _AxisHit {

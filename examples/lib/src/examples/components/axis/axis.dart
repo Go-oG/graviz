@@ -11,7 +11,7 @@ final axisExample = ExampleItem(
   option: ChartOption(
     padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -66,17 +66,9 @@ final axisExample = ExampleItem(
           (rank: '5', driver: 'Lewis Hamilton', time: '+50.977s', points: 10, team: 'Mercedes'),
         ]),
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (row, _) => row.rank),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (row, _) => row.points,
-            fieldName: 'pts',
-            scale: const ScaleSpec(domains: [0, 25], nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => row.rank,
-            scale: const ScaleSpec(
+          xOf((row) => row.rank),
+          yOf((row) => row.points, fieldName: 'pts', scale: const ScaleSpec(domains: [0, 25], nice: false)),
+          styleOf((row) => row.rank, scale: const ScaleSpec(
               ranges: [
                 Color(0xff152756),
                 Color(0xff39aabd),
@@ -84,8 +76,7 @@ final axisExample = ExampleItem(
                 Color(0xffe6f5b7),
                 Color(0xfffbfdd9),
               ],
-            ),
-          ),
+            )),
         ],
         label: DataLabel(
           position: (_) => LabelPosition.top,
@@ -127,7 +118,7 @@ final axisExample = ExampleItem(
         );
       }),
     ),
-    interactions: [TooltipInteraction(shared: false)],
+    interactions: Interactions.tooltip(shared: false),
   ),
 );
 

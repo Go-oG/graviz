@@ -78,12 +78,9 @@ ChartOption _buildAreaMarkLine() {
     marks: [
       AreaMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (row, _) => _minuteOfDay(row), scale: _xScale),
-          Encoder.of(dim: Dim.y, accessor: (row, _) => [row['lowerValue'], row['upperValue']], scale: _yScale),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x5585C5A6)),
-          ),
+          xOf((row) => _minuteOfDay(row), scale: _xScale),
+          yOf((row) => [row['lowerValue'], row['upperValue']], scale: _yScale),
+          colorValue(Color(0x5585C5A6)),
         ],
         dataProvider: ConstDataProvider(data),
       ),

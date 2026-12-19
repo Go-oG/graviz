@@ -64,7 +64,7 @@ const _colors = [
 
 final _chart = ChartOption(
   animation: AnimationSpec.none,
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       axisStyles: const [
@@ -118,7 +118,7 @@ final _chart = ChartOption(
       shapeBuilder: (view, spec, desc) => RectShape.fromRect(desc.boundary.asRect.deflate(.55)),
     ),
   ],
-  interactions: [TooltipInteraction(shared: false)],
+  interactions: Interactions.tooltip(shared: false),
 );
 
 class _RibbonClipper extends CustomClipper<Path> {

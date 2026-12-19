@@ -80,12 +80,4 @@ List<IntervalMark<Map<String, Object?>>> queueBars(
   ),
 ];
 
-List<Encoder<Map<String, Object?>>> queueSeries(String name, Color color) => [
-  Encoder.valueOf(dim: Dim.series, value: name),
-  Encoder.valueOf(
-    dim: Dim.style,
-    value: name,
-    scaleId: name,
-    scale: ScaleSpec(domains: [name], ranges: [color]),
-  ),
-];
+List<Encoder<Map<String, Object?>>> queueSeries(String name, Color color) => seriesValue(name, style: color);

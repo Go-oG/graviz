@@ -1,6 +1,8 @@
 import 'package:graviz/graviz.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../component/legend/legend_label.dart';
+
 abstract interface class LegendItemBuilder {
   const LegendItemBuilder();
 
@@ -45,8 +47,10 @@ class DefaultLegendItemBuilder implements LegendItemBuilder {
       style: resolvedIconStyle,
       size: resolvedIconSize,
     );
-    final label = _buildText(item.displayName, resolvedLabelStyle);
-    final value = item.displayValue == null ? null : _buildText(item.displayValue!, resolvedValueStyle);
+    final label = resolvedLabelStyle.show ? buildLegendLabel(item.displayName, resolvedLabelStyle) : null;
+    final value = item.displayValue == null || !resolvedValueStyle.show
+        ? null
+        : buildLegendLabel(item.displayValue!, resolvedValueStyle);
     final textGroup = _buildTextGroup(label, value, valueGap, legend.labelPosition);
     final content = LayoutBuilder(
       builder: (context, constraints) => _buildContent(icon, textGroup, itemGap, legend.labelPosition, constraints),
@@ -65,37 +69,11 @@ class DefaultLegendItemBuilder implements LegendItemBuilder {
     );
   }
 
-  Widget? _buildText(String text, LabelStyle style) {
-    if (!style.show) return null;
-    Widget result = Text(
-      text,
-      style: style.textStyle,
-      maxLines: style.maxLines,
-      overflow: style.overFlow,
-      textAlign: style.textAlign,
-      textScaler: TextScaler.linear(style.textScale),
-    );
-    if (style.decoration != null || style.maxWidth != null || style.maxHeight != null) {
-      result = Container(
-        constraints: BoxConstraints(
-          maxWidth: style.maxWidth ?? double.infinity,
-          maxHeight: style.maxHeight ?? double.infinity,
-        ),
-        decoration: style.decoration,
-        child: result,
-      );
-    }
-    if (style.rotate.radians != 0) {
-      result = Transform.rotate(angle: style.rotate.radians, alignment: style.rotateAlign, child: result);
-    }
-    return result;
-  }
-
-  Widget? _buildTextGroup(Widget? label, Widget? value, double gap, LegendItemLabelPosition labelPosition) {
+  Widget? _buildTextGroup(Widget? label, Widget? value, double gap, Position labelPosition) {
     final children = <Widget>[?label, ?value];
     if (children.isEmpty) return null;
     if (children.length == 1) return children.single;
-    final vertical = labelPosition == LegendItemLabelPosition.top || labelPosition == LegendItemLabelPosition.bottom;
+    final vertical = labelPosition == Position.top || labelPosition == Position.bottom;
     if (vertical) {
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -129,13 +107,13 @@ class DefaultLegendItemBuilder implements LegendItemBuilder {
     Widget icon,
     Widget? textGroup,
     double gap,
-    LegendItemLabelPosition labelPosition,
+    Position labelPosition,
     BoxConstraints constraints,
   ) {
     if (textGroup == null) return icon;
-    final textFirst = labelPosition == LegendItemLabelPosition.left || labelPosition == LegendItemLabelPosition.top;
+    final textFirst = labelPosition == Position.left || labelPosition == Position.top;
     final children = textFirst ? <Widget>[textGroup, icon] : <Widget>[icon, textGroup];
-    final vertical = labelPosition == LegendItemLabelPosition.top || labelPosition == LegendItemLabelPosition.bottom;
+    final vertical = labelPosition == Position.top || labelPosition == Position.bottom;
     if (vertical) {
       return Column(
         mainAxisSize: MainAxisSize.min,

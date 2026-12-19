@@ -22,7 +22,7 @@ final customPatternWithCanvasExample = ExampleItem.of(
 final _chart = ChartOption(
   animation: AnimationSpec.none,
   padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-  legend: const Legend(show: false),
+  legend: Legend.none,
   coord: [
     Cartesian(
       padding: const EdgeInsets.fromLTRB(10, 4, 15, 4),
@@ -51,8 +51,8 @@ final _chart = ChartOption(
           'country',
           scale: const ScaleSpec(type: ScaleType.band, innerPadding: 0.04, sortDomain: true),
         ),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0xffedaa53)),
-        Encoder.of(dim: Dim.label, accessor: (row, _) => row['value']),
+        styleValue(const Color(0xffedaa53)),
+        labelOf((row) => row['value']),
       ],
       tooltip: const Tooltip(
         item: FieldTooltipItemSpec(titleDim: Dim.x, valueDim: Dim.label),
@@ -64,7 +64,7 @@ final _chart = ChartOption(
       },
     ),
   ],
-  interactions: [ElementHighlight(), TooltipInteraction()],
+  interactions: Interactions.basic(shared: false),
 );
 
 const _axisLabel = LabelStyle(

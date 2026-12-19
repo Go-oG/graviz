@@ -32,10 +32,10 @@ final class UpdateScheduler implements Disposable {
   final FutureOr<void> Function(Object token) onFlush;
   final FutureOr<void> Function(Object token, int targetVersion) onFlushUntil;
 
-  final Map<Mark, MarkDirtyState> pendingMarkDirtyMap = {};
+  Map<Mark, MarkDirtyState> _pending = {};
+  Map<Mark, MarkDirtyState> get pendingMarkDirtyMap => _pending;
 
   Timer? _mergeTimer;
-  bool _isUpdating = false;
   bool _disposed = false;
   Completer<void>? _updateCompleter;
   int _dirtyVersion = 0;
@@ -58,10 +58,8 @@ final class UpdateScheduler implements Disposable {
   }
 
   Future<void> run(UpdateOperation operation) async {
-    while (!_disposed && !isDisposed() && _isUpdating) {
-      final running = _updateCompleter;
-      if (running == null) break;
-      await running.future;
+    while (_updateCompleter != null) {
+      await _updateCompleter!.future;
     }
     if (_disposed || isDisposed()) return;
 
@@ -70,17 +68,15 @@ final class UpdateScheduler implements Disposable {
 
     final completer = Completer<void>();
     _updateCompleter = completer;
-    _isUpdating = true;
     try {
       await operation(token);
     } catch (e, stack) {
       onError('Error running queued data update', e, stack);
     } finally {
-      _isUpdating = false;
       if (identical(_updateCompleter, completer)) {
         _updateCompleter = null;
+        completer.complete();
       }
-      _completeCompleter(completer);
       scheduleFlush();
     }
   }
@@ -106,7 +102,7 @@ final class UpdateScheduler implements Disposable {
   void scheduleFlush() {
     if (_disposed || isDisposed()) return;
     if (pendingMarkDirtyMap.isEmpty) return;
-    if (_isUpdating || _mergeTimer != null) return;
+    if (_updateCompleter != null || _mergeTimer != null) return;
 
     _mergeTimer = Timer(const Duration(milliseconds: 16), () async {
       _mergeTimer = null;
@@ -115,11 +111,13 @@ final class UpdateScheduler implements Disposable {
   }
 
   void markMarkDirty(Mark mark, {DirtyReason? reason, IntRange? range}) {
+    if (_disposed || isDisposed()) return;
     _dirtyVersion++;
+    final state = _pending.putIfAbsent(mark, MarkDirtyState.new);
     if (range == null) {
-      pendingMarkDirtyMap.putIfAbsent(mark, MarkDirtyState.new).markFull(reason: reason);
+      state.markFull(reason: reason);
     } else {
-      pendingMarkDirtyMap.putIfAbsent(mark, MarkDirtyState.new).markRange(range, reason: reason);
+      state.markRange(range, reason: reason);
     }
   }
 
@@ -135,10 +133,11 @@ final class UpdateScheduler implements Disposable {
     pendingMarkDirtyMap.clear();
   }
 
-  void _completeCompleter(Completer<void>? completer) {
-    if (completer != null && !completer.isCompleted) {
-      completer.complete();
-    }
+  /// 交换待处理集合，刷新期间的新提交不会修改已取出的快照。
+  Map<Mark, MarkDirtyState> takePending() {
+    final snapshot = _pending;
+    _pending = {};
+    return snapshot;
   }
 
   @override
@@ -147,8 +146,7 @@ final class UpdateScheduler implements Disposable {
     _disposed = true;
     _mergeTimer?.cancel();
     _mergeTimer = null;
-    _isUpdating = false;
-    _completeCompleter(_updateCompleter);
+    _updateCompleter?.complete();
     _updateCompleter = null;
     pendingMarkDirtyMap.clear();
   }

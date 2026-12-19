@@ -28,7 +28,7 @@ final class GraphPathResult<V, E> {
 /// 两次点击选择起终点，按配置的算法、方向和边权查询路径
 class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> {
   final GraphPathAlg algorithm;
-  final GTraversalDirection direction;
+  final GTraversalDir direction;
   final bool useEdgeWeights;
   final double Function(Edge<E>)? edgeWeight;
 
@@ -40,7 +40,10 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
   GraphPathResult<V, E>? _path;
   int _lastVertexCount = -1;
   int _lastEdgeCount = -1;
+  List<double> _lastPathWeights = const [];
 
+  double _pathEdgeWeight(int index) =>
+      index < _lastPathWeights.length ? _lastPathWeights[index] : double.nan;
   GPathHighlightInteraction({
     required super.selection,
     super.markId,
@@ -49,7 +52,7 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
     super.inactiveState,
     super.events = const [TriggerEvent.tap],
     this.algorithm = GraphPathAlg.dijkstra,
-    this.direction = GTraversalDirection.outgoing,
+    this.direction = GTraversalDir.outgoing,
     this.useEdgeWeights = false,
     this.edgeWeight,
     this.heuristic,
@@ -90,7 +93,7 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
       final toV = vertices[edge.to];
       if (fromV == null || toV == null) continue;
       // 双向遍历展开为独立有向边，使 Johnson 能分别重赋权两个方向
-      if (!edge.directed || direction != GTraversalDirection.incoming) {
+      if (!edge.directed || direction != GTraversalDir.incoming) {
         queryGraph.addEdge(
           id: (eid++).toString(),
           fromVid: fromV.id,
@@ -99,7 +102,7 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
           value: edge,
         );
       }
-      if (!edge.directed || direction != GTraversalDirection.outgoing) {
+      if (!edge.directed || direction != GTraversalDir.outgoing) {
         queryGraph.addEdge(
           id: (eid++).toString(),
           fromVid: toV.id,
@@ -151,6 +154,7 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
     _path = result;
     _lastVertexCount = graph.vertexCount;
     _lastEdgeCount = graph.edgeCount;
+    _lastPathWeights = result?.edges.map((edge) => edge.weight).toList(growable: false) ?? const [];
     final changed = highlighted.replace(nodes: result?.nodes ?? [_start!, _end!], edges: result?.edges ?? const []);
     if (!changed) refreshHighlight();
     return result;
@@ -162,6 +166,7 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
     _path = null;
     _lastVertexCount = -1;
     _lastEdgeCount = -1;
+    _lastPathWeights = const [];
     final changed = highlighted.clear();
     if (!changed && hasOwnedStates) refreshHighlight();
   }
@@ -186,13 +191,16 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
     if (graph.vertexCount != _lastVertexCount || graph.edgeCount != _lastEdgeCount) {
       return false;
     }
+    if (_start != null && !identical(graph.vertexOfNull(_start!.id), _start)) return false;
+    if (_end != null && !identical(graph.vertexOfNull(_end!.id), _end)) return false;
     final edges = _path?.edges;
     if (edges != null) {
       for (var i = 0; i < edges.length; i++) {
         final edge = edges[i];
         if (!identical(graph.edgeOfNull(edge.id), edge) ||
             !graph.hasVertex(edge.from) ||
-            !graph.hasVertex(edge.to)) {
+            !graph.hasVertex(edge.to) ||
+            (useEdgeWeights && edge.weight != _pathEdgeWeight(i))) {
           return false;
         }
       }

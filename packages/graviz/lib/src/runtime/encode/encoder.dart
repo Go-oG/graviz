@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart' show internal;
 import 'package:graviz/graviz.dart';
 
 const _scaleEquality = DeepCollectionEquality();
@@ -55,17 +56,25 @@ sealed class Encoder<T> {
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        other is Encoder && dim == other.dim && scaleId == other.scaleId && independent == other.independent;
+        other is Encoder &&
+            runtimeType == other.runtimeType &&
+            dim == other.dim &&
+            scaleId == other.scaleId &&
+            independent == other.independent;
   }
 
   @override
-  int get hashCode => Object.hash(dim, scaleId, independent);
+  int get hashCode => Object.hash(runtimeType, dim, scaleId, independent);
 
   Encoder<T> copy();
 }
 
 final class FieldEncoder<T> extends Encoder<T> {
   final Fun3<T, int, Object?> accessor;
+
+  /// 同名位置字段共享编辑值。未命名时仅共享同一个访问器的编辑。
+  @internal
+  Object get editKey => fieldName?.isNotEmpty == true ? fieldName! : accessor;
 
   const FieldEncoder({
     required this.accessor,
@@ -224,6 +233,32 @@ final class ScaleSpec {
     this.sortDomain = false,
     this.reverseDomain = false,
   });
+
+  /// 分位数的输入包含重复样本，不能通过去重后的分类域传递。
+  @internal
+  ScaleSpec withDomains(List<Object> values) => ScaleSpec(
+    type: type,
+    domains: values,
+    ranges: ranges,
+    colorInterpolator: colorInterpolator,
+    paletteOffset: paletteOffset,
+    stops: stops,
+    timeUnit: timeUnit,
+    sortDomain: sortDomain,
+    reverseDomain: reverseDomain,
+    outerPadding: outerPadding,
+    innerPadding: innerPadding,
+    bandAxisMode: bandAxisMode,
+    labelAlign: labelAlign,
+    start0: start0,
+    splitCount: splitCount,
+    minInterval: minInterval,
+    maxInterval: maxInterval,
+    interval: interval,
+    tickMethod: tickMethod,
+    base: base,
+    nice: nice,
+  );
 
   @override
   bool operator ==(Object other) {

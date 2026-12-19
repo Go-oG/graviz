@@ -26,7 +26,7 @@ ChartOption _buildSampleLine() {
       LineMark<Map<String, Object?>>(
         encoders: [
           ...encodes,
-          Encoder.of(dim: Dim.series, fieldName: '', accessor: (e, _) => "1"),
+          seriesOf((e) => "1", fieldName: ''),
         ],
         dataProvider: dp,
         transforms: [

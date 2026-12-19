@@ -34,7 +34,7 @@ class D3LinearTickMethod implements TickMethod {
       final n = (stop - start + 1).ceil();
       ticks = List<num>.generate(n, (i) => (start + i) / step);
     }
-    final result = _insertBreaksToTicks(ticks, linearOptions?.breaks);
+    final result = insertBreaksToTicks(ticks, linearOptions?.breaks);
     return reverse ? result.reversed.toList() : result;
   }
 }
@@ -83,7 +83,7 @@ class D3LinearNiceTickMethod implements TickMethod {
 }
 
 /// 将断轴边界插入 tick 并移除断轴内部 tick
-List<num> _insertBreaksToTicks(List<num> ticks, [List<BreakOptions>? breaks]) {
+List<num> insertBreaksToTicks(List<num> ticks, [List<BreakOptions>? breaks]) {
   if (breaks == null || breaks.isEmpty) return ticks;
   final edgePoints = <num>[...ticks];
   for (final b in breaks) {
@@ -95,7 +95,6 @@ List<num> _insertBreaksToTicks(List<num> ticks, [List<BreakOptions>? breaks]) {
   }).toList();
   return filtered.isNotEmpty ? filtered : ticks;
 }
-
 
 /// D3 线性 tick 配置
 class D3LinearTickOptions implements TickOption {

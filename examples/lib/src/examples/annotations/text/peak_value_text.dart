@@ -9,9 +9,9 @@ final peakValueTextExample = _peakValueText();
 ExampleItem _peakValueText() {
   final data = ConstDataProvider(_temperatureData);
   List<Encoder<Map<String, Object?>>> positionEncoders() => [
-    Encoder.of(dim: Dim.x, accessor: (e, _) => e['month']),
-    Encoder.of(dim: Dim.y, accessor: (e, _) => e['temperature']),
-    Encoder.of(dim: Dim.style, accessor: (e, _) => e['city']),
+    xOf((e) => e['month']),
+    yOf((e) => e['temperature']),
+    styleOf((e) => e['city']),
   ];
 
   return ExampleItem(
@@ -28,7 +28,7 @@ ExampleItem _peakValueText() {
         TextMark<Map<String, Object?>>(
           encoders: [
             ...positionEncoders(),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => '峰值：${e['temperature']}'),
+            labelOf((e) => '峰值：${e['temperature']}'),
           ],
           dataProvider: data,
           transforms: [
@@ -42,8 +42,7 @@ ExampleItem _peakValueText() {
         PointMark<Map<String, Object?>>(
           encoders: [
             ...positionEncoders(),
-            Encoder.valueOf(dim: Dim.width, value: 8),
-            Encoder.valueOf(dim: Dim.height, value: 8),
+            ...sizeValue(8),
           ],
           dataProvider: data,
           transforms: [
@@ -51,7 +50,7 @@ ExampleItem _peakValueText() {
           ],
         ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }

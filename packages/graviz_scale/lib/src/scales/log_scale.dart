@@ -16,8 +16,13 @@ class LogScale extends ContinuousScale<num, num> {
     super.niceTickMethod = TickMethods.d3LogNice,
     super.interpolate = ScaleUtils.createInterpolateValue,
     super.tickCount = 5,
-  }) {
-    ScaleUtils.checkLogScaleArgs(domain.first, domain.last, base);
+  });
+
+  /// 零和异号输入在对数空间没有对应值，clamp 仅影响合法输入。
+  @override
+  num? map(num x) {
+    if (x == 0 || x.isNegative != domain.first.isNegative) return unknown;
+    return super.map(x);
   }
 
   @override
@@ -27,10 +32,13 @@ class LogScale extends ContinuousScale<num, num> {
   @override
   List<ScaleTransform> chooseTransforms() {
     ScaleUtils.checkLogScaleArgs(domain.first, domain.last, base);
-    final shouldReflect = asNum(domain.first) < 0;
+    for (var i = 1; i < domain.length - 1; i++) {
+      ScaleUtils.checkLogScaleArgs(domain.first, domain[i], base);
+    }
+    final shouldReflect = domain.first < 0;
     final log = LogTransforms.logs(base, shouldReflect);
     final pow = LogTransforms.pows(base, shouldReflect);
-    return [(x) => log(asNum(x)), (x) => pow(asNum(x))];
+    return [(x) => log(x as num), (x) => pow(x as num)];
   }
 
   @override

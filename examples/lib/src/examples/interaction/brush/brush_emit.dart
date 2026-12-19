@@ -63,13 +63,9 @@ class _ExampleState extends State<_Example> {
           },
       ]),
       encoders: [
-        Encoder.of(
-          dim: Dim.x,
-          fieldName: 'date',
-          accessor: (row, _) => DateTime.parse(row['date'] as String),
-        ),
+        xOf((row) => DateTime.parse(row['date'] as String), fieldName: 'date'),
         yField('close', scale: const ScaleSpec(domains: [92, 104], nice: false, splitCount: 6)),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0xFF398AF2)),
+        styleValue(const Color(0xFF398AF2)),
       ],
     );
     return ChartOption(
@@ -87,7 +83,20 @@ class _ExampleState extends State<_Example> {
           ],
         ),
       ],
-      interactions: [_BrushReport(_report, mark)],
+      interactions: [
+        BrushInteraction(
+          brush: _brush,
+          onBrushStart: (_) => _report.value = null,
+          onBrushRemove: () => _report.value = null,
+          onBrushEnd: (selection) {
+            final rows = selection.datums.map((datum) {
+              final row = datum.origin as Map<String, Object?>;
+              return row['date'] as String;
+            }).toList();
+            _report.value = (rect: selection.globalRect, rows: rows);
+          },
+        ),
+      ],
     );
   }
 
@@ -139,39 +148,4 @@ class _ExampleState extends State<_Example> {
       ),
     ),
   );
-}
-
-class _BrushReport extends AbstractBrushInteraction {
-  _BrushReport(this.report, this.mark) : super(brush: _brush);
-
-  final ValueNotifier<({Rect rect, List<String> rows})?> report;
-  final Mark mark;
-
-  @override
-  void didEndBrush(Context context, CoordView coord, Rect rect) {
-    super.didEndBrush(context, coord, rect);
-    final selection = const BrushSelectionMapper().selectionOf(context, coord, rect);
-    final xScale = context.scaleOf(mark, Dim.x);
-    final rows = <String>[];
-    for (final datum in context.dataManager.allMarkDatums(mark)) {
-      final x = PositionPicker.pick(datum, xScale, isX: true);
-      if (x == null || x < selection.domainX.minValue || x > selection.domainX.maxValue) continue;
-
-      final row = datum.origin as Map<String, Object?>;
-      rows.add(row['date'] as String);
-    }
-    report.value = (rect: rect, rows: rows);
-  }
-
-  @override
-  void didStartBrush(Context context, CoordView coord, Rect? rect) {
-    super.didStartBrush(context, coord, rect);
-    report.value = null;
-  }
-
-  @override
-  void didRemoveBrush(Context? context, CoordView? coord, bool emit) {
-    super.didRemoveBrush(context, coord, emit);
-    if (context?.isDisposed == false) report.value = null;
-  }
 }

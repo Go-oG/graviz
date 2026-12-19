@@ -10,7 +10,8 @@ import 'package:graviz/graviz.dart';
 /// [DR] 表示布局运行时类型，[G] 表示当前视图绑定的 Mark 类型
 /// 静态布局通过差异比较生成过渡动画，动态布局通过回调持续更新元素位置
 class CoreMarkView<RD, V, DR extends LayoutRuntime<RD, V, Object?, LayoutAttr, LayoutAttr>, G extends Mark<V>>
-    extends MarkView<G> with TileMixin {
+    extends MarkView<G>
+    with TileMixin {
   CoreMarkView(super.context, super.mark);
 
   /// 当前布局任务，替换或清空后旧回调自动失效
@@ -35,6 +36,10 @@ class CoreMarkView<RD, V, DR extends LayoutRuntime<RD, V, Object?, LayoutAttr, L
 
   /// 是否允许同步和绘制边标签，与节点标签开关相互独立
   bool get drawsEdgeLabels => true;
+
+  /// 布局同步边时的默认线型。需要沿用 Mark 线型的视图可覆盖此属性。
+  @protected
+  LineStyle get edgeLineStyle => const NormalLineStyle();
 
   /// 标签同步使用的边集合，同时覆盖过渡中的旧边和尚未提交绘制的新边
   Set<MarkElement> get _labelEdgeElements {
@@ -217,6 +222,7 @@ class CoreMarkView<RD, V, DR extends LayoutRuntime<RD, V, Object?, LayoutAttr, L
       batch.flush();
       return batch.hasPainted ? PaintResult.painted : PaintResult.none;
     } finally {
+      batch.releaseCanvas();
       _batchPainter ??= batch;
     }
   }
@@ -447,14 +453,13 @@ class CoreMarkView<RD, V, DR extends LayoutRuntime<RD, V, Object?, LayoutAttr, L
       transformLayout.sortElements(this, nodes);
       nodes.each((element, index) => element.drawOrder = index);
     }
-    const edgeLineStyle = NormalLineStyle();
+    final lineStyle = edgeLineStyle;
     await _syncElements(
       edges,
       run,
       syncStyle: syncStyle,
-      shape: (edge) => syncStyle
-          ? edge.syncShape(this, lineStyle: edgeLineStyle)
-          : edge.syncShapePosition(this, lineStyle: edgeLineStyle),
+      shape: (edge) =>
+          syncStyle ? edge.syncShape(this, lineStyle: lineStyle) : edge.syncShapePosition(this, lineStyle: lineStyle),
     );
     if (!_isCurrentLayout(run)) return;
     if (syncStyle) edges.each((element, index) => element.drawOrder = index);

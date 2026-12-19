@@ -19,9 +19,9 @@ ChartOption _buildLinePoint() {
         encoders: [
           xField('Horsepower'),
           yField('Cylinders'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.rect),
-          Encoder.valueOf(dim: Dim.height, value: 20),
-          Encoder.valueOf(dim: Dim.width, value: 1),
+          shapeValue(ShapeSpec.rect),
+          heightValue(20),
+          widthValue(1),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/2c813e2d-2276-40b9-a9af-cf0a0fb7e942.csv',

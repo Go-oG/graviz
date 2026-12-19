@@ -30,7 +30,7 @@ ChartOption _groupBox() {
     padding: shared.boxPadding,
     legend: shared.boxLegend(species),
     theme: shared.boxTheme,
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
     toolTip: Tooltip(confine: true),
   );
 }

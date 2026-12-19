@@ -118,12 +118,9 @@ ChartOption _build() {
     LinkMark<double>(
       dataProvider: ConstDataProvider([0.4615, 0.5195]),
       encoders: [
-        Encoder.of(dim: Dim.x, accessor: (x, _) => x, scale: scale),
+        xOf((x) => x, scale: scale),
         Encoder.valueOf(dim: Dim.y, value: const [16 / 600, 584 / 600], scale: scale),
-        Encoder.valueOf(
-          dim: Dim.style,
-          value: const PaintStyle.stroke(strokeColor: Color(0xCC000000), strokeWidth: 2),
-        ),
+        styleValue(const PaintStyle.stroke(strokeColor: Color(0xCC000000), strokeWidth: 2)),
       ],
     ),
     positionedText(

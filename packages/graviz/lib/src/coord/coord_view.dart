@@ -30,7 +30,7 @@ abstract class CoordView<T extends Coord> extends CoordApi<T> with ScaleEventMix
 
   Rect get contentClipRect {
     final rect = Offset.zero & windowBox.size;
-    if (!hasUnboundedContent && xViewPort.scroll == 0 && yViewPort.scroll == 0) {
+    if (!hasUnboundedContent && xViewPort.zoom == 1 && yViewPort.zoom == 1) {
       return rect.inflate(20);
     }
     return rect;

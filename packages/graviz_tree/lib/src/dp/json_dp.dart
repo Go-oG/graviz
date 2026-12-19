@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:graviz/graviz.dart';
@@ -18,6 +19,8 @@ class JsonTreeDataProvider<RD> extends TreeDataProvider<RD> {
     this.idKey = 'id',
     this.parentIdKey = 'parentId',
     this.childrenKey = 'children',
+    super.isolateThreshold,
+    super.isolateManager,
   });
 
   static JsonTreeDataProvider<TreeDataMap> map(
@@ -25,6 +28,8 @@ class JsonTreeDataProvider<RD> extends TreeDataProvider<RD> {
     String idKey = 'name',
     String parentIdKey = 'parentId',
     String childrenKey = 'children',
+    int isolateThreshold = DataProvider.defaultIsolateThreshold,
+    IsolateManager? isolateManager,
   }) {
     return JsonTreeDataProvider<TreeDataMap>(
       jsonData,
@@ -33,22 +38,49 @@ class JsonTreeDataProvider<RD> extends TreeDataProvider<RD> {
       idKey: idKey,
       parentIdKey: parentIdKey,
       childrenKey: childrenKey,
+      isolateThreshold: isolateThreshold,
+      isolateManager: isolateManager,
     );
   }
 
   @override
-  Tree<RD> buildTree() {
+  FutureOr<Tree<RD>> buildTree() {
+    if (jsonData.trim().isNotEmpty && shouldUseIsolate(jsonData)) {
+      return _buildInBackground(isolateManager ?? IsolateManager.shared);
+    }
     return treeFromJson(jsonData, builder: builder, idKey: idKey, parentIdKey: parentIdKey, childrenKey: childrenKey);
   }
+
+  Future<Tree<RD>> _buildInBackground(IsolateManager manager) async {
+    // User builders may capture UI state. Only send the built-in builder to a worker.
+    if (identical(builder, mapTreeDataBuilder)) {
+      final result = await manager.run(_parseMapTree, (jsonData, idKey, parentIdKey, childrenKey));
+      return result as Tree<RD>;
+    }
+    final raw = await manager.parseJson(jsonData);
+    return _fromDecoded(raw, builder, idKey, parentIdKey, childrenKey);
+  }
 }
+
+Tree<TreeDataMap> _parseMapTree((String, String, String, String) input) =>
+    treeFromJson(input.$1, builder: mapTreeDataBuilder, idKey: input.$2, parentIdKey: input.$3, childrenKey: input.$4);
 
 JsonTreeDataProvider<TreeDataMap> jsonTreeData(
   String jsonData, {
   String idKey = 'name',
   String parentIdKey = 'parentId',
   String childrenKey = 'children',
+  int isolateThreshold = DataProvider.defaultIsolateThreshold,
+  IsolateManager? isolateManager,
 }) {
-  return JsonTreeDataProvider.map(jsonData, idKey: idKey, parentIdKey: parentIdKey, childrenKey: childrenKey);
+  return JsonTreeDataProvider.map(
+    jsonData,
+    isolateManager: isolateManager,
+    isolateThreshold: isolateThreshold,
+    idKey: idKey,
+    parentIdKey: parentIdKey,
+    childrenKey: childrenKey,
+  );
 }
 
 Tree<RD> treeFromJson<RD>(
@@ -62,7 +94,16 @@ Tree<RD> treeFromJson<RD>(
     return Tree<RD>();
   }
 
-  final raw = jsonDecode(jsonData);
+  return _fromDecoded(jsonDecode(jsonData), builder, idKey, parentIdKey, childrenKey);
+}
+
+Tree<RD> _fromDecoded<RD>(
+  Object? raw,
+  TreeNodeBuilder<RD> builder,
+  String idKey,
+  String parentIdKey,
+  String childrenKey,
+) {
   if (raw is Map) {
     return treeFromNestedMap(asDataMap(raw), builder: builder, childrenKey: childrenKey);
   }

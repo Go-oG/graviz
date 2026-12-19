@@ -18,9 +18,9 @@ ChartOption _build() {
       IntervalMark<Map<String, Object>>(
         expectedStyleType: StyleType.both,
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['year'], scale: const ScaleSpec(innerPadding: 0)),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => e['population'], scale: const ScaleSpec(nice: false)),
-          Encoder.valueOf(dim: Dim.style, value: roseBorderedFill(roseBlue)),
+          xOf((e) => e['year'], scale: const ScaleSpec(innerPadding: 0)),
+          yOf((e) => e['population'], scale: const ScaleSpec(nice: false)),
+          styleValue(roseBorderedFill(roseBlue)),
         ],
         dataProvider: ConstDataProvider(_values),
         label: DataLabel(

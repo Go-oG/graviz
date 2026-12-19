@@ -71,34 +71,25 @@ ChartOption _buildTrajectories() {
             scale: const ScaleSpec(domains: [-0.5, 9.5], nice: false, tickMethod: LineIntervalTicks(1)),
           ),
           seriesField('trajectory'),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => row['delta'],
-            scale: ScaleSpec(
+          styleOf((row) => row['delta'], scale: ScaleSpec(
               type: ScaleType.color,
               domains: const [-20, 20],
               ranges: _deltaColors,
               colorInterpolator: Palette.rdBu(),
-            ),
-          ),
+            )),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/barley.json', transform: [LineDataTransform(_bands)]),
       ),
       PointMark<int>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            scaleId: 'site',
-            accessor: (x, _) => x + 0.5,
-            scale: const ScaleSpec(domains: [-0.5, 11.5], nice: false, tickMethod: _SiteTicks()),
-          ),
+          xOf((x) => x + 0.5, scaleId: 'site', scale: const ScaleSpec(domains: [-0.5, 11.5], nice: false, tickMethod: _SiteTicks())),
           Encoder.valueOf(dim: Dim.y, value: 0),
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
+          styleValue(PaintStyle.empty),
         ],
         dataProvider: ConstDataProvider([for (var site = 0; site < _sites.length; site++) site * 2]),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 

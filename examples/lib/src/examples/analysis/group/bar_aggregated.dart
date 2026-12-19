@@ -16,20 +16,18 @@ ChartOption _barAggregated() {
     marks: [
       IntervalMark<Map<String, Object?>>(
         transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.max)],
-          ),
+          GroupXTransform.max(Dim.y),
         ],
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'clarity', accessor: (e, _) => e['clarity']),
-          Encoder.of(dim: Dim.y, fieldName: 'price', accessor: (e, _) => e['price']),
-          Encoder.of(dim: Dim.style, fieldName: 'clarity', accessor: (e, _) => e['clarity']),
+          xOf((e) => e['clarity'], fieldName: 'clarity'),
+          yOf((e) => e['price'], fieldName: 'price'),
+          styleOf((e) => e['clarity'], fieldName: 'clarity'),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/antv/diamond.json',
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }

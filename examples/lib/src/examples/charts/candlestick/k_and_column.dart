@@ -12,16 +12,8 @@ final kAndColumnExample = ExampleItem(
     marks: [
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: "time",
-            accessor: (datum, _) => datum["time"],
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: "volumn",
-            accessor: (datum, _) => datum["volumn"],
-          ),
+          xOf((datum) => datum["time"], fieldName: "time"),
+          yOf((datum) => datum["volumn"], fieldName: "volumn"),
         ],
         dataProvider: AssetDataProvider(
           asset:
@@ -30,6 +22,6 @@ final kAndColumnExample = ExampleItem(
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );

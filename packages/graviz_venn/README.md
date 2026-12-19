@@ -1,25 +1,63 @@
 # graviz_venn
 
-`graviz_venn` provides a Dart/Flutter implementation of area-proportional
-Venn/Euler diagram layout for the `graviz` package.
+**简体中文** · [English](README_en.md) · [Graviz](../../README.md) · [公开 API](lib/graviz_venn.dart)
 
-## Origin
+绘制面积与集合大小成比例的韦恩图和欧拉图。`vennMark` 会跟随绘图区大小调整布局。自己绘制或导出路径时，可直接调用 `VennLayout`。[完整示例](../../examples/lib/src/examples/charts/venn/venn.dart)使用了异步加载的数据。
 
-The layout algorithm in this package is a reimplementation of Ben
-Frederickson's Venn diagram work:
+<p align="center">
+  <a href="../../examples/lib/src/examples/charts/venn/venn.dart"><img src="../../examples/assets/previews/charts/venn/venn.png" width="46%" alt="填充韦恩图" title="填充韦恩图 · 查看源码"></a>
+  <a href="../../examples/lib/src/examples/charts/venn/venn_hollow.dart"><img src="../../examples/assets/previews/charts/venn/venn_hollow.png" width="46%" alt="空心韦恩图" title="空心韦恩图 · 查看源码"></a>
+</p>
 
-- Article: [Better Venn Diagrams](https://www.benfrederickson.com/better-venn-diagrams/)
-- Original project: [benfred/venn.js](https://github.com/benfred/venn.js)
-- Original author: Ben Frederickson
+## 安装
 
-This package is not the original `venn.js` project. It ports and adapts the
-layout algorithm for Dart/Flutter usage.
+将下列依赖合并到应用的 `pubspec.yaml`，再运行 `flutter pub get`。SDK 要求和本地开发步骤见[工作区说明](../../README.md#依赖配置)。
 
-## Usage
+```yaml
+dependencies:
+  graviz: ^0.0.1
+  graviz_venn: ^0.0.1
+```
 
-Import the package and describe each set and intersection with `VennData`.
-Single-item `sets` entries define circle sizes. Multi-item `sets` entries
-define intersection sizes.
+## 定义集合与交集
+
+每个集合先提供一条只含自身名称的 `VennData`。`size` 表示集合总量，包含所有重叠部分。多名称记录表示这些集合的交集大小。例中 A 有 100 项，B 有 80 项，共有 30 项，因此只属于 A 的有 70 项。
+
+```dart
+import 'package:flutter/painting.dart';
+import 'package:graviz/graviz.dart';
+import 'package:graviz_venn/graviz_venn.dart';
+
+final mark = vennMark(
+  data: const [
+    VennData(sets: ['A'], size: 100),
+    VennData(sets: ['B'], size: 80),
+    VennData(sets: ['A', 'B'], size: 30),
+  ],
+  padding: 16,
+  encoders: [
+    Encoder.of(
+      dim: Dim.style,
+      accessor: (data, index) => PaintStyle(
+        fillColor: const [Color(0x553366cc), Color(0x55ee8844), Color(0x5555aa77)][index % 3],
+      ),
+    ),
+  ],
+  label: DataLabel(position: (_) => LabelPosition.center),
+);
+
+final option = ChartOption.custom(marks: [mark]);
+```
+
+把 `Chart(option)` 放入有界容器。`vennMark` 返回 `ShapeMark<VennData>`，绘图时根据实际宽高和 `padding` 计算区域。标签默认取集合名并用 `∩` 连接，传入 `label` 才显示。可用 `Dim.label` 自定义文本。
+
+- 布局接管形状和位置编码。其余编码器以及 `xGetter`、`yGetter` 接收到的都是原始 `VennData`。`shapeBuilder` 收到的 `VennShapeSpec` 含当前区域的 `VennResult`。
+- 可指定 `config`、`tooltip`、`animation`、`dash`、`clip`、`tileCache`、`stateResolver` 等选项。传入 `layoutTransform` 会替换默认布局。更新数据时可调用 `mark.dataProvider.setData(...)`。
+- 缺省的两两交集按 0 参与计算。为每个交集中出现的名称提供单集合记录。多个圆未必能精确满足全部交集大小，布局会尽量减小误差。
+
+## 获取区域几何
+
+下面按宽 400、高 300、四周留白 16 个逻辑像素计算三个集合的布局。两两交集包含三者共同的部分。
 
 ```dart
 import 'package:graviz_venn/graviz_venn.dart';
@@ -42,93 +80,23 @@ final results = layout.layout(
 );
 ```
 
-`layout()` returns one `VennResult` for each input `VennData` item. Each result
-contains:
+每条输入按顺序对应一个 `VennResult`。`data` 保留原始记录，`circles` 包含相关圆的圆心和半径，`arcs` 描述区域边界，`textCenter` 是建议的标签位置。`toPath()` 返回闭合路径，`bounds` 给出包围盒。空交集的路径为空。
 
-- `data`: the original `VennData`.
-- `circles`: the positioned circles used by this area.
-- `arcs`: boundary arcs for drawing the area path.
-- `textCenter`: the suggested label position for the area.
+通过 `VennConfig` 调整 `maxIterations` 和 `restarts`，或传入 `initialLayout` 和 `lossFunction` 自定义初始布局和误差计算。
 
-For example, to read the positioned circles for the single-set areas:
+## 绘制预先计算的区域
 
-```dart
-for (final result in results.where((r) => r.data.sets.length == 1)) {
-  final circle = result.circles.single;
-  print('${result.data.sets.single}: '
-      'x=${circle.x}, y=${circle.y}, radius=${circle.radius}');
-}
-```
-
-The `width`, `height`, and `padding` arguments define the target layout box.
-Missing pairwise intersections are treated as zero internally so omitted pairs
-are laid out as disjoint when possible.
-
-### Quick creation
-
-`GravizVenn.create()` returns a `ShapeMark<VennData>` that calculates its regions
-using the actual plot dimensions during layout. No width or height is needed, and
-resizing the chart automatically recalculates the layout:
+将上面的 `results` 传给 `regionMark`，再将返回值加入 `ChartOption.custom` 的 `marks`。这里直接构造 `ShapeMark`，定位参数名为 `xFun` 和 `yFun`。
 
 ```dart
 import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 import 'package:graviz_venn/graviz_venn.dart';
 
-final mark = GravizVenn.create(
-  data: const [
-    VennData(sets: ['A'], size: 100),
-    VennData(sets: ['B'], size: 80),
-    VennData(sets: ['A', 'B'], size: 30),
-  ],
-  padding: 16,
-  encoders: [
-    Encoder.of(
-      dim: Dim.style,
-      accessor: (data, index) => PaintStyle(
-        fillColor: const [Color(0x553366cc), Color(0x55ee8844), Color(0x5555aa77)][index % 3],
-      ),
-    ),
-  ],
-  label: DataLabel(position: (_) => LabelPosition.center),
-);
-
-final option = ChartOption(marks: [mark]);
-```
-
-Pass `config` to customize `VennConfig`. ShapeMark options are forwarded, including
-`xGetter`, `yGetter`, `coordId`, `expectedStyleType`, `id`, `dash`, `transforms`,
-`tooltip`, `animation`, `backgroundColor`, `clip`, `label`, `lineStyle`, `tileCache`,
-`shapeBuilder`, `stateResolver`, and `layoutTransform`.
-
-The factory supplies `dataProvider` and a `VennMarkLayout` that generates region
-shapes and pixel positions. Shape and position encoders are managed by this layout;
-use `shapeBuilder` or the coordinate getters to customize them. Other encoders are
-preserved, including a custom `Dim.label`. Encoders and coordinate getters receive
-the original `VennData`, so use `data.sets` and `data.size` directly. A custom
-`shapeBuilder` receives a `VennShapeSpec` containing the current `VennResult`.
-Labels are shown only when `label` is provided. Supplying `layoutTransform`
-replaces the automatic Venn layout. When changing source data, recreate the mark
-or update its data provider.
-
-### Render with ShapeMark
-
-`VennResult.toPath()` returns a closed path for the set or intersection in layout
-pixel coordinates. `bounds` is the path's bounding box. Empty intersections
-produce an empty path.
-
-Use `VennShapeSpec` to render each result through `ShapeMark`. Keep the result as
-the original datum so styles, labels, and tooltips can access its `data`:
-
-```dart
-import 'package:flutter/painting.dart';
-import 'package:graviz/graviz.dart';
-import 'package:graviz_venn/graviz_venn.dart';
-
-final mark = ShapeMark<VennResult>(
+ShapeMark<VennResult> regionMark(List<VennResult> results) => ShapeMark<VennResult>(
   dataProvider: ConstDataProvider(results),
-  xGetter: (result, _) => Num.fixed(result.bounds.center.dx),
-  yGetter: (result, _) => Num.fixed(result.bounds.center.dy),
+  xFun: (result, _) => Num.fixed(result.bounds.center.dx),
+  yFun: (result, _) => Num.fixed(result.bounds.center.dy),
   encoders: [
     Encoder.of(dim: Dim.shape, accessor: (result, _) => VennShapeSpec(result)),
     Encoder.of(dim: Dim.label, accessor: (result, _) => result.data.sets.join(' ∩ ')),
@@ -143,25 +111,14 @@ final mark = ShapeMark<VennResult>(
   ],
   label: DataLabel(position: (_) => LabelPosition.center),
 );
-
-final option = ChartOption(marks: [mark]);
 ```
 
-The mark's x/y position anchors the region's bounding-box center. Its size comes
-from the layout result; width/height encoders do not resize the region. Calculate
-the layout with the available plot dimensions and recalculate when those dimensions
-change. Draw single-set regions before their intersections when using opaque fills.
+位置锚定区域包围盒中心，宽高编码不会改变区域大小。绘图区变化时应重新计算布局。使用不透明填充时，先绘制各个集合，再绘制交集。
 
-`VennShape` reuses graviz's fill, stroke, gradient, and dash rendering, with hit
-testing against the actual intersection path. Center, inside, and follow labels
-use `textCenter`; other label positions use the region's bounding box. Empty
-regions become `EmptyShape` and do not generate labels. For direct shape usage,
-`VennShape(result)` preserves layout coordinates, while its optional `center`
-argument translates both the path and label anchor.
+`VennShape` 支持填充、描边、渐变和虚线，按交集路径命中。居中、内部及跟随标签使用 `textCenter`，其他位置按包围盒计算。空区域使用 `EmptyShape`，不生成标签。直接创建 `VennShape(result, center: ...)` 时，路径和标签锚点会一同平移。
 
-## License
+## 来源与许可
 
-This project is licensed under the BSD 3-Clause License. See [LICENSE](LICENSE).
+本包用 Dart 重写并适配了 Ben Frederickson 在 [Better Venn Diagrams](https://www.benfrederickson.com/better-venn-diagrams/) 和 [venn.js](https://github.com/benfred/venn.js) 中介绍的算法。
 
-The original `venn.js` project is licensed under the MIT License. Its copyright
-and license notice is preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+本包采用 [BSD-3-Clause](LICENSE)。原项目的 MIT 许可证和版权声明见[第三方声明](THIRD_PARTY_NOTICES.md)。

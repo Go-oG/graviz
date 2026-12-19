@@ -49,8 +49,8 @@ final hexjsonUsaExample = ExampleItem(
         tooltip: geoTooltip(value: 'capital'),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
   ),
 );
 

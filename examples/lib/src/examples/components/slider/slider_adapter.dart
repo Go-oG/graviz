@@ -69,48 +69,16 @@ Future<ChartOption> _chart() async {
         encoders: [
           xField('x', scale: const ScaleSpec(domains: [325, 475], start0: false, nice: false)),
           yField('count', scale: const ScaleSpec(splitCount: 6)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(
+          styleValue(const PaintStyle(
               fillColor: Color(0xff2688f8),
               strokeColor: Color(0xffffffff),
               strokeWidth: 1,
-            ),
-          ),
+            )),
         ],
       ),
     ],
-    interactions: [_AdaptCounts(data, bins), TooltipInteraction(shared: false)],
+    interactions: [ViewportAutoFitInteraction(), TooltipInteraction(shared: false)],
   );
-}
-
-class _AdaptCounts extends Interaction {
-  _AdaptCounts(this.data, this.bins) : super(events: const []);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-  final List<Map<String, Object?>> bins;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    if (data.isNotEmpty && data.length != bins.length) data.setData(bins);
-    addDispose(
-      context.listenerEvent<SliderFilterEvent>((event) {
-        if (event.initValue || event.range == NormalizedRange.full && data.length == bins.length) {
-          return;
-        }
-        final first = 325 + 150 * event.range.start.value;
-        final last = 325 + 150 * event.range.end.value;
-        // 保留完整横轴定义域，仅用选区相交的箱重新推断纵轴。
-        data.setData(
-          bins.where((bin) {
-            final edges = bin['x'] as List<num>;
-            return edges.last > first && edges.first < last;
-          }),
-        );
-      }),
-    );
-  }
 }
 
 class _BinHandle extends DefaultSliderHandle {

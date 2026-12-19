@@ -6,8 +6,14 @@ typedef ChannelBuilder = Channel Function(Encoder encoder);
 
 final class ChannelFactory {
   static final _posSets = Set.unmodifiable([Dim.x, Dim.x0, Dim.x1, Dim.y, Dim.y0, Dim.y1]);
-  static final _sizeSets = Set.unmodifiable(
-      [Dim.width, Dim.height, Dim.maxWidth, Dim.maxHeight, Dim.minWidth, Dim.minHeight]);
+  static final _sizeSets = Set.unmodifiable([
+    Dim.width,
+    Dim.height,
+    Dim.maxWidth,
+    Dim.maxHeight,
+    Dim.minWidth,
+    Dim.minHeight,
+  ]);
 
   final Map<Encoder, ChannelBuilder> _builderMap = {};
 
@@ -24,7 +30,7 @@ final class ChannelFactory {
   Channel? build(Encoder encoder) {
     final builder = _builderMap[encoder];
     if (builder != null) {
-      return builder(encoder);
+      return builder(encoder)..usesDomainDiff = true;
     }
 
     final dim = encoder.dim;
@@ -79,5 +85,4 @@ final class ChannelFactory {
 
     return null;
   }
-
 }

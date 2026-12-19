@@ -144,7 +144,10 @@ void main() {
   });
 
   testWidgets('统一命中可返回连线快照，节点与连线相交时优先节点', (tester) async {
-    final scene = await showTree(tester, layout: TreeD3Layout<String>(padding: 12));
+    final scene = await showTree(
+      tester,
+      layout: TidyTreeLayout<String>.uniform(fitMode: TreeFitMode.none, padding: 12),
+    );
     final runtime = scene.view.renderData!;
     const hitTester = TreeHitTester<String>(includeEdges: true);
     final nodeHits = hitTester.hitTestAll(scene.views, scene.position('a'));

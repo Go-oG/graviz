@@ -15,7 +15,7 @@ final dagreLayoutExample = ExampleItem(
       GraphMark<String, double>(
         edgeStyle: randomEdgeStyle,
         layout: GDagreTransform(
-          dagre.DagreConfig(rankDir: dagre.RankDir.ttb, nodeSep: 28, rankSep: 55, edgeSep: 16),
+          dagre.GraphAttr(rankDir: dagre.RankDir.ttb, nodeSep: 28, rankSep: 55, edgeSep: 16),
           (source, target) => const DagreEdgeConfig(
             minLen: 1,
             labelOffset: 8,

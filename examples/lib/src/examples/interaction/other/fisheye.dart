@@ -70,7 +70,13 @@ final fisheyeExample = ExampleItem(
         ],
       ),
     ],
-    interactions: [_BubbleFisheye()],
+    interactions: [
+      FisheyeInteraction(
+        forceLayout: true,
+        xFisheye: FisheyeScale(radius: 0.8, distortion: 0.65),
+        yFisheye: FisheyeScale(radius: 0.8, distortion: 0.65),
+      ),
+    ],
   ),
 );
 
@@ -82,44 +88,6 @@ const _axisTitle = LabelStyle(
 );
 
 const _colors = [Color(0xFF368AFF), Color(0xFF44CCCD), Color(0xFFF39159), Color(0xFFD687FE)];
-
-class _BubbleFisheye extends FisheyeInteraction {
-  _BubbleFisheye()
-    : super(
-        xFisheye: FisheyeScale(radius: 0.8, distortion: 0.65),
-        yFisheye: FisheyeScale(radius: 0.8, distortion: 0.65),
-      );
-
-  late final _layout = FrameCoalescer<Context>(
-    callback: (c) {
-      if (!c.isDisposed) c.viewManager.coordView?.requestLayout(LayoutReason.forceLayout);
-    },
-  );
-
-  @override
-  void onHoverStart(Context c, GestureEvent event) {
-    super.onHoverStart(c, event);
-    _layout.call(c);
-  }
-
-  @override
-  void onHoverUpdate(Context c, GestureEvent event) {
-    super.onHoverUpdate(c, event);
-    _layout.call(c);
-  }
-
-  @override
-  void onHoverEnd(Context c, GestureEvent event) {
-    super.onHoverEnd(c, event);
-    _layout.call(c);
-  }
-
-  @override
-  void onDetach(Context context) {
-    _layout.cancel();
-    super.onDetach(context);
-  }
-}
 
 class _BubbleLayout extends PointLayout {
   const _BubbleLayout();

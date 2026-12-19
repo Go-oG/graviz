@@ -28,7 +28,7 @@ final class Datum extends BasicData {
     return "Mark:id=$id,markIndex:$markIndex,index=$index\n$s";
   }
 
-  Object? get origin => rowData.rawData.firstOrNull;
+  Object? get origin => rowData.firstRawDataOf;
 
   Object? rowDimData(Object? dim) {
     if (dim == null) {

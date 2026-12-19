@@ -46,22 +46,9 @@ class SliderFilter extends Interaction {
   }
 
   @override
-  void onEnableChanged(bool enabled) {
-    if (!enabled) {
-      for (final throttler in _throttlers.values) {
-        throttler.cancel();
-      }
-    }
-  }
-
-  @override
   void onDetach(Context context) {
     _initialized = false;
     _pendingActions.clear();
-    for (final throttler in _throttlers.values) {
-      throttler.dispose();
-    }
-    _throttlers.clear();
     super.onDetach(context);
   }
 
@@ -89,7 +76,7 @@ class SliderFilter extends Interaction {
   Throttler<SliderFilterAction> _throttlerOf(AxisDim direction) {
     return _throttlers.putIfAbsent(
       direction,
-      () => Throttler(
+      () => createThrottler(
         wait: wait,
         leading: leading,
         trailing: trailing,

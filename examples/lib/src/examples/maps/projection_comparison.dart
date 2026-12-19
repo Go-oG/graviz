@@ -48,7 +48,7 @@ ChartOption _buildProjectionComparison() {
         ),
       ],
     ],
-    legend: const Legend(show: false),
-    interactions: const [],
+    legend: Legend.none,
+    interactions: Interactions.none,
   );
 }

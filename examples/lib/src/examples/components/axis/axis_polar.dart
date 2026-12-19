@@ -35,7 +35,7 @@ final axisPolarExample = ExampleItem.of(
 );
 
 final _chart = ChartOption(
-  legend: const Legend(show: false),
+  legend: Legend.none,
   animation: AnimationSpec.none,
   coord: [_DashedPolar()],
   marks: [
@@ -44,13 +44,13 @@ final _chart = ChartOption(
       dataProvider: ConstDataProvider(const [(5, 5), (10, 10)]),
       expectedCoordType: CoordType.polar,
       encoders: [
-        Encoder.of(dim: Dim.x, accessor: (point, _) => point.$1, scale: _scale),
-        Encoder.of(dim: Dim.y, accessor: (point, _) => point.$2, scale: _scale),
-        Encoder.valueOf(dim: Dim.style, value: const Color(0x00000000)),
+        xOf((point) => point.$1, scale: _scale),
+        yOf((point) => point.$2, scale: _scale),
+        styleValue(const Color(0x00000000)),
       ],
     ),
   ],
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 const _scale = ScaleSpec(domains: [5, 10], interval: 1, nice: false, start0: false);

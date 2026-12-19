@@ -6,15 +6,11 @@ IntervalMark<Map<String, Object?>> waterfallIntervals(
 ) {
   return IntervalMark<Map<String, Object?>>(
     encoders: [
-      Encoder.of(dim: Dim.x, accessor: (e, _) => e['x']),
-      Encoder.of(
-        dim: Dim.y,
-        accessor: (e, _) => [e['start'], e['end']],
-        scale: const ScaleSpec(start0: true, nice: false),
-      ),
-      Encoder.of(dim: Dim.style, accessor: (e, _) => _styleFor(e['kind'])),
-      Encoder.valueOf(dim: Dim.width, value: 24),
-      Encoder.of(dim: Dim.label, accessor: (e, _) => e['value']),
+      xOf((e) => e['x']),
+      yOf((e) => [e['start'], e['end']], scale: const ScaleSpec(start0: true, nice: false)),
+      styleOf((e) => _styleFor(e['kind'])),
+      widthValue(24),
+      labelOf((e) => e['value']),
     ],
     dataProvider: dataProvider,
     clip: false,

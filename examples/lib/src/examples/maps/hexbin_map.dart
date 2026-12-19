@@ -194,8 +194,8 @@ _HexbinMapData _buildMap(List<Map<String, Object?>> stores, List<GeoFeature> sta
           tooltip: geoTooltip(value: 'medianYear', suffix: ' 年开业中位数'),
         ),
       ],
-      legend: const Legend(show: false),
-      interactions: [ElementHighlight(), TooltipInteraction()],
+      legend: Legend.none,
+      interactions: Interactions.basic(shared: false),
     ),
   );
 }

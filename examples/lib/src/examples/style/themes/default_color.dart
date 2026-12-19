@@ -11,7 +11,7 @@ final defaultColorExample = ExampleItem(
   sourceCode: exampleSources['style/themes/default_color.dart']!,
   option: ChartOption(
     padding: const EdgeInsets.all(10),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     theme: ChartTheme.light.copyWith(palette: const [Color(0xff669afa)]),
     coord: [
       Cartesian(
@@ -30,13 +30,12 @@ final defaultColorExample = ExampleItem(
             'Rotten Tomatoes Rating',
             scale: const ScaleSpec(domains: [0, 120], nice: false, interval: 20),
           ),
-          Encoder.valueOf(dim: Dim.width, value: 5),
-          Encoder.valueOf(dim: Dim.height, value: 5),
+          ...sizeValue(5),
         ],
         transforms: [const BinTransform(thresholdsX: 20, thresholdsY: 12)],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 

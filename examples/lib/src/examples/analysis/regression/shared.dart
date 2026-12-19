@@ -15,7 +15,7 @@ ChartOption regressionOption({
       pointMark(points, x, y, xScale: xScale, yScale: yScale),
       lineMark(line, smooth: smooth),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
@@ -28,15 +28,11 @@ PointMark<Map<String, Object?>> pointMark(
 }) {
   return PointMark<Map<String, Object?>>(
     encoders: [
-      Encoder.of(dim: Dim.x, accessor: (e, _) => x(e), scale: xScale),
-      Encoder.of(dim: Dim.y, accessor: (e, _) => y(e), scale: yScale),
-      Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
-      Encoder.valueOf(dim: Dim.width, value: 4),
-      Encoder.valueOf(dim: Dim.height, value: 4),
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (e, _) => const PaintStyle.fill(fillColor: Color(0xaa1677ff)),
-      ),
+      xOf((e) => x(e), scale: xScale),
+      yOf((e) => y(e), scale: yScale),
+      shapeValue(ShapeSpec.circle),
+      ...sizeValue(4),
+      styleOf((e) => const PaintStyle.fill(fillColor: Color(0xaa1677ff))),
     ],
     dataProvider: dataProvider,
   );
@@ -49,12 +45,9 @@ LineMark<Map<String, Object?>> lineMark(
   return LineMark<Map<String, Object?>>(
     lineStyle: smooth ? MonotoneXCurve(smooth: 0.35) : const NormalLineStyle(),
     encoders: [
-      Encoder.of(dim: Dim.x, fieldName: 'x', accessor: (e, _) => e['x']),
-      Encoder.of(dim: Dim.y, fieldName: 'y', accessor: (e, _) => e['y']),
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (e, _) => const PaintStyle.stroke(strokeColor: Color(0xff30BF78), strokeWidth: 2),
-      ),
+      xOf((e) => e['x'], fieldName: 'x'),
+      yOf((e) => e['y'], fieldName: 'y'),
+      styleOf((e) => const PaintStyle.stroke(strokeColor: Color(0xff30BF78), strokeWidth: 2)),
     ],
     dataProvider: dataProvider,
   );

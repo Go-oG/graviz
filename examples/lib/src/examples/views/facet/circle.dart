@@ -101,7 +101,7 @@ class _MonthPanel extends Cartesian {
       context,
       Cartesian(
         id: id,
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
       month,
       Angle.degrees(-75 + index * 30),

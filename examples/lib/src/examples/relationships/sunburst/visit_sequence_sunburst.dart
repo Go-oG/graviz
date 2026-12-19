@@ -99,12 +99,8 @@ class _SequencesSunburstState extends State<_SequencesSunburst> {
             onlyDrawLeaf: false,
             animation: AnimationSpec.none,
             encoders: [
-              Encoder.of(
-                dim: Dim.style,
-                fieldName: 'name',
-                accessor: (node, _) =>
-                    PaintStyle.fill(fillColor: _colors[node.data.name] ?? Colors.transparent),
-              ),
+              styleOf((node) =>
+                    PaintStyle.fill(fillColor: _colors[node.data.name] ?? Colors.transparent), fieldName: 'name'),
             ],
             stateResolver: (states) => states?.contains(NodeState.inactive) == true
                 ? const ColorMatrixFilter(
@@ -114,7 +110,7 @@ class _SequencesSunburstState extends State<_SequencesSunburst> {
           ),
         ],
         coord: [CustomCoord()],
-        legend: const Legend(show: false),
+        legend: Legend.none,
         toolTip: null,
         interactions: [_SequenceInteraction(_select)],
       ),

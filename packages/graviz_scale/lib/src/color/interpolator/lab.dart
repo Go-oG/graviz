@@ -4,21 +4,16 @@ import '../color_interpolator.dart';
 import '../type.dart';
 
 /// LAB 颜色空间插值器
-class LabInterpolator with ColorInterpolatorMixin implements ColorInterpolator {
+class LabInterpolator extends ColorSpaceInterpolator<LABColor> {
   const LabInterpolator();
 
-  @override
-  Color lerp(List<Color> colors, double t) {
-    return piecewiseLerp(colors, t, (aColor, bColor, localT) {
-      final a = LABColor.fromColor(aColor);
-      final b = LABColor.fromColor(bColor);
-      final alpha = interpolateAlpha(aColor, bColor, localT);
-      return LABColor.lerp(a, b, localT).toColor(alpha: alpha);
-    });
-  }
+  static final _converted = Expando<LABColor>();
 
   @override
-  double invert(List<Color> colors, Color curColor) {
-    return invertBySearch(colors, curColor, (t) => lerp(colors, t));
+  LABColor convert(Color color) => _converted[color] ??= LABColor.fromColor(color);
+
+  @override
+  Color mix(LABColor a, LABColor b, double alpha, double t) {
+    return LABColor.lerpColor(a, b, t, alpha);
   }
 }

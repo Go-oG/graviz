@@ -30,7 +30,7 @@ ChartOption _buildSeriesLine() {
           calendarX(stockDate, months: 24),
           yField('unemployment', scale: const ScaleSpec(nice: false, tickMethod: LineIntervalTicks(2))),
           seriesField('division'),
-          Encoder.valueOf(dim: Dim.style, value: lineBlue),
+          styleValue(lineBlue),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/alipay/728a4bdc-9d0b-49e0-a92f-6320a6cddeed.csv'),
       ),

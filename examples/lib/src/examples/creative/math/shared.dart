@@ -23,7 +23,7 @@ ChartOption buildSingleShapeOption(MathShapeFactory shapeFactory) {
       ),
     ],
     coord: [CustomCoord()],
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 

@@ -121,6 +121,73 @@ void main() {
       expect(BrushHitPart.topLeft.isHandle, true);
       expect(BrushHitPart.selection.isHandle, false);
     });
+
+    test('支持统一的矩形与区间命中策略判定', () {
+      const selection = Rect.fromLTRB(10, 10, 30, 30);
+      const inside = Rect.fromLTRB(12, 12, 20, 20);
+      const overlap = Rect.fromLTRB(25, 25, 40, 40);
+
+      expect(BrushUtil.matchesRect(inside, selection, BrushHitStrategy.contain), true);
+      expect(BrushUtil.matchesRect(overlap, selection, BrushHitStrategy.contain), false);
+      expect(BrushUtil.matchesRect(overlap, selection, BrushHitStrategy.intersect), true);
+      expect(BrushUtil.matchesRect(overlap, selection, BrushHitStrategy.center), false);
+
+      expect(BrushUtil.matchesRange(0.2, 0.4, 0.1, 0.5, BrushHitStrategy.contain), true);
+      expect(BrushUtil.matchesRange(0.4, 0.8, 0.1, 0.5, BrushHitStrategy.intersect), true);
+      expect(BrushUtil.matchesRange(0.4, 0.8, 0.1, 0.5, BrushHitStrategy.center), false);
+    });
+
+    test('刷选高亮沿用屏幕矩形的半开边界，数据域则包含端点', () {
+      const selection = Rect.fromLTRB(10, 10, 30, 30);
+      const target = Rect.fromLTRB(28, 28, 32, 32);
+      expect(BrushUtil.matchesRect(target, selection, BrushHitStrategy.center), false);
+      expect(BrushUtil.matchesRange(28, 32, 10, 30, BrushHitStrategy.center), true);
+    });
+  });
+
+  group('Shared interaction helpers', () {
+    test('合并可选脏区边界并限制浮层坐标不越界', () {
+      const a = Rect.fromLTRB(0, 0, 10, 10);
+      const b = Rect.fromLTRB(5, 5, 20, 25);
+      expect(InteractionUtil.unionDirtyBounds(null, b), b);
+      expect(InteractionUtil.unionDirtyBounds(a, null), a);
+      expect(InteractionUtil.unionDirtyBounds(a, b), const Rect.fromLTRB(0, 0, 20, 25));
+
+      final clamped = InteractionUtil.clampOffsetToSize(
+        const Offset(95, -10),
+        parentSize: const Size(100, 80),
+        childSize: const Size(30, 20),
+      );
+      expect(clamped, const Offset(70, 0));
+    });
+
+    test('hitElementsByView 支持闭区间边缘命中与默认开区间一致', () {
+      final element = _FakeElement();
+      final view = _FakeMarkView(
+        globalBox: const Rect.fromLTWH(10, 20, 100, 80),
+        elements: [element],
+      );
+      expect(InteractionUtil.hitElementsByView([view], const Offset(110, 100)), isEmpty);
+      expect(InteractionUtil.hitElementsByView([view], const Offset(110, 100), inclusive: true), {
+        view: [element],
+      });
+    });
+
+    test('ViewportStateStore 记录首次快照并支持更新 appliedMaxZoom', () {
+      final coord = GridCoordView(_FakeContext(), Cartesian());
+      final vp = FiniteViewport(viewSize: 100, maxZoom: 2);
+      final store = ViewportStateStore();
+
+      final first = store.recordOnce(coord, AxisDim.x, vp, appliedMaxZoom: 5);
+      expect(first.maxZoom, 2);
+      expect(first.appliedMaxZoom, 5);
+
+      vp.setMaxZoom(5);
+      store.recordAppliedMaxZoom(coord, AxisDim.x, vp, 8);
+      final updated = store.get(coord, AxisDim.x)!;
+      expect(updated.maxZoom, 2);
+      expect(updated.appliedMaxZoom, 8);
+    });
   });
 }
 

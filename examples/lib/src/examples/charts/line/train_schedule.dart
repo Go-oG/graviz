@@ -12,27 +12,10 @@ final trainScheduleExample = ExampleItem(
     marks: [
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: "distance",
-            accessor: (datum, _) => datum["distance"],
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: "time",
-            accessor: (datum, _) => datum["time"],
-            scale: const ScaleSpec(type: ScaleType.time),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: "type",
-            accessor: (datum, _) => datum["type"],
-          ),
-          Encoder.of(
-            dim: Dim.series,
-            fieldName: "number",
-            accessor: (datum, _) => datum["number"],
-          ),
+          xOf((datum) => datum["distance"], fieldName: "distance"),
+          yOf((datum) => datum["time"], fieldName: "time", scale: const ScaleSpec(type: ScaleType.time)),
+          styleOf((datum) => datum["type"], fieldName: "type"),
+          seriesOf((datum) => datum["number"], fieldName: "number"),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/antv/train.json',
@@ -40,6 +23,6 @@ final trainScheduleExample = ExampleItem(
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );

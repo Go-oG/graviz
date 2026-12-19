@@ -112,7 +112,7 @@ void main() {
 
   testWidgets('两节点路径同时高亮唯一路径上的节点与边', (tester) async {
     final path = TreePathHighlightInteraction<String>();
-    final scene = await showTree(tester, layout: TreeD3Layout<String>(), interactions: [path]);
+    final scene = await showTree(tester, layout: TidyTreeLayout<String>.uniform(fitMode: TreeFitMode.none), interactions: [path]);
     path.onTap(scene.context, scene.event('a'));
     path.onTap(scene.context, scene.event('other'));
     expect(path.path.map(nodeId), ['a', 'branch', 'root', 'other']);
@@ -227,9 +227,16 @@ void main() {
   });
 
   for (final (name, layout) in <(String, HierarchicalLayout<String, LayoutAttr, LayoutAttr> Function())>[
-    ('D3', () => TreeD3Layout<String>()),
-    ('D3 网格', () => TreeD3Layout<String>(skipTidy: true, padding: 12)),
-    ('Tidy', () => TidyLayout<String>()),
+    ('Tidy Uniform', () => TidyTreeLayout<String>.uniform(padding: 12)),
+    ('Tidy Layered', () => TidyTreeLayout<String>.layered()),
+    ('Tidy NonLayered', () => TidyTreeLayout<String>.nonLayered()),
+    ('MindMap', () => TreeMindMapLayout<String>()),
+    ('Indented', () => TreeIndentedLayout<String>()),
+    ('Fishbone', () => TreeFishboneLayout<String>()),
+    ('Radial', () => TreeRadialLayout<String>()),
+    ('Radial Tidy', () => TreeRadialLayout<String>(useTidy: true)),
+    ('Cluster', () => ClusterLayout<String>(padding: 12)),
+    ('Cluster Depth', () => ClusterLayout<String>(alignLeaves: false, padding: 12)),
   ]) {
     testWidgets('$name 折叠后隐藏后代和连线，展开恢复且原始树保持完整', (tester) async {
       final expansion = TreeExpansionController<String>(nodeIdGetter: nodeId, initialDepth: 1);

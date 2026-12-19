@@ -5,12 +5,14 @@ import 'package:quiver/collection.dart';
 typedef DataTable = List<DataRow>;
 
 abstract class BasicData with FreezeMixin {
-  final Map<String, Object?> _base = {};
+  late final Map<String, Object?> _base = {};
 
   Map<String, Object?> get values => Map.unmodifiable(_base);
 
+  void _beforeWrite() => checkFreeze();
+
   void set(Object dim, Object? data) {
-    checkFreeze();
+    _beforeWrite();
     final key = keyOf(dim);
     if (illegalKey().contains(key)) {
       throw IllegalArgumentException("违法参数:$dim");
@@ -51,12 +53,12 @@ abstract class BasicData with FreezeMixin {
   void operator []=(Object key, Object? value) => set(key, value);
 
   Object? remove(Object? key) {
-    checkFreeze();
+    _beforeWrite();
     return _base.remove(keyOf(key));
   }
 
   void removeWhere(bool Function(String key, Object? value) test) {
-    checkFreeze();
+    _beforeWrite();
     _base.removeWhere(test);
   }
 
@@ -70,7 +72,7 @@ abstract class BasicData with FreezeMixin {
   bool containsKey(Object? key) => _base.containsKey(keyOf(key));
 
   void clear() {
-    checkFreeze();
+    _beforeWrite();
     _base.clear();
   }
 
@@ -140,56 +142,70 @@ abstract class BasicData with FreezeMixin {
 ///通用的数据结构
 ///存储是按照键值对来存储的，对于Dim维度的数据也是通过名字来进行映射的，因此需要注意数据被覆盖的风险
 final class DataRow extends BasicData {
-  final List<Object> rawData;
-
   final int index;
+  Object? _single;
+  List<Object>? _rawData;
 
-  DataRow({this.rawData = const [], required this.index});
+  DataRow({List<Object> rawData = const [], required this.index}) : _rawData = rawData;
 
-  DataRow.of({Object? rawData, required this.index})
-    : rawData = rawData == null ? [] : [rawData];
+  DataRow.of({Object? rawData, required this.index}) : _single = rawData;
 
-  Object? get firstRawDataOf => rawData.isEmpty ? null : rawData.first;
+  /// 单行编码时直接保留原始对象，只有需要行列表的调用方才触发分配。
+  List<Object> get rawData {
+    final rows = _rawData;
+    if (rows != null) return rows;
+    final value = _single;
+    _single = null;
+    return _rawData = value == null ? [] : [value];
+  }
 
-  ///提取和位置相关的数据，返回结果已经是拍扁了的惰性序列
-  Iterable<Object?> resolvePosValues(bool isPosX) sync* {
-    final k = isPosX ? Dim.x : Dim.y;
-    final k0 = isPosX ? Dim.x0 : Dim.y0;
-    final k1 = isPosX ? Dim.x1 : Dim.y1;
+  Object? get firstRawDataOf => _rawData?.firstOrNull ?? _single;
 
-    bool has(Dim dim) => containsKey(dim.name);
+  // 只有真正改写字段的 PreBuild 变换才需要额外的行副本。
+  DataRow? _beforeTransform;
 
-    if (has(k0) && has(k1)) {
-      yield* _flattenValues(get(k0));
-      yield* _flattenValues(get(k1));
-      return;
+  @internal
+  void beginTransform() => _beforeTransform = this;
+
+  @override
+  void _beforeWrite() {
+    super._beforeWrite();
+    if (!identical(_beforeTransform, this)) return;
+    final copy = DataRow(rawData: rawData, index: index);
+    copy._base.addAll(_base);
+    _beforeTransform = copy;
+  }
+
+  @internal
+  DataRow endTransform() {
+    final original = _beforeTransform!;
+    _beforeTransform = null;
+    return original;
+  }
+
+  @internal
+  bool hasPositionBounds(bool isPosX) => containsKey(isPosX ? Dim.x0 : Dim.y0) || containsKey(isPosX ? Dim.x1 : Dim.y1);
+
+  /// 可变行延迟到遍历时读值，冻结后的单坐标直接返回，省去嵌套迭代器。
+  Iterable<Object?> resolvePosValues(bool isPosX) {
+    if (isFreeze && !hasPositionBounds(isPosX)) {
+      final value = get(isPosX ? Dim.x : Dim.y);
+      if (value == null) return const [];
+      return value is Iterable ? _flattenValues(value) : [value];
     }
+    return _positionValues(isPosX);
+  }
 
-    if (has(k0) && has(k)) {
-      yield* _flattenValues(get(k0));
-      yield* _flattenValues(get(k));
-      return;
-    }
-
-    if (has(k) && has(k1)) {
-      yield* _flattenValues(get(k));
-      yield* _flattenValues(get(k1));
-      return;
-    }
-
-    if (has(k)) {
-      yield* _flattenValues(get(k));
-      return;
-    }
-
-    if (has(k0)) {
-      yield* _flattenValues(get(k0));
-      return;
-    }
-
-    if (has(k1)) {
-      yield* _flattenValues(get(k1));
-    }
+  /// 两端都存在时优先使用区间，否则按起点、主值、终点的顺序取值。
+  Iterable<Object?> _positionValues(bool isPosX) sync* {
+    final key = isPosX ? Dim.x : Dim.y;
+    final start = isPosX ? Dim.x0 : Dim.y0;
+    final end = isPosX ? Dim.x1 : Dim.y1;
+    final hasStart = containsKey(start);
+    final hasEnd = containsKey(end);
+    if (hasStart) yield* _flattenValues(get(start));
+    if (!hasStart || !hasEnd) yield* _flattenValues(get(key));
+    if (hasEnd) yield* _flattenValues(get(end));
   }
 
   static Iterable<Object?> _flattenValues(Object? value) sync* {

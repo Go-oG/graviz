@@ -47,8 +47,8 @@ Future<LocalGeoScene> _loadGeotiffContours() async {
           tooltip: geoTooltip(value: 'value'),
         ),
       ],
-      legend: const Legend(show: false),
-      interactions: [TooltipInteraction()],
+      legend: Legend.none,
+      interactions: Interactions.tooltip(shared: false),
     ),
   );
 }

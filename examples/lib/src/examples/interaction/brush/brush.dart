@@ -44,8 +44,7 @@ class _ExampleState extends State<_Example> {
         xField('weight', scale: const ScaleSpec(start0: false, nice: false)),
         yField('height', scale: const ScaleSpec(start0: false, nice: false, splitCount: 7)),
         styleField('gender', scale: const ScaleSpec(ranges: _styles)),
-        Encoder.valueOf(dim: Dim.width, value: 6),
-        Encoder.valueOf(dim: Dim.height, value: 6),
+        ...sizeValue(6),
       ],
     );
     return ChartOption(
@@ -66,7 +65,20 @@ class _ExampleState extends State<_Example> {
           ],
         ),
       ],
-      interactions: [_BrushReport(_report, mark)],
+      interactions: [
+        BrushHighlightInteraction(
+          brush: _brush,
+          onBrushStart: (_) => _report.value = null,
+          onBrushRemove: () => _report.value = null,
+          onBrushEnd: (selection) {
+            final rows = selection.datums.map((datum) {
+              final row = datum.origin as Map<String, Object?>;
+              return "x:${row['weight']},y:${row['height']}";
+            }).toList();
+            _report.value = (rect: selection.globalRect, rows: rows);
+          },
+        ),
+      ],
     );
   }
 
@@ -118,36 +130,4 @@ class _ExampleState extends State<_Example> {
       ),
     ),
   );
-}
-
-class _BrushReport extends BrushHighlightInteraction {
-  _BrushReport(this.report, this.mark) : super(brush: _brush);
-
-  final ValueNotifier<({Rect rect, List<String> rows})?> report;
-  final Mark mark;
-
-  @override
-  void didEndBrush(Context context, CoordView coord, Rect rect) {
-    super.didEndBrush(context, coord, rect);
-    final view = context.viewManager.markViewMap[mark];
-    final rows = <String>[];
-    for (final point in (view?.getAllElements() ?? const []).whereType<LeafElement>()) {
-      if (!point.containsState(NodeState.active)) continue;
-      final row = point.datum.origin as Map<String, Object?>;
-      rows.add("x:${row['weight']},y:${row['height']}");
-    }
-    report.value = (rect: rect, rows: rows);
-  }
-
-  @override
-  void didStartBrush(Context context, CoordView coord, Rect? rect) {
-    super.didStartBrush(context, coord, rect);
-    report.value = null;
-  }
-
-  @override
-  void didRemoveBrush(Context? context, CoordView? coord, bool emit) {
-    super.didRemoveBrush(context, coord, emit);
-    if (context?.isDisposed == false) report.value = null;
-  }
 }

@@ -44,10 +44,7 @@ ChartOption _chart() {
         encoders: [
           xField('Expt', scale: xScale),
           yField('Speed', scale: yScale),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(fillColor: Color(0xff3285f9), strokeColor: Color(0xff455363)),
-          ),
+          styleValue(const PaintStyle(fillColor: Color(0xff3285f9), strokeColor: Color(0xff455363))),
         ],
       ),
       PointMark<Map<String, Object?>>(
@@ -56,12 +53,8 @@ ChartOption _chart() {
         encoders: [
           xField('Expt', scale: xScale),
           yField('Speed', scale: yScale),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff3285f9)),
-          ),
-          Encoder.valueOf(dim: Dim.width, value: 5),
-          Encoder.valueOf(dim: Dim.height, value: 5),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff3285f9))),
+          ...sizeValue(5),
         ],
       ),
     ],
@@ -85,7 +78,7 @@ ChartOption _chart() {
         );
       },
     ),
-    interactions: [TooltipInteraction(shared: false, clickLock: true)],
+    interactions: Interactions.tooltip(shared: false, clickLock: true),
   );
 }
 

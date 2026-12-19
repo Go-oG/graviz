@@ -89,21 +89,14 @@ PaintStyle randomEdgeStyle(Edge edge) => PaintStyle.stroke(strokeColor: RandomUt
 
 List<Encoder<Vertex<String>>> networkEncoders() {
   return [
-    Encoder.valueOf(value: ShapeSpec.circle, dim: Dim.shape),
-    Encoder.of(
-      dim: Dim.style,
-      accessor: (vertex, _) => PaintStyle.fill(fillColor: RandomUtil.randomColor()),
-    ),
+    shapeValue(ShapeSpec.circle),
+    styleOf((vertex) => PaintStyle.fill(fillColor: RandomUtil.randomColor())),
   ];
 }
 
 List<Encoder<Vertex<String>>> rectNetworkEncoders() {
   return [
     Encoder.valueOf(fieldName: '', value: ShapeSpec.rect, dim: Dim.shape),
-    Encoder.of(
-      dim: Dim.style,
-      fieldName: '',
-      accessor: (vertex, _) => PaintStyle.fill(fillColor: RandomUtil.randomColor()),
-    ),
+    styleOf((vertex) => PaintStyle.fill(fillColor: RandomUtil.randomColor()), fieldName: ''),
   ];
 }

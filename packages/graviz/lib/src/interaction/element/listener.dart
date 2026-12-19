@@ -81,23 +81,18 @@ class ElementListenerInteraction extends Interaction {
   }
 
   List<Element> _hitElements(Context c, Offset position) {
-    List<Element>? result;
-    for (final view in c.viewManager.markViewMap.values) {
-      if (!view.isInteractive || !view.hasSize) {
-        continue;
-      }
-      final box = view.globalBox;
-      if (position.dx < box.left || position.dx > box.right || position.dy < box.top || position.dy > box.bottom) {
-        continue;
-      }
-      final local = view.globalToLocal(position, includeScroll: true);
-      final hit = view.hitTestElements(local);
-      if (hit.isEmpty) {
-        continue;
-      }
-      result ??= <Element>[];
-      result.addAll(hit);
+    final hitsByView = InteractionUtil.hitElementsByView(
+      c.viewManager.markViewMap.values,
+      position,
+      inclusive: true,
+    );
+    if (hitsByView.isEmpty) {
+      return const [];
     }
-    return result ?? const [];
+    final result = <Element>[];
+    for (final list in hitsByView.values) {
+      result.addAll(list);
+    }
+    return result;
   }
 }

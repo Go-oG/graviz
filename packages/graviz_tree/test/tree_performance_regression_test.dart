@@ -15,7 +15,7 @@ void main() {
     );
     final scene = await showTree(
       tester,
-      layout: TreeD3Layout<String>(),
+      layout: TidyTreeLayout<String>.uniform(fitMode: TreeFitMode.none),
       minSubtreeExtent: 100,
       interactions: [hoverA, hoverB],
     );
@@ -53,7 +53,7 @@ void main() {
   });
 
   testWidgets('LOD 往返缩放复用缓存且全量可见时不重复建索引', (tester) async {
-    final scene = await showTree(tester, layout: TreeD3Layout<String>(), minSubtreeExtent: 100);
+    final scene = await showTree(tester, layout: TidyTreeLayout<String>.uniform(fitMode: TreeFitMode.none), minSubtreeExtent: 100);
     final view = scene.view;
     final camera = view.coord.worldCamera!;
 
@@ -134,7 +134,7 @@ void main() {
     expect(ctrl.initialRoot, same(replacement.root));
   });
 
-  test('Dendrogram 混合宽树（大量叶节点 + 深层子树）保持非重叠且居中', () {
+  test('TidyTree layered 混合宽树（大量叶节点 + 深层子树）保持非重叠且居中', () {
     final tree = Tree<String>()..add(null, 'root');
     for (var i = 0; i < 200; i++) {
       tree.add('root', 'l$i');
@@ -142,7 +142,7 @@ void main() {
     tree.add('root', 'deep');
     tree.add('deep', 'deepLeaf');
 
-    final layout = TreeDendrogramLayout<String>(fitMode: TreeFitMode.none);
+    final layout = TidyTreeLayout<String>.layered(fitMode: TreeFitMode.none);
     final mark = TreeMark<String>(
       layout: layout,
       dataProvider: ConstTreeDataProvider(tree, idGetter: nodeId),

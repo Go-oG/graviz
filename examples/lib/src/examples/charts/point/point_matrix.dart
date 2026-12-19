@@ -97,8 +97,7 @@ ChartOption _buildOption(DataProvider<Map<String, Object?>> data, double side) {
           ],
         ),
       ),
-      Encoder.valueOf(dim: Dim.width, value: _pointSize),
-      Encoder.valueOf(dim: Dim.height, value: _pointSize),
+      ...sizeValue(_pointSize),
     ],
   );
 
@@ -129,7 +128,13 @@ ChartOption _buildOption(DataProvider<Map<String, Object?>> data, double side) {
       ),
     ),
     toolTip: null,
-    interactions: [_MatrixBrushInteraction(brush: _matrixBrush)],
+    interactions: [
+      BrushHighlightInteraction(
+        brush: _matrixBrush,
+        linkCoords: true,
+        keyOf: (datum) => datum.rowData.index,
+      ),
+    ],
   );
 }
 
@@ -248,6 +253,7 @@ List<AxisSpec> _axisStyles({required bool showXLabels, required bool showYLabels
 }
 
 final _matrixBrush = Brush(
+  strategy: BrushHitStrategy.center,
   style: const PaintStyle(
     fillColor: Color(0x4d777777),
     strokeColor: Color(0xccffffff),
@@ -282,128 +288,4 @@ StyleFilter? _resolveBrushState(Set<NodeState>? states) {
     return const TintFilter(Color(0x2480929f));
   }
   return null;
-}
-
-/// 在任意单元格刷选时，按同一批数据行联动高亮整个矩阵。
-class _MatrixBrushInteraction extends AbstractBrushInteraction {
-  _MatrixBrushInteraction({required super.brush});
-
-  CoordView? _activeCoord;
-
-  @override
-  void didStartBrush(Context c, CoordView coord, Rect? rect) {
-    final previous = _activeCoord;
-    if (previous != null && !identical(previous, coord)) {
-      dispatchAction(
-        BrushAction(
-          op: BrushOp.clear,
-          globalRect: Rect.zero,
-          coord: previous,
-          brush: brush,
-          notifyEvent: false,
-        ),
-      );
-    }
-    _activeCoord = coord;
-    if (rect != null) {
-      _applySelection(c, coord, rect);
-    }
-  }
-
-  @override
-  void didUpdateBrush(Context c, CoordView coord, Rect rect) => _applySelection(c, coord, rect);
-
-  @override
-  void didEndBrush(Context c, CoordView coord, Rect rect) => _applySelection(c, coord, rect);
-
-  @override
-  void didSyncBrush(Context c, CoordView coord, Rect rect) => _applySelection(c, coord, rect);
-
-  @override
-  void didCancelBrush(Context c, CoordView coord) {
-    _clearSelection(c);
-    _activeCoord = null;
-  }
-
-  @override
-  void didRemoveBrush(Context? c, CoordView? coord, bool emit) {
-    if (c != null) {
-      _clearSelection(c);
-    }
-    _activeCoord = null;
-  }
-
-  @override
-  void willDisposeBrush(CoordView? coord) {
-    _activeCoord = null;
-  }
-
-  void _applySelection(Context c, CoordView coord, Rect globalRect) {
-    if (globalRect.width <= 0 || globalRect.height <= 0) {
-      return;
-    }
-
-    final selectedRows = <int>{};
-    for (final view in markViewsOfCoord(coord)) {
-      if (view.mark is! PointMark) {
-        continue;
-      }
-      final localRect = InteractionUtil.globalRectToLocal(view, globalRect);
-      for (final element in view.getAllElements()) {
-        if (element is! LeafElement) {
-          continue;
-        }
-        final boundary = element.boundary.asRect;
-        if (boundary.isEmpty || !localRect.contains(boundary.center)) {
-          continue;
-        }
-        selectedRows.add(element.datum.rowData.index);
-      }
-    }
-
-    final dirty = <MarkView, List<Rect>>{};
-    for (final view in c.viewManager.markViewMap.values) {
-      if (view.mark is! PointMark || !view.isInteractive || !view.hasSize) {
-        continue;
-      }
-      for (final element in view.getAllElements()) {
-        if (element is! LeafElement) {
-          continue;
-        }
-        final selected = selectedRows.contains(element.datum.rowData.index);
-        _applyState(
-          dirty,
-          view,
-          element,
-          selected ? stateApplier.setActive : stateApplier.setInactive,
-        );
-      }
-    }
-    InteractionUtil.repaintDirty(dirty);
-  }
-
-  void _clearSelection(Context c) {
-    final dirty = <MarkView, List<Rect>>{};
-    for (final view in c.viewManager.markViewMap.values) {
-      if (view.mark is! PointMark || !view.isInteractive || !view.hasSize) {
-        continue;
-      }
-      for (final element in view.getAllElements()) {
-        _applyState(dirty, view, element, stateApplier.clear);
-      }
-    }
-    InteractionUtil.repaintDirty(dirty);
-  }
-
-  void _applyState(
-    Map<MarkView, List<Rect>> dirty,
-    MarkView view,
-    Element element,
-    bool Function(Element) apply,
-  ) {
-    final rect = stateApplier.applyState(element, apply);
-    if (rect != null) {
-      dirty.putIfAbsent(view, () => <Rect>[]).add(rect);
-    }
-  }
 }

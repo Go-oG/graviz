@@ -24,17 +24,9 @@ ChartOption _build() {
     marks: [
       IntervalMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['type'],
-            scale: const ScaleSpec(domains: RadialsData.durationDomains),
-          ),
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => 0.2,
-            scale: const ScaleSpec(domains: [0, 0.2], nice: false),
-          ),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF1F1F1F)),
+          yOf((e) => e['type'], scale: const ScaleSpec(domains: RadialsData.durationDomains)),
+          xOf((e) => 0.2, scale: const ScaleSpec(domains: [0, 0.2], nice: false)),
+          styleValue(const Color(0xFF1F1F1F)),
         ],
         dataProvider: dp,
         corner: Corner.all(20),
@@ -42,21 +34,9 @@ ChartOption _build() {
       ),
       IntervalMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['type'],
-            scale: const ScaleSpec(domains: RadialsData.durationDomains),
-          ),
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['value'],
-            scale: const ScaleSpec(domains: [0, 0.2], nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => _isHighDuration(e) ? 'high' : 'low',
-            scale: const ScaleSpec(domains: ['low', 'high'], ranges: [Color(0xFF5889EE), Color(0xFFF44B4D)]),
-          ),
+          yOf((e) => e['type'], scale: const ScaleSpec(domains: RadialsData.durationDomains)),
+          xOf((e) => e['value'], scale: const ScaleSpec(domains: [0, 0.2], nice: false)),
+          styleOf((e) => _isHighDuration(e) ? 'high' : 'low', scale: const ScaleSpec(domains: ['low', 'high'], ranges: [Color(0xFF5889EE), Color(0xFFF44B4D)])),
         ],
         dataProvider: dp,
         corner: Corner.all(20),

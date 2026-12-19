@@ -11,6 +11,7 @@ class GNodeFollowPointerInteraction<V, E> extends GraphInteraction<V, E> {
 
   /// 正常结束跟随后保留固定位置，取消或销毁时只恢复原有固定状态
   final bool pinOnEnd;
+
   GraphNodeHitResult<V, E>? _active;
   int? _pointer;
 
@@ -19,17 +20,28 @@ class GNodeFollowPointerInteraction<V, E> extends GraphInteraction<V, E> {
     super.markId,
     super.enable,
     this.pinOnEnd = false,
-  }) : super(events: const [TriggerEvent.point, TriggerEvent.hover]);
+    super.events = const [TriggerEvent.point, TriggerEvent.hover],
+    super.selection,
+  }) : super();
 
   @override
   bool hitTest(Context c, Offset globalOffset) =>
       !isDisposed && (_active != null || super.hitTest(c, globalOffset));
 
   @override
+  void onEnableChanged(bool enabled) {
+    if (!enabled) _release(cancelled: true);
+  }
+
+  @override
   void onPoint(Context c, PointerEvent event) {
-    if (_active != null && (!enable || !_active!.isCurrent)) _release(cancelled: true);
+    if (_active != null && (!enable || !_active!.isCurrent)) {
+      _release(cancelled: true);
+    }
     if (!enable || isDisposed) return;
-    if (event is PointerDownEvent && _pointer == null && event.buttons == kPrimaryButton) {
+    if (event is PointerDownEvent &&
+        _pointer == null &&
+        event.buttons == kPrimaryButton) {
       _follow(c, event.localPosition);
       if (_active != null) _pointer = event.pointer;
     } else if (event.pointer == _pointer) {
@@ -57,7 +69,9 @@ class GNodeFollowPointerInteraction<V, E> extends GraphInteraction<V, E> {
   GraphNodeHitResult<V, E>? _target(Context c, Offset position) {
     GraphNodeHitResult<V, E>? target;
     for (final view in graphViews(c)) {
-      if (!view.isInteractive || !view.hasSize || !view.globalBox.contains(position)) continue;
+      if (!view.isInteractive || !view.hasSize || !view.globalBox.contains(position)) {
+        continue;
+      }
       final runtime = view.renderData;
       final node = runtime?.data.vertexOfNull(nodeId);
       if (runtime == null || node == null) continue;
@@ -94,10 +108,19 @@ class GNodeFollowPointerInteraction<V, E> extends GraphInteraction<V, E> {
     if (_active?.view != target.view || _active?.runtime != target.runtime) {
       _release(cancelled: false);
       _active = target;
-      target.view.graphLayout.startNodeDrag(target.view, target.runtime, target.node);
+      target.view.graphLayout.startNodeDrag(
+        target.view,
+        target.runtime,
+        target.node,
+      );
     }
     final local = target.view.globalToLocal(position, includeScroll: true);
-    target.view.graphLayout.dragNode(target.view, target.runtime, target.node, local);
+    target.view.graphLayout.dragNode(
+      target.view,
+      target.runtime,
+      target.node,
+      local,
+    );
     target.view.scheduleRefreshNodePositions(node: target.node);
   }
 
@@ -108,8 +131,9 @@ class GNodeFollowPointerInteraction<V, E> extends GraphInteraction<V, E> {
     if (active == null) return;
     final layout = active.view.graphLayout;
     layout.endNodeDrag(active.view, active.runtime, active.node);
-    if (!cancelled && pinOnEnd && active.isCurrent) {
-      layout.pinNode(active.view, active.runtime, active.node);
+    if (!cancelled && pinOnEnd && active.isCurrent && layout.pinNode(active.view, active.runtime, active.node)) {
+      layout.onNodePinChanged(active.view, active.runtime);
+      active.view.scheduleRefreshNodePositions(node: active.node);
     }
   }
 

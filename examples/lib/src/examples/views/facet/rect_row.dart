@@ -43,7 +43,7 @@ ChartOption _chart(double unit) {
         textStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: math.max(10, 14 * unit)),
       ),
     ),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [panel],
     composition: FacetRect(
       fieldX: const CompositionField('series'),
@@ -76,16 +76,13 @@ ChartOption _chart(double unit) {
               interval: 1,
             ),
           ),
-          Encoder.valueOf(dim: Dim.width, value: math.max(4, 8 * unit)),
-          Encoder.valueOf(dim: Dim.height, value: math.max(4, 8 * unit)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff333333)),
-          ),
+          widthValue(math.max(4, 8 * unit)),
+          heightValue(math.max(4, 8 * unit)),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff333333))),
         ],
       ),
     ],
-    interactions: [TooltipInteraction(shared: false, clickLock: true)],
+    interactions: Interactions.tooltip(shared: false, clickLock: true),
   );
 }
 

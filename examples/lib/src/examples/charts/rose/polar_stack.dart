@@ -18,13 +18,9 @@ ChartOption _build() {
       IntervalMark<Map<String, Object?>>(
         expectedStyleType: StyleType.both,
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['year'], scale: const ScaleSpec(innerPadding: 0)),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => e['count'], scale: const ScaleSpec(nice: false, splitCount: 4)),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['难民类型'],
-            scale: ScaleSpec(ranges: rosePalette.take(3).map(roseBorderedFill).toList()),
-          ),
+          xOf((e) => e['year'], scale: const ScaleSpec(innerPadding: 0)),
+          yOf((e) => e['count'], scale: const ScaleSpec(nice: false, splitCount: 4)),
+          styleOf((e) => e['难民类型'], scale: ScaleSpec(ranges: rosePalette.take(3).map(roseBorderedFill).toList())),
         ],
         dataProvider: ConstDataProvider(
           _values2,
@@ -53,7 +49,7 @@ ChartOption _build() {
     ],
     legend: const Legend(position: Position.bottom, align: Align.center, icon: ShapeSpec.rect, margin: EdgeInsets.only(top: 12), offset: Offset(-10, -10)),
     theme: roseTheme,
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 

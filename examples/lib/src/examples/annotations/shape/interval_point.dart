@@ -18,31 +18,25 @@ ExampleItem _intervalPoint() {
       marks: [
         IntervalMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['value']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['month']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(fillColor: Color(0xa65b8ff9), strokeColor: Color(0xff5b8ff9)),
-            ),
+            xOf((e) => e['value']),
+            yOf((e) => e['month']),
+            styleValue(const PaintStyle(fillColor: Color(0xa65b8ff9), strokeColor: Color(0xff5b8ff9))),
           ],
           dataProvider: data,
         ),
         PointMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['tick']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['month']),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.rect),
-            Encoder.valueOf(dim: Dim.width, value: 3),
-            Encoder.valueOf(dim: Dim.height, value: 15),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Colors.red),
-            ),
+            xOf((e) => e['tick']),
+            yOf((e) => e['month']),
+            shapeValue(ShapeSpec.rect),
+            widthValue(3),
+            heightValue(15),
+            colorValue(Colors.red),
           ],
           dataProvider: data,
         ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }

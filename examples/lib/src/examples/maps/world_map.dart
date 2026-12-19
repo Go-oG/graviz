@@ -49,7 +49,7 @@ ChartOption _buildWorldMap() {
         style: (_, _) => const PaintStyle.stroke(strokeColor: Color(0xff374151), strokeWidth: 1),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: const [],
+    legend: Legend.none,
+    interactions: Interactions.none,
   );
 }

@@ -40,14 +40,9 @@ ChartOption _buildNegativeArea() {
         dataProvider: data,
         encoders: [
           xField('year'),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'value',
-            accessor: (row, _) => [0, row['value']],
-            scale: scale,
-          ),
+          yOf((row) => [0, row['value']], fieldName: 'value', scale: scale),
           styleField('type'),
-          Encoder.valueOf(dim: Dim.opacity, value: 0.3),
+          opacityValue(0.3),
         ],
       ),
       LineMark<Map<String, Object?>>(

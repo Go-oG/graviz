@@ -1,5 +1,4 @@
 import 'dart:math' as m;
-import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:graviz/graviz.dart';
@@ -22,234 +21,126 @@ class PackLayout<D> extends TreeMapLayout<D, PackLayoutAttr> {
         };
   }
 
-  Fun2<TreeNode<D>, VisitResult> _radiusLeaf(PackRuntime<D> layout, Fun2<D, double> radiusFun) {
-    return (TreeNode<D> node) {
-      if (node.isNotChildren) {
-        final radius = radiusFun.call(node.data);
-        layout[node].r = radius.isFinite && radius > 0 ? radius : 0.0;
-      }
-      return VisitResult.continueVisit;
-    };
-  }
-
-  void _packChildren(
-    PackRuntime<D> layout,
-    TreeNode<D> root,
-    Fun2<D, num>? paddingFun,
-    double k,
-    m.Random random,
-  ) {
-    final scale = k.isFinite && k > 0 ? k : 0.0;
-    root.visitAfter((node) {
-      final children = node.children;
-      final n = children.length;
-      if (n == 0) return VisitResult.continueVisit;
-
-      double r = 0.0;
-      if (paddingFun != null && scale > 0.0) {
-        final rawPadding = paddingFun(node.data).toDouble();
-        if (rawPadding.isFinite && rawPadding > 0.0) {
-          r = rawPadding * scale;
-        }
-      }
-
-      final attrs = List<PackLayoutAttr>.generate(n, (i) => layout[children[i]], growable: false);
-      if (r != 0.0) {
-        for (var i = 0; i < n; ++i) {
-          attrs[i].r += r;
-        }
-      }
-      final e = Siblings._packSiblingsAttrs(attrs, random);
-      if (r != 0.0) {
-        for (var i = 0; i < n; ++i) {
-          attrs[i].r -= r;
-        }
-      }
-      layout[node].r = e + r;
-      return VisitResult.continueVisit;
-    });
-  }
-
-  void _translateChildren(PackRuntime<D> layout, TreeNode<D> root, double k) {
-    root.visitBefore((node) {
-      final lr = layout[node];
-      lr.r *= k;
-      final parent = node.parent;
-      if (parent != null) {
-        final pr = layout[parent];
-        lr.x = pr.x + k * lr.x;
-        lr.y = pr.y + k * lr.y;
-      }
-      return VisitResult.continueVisit;
-    });
-  }
-
   @override
   PackLayoutAttr generateNodeAttr(TreeNode<D> node) => PackLayoutAttr();
 
   @override
   void onLayout(view, PackRuntime<D> layout, _) {
-    final size = view.size;
-    final width = size.width;
-    final height = size.height;
-    if (!width.isFinite || !height.isFinite || width <= 0 || height <= 0) {
-      return;
-    }
-
-    final TreeNode<D>? root = layout.data.root;
-    if (root == null) {
-      return;
-    }
-
-    final double shortSide = m.min(width, height);
-    if (shortSide <= 0) return;
-    final random = randomSeed == null ? m.Random() : m.Random(randomSeed);
-    final rootLR = layout[root];
-    rootLR.x = width / 2;
-    rootLR.y = height / 2;
-    if (radiusFun != null) {
-      _sortTree(layout.data, root);
-      root.visitBefore(_radiusLeaf(layout, radiusFun!));
-      _packChildren(layout, root, paddingFun, 0.5, random);
-      _translateChildren(layout, root, 1.0);
-    } else {
-      _initSortAndLeafRadii(layout.data, root, layout);
-      _packChildren(layout, root, null, 1.0, random);
-      _packChildren(layout, root, paddingFun, rootLR.r / shortSide, random);
-      final rootRadius = rootLR.r;
-      if (!rootRadius.isFinite || rootRadius <= 0) {
-        _translateChildren(layout, root, 0.0);
-        return;
-      }
-      _translateChildren(layout, root, shortSide / (2 * rootRadius));
-    }
-  }
-
-  static double _safeValue(double v) => v.isFinite && v > 0 ? v : 0.0;
-
-  void _sortTree(Tree<D> tree, TreeNode<D> root) {
-    if (sortFun != null) {
-      tree.sortSubtree(root.data, (a, b) => sortFun!(a.data, b.data));
-      return;
-    }
-    final stack = <TreeNode<D>>[root];
-    while (stack.isNotEmpty) {
-      final node = stack.removeLast();
-      final children = node.children;
-      final count = children.length;
-      if (count == 0) continue;
-      if (count > 1) {
-        final vals = Float64List(count);
-        for (var i = 0; i < count; i++) {
-          vals[i] = _safeValue(valueFun(children[i].data));
-        }
-        _sortChildrenDesc(children, vals);
-      }
-      for (var i = count - 1; i >= 0; i--) {
-        if (children[i].hasChildren) stack.add(children[i]);
-      }
-    }
-  }
-
-  void _initSortAndLeafRadii(Tree<D> tree, TreeNode<D> root, PackRuntime<D> layout) {
-    if (sortFun != null) {
-      tree.sortSubtree(root.data, (a, b) => sortFun!(a.data, b.data));
-      final stack = <TreeNode<D>>[root];
-      while (stack.isNotEmpty) {
-        final node = stack.removeLast();
-        final children = node.children;
-        if (children.isEmpty) {
-          final v = _safeValue(valueFun(node.data));
-          layout[node].r = v > 0.0 ? m.sqrt(v) : 0.0;
-        } else {
-          for (var i = children.length - 1; i >= 0; i--) {
-            stack.add(children[i]);
-          }
-        }
-      }
-      return;
-    }
-
-    // 单遍完成每个父节点的子节点降序排序与叶节点初始半径计算，零 HashMap 分配
-    if (root.isNotChildren) {
-      final v = _safeValue(valueFun(root.data));
-      layout[root].r = v > 0.0 ? m.sqrt(v) : 0.0;
-      return;
-    }
-    final stack = <TreeNode<D>>[root];
-    while (stack.isNotEmpty) {
-      final node = stack.removeLast();
-      final children = node.children;
-      final count = children.length;
-      if (count == 1) {
-        final child = children[0];
-        if (child.isNotChildren) {
-          final v = _safeValue(valueFun(child.data));
-          layout[child].r = v > 0.0 ? m.sqrt(v) : 0.0;
-        } else {
-          stack.add(child);
-        }
-        continue;
-      }
-      final vals = Float64List(count);
-      for (var i = 0; i < count; i++) {
-        final child = children[i];
-        final v = _safeValue(valueFun(child.data));
-        vals[i] = v;
-        if (child.isNotChildren) {
-          layout[child].r = v > 0.0 ? m.sqrt(v) : 0.0;
-        }
-      }
-      _sortChildrenDesc(children, vals);
-      for (var i = count - 1; i >= 0; i--) {
-        final child = children[i];
-        if (child.hasChildren) stack.add(child);
-      }
-    }
-  }
-
-  static void _sortChildrenDesc<T>(List<TreeNode<T>> children, Float64List vals) {
-    final count = children.length;
-    if (count <= 16) {
-      for (var i = 1; i < count; i++) {
-        final keyNode = children[i];
-        final keyVal = vals[i];
-        var j = i - 1;
-        while (j >= 0 && vals[j] < keyVal) {
-          children[j + 1] = children[j];
-          vals[j + 1] = vals[j];
-          j--;
-        }
-        children[j + 1] = keyNode;
-        vals[j + 1] = keyVal;
-      }
-      return;
-    }
-    final indices = List<int>.generate(count, (i) => i, growable: false)
-      ..sort((a, b) => vals[b].compareTo(vals[a]));
-    final orig = List<TreeNode<T>>.of(children, growable: false);
-    for (var i = 0; i < count; i++) {
-      children[i] = orig[indices[i]];
-    }
+    final root = layout.data.root;
+    if (root != null) _layout(layout, root, view.size.center(Offset.zero), view.size.shortestSide);
   }
 
   @override
   void onLayoutChildren(
     CoreMarkView view,
-    TreeLayoutRuntime<D, CircleLayoutAttr, NoneLayoutAttr> dr,
+    PackRuntime<D> dr,
     LayoutCallback ref,
     TreeNode<D> layoutNode,
     bool useParentSize,
-  ) {}
+  ) {
+    final attr = dr[layoutNode];
+    _layout(
+      dr,
+      layoutNode,
+      useParentSize ? Offset(attr.x, attr.y) : view.size.center(Offset.zero),
+      useParentSize ? attr.r * 2 : view.size.shortestSide,
+    );
+  }
+
+  void _layout(PackRuntime<D> runtime, TreeNode<D> root, Offset center, double diameter) {
+    if (!diameter.isFinite || diameter <= 0 || !center.isFinite) return;
+    final random = m.Random(randomSeed);
+    final rootAttr = runtime[root];
+    final nodes = <TreeNode<D>>[root];
+    final attrs = <PackLayoutAttr>[rootAttr];
+    final groups = <({PackLayoutAttr parent, List<PackLayoutAttr> children, double padding})>[];
+    final compare = sortFun;
+    final fixed = radiusFun;
+    var padded = false;
+    for (var i = 0; i < nodes.length; i++) {
+      final parent = nodes[i];
+      final attr = attrs[i];
+      if (parent.isLeaf) {
+        if (i == 0) attr.r = fixed != null ? _safeValue(fixed(parent.data)) : m.sqrt(_safeValue(valueFun(parent.data)));
+        continue;
+      }
+      final padding = _safeValue(paddingFun(parent.data));
+      if (padding > 0) padded = true;
+      final children = parent.children;
+      final order = List<int>.generate(children.length, (j) => j, growable: false);
+      List<double>? weights;
+      if (children.length > 1) {
+        if (compare != null) {
+          order.sort((a, b) => compare(children[a].data, children[b].data));
+        } else {
+          final values = [for (final child in children) _safeValue(valueFun(child.data))];
+          weights = values;
+          order.sort((a, b) => values[a] == values[b] ? a.compareTo(b) : values[b].compareTo(values[a]));
+        }
+      }
+      final group = <PackLayoutAttr>[];
+      for (final j in order) {
+        final child = children[j];
+        final childAttr = runtime[child];
+        if (child.isLeaf) {
+          childAttr.r = fixed != null
+              ? _safeValue(fixed(child.data))
+              : m.sqrt(weights?[j] ?? _safeValue(valueFun(child.data)));
+        } else {
+          nodes.add(child);
+          attrs.add(childAttr);
+        }
+        group.add(childAttr);
+      }
+      groups.add((parent: attr, children: group, padding: padding));
+    }
+
+    void pack(double scale) {
+      for (var i = groups.length - 1; i >= 0; i--) {
+        final group = groups[i];
+        final padding = group.padding * scale;
+        if (padding > 0) {
+          for (final child in group.children) {
+            child.r += padding;
+          }
+        }
+        group.parent.r = Siblings._packSiblingsAttrs(group.children, random) + padding;
+        if (padding > 0) {
+          for (final child in group.children) {
+            child.r = m.max(0.0, child.r - padding);
+          }
+        }
+      }
+    }
+
+    pack(fixed == null ? 0 : 0.5);
+    if (fixed == null && padded && rootAttr.r > 0) pack(rootAttr.r / diameter);
+    final k = fixed != null
+        ? 1.0
+        : rootAttr.r > 0
+        ? diameter / (2 * rootAttr.r)
+        : 0.0;
+    rootAttr
+      ..x = center.dx
+      ..y = center.dy
+      ..r *= k;
+    for (final group in groups) {
+      for (final child in group.children) {
+        child
+          ..x = group.parent.x + k * child.x
+          ..y = group.parent.y + k * child.y
+          ..r *= k;
+      }
+    }
+  }
+
+  static double _safeValue(double v) => v.isFinite && v > 0 ? v : 0.0;
 
   @override
   bool get isDynamicLayout => false;
 
   @override
-  bool get supportChildLayout => false;
-
-  @override
-  bool get canDrillDown => false;
+  bool get canDrillDown => true;
 }
 
 class PackCircle {
@@ -261,19 +152,11 @@ class PackCircle {
 }
 
 class Enclose {
-  static PackCircle packEncloseRandom<D>(PackRuntime<D> layout, List<TreeNode<D>> circles, m.Random random) {
-    shuffle(circles, random);
-    final n = circles.length;
-    final pcs = List<PackCircle>.generate(n, (i) {
-      final pLR = layout[circles[i]];
-      return PackCircle(pLR.x, pLR.y, pLR.r);
-    }, growable: false);
-    return _packEncloseCircles(pcs);
-  }
-
   static PackCircle _packEncloseCircles(List<PackCircle> pcs) {
     var i = 0;
     final n = pcs.length;
+    if (n == 0) return PackCircle(0, 0, 0);
+    var restarts = 0;
     var B = <PackCircle>[];
     PackCircle? e;
     while (i < n) {
@@ -281,6 +164,8 @@ class Enclose {
       if (e != null && enclosesWeak(e, pc)) {
         i++;
       } else {
+        // A roundoff-induced cycle must not stall a frame.
+        if (++restarts > 8 * n + 16) return _fallback(pcs);
         B = extendBasis(B, pc);
         e = encloseBasis(B);
         i = 0;
@@ -316,8 +201,17 @@ class Enclose {
         }
       }
     }
-    // If we get here then something is very wrong.
-    throw '异常';
+    return [
+      _fallback([...B, pc]),
+    ];
+  }
+
+  static PackCircle _fallback(List<PackCircle> circles) {
+    var result = encloseBasis1(circles.first);
+    for (final circle in circles.skip(1)) {
+      result = encloseBasis2(result, circle);
+    }
+    return result;
   }
 
   static bool enclosesNot(PackCircle a, PackCircle b) {
@@ -374,6 +268,7 @@ class Enclose {
     final y21 = y2 - y1;
     final r21 = r2 - r1;
     final l = m.sqrt(x21 * x21 + y21 * y21);
+    if (l <= r21.abs()) return encloseBasis1(r1 > r2 ? a : b);
     final invL = r21 / l;
     return PackCircle((x1 + x2 + x21 * invL) * 0.5, (y1 + y2 + y21 * invL) * 0.5, (l + r1 + r2) * 0.5);
   }
@@ -398,6 +293,17 @@ class Enclose {
     final d2 = d1 - x2 * x2 - y2 * y2 + r2 * r2;
     final d3 = d1 - x3 * x3 - y3 * y3 + r3 * r3;
     final ab = a3 * b2 - a2 * b3;
+    PackCircle fallback() {
+      final options = [
+        _fallback([a, b, c]),
+        _fallback([a, c, b]),
+        _fallback([b, c, a]),
+      ];
+      return options.reduce((u, v) => u.r < v.r ? u : v);
+    }
+
+    final magnitude = m.max(a2 * a2 + b2 * b2, a3 * a3 + b3 * b3);
+    if (ab.abs() <= 1e-12 * magnitude) return fallback();
     final xa = (b2 * d3 - b3 * d2) / (ab * 2) - x1;
     final xb = (b3 * c2 - b2 * c3) / ab;
     final ya = (a3 * d2 - a2 * d3) / (ab * 2) - y1;
@@ -405,8 +311,21 @@ class Enclose {
     final A = xb * xb + yb * yb - 1;
     final B = 2 * (r1 + xa * xb + ya * yb);
     final C = xa * xa + ya * ya - r1 * r1;
-    final r = -(A.abs() > 1e-6 ? (B + m.sqrt(B * B - 4 * A * C)) / (2 * A) : C / B);
-    return PackCircle(x1 + xa + xb * r, y1 + ya + yb * r, r);
+    final discriminant = B * B - 4 * A * C;
+    if (discriminant < -1e-12 * (B * B + (4 * A * C).abs())) return fallback();
+    final sqrt = m.sqrt(m.max(0.0, discriminant));
+    final double r;
+    if (A.abs() <= 1e-12) {
+      if (B == 0) return fallback();
+      r = -C / B;
+    } else {
+      r = B < 0 ? 2 * C / (sqrt - B) : -(B + sqrt) / (2 * A);
+    }
+    final result = PackCircle(x1 + xa + xb * r, y1 + ya + yb * r, r);
+    if (!r.isFinite || !result.x.isFinite || !result.y.isFinite || !enclosesWeakAll(result, [a, b, c])) {
+      return fallback();
+    }
+    return result;
   }
 
   static void shuffle(List array, m.Random random) {
@@ -421,11 +340,6 @@ class Enclose {
 }
 
 class Siblings {
-  static List<TreeNode<D>> siblings<D>(PackRuntime<D> layout, List<TreeNode<D>> circles) {
-    packSiblingsRandom(layout, circles, m.Random());
-    return circles;
-  }
-
   static void _placeAttr(PackLayoutAttr bLR, PackLayoutAttr aLR, PackLayoutAttr cLR) {
     final dx = bLR.x - aLR.x;
     final dy = bLR.y - aLR.y;
@@ -466,22 +380,28 @@ class Siblings {
     final aLR = node.attr;
     final bLR = node.next!.attr;
     final ab = aLR.r + bLR.r;
+    if (ab == 0) return 0;
     final dx = (aLR.x * bLR.r + bLR.x * aLR.r) / ab;
     final dy = (aLR.y * bLR.r + bLR.y * aLR.r) / ab;
     return dx * dx + dy * dy;
-  }
-
-  static num packSiblingsRandom<D>(PackRuntime<D> layout, List<TreeNode<D>> circles, m.Random random) {
-    final n = circles.length;
-    if (n == 0) return 0.0;
-    final attrs = List<PackLayoutAttr>.generate(n, (i) => layout[circles[i]], growable: false);
-    return _packSiblingsAttrs(attrs, random);
   }
 
   static double _packSiblingsAttrs(List<PackLayoutAttr> attrs, m.Random random) {
     final n = attrs.length;
     if (n == 0) return 0.0;
 
+    // A zero-radius front chain cannot place a later positive circle.
+    if (attrs.any((a) => a.r == 0)) {
+      for (final attr in attrs) {
+        if (attr.r == 0) {
+          attr.x = attr.y = 0;
+        }
+      }
+      return _packSiblingsAttrs([
+        for (final a in attrs)
+          if (a.r > 0) a,
+      ], random);
+    }
     final anLR = attrs[0];
     anLR.x = 0.0;
     anLR.y = 0.0;

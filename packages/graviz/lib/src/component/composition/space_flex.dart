@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
 ///弹性布局 类似 LinearLayout
@@ -13,6 +14,50 @@ class SpaceFlex extends SpaceComposition {
     super.id,
     super.padding,
   }) : children = List.unmodifiable(children);
+
+  factory SpaceFlex.row(
+    List<String> coordIds, {
+    List<double>? ratios,
+    double gap = 0,
+    String? id,
+    EdgeInsets padding = EdgeInsets.zero,
+  }) {
+    return SpaceFlex(
+      id: id,
+      direction: Direction.h,
+      gap: gap,
+      padding: padding,
+      children: [
+        for (var i = 0; i < coordIds.length; i++)
+          FlexItem(
+            composition: CoordComposition(coordIds[i]),
+            ratio: ratios != null && i < ratios.length ? ratios[i] : 1,
+          ),
+      ],
+    );
+  }
+
+  factory SpaceFlex.column(
+    List<String> coordIds, {
+    List<double>? ratios,
+    double gap = 0,
+    String? id,
+    EdgeInsets padding = EdgeInsets.zero,
+  }) {
+    return SpaceFlex(
+      id: id,
+      direction: Direction.v,
+      gap: gap,
+      padding: padding,
+      children: [
+        for (var i = 0; i < coordIds.length; i++)
+          FlexItem(
+            composition: CoordComposition(coordIds[i]),
+            ratio: ratios != null && i < ratios.length ? ratios[i] : 1,
+          ),
+      ],
+    );
+  }
 
   @override
   ViewNode buildCompositionTree(

@@ -1,6 +1,3 @@
-import 'dart:math' as math;
-
-import 'package:flutter/gestures.dart';
 import 'package:graviz/graviz.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +17,14 @@ class BrushController implements Disposable {
   BrushHitPart _activePart = BrushHitPart.none;
   bool _creating = false;
 
-  BrushController({required this.stateCallback, required this.extent, required this.mode, required this.hitTester, this.minWidth = 2, this.minHeight = 2});
+  BrushController({
+    required this.stateCallback,
+    required this.extent,
+    required this.mode,
+    required this.hitTester,
+    this.minWidth = 2,
+    this.minHeight = 2,
+  });
 
   Rect? get rect => _rect;
 
@@ -46,7 +50,11 @@ class BrushController implements Disposable {
       _dragOriginRect = null;
       _start = globalOffset;
 
-      final nextRect = BrushUtil.applyBrushMode(BrushUtil.normalizeBrushRect(globalOffset, globalOffset, extent), extent, mode);
+      final nextRect = BrushUtil.applyBrushMode(
+        BrushUtil.normalizeBrushRect(globalOffset, globalOffset, extent),
+        extent,
+        mode,
+      );
       _setRect(nextRect);
       return;
     }
@@ -123,11 +131,8 @@ class BrushController implements Disposable {
   }
 
   Rect? move(double x, double y, double x1, double y1) {
-    final rect = Rect.fromLTRB(math.min(x, x1), math.min(y, y1), math.max(x, x1), math.max(y, y1));
-
-    final nextRect = BrushUtil.applyBrushMode(rect, extent, mode);
-    final clamped = BrushUtil.clampRectToExtent(nextRect, extent);
-    final valid = _normalizeForFinalize(clamped);
+    final rect = BrushUtil.normalizeRect(Rect.fromLTRB(x, y, x1, y1));
+    final valid = _normalizeForFinalize(rect);
 
     if (valid == null) {
       remove();
@@ -226,36 +231,61 @@ class BrushController implements Disposable {
         break;
     }
 
-    final normalized = Rect.fromLTRB(math.min(left, right), math.min(top, bottom), math.max(left, right), math.max(top, bottom));
-
+    final normalized = BrushUtil.normalizeRect(Rect.fromLTRB(left, top, right, bottom));
     return BrushUtil.applyBrushMode(BrushUtil.clampRectToExtent(normalized, extent), extent, mode);
   }
 }
 
+/// 仅接收选区结果，不修改图元状态或过滤数据。
+class BrushInteraction extends AbstractBrushInteraction {
+  BrushInteraction({
+    super.brush = const Brush(),
+    super.extentGetter,
+    super.onBrushStart,
+    super.onBrushUpdate,
+    super.onBrushEnd,
+    super.onBrushRemove,
+    super.enable,
+    super.events,
+  });
+}
+
 abstract class AbstractBrushInteraction extends Interaction {
-  @protected
-  final stateApplier = BrushStateApplier();
+  final void Function(BrushSelection selection)? onBrushStart;
+  final void Function(BrushSelection selection)? onBrushUpdate;
+  final void Function(BrushSelection selection)? onBrushEnd;
+  final VoidCallback? onBrushRemove;
 
   final Brush brush;
 
   /// 获取操作范围（全局坐标系）
   final Rect Function(CoordView coord)? extentGetter;
+  @protected
+  final stateApplier = const BrushStateApplier();
 
   @protected
   CoordView? coord;
+
   @protected
   BrushController? controller;
+
   CoordView? _controllerCoord;
+  BrushMode? _controllerMode;
   bool _dragging = false;
-  late final FrameCoalescer<(Context, Offset)> _updateCoalescer = FrameCoalescer(
+
+  late final _updateCoalescer = createFrameCoalescer<(Context, Offset)>(
     callback: (payload) {
-      if (isDisposed || !enable || !_dragging) return;
+      if (!_dragging) return;
       _applyScrollUpdate(payload.$1, payload.$2);
     },
   );
 
   AbstractBrushInteraction({
     required this.brush,
+    this.onBrushStart,
+    this.onBrushUpdate,
+    this.onBrushEnd,
+    this.onBrushRemove,
     this.extentGetter,
     super.enable,
     super.priority,
@@ -267,7 +297,6 @@ abstract class AbstractBrushInteraction extends Interaction {
   void onEnableChanged(bool enabled) {
     if (!enabled) {
       _dragging = false;
-      _updateCoalescer.cancel();
       removeBrush(c: contextOrNull, emit: false, notifyEvent: false);
     }
   }
@@ -280,8 +309,11 @@ abstract class AbstractBrushInteraction extends Interaction {
     if (brush.removeOnTapOutside && (controller?.hasBrush ?? false)) {
       return true;
     }
-    return findTopCoord(c, globalOffset) != null;
+    return hasHitTarget(c, globalOffset);
   }
+
+  @protected
+  bool hasHitTarget(Context c, Offset globalOffset) => findTopCoord(c, globalOffset) != null;
 
   @override
   void onTap(Context c, GestureEvent event) {
@@ -304,10 +336,7 @@ abstract class AbstractBrushInteraction extends Interaction {
     final hitCoord = findPrimaryCoord(c, event.position);
     if (hitCoord == null) return;
 
-    final prevCoord = coord;
-    if (prevCoord != null && !identical(prevCoord, hitCoord) && (this.controller?.hasBrush ?? false)) {
-      _removeBrushInternal(c: c, coord: prevCoord, emit: false, notifyEvent: false);
-    }
+    _clearIfSwitchingCoord(c, hitCoord);
 
     coord = hitCoord;
     _dragging = true;
@@ -315,17 +344,14 @@ abstract class AbstractBrushInteraction extends Interaction {
     final hit = controller.hitTest(event.position);
     controller.start(event.position, part: hit.part);
     final rect = controller.rect;
-    final e = BrushEvent(op: BrushOp.start, globalRect: rect, source: EventSource.userInput, brush: brush);
-    dispatchEvent(e);
-    if (rect != null) {
-      dispatchAction(BrushAction(op: BrushOp.start, globalRect: rect, coord: hitCoord, brush: brush, notifyEvent: false));
-    }
+    _emitBrushState(op: BrushOp.start, coord: hitCoord, rect: rect, source: EventSource.userInput);
     didStartBrush(c, hitCoord, rect);
+    if (rect != null) onBrushStart?.call(selectionOf(c, hitCoord, rect));
   }
 
   @override
   void onScrollUpdate(Context c, GestureEvent event) {
-    if (event.rawEvent is PointerScrollEvent) return;
+    if (event.isScrollWheel) return;
     if (!_dragging || controller == null || coord == null) return;
     _updateCoalescer.call((c, event.position));
   }
@@ -336,10 +362,10 @@ abstract class AbstractBrushInteraction extends Interaction {
     if (controller == null || currentCoord == null) return;
     final rect = controller.update(position);
     if (rect == null) return;
-    final e = BrushEvent(globalRect: rect, op: BrushOp.update, source: EventSource.interaction, brush: brush);
-    dispatchEvent(e);
-    dispatchAction(BrushAction(op: BrushOp.update, globalRect: rect, coord: currentCoord, brush: brush, notifyEvent: false));
+    _emitBrushState(op: BrushOp.update, coord: currentCoord, rect: rect);
+    final selection = onBrushUpdate == null ? null : selectionOf(c, currentCoord, rect);
     didUpdateBrush(c, currentCoord, rect);
+    if (selection != null) onBrushUpdate!(selection);
   }
 
   @override
@@ -361,15 +387,8 @@ abstract class AbstractBrushInteraction extends Interaction {
     }
 
     final rect = result.rect!;
-    final e = BrushEvent(
-      op: BrushOp.end,
-      globalRect: rect,
-      source: EventSource.interaction,
-      brush: brush,
-    );
-    dispatchEvent(e);
-    dispatchAction(BrushAction(op: BrushOp.end, globalRect: rect, coord: currentCoord, brush: brush, notifyEvent: false));
-    didEndBrush(c, currentCoord, rect);
+    _emitBrushState(op: BrushOp.end, coord: currentCoord, rect: rect);
+    _end(c, currentCoord, rect);
   }
 
   @protected
@@ -378,26 +397,42 @@ abstract class AbstractBrushInteraction extends Interaction {
   }
 
   @protected
-  BrushController ensureController(CoordView coord, Context context) {
-    final extent = extentGetter?.call(coord) ?? coord.windowBox.shift(coord.globalOffset);
-    final current = controller;
-    if (current != null && identical(_controllerCoord, coord) && current.extent == extent) return current;
-    current?.dispose();
+  BrushMode resolveBrushMode(CoordView coord) => brush.mode;
 
-    final hitTester = BrushHitTester(enabledHandles: BrushUtil.effectiveHandlesForMode(brush.mode, brush.selectedHandles));
+  @protected
+  Rect resolveExtent(CoordView coord) => extentGetter?.call(coord) ?? InteractionUtil.plotGlobalRect(coord);
+
+  @protected
+  void onBeforeRecreateController(Context context, CoordView? previousCoord, BrushController current) {}
+
+  @protected
+  BrushController ensureController(CoordView coord, Context context) {
+    final mode = resolveBrushMode(coord);
+    final extent = resolveExtent(coord);
+    final current = controller;
+    if (current != null && identical(_controllerCoord, coord) && _controllerMode == mode && current.extent == extent) {
+      return current;
+    }
+    if (current != null) {
+      onBeforeRecreateController(context, _controllerCoord ?? this.coord, current);
+      current.dispose();
+    }
+
+    final hitTester = BrushHitTester(
+      enabledHandles: BrushUtil.effectiveHandlesForMode(mode, brush.selectedHandles),
+    );
 
     final created = BrushController(
       extent: extent,
-      mode: brush.mode,
+      mode: mode,
       hitTester: hitTester,
       minWidth: brush.minWidth,
       minHeight: brush.minHeight,
-      stateCallback: (rect) {
-        //   context.componentBridge.brushNotifier.notify(BrushState(rect: rect));
-      },
+      stateCallback: (_) {},
     );
     controller = created;
     _controllerCoord = coord;
+    _controllerMode = mode;
     return created;
   }
 
@@ -405,11 +440,10 @@ abstract class AbstractBrushInteraction extends Interaction {
   void moveToSelection(Context c, Coord coord, Rect rect, {bool emit = false, bool notifyEvent = true}) {
     final coordView = c.viewManager.coordViewOf(coord);
     if (coordView == null) return;
-    final prevCoord = this.coord;
-    if (prevCoord != null && !identical(prevCoord, coordView) && (this.controller?.hasBrush ?? false)) {
-      _removeBrushInternal(c: c, coord: prevCoord, emit: false, notifyEvent: false);
-    }
+    _clearIfSwitchingCoord(c, coordView);
     final controller = ensureController(coordView, c);
+    // 回调可能立即移除选框，需要在回调前绑定当前视图。
+    this.coord = coordView;
     final finalRect = controller.move(rect.left, rect.top, rect.right, rect.bottom);
 
     if (finalRect == null) {
@@ -417,38 +451,61 @@ abstract class AbstractBrushInteraction extends Interaction {
       didCancelBrush(c, coordView);
       return;
     }
+    _emitBrushState(op: BrushOp.end, coord: coordView, rect: finalRect, emitEvent: notifyEvent);
     if (notifyEvent) {
-      final e = BrushEvent(op: BrushOp.end, source: EventSource.interaction, globalRect: finalRect, brush: brush);
-      dispatchEvent(e);
-      dispatchAction(BrushAction(op: BrushOp.end, globalRect: finalRect, coord: coordView, brush: brush, notifyEvent: false));
-      didEndBrush(c, coordView, finalRect);
+      _end(c, coordView, finalRect);
     } else {
-      dispatchAction(BrushAction(op: BrushOp.end, globalRect: finalRect, coord: coordView, brush: brush, notifyEvent: false));
       didSyncBrush(c, coordView, finalRect);
     }
-    this.coord = coordView;
+  }
+
+  void _clearIfSwitchingCoord(Context c, CoordView targetCoord) {
+    final prevCoord = coord;
+    if (prevCoord != null && !identical(prevCoord, targetCoord) && (controller?.hasBrush ?? false)) {
+      _removeBrushInternal(c: c, coord: prevCoord, emit: false, notifyEvent: false);
+    }
+  }
+
+  void _emitBrushState({
+    required BrushOp op,
+    required CoordView coord,
+    required Rect? rect,
+    EventSource source = EventSource.interaction,
+    bool emitEvent = true,
+  }) {
+    if (emitEvent) {
+      dispatchEvent(BrushEvent(op: op, globalRect: rect, source: source, brush: brush));
+    }
+    if (rect != null) {
+      dispatchAction(BrushAction(op: op, globalRect: rect, coord: coord, brush: brush, notifyEvent: false));
+    }
   }
 
   void removeBrush({Context? c, bool emit = false, bool notifyEvent = true}) {
-    _removeBrushInternal(c: c, coord: coord, emit: emit, notifyEvent: notifyEvent);
+    _removeBrushInternal(c: c ?? contextOrNull, coord: coord, emit: emit, notifyEvent: notifyEvent);
   }
 
-  void _removeBrushInternal({required Context? c, required CoordView? coord, required bool emit, required bool notifyEvent}) {
+  void _removeBrushInternal({
+    required Context? c,
+    required CoordView? coord,
+    required bool emit,
+    required bool notifyEvent,
+  }) {
     _dragging = false;
     _updateCoalescer.cancel();
     final currentController = controller;
     if (currentController == null) {
       this.coord = null;
       _controllerCoord = null;
+      _controllerMode = null;
       return;
     }
     final hadBrush = currentController.hasBrush;
     currentController.remove();
 
     if (hadBrush) {
-      final e = BrushEvent(op: BrushOp.clear, brush: brush, source: EventSource.interaction);
       if (notifyEvent) {
-        dispatchEvent(e);
+        dispatchEvent(BrushEvent(op: BrushOp.clear, brush: brush, source: EventSource.interaction));
       }
       if (c != null && coord != null) {
         _dispatchBrushClearAction(c, coord);
@@ -457,10 +514,88 @@ abstract class AbstractBrushInteraction extends Interaction {
     }
     this.coord = null;
     _controllerCoord = null;
+    _controllerMode = null;
+    if (hadBrush && notifyEvent) onBrushRemove?.call();
+  }
+
+  void _end(Context c, CoordView view, Rect rect) {
+    // 在过滤或缩放改变布局前取快照，回调可直接移除已完成的选区。
+    final selection = onBrushEnd == null ? null : selectionOf(c, view, rect);
+    didEndBrush(c, view, rect);
+    if (selection != null) onBrushEnd!(selection);
+  }
+
+  @protected
+  bool matchesRect(Rect element, Rect selection) => BrushUtil.matchesRect(element, selection, brush.strategy);
+
+  /// 图元命中的范围，可与回调返回的原始选区区分。
+  @protected
+  Rect hitRectOf(Rect selection) => selection;
+
+  @protected
+  BrushSelection selectionOf(Context c, CoordView view, Rect rect) {
+    const mapper = BrushSelectionMapper();
+    final mode = controller?.mode ?? brush.mode;
+    // 坐标轴热区可能位于绘图区外，按视觉方向扩展回绘图区。
+    final plot = InteractionUtil.plotGlobalRect(view);
+    final area = BrushUtil.applyBrushMode(rect, plot, mode);
+    final hitArea = hitRectOf(area);
+    final normalized = mapper.selectionOf(c, view, area);
+    final domains = <Mark, DomainRangeSelection>{};
+    final hits = <LeafElement>[];
+    final ranges = <(Mark, AxisDim), (Object?, Object?)>{};
+    for (final layer in markViewsOfCoord(view)) {
+      final selection = mapper.selectionOf(c, view, area, view: layer);
+      domains[layer.mark] = selection;
+      for (final axis in const [AxisDim.x, AxisDim.y]) {
+        final scale = c.scaleOf(layer.mark, axis.isX ? Dim.x : Dim.y);
+        final range = axis.isX ? selection.domainX : selection.domainY;
+        final start = range.minValue.value;
+        final end = range.maxValue.value;
+        if (scale is ContinuousScale<dynamic, num>) {
+          ranges[(layer.mark, axis)] = (scale.invert(start), scale.invert(end));
+        } else if (scale is BandScale) {
+          final bands = ScaleAdapter.bandsOf(scale, start, end);
+          if (bands.isNotEmpty) {
+            final last = bands.last.index + (scale.axisMode == BandMode.bb ? 1 : 0);
+            ranges[(layer.mark, axis)] = (scale.domain[bands.first.index], scale.domain[last]);
+          }
+        }
+      }
+      if (area.isEmpty) continue;
+      final local = InteractionUtil.globalRectToLocal(layer, hitArea);
+      for (final element in layer.getAllElements()) {
+        if (element is! MarkElement || element.removed) continue;
+        if (element is LeafElement) {
+          final box = element.boundary.asRect;
+          if (!box.isEmpty && matchesRect(box, local)) hits.add(element);
+        } else if (element is ElementGroup) {
+          for (final leaf in element.elementList) {
+            if (leaf.removed) continue;
+            final point = InteractionUtil.leafCenterGlobal(layer, leaf);
+            if (point != null && hitArea.contains(point)) hits.add(leaf);
+          }
+        }
+      }
+    }
+    return BrushSelection(
+      coord: view,
+      globalRect: rect,
+      localRect: InteractionUtil.globalRectToPlotLocal(view, rect),
+      mode: mode,
+      domainX: normalized.domainX,
+      domainY: normalized.domainY,
+      elements: List.unmodifiable(hits),
+      datums: List.unmodifiable(hits.map((e) => e.datum)),
+      domains: Map.unmodifiable(domains),
+      ranges: Map.unmodifiable(ranges),
+    );
   }
 
   void _dispatchBrushClearAction(Context c, CoordView coord) {
-    dispatchAction(BrushAction(op: BrushOp.clear, globalRect: Rect.zero, coord: coord, brush: brush, notifyEvent: false));
+    dispatchAction(
+      BrushAction(op: BrushOp.clear, globalRect: Rect.zero, coord: coord, brush: brush, notifyEvent: false),
+    );
   }
 
   @override
@@ -476,6 +611,7 @@ abstract class AbstractBrushInteraction extends Interaction {
     controller = null;
     coord = null;
     _controllerCoord = null;
+    _controllerMode = null;
     super.onDetach(context);
   }
 

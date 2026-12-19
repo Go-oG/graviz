@@ -55,7 +55,7 @@ ChartOption _chart() {
 
   return ChartOption(
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     composition: CoordComposition(coord.id),
     coord: [coord],
     marks: [
@@ -82,19 +82,15 @@ ChartOption _chart() {
           ),
           Encoder.of(dim: Dim.width, accessor: _diameter),
           Encoder.of(dim: Dim.height, accessor: _diameter),
-          Encoder.of(
-            dim: Dim.label,
-            fieldName: '提交数',
-            accessor: (row, _) => (row['count'] as num).toInt(),
-          ),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xff7db5af)),
+          labelOf((row) => (row['count'] as num).toInt(), fieldName: '提交数'),
+          styleValue(const Color(0xff7db5af)),
         ],
         tooltip: const Tooltip(
           item: FieldTooltipItemSpec(titleDim: Dim.label, valueDim: Dim.label),
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false, clickLock: true)],
+    interactions: Interactions.basic(shared: false, clickLock: true),
   );
 }
 

@@ -82,31 +82,36 @@ final class MarkElementStore implements Disposable {
         continue;
       }
 
-      // 按 datum.id 复用旧节点，避免每次数据刷新都重建全部 LeafElement
-      // 未被复用的旧节点仍被上一轮 LayoutRuntime 引用，由其负责在过渡动画结束后释放
+      // 等长更新优先保留同位置、同 ID 的节点，只为错位或被替换的节点建立索引。
+      // 过滤改变了可见行的顺序时，仍能按 ID 找回移动的节点。
       final oldNodeMap = <String, List<LeafElement>>{};
+      final aligned = oldNodeList?.length == newDatumList.length ? oldNodeList : null;
       if (oldNodeList != null) {
-        for (final node in oldNodeList) {
+        for (var i = 0; i < oldNodeList.length; i++) {
+          final node = oldNodeList[i];
+          if (aligned != null && node.datum.id == newDatumList[i].id) continue;
           (oldNodeMap[node.datum.id] ??= <LeafElement>[]).add(node);
         }
       }
 
       final newNodeList = List<LeafElement>.generate(newDatumList.length, (index) {
         final datum = newDatumList[index];
+        if (aligned != null && aligned[index].datum.id == datum.id) return _reuse(aligned[index], datum);
         final candidates = oldNodeMap[datum.id];
-        final reused = candidates != null && candidates.isNotEmpty ? candidates.removeLast() : null;
-        if (reused != null) {
-          reused.invalidatePendingSync();
-          reused.datum = datum;
-          reused.drawOrder = datum.index;
-          return reused;
-        }
+        if (candidates != null && candidates.isNotEmpty) return _reuse(candidates.removeLast(), datum);
         return LeafElement(context, datum: datum);
       }, growable: false);
 
       _markNodeMap[mark] = newNodeList;
       _syncedDatumListMap[mark] = newDatumList;
     }
+  }
+
+  LeafElement _reuse(LeafElement node, Datum datum) {
+    node.invalidatePendingSync();
+    node.datum = datum;
+    node.drawOrder = datum.index;
+    return node;
   }
 
   void patchRanges(Context context, Mark mark, List<IntRange> ranges, Map<Mark, DataFrame> dataFrameMap) {
@@ -124,9 +129,7 @@ final class MarkElementStore implements Disposable {
         final datum = newMarkList[i];
         final existing = nodes[i];
         if (existing.datum.id == datum.id) {
-          existing.invalidatePendingSync();
-          existing.datum = datum;
-          existing.drawOrder = datum.index;
+          _reuse(existing, datum);
         } else {
           nodes[i] = LeafElement(context, datum: datum);
         }

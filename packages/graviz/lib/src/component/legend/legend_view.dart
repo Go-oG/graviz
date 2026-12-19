@@ -14,9 +14,9 @@ class LegendViewState extends ComponentState<LegendView> {
   final _resolvedType = ValueObs<LegendType>(LegendType.discrete);
   final _pageIndex = ValueObs<int>(0);
   final _continuousFilterId = Object();
-  bool _hasContinuousFilter = false;
+  bool _initializedPage = false;
   bool _hasReceivedActionForContext = false;
-  (Dim?, Object?, Object?)? _activeContinuousSignature;
+  (Dim?, Object, Object)? _activeContinuousSignature;
 
   Legend? get legend => widget.option.legend;
 
@@ -30,7 +30,8 @@ class LegendViewState extends ComponentState<LegendView> {
     if (nextLegend == null ||
         !nextLegend.show ||
         !nextLegend.continuous.filterable ||
-        nextLegend.direction != AxisDir.horizontal) {
+        !nextLegend.continuous.hasDraggableHandle ||
+        nextLegend.type == LegendType.discrete) {
       _clearContinuousFilter();
     }
     final clampedPage = _pageIndex.value.clamp(0, _totalPage - 1);
@@ -50,55 +51,48 @@ class LegendViewState extends ComponentState<LegendView> {
 
   @override
   void onChartContextInit(Context context) {
-    if (!_hasReceivedActionForContext) {
-      _syncFromOption();
-    }
+    if (_hasReceivedActionForContext || !isActiveLifecycleToken(captureLifecycleToken())) return;
+    final manager = context.legendManager;
+    _updateLegend(manager.legends.toList(growable: false), manager.continuousLegend, manager.resolvedType);
   }
 
   @override
   HandleResult handleChartAction(Context c, ChartAction action) {
-    if (action is LegendAction) {
-      _hasReceivedActionForContext = true;
-      final snapshot = action.snapshot;
-      final nextItems = snapshot != null ? snapshot.discreteItems : action.result;
-      final nextContinuous = snapshot != null ? snapshot.continuousItem : c.legendManager.continuousLegend;
-      final nextType = snapshot != null ? snapshot.resolvedType : c.legendManager.resolvedType;
-
-      if (!_sameItemList(_items.value, nextItems)) {
-        _items.value = nextItems;
-      }
-      _continuousItem.value = nextContinuous;
-      _resolvedType.value = nextType;
-
-      _syncContinuousFilterValidity(nextType, nextContinuous);
-
-      final page = (action.pageIndex ?? _pageIndex.value).clamp(
-        0,
-        _totalPage - 1,
-      );
-      if (_pageIndex.value != page) {
-        _pageIndex.value = page;
-      }
-      return HandleResult.stopped;
-    }
-    return HandleResult.continuance;
+    if (action is! LegendAction) return HandleResult.continuance;
+    _hasReceivedActionForContext = true;
+    final snapshot = action.snapshot;
+    _updateLegend(
+      snapshot?.discreteItems ?? action.result,
+      snapshot != null ? snapshot.continuousItem : c.legendManager.continuousLegend,
+      snapshot?.resolvedType ?? c.legendManager.resolvedType,
+      pageIndex: action.pageIndex,
+    );
+    return HandleResult.stopped;
   }
 
   @override
   void onChartContextDestroy() {
+    _initializedPage = false;
     _hasReceivedActionForContext = false;
-    _activeContinuousSignature = null;
     _clearContinuousFilter();
   }
 
-  void _syncContinuousFilterValidity(LegendType nextType, ContinuousLegendItem? nextContinuous) {
-    final nextSignature = nextType == LegendType.continuous && nextContinuous != null
-        ? (nextContinuous.dim, nextContinuous.min, nextContinuous.max)
-        : null;
-    if (_hasContinuousFilter && _activeContinuousSignature != nextSignature) {
+  void _updateLegend(List<LegendItem> items, ContinuousLegendItem? continuous, LegendType type, {int? pageIndex}) {
+    if (!_sameItemList(_items.value, items)) _items.value = items;
+    _continuousItem.value = continuous;
+    _resolvedType.value = type;
+
+    if (type != LegendType.continuous ||
+        continuous == null ||
+        _activeContinuousSignature != (continuous.dim, continuous.min, continuous.max)) {
       _clearContinuousFilter();
     }
-    _activeContinuousSignature = nextSignature;
+    if (!_initializedPage && items.isNotEmpty) {
+      pageIndex ??= legend?.initialPage;
+      _initializedPage = true;
+    }
+    final page = (pageIndex ?? _pageIndex.value).clamp(0, _totalPage - 1);
+    if (page != _pageIndex.value) _pageIndex.value = page;
   }
 
   static bool _sameItemList(List<LegendItem> a, List<LegendItem> b) {
@@ -111,11 +105,9 @@ class LegendViewState extends ComponentState<LegendView> {
   }
 
   void _clearContinuousFilter() {
+    if (_activeContinuousSignature == null) return;
+    _activeContinuousSignature = null;
     final context = chartContext;
-    if (!_hasContinuousFilter) {
-      return;
-    }
-    _hasContinuousFilter = false;
     if (context == null || context.actionDispatcher.isDisposed) {
       return;
     }
@@ -136,48 +128,20 @@ class LegendViewState extends ComponentState<LegendView> {
     }
 
     final dim = item.dim ?? Dim.style;
-    final minSelected = selected.start == min
-        ? double.negativeInfinity
-        : selected.start;
+    final minSelected = selected.start == min ? double.negativeInfinity : selected.start;
     final maxSelected = selected.end == max ? double.infinity : selected.end;
-    _hasContinuousFilter = true;
     _activeContinuousSignature = (item.dim, item.min, item.max);
     context.dispatchAction(
       context,
       SetFilterAction(
         filterId: _continuousFilterId,
-        marks: context.marks.where((mark) {
-          final encoder = context.encodeManager.get(mark, dim);
-          return context.scaleManager
-                  .get(mark, encoder)
-                  ?.scaleType
-                  .isContinuous ??
-              false;
-        }),
+        marks: context.marks.where((mark) => context.scaleOf(mark, dim)?.scaleType.isContinuous == true),
         filter: (_, _, datum) {
           final value = datum.rowDimData(dim);
-          return value is! num ||
-              (value >= minSelected && value <= maxSelected);
+          return value is! num || (value >= minSelected && value <= maxSelected);
         },
       ),
     );
-  }
-
-  void _syncFromOption() {
-    final token = captureLifecycleToken();
-    if (!isActiveLifecycleToken(token)) return;
-    final manager = chartContext!.legendManager;
-    final values = manager.legends.toList();
-    if (!_sameItemList(_items.value, values)) {
-      _items.value = values;
-    }
-    _continuousItem.value = manager.continuousLegend;
-    _resolvedType.value = manager.resolvedType;
-    _syncContinuousFilterValidity(manager.resolvedType, manager.continuousLegend);
-    final clampedPage = _pageIndex.value.clamp(0, _totalPage - 1);
-    if (_pageIndex.value != clampedPage) {
-      _pageIndex.value = clampedPage;
-    }
   }
 
   void _dispatchHoverEvent(LegendItem item, bool enter) {
@@ -248,6 +212,7 @@ class LegendViewState extends ComponentState<LegendView> {
             builder: (ctx, continuousItem, child) {
               if (continuousItem == null) return const SizedBox.shrink();
               final content = ContinuousLegendView(
+                key: ObjectKey(chartContext),
                 item: continuousItem,
                 spec: legend.continuous,
                 direction: legend.direction,
@@ -325,9 +290,7 @@ class LegendViewState extends ComponentState<LegendView> {
   }
 
   Widget _buildDiscreteLegendContent(Legend legend) {
-    final itemWidgets = _visibleItems
-        .map((item) => _buildDiscreteLegendItem(legend, item))
-        .toList(growable: false);
+    final itemWidgets = _visibleItems.map((item) => _buildDiscreteLegendItem(legend, item)).toList(growable: false);
 
     if (legend.layout == LegendLayout.wrap) {
       return _buildWrappedItems(legend, itemWidgets);

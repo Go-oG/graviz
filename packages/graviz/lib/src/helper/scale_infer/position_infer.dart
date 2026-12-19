@@ -8,10 +8,22 @@ final class PositionScaleInfer {
   static const int _defaultSplitCount = 5;
   static const double _maxOuterPadding = 0.49;
 
-  static Scale inferScale(Context context, Mark? mark, Dim dim, UniqueList<Object> domains, ScaleSpec? spec) {
+  static Scale inferScale(
+    Context context,
+    Mark? mark,
+    Dim dim,
+    UniqueList<Object> domains,
+    ScaleSpec? spec, {
+    bool includeData = false,
+  }) {
     spec ??= _defaultScaleSpec(context, mark, dim);
 
-    final rawSource = spec.domains.isNotEmpty ? spec.domains : domains;
+    // 保留原配置与刻度策略，合并变换后的实际端点（包括堆叠累计值）。
+    final rawSource = spec.domains.isEmpty
+        ? domains
+        : includeData
+        ? spec.domains.followedBy(domains.whereType<num>())
+        : spec.domains;
     var stats = InferUtil.inspectDomains(rawSource);
     Iterable<Object> source = rawSource;
     if (stats.isEmpty) {
@@ -83,7 +95,6 @@ final class PositionScaleInfer {
       return _buildLinearLikeScale(
         type: type,
         bounds: bounds,
-        source: source,
         spec: spec,
         continuousRange: continuousRange,
         splitCount: splitCount,
@@ -183,7 +194,6 @@ final class PositionScaleInfer {
   static Scale _buildLinearLikeScale({
     required ScaleType type,
     required Range<double> bounds,
-    required Iterable<Object> source,
     required ScaleSpec spec,
     required Range<double> continuousRange,
     required int splitCount,
@@ -228,7 +238,7 @@ final class PositionScaleInfer {
       );
     }
     if (type == ScaleType.diverging) {
-      final pivot = _resolveDivergingPivot(source, startV, maxV, spec) ?? ((domain.first + domain.last) / 2);
+      final pivot = _resolveDivergingPivot(startV, maxV, spec) ?? ((domain.first + domain.last) / 2);
       return DivergingScale(
         domain: [domain.first, pivot, domain.last],
         tickCount: splitCount,
@@ -244,11 +254,11 @@ final class PositionScaleInfer {
     );
   }
 
-  static double? _resolveDivergingPivot(Iterable<Object> source, double minV, double maxV, ScaleSpec spec) {
+  static double? _resolveDivergingPivot(double minV, double maxV, ScaleSpec spec) {
     if (spec.domains.length != 3) {
       return null;
     }
-    final values = InferUtil.tryExtractStrictNumericValues(source, allowDateTime: false);
+    final values = InferUtil.tryExtractStrictNumericValues(spec.domains, allowDateTime: false);
     if (values == null || values.length != 3) {
       return null;
     }

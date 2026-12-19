@@ -27,7 +27,7 @@ ChartOption _lineCandleStick() {
       ),
     ],
     coord: [shared.stockCoord()],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true, crosshairs: true)],
+    interactions: Interactions.basic(crosshair: Crosshair.all),
     toolTip: Tooltip(confine: true),
   );
 }

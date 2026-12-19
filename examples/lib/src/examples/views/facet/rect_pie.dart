@@ -110,7 +110,7 @@ ChartOption _chart(double unit) {
         dataProvider: ConstDataProvider(cells),
         xFun: (_, _) => const Num.percent(.5),
         yFun: (_, _) => const Num.percent(.5),
-        encoders: [Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty)],
+        encoders: [styleValue(PaintStyle.empty)],
       ),
       IntervalMark<Map<String, Object?>>(
         id: 'activities',
@@ -158,7 +158,7 @@ class _CalendarPanel extends Theta {
         id: id,
         outerRadius: const Num.percent(.98),
         padding: const EdgeInsets.all(2),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
       week: week,
       weekday: weekday,

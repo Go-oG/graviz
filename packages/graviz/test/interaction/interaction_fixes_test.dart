@@ -23,7 +23,7 @@ void main() {
       final elements = markView.getAllElements().whereType<LeafElement>().toList();
       expect(elements, hasLength(4));
 
-      // 悬停在 x=1 的系列 A 点（内部点，不在视口半开边界上），验证同 x=1 的系列 B 点也高亮，x=2 的两点被置灰
+      // 系列 A 的最小值落在绘图区下边缘，同 X 的 B 点也应高亮。
       final targetA = elements.firstWhere((e) => (e.datum.origin! as Map)['x'] == 1 && (e.datum.origin! as Map)['series'] == 'A');
       final targetB = elements.firstWhere((e) => (e.datum.origin! as Map)['x'] == 1 && (e.datum.origin! as Map)['series'] == 'B');
       final otherA = elements.firstWhere((e) => (e.datum.origin! as Map)['x'] == 2 && (e.datum.origin! as Map)['series'] == 'A');
@@ -521,6 +521,36 @@ void main() {
       await _disposeChart(tester, controller);
     });
 
+    for (final (name, tooltip, expected) in [
+      ('默认只显示命中点', TooltipInteraction(), [40]),
+      ('共享时按 X 值分组', TooltipInteraction(shared: true), [10, 40]),
+      ('共享时优先使用自定义分组', TooltipInteraction(shared: true, groupKey: (_, _) => 'all'), [10, 40, 30, 15]),
+    ]) {
+      testWidgets('TooltipInteraction $name', (tester) async {
+        final mark = _buildMultiPointMark();
+        final controller = ChartController();
+        await _pumpChart(
+          tester,
+          controller,
+          ChartOption(coord: [Cartesian()], marks: [mark], interactions: [tooltip]),
+        );
+        final context = controller.context!;
+        final view = context.viewManager.markViewMap[mark]!;
+        final points = view.getAllElements().whereType<LeafElement>();
+        final target = points.firstWhere((e) => e.datum.rowDimData(Dim.y) == 40);
+        final position = view.localToGlobal(target.boundary.boxCenter, includeScroll: true);
+        final events = <TooltipEvent>[];
+        final sub = context.eventDispatcher.listener<TooltipEvent>(events.add);
+        tooltip.onHoverUpdate(
+          context,
+          GestureEvent(type: GestureType.hoverMove, rawEvent: PointerHoverEvent(position: position)),
+        );
+        expect(events.single.items.map((item) => item.element.datum.rowDimData(Dim.y)), unorderedEquals(expected));
+        sub.dispose();
+        await _disposeChart(tester, controller);
+      });
+    }
+
     testWidgets('TooltipInteraction 极坐标 ±π 接缝处正确匹配最近扇区，且 clickLock/tooltipId/未初始化 dispose 均安全', (tester) async {
       // 未初始化直接 dispose 不应抛空指针异常
       expect(() => TooltipInteraction().dispose(), returnsNormally);
@@ -541,7 +571,7 @@ void main() {
       );
       final tooltip = TooltipInteraction(
         toolTip: const Tooltip(),
-        series: true,
+        shared: true,
         clickLock: true,
         wait: Duration.zero,
       );

@@ -262,10 +262,7 @@ class _KmpView extends StatelessWidget {
           defaultShape: const RectShapeSpec.radius(Corner.all(7)),
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.shape,
-              value: const RectShapeSpec.radius(Corner.all(7)),
-            ),
+            shapeValue(const RectShapeSpec.radius(Corner.all(7))),
             Encoder.of(
               dim: Dim.width,
               accessor: (row, _) => row['width'],
@@ -276,7 +273,7 @@ class _KmpView extends StatelessWidget {
               accessor: (row, _) => row['height'],
               scale: algoPixelScale,
             ),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            styleOf((row) => row['style']),
           ],
         ),
         TextMark<AlgoRow>(
@@ -285,7 +282,7 @@ class _KmpView extends StatelessWidget {
           animation: algoUpdateAnimation,
           encoders: [
             ...algoXY(),
-            Encoder.of(dim: Dim.label, accessor: (row, _) => row['text']),
+            labelOf((row) => row['text']),
           ],
           align: (row, _) => row['align'] as Alignment,
           style: (row, _) => LabelStyle(

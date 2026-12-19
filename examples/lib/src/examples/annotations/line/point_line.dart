@@ -14,7 +14,7 @@ ExampleItem _pointLine() {
     'assets/previews/annotations/line/point_line.png',
     sourceCode: exampleSources['annotations/line/point_line.dart']!,
     option: ChartOption(
-      legend: const Legend(show: false),
+      legend: Legend.none,
       marks: [
         PointMark<Map<String, Object?>>(
           id: 'nutrition',
@@ -32,12 +32,9 @@ ExampleItem _pointLine() {
               accessor: (e, _) => e['z'],
               scale: const ScaleSpec(type: ScaleType.power, base: 0.5, ranges: [20, 80]),
             ),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => e['name']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(fillColor: Color(0x4d1890ff), strokeColor: Color(0xff1890ff)),
-            ),
+            shapeValue(ShapeSpec.circle),
+            labelOf((e) => e['name']),
+            styleValue(const PaintStyle(fillColor: Color(0x4d1890ff), strokeColor: Color(0xff1890ff))),
           ],
           label: DataLabel(
             position: (_) => LabelPosition.inside,

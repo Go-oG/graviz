@@ -21,11 +21,7 @@ PaintStyle depthStyle(TreeNode<TreeItem> node, int depth) {
 }
 
 Encoder<TreeNode<TreeItem>> nodeStyleEncoder() {
-  return Encoder.of(
-    dim: Dim.style,
-    fieldName: '',
-    accessor: (node, _) => PaintStyle.fill(fillColor: RandomUtil.randomColor()),
-  );
+  return styleOf((node) => PaintStyle.fill(fillColor: RandomUtil.randomColor()), fieldName: '');
 }
 
 Encoder<TreeNode<TreeItem>> depthStyleEncoder() {

@@ -383,7 +383,7 @@ class _ChordGraph {
   ChartOption buildOption() => ChartOption(
     coord: [CustomCoord()],
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
     interactions: [neighbors],
     advanceConfig: const EngineConfig(enableMarkTiling: false),
@@ -397,14 +397,11 @@ class _ChordGraph {
         stateResolver: (states) =>
             states?.contains(NodeState.inactive) == true ? const _ChordDimFilter() : null,
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (node, _) => node.id),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (node, _) => _ChordGroupStyle(
+          keyOf((node) => node.id),
+          styleOf((node) => _ChordGroupStyle(
               data.colors[node.data!],
               variant == D3ChordVariant.debt ? Colors.white : null,
-            ),
-          ),
+            )),
         ],
         edgeStyle: (edge) {
           final flow = edge.data!;
@@ -445,7 +442,7 @@ class _ChordGraph {
         xFun: (_, _) => const Num.percent(0.5),
         yFun: (_, _) => const Num.percent(0.5),
         animation: AnimationSpec.none,
-        encoders: [Encoder.valueOf(dim: Dim.style, value: const PaintStyle.stroke())],
+        encoders: [styleValue(const PaintStyle.stroke())],
         shapeBuilder: (_, _, desc) =>
             PathShape(annotations.ticks.shift(desc.boundary.boxCenter), false),
       ),

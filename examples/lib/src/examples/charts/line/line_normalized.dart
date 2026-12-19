@@ -17,16 +17,11 @@ final lineNormalizedExample = ExampleItem(
 ChartOption _buildNormalizedLine() {
   final provider = AssetDataProvider(asset: 'assets/data/antv/indices.json');
   final positions = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'Date',
-      accessor: (row, _) => calendarPosition(DateTime.parse(row['Date'] as String)),
-      scale: ScaleSpec(
+    xOf((row) => calendarPosition(DateTime.parse(row['Date'] as String)), fieldName: 'Date', scale: ScaleSpec(
         domains: [calendarPosition(DateTime.utc(2013, 5, 13)), calendarPosition(DateTime.utc(2018, 7, 20))],
         nice: false,
         tickMethod: const LineIntervalTicks(12),
-      ),
-    ),
+      )),
     yField(
       'Close',
       scale: const ScaleSpec(type: ScaleType.log, domains: [0.58, 6.2], nice: false),
@@ -51,11 +46,8 @@ ChartOption _buildNormalizedLine() {
         encoders: [
           ...positions,
           seriesField('Symbol'),
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-          Encoder.of(
-            dim: Dim.label,
-            accessor: (row, _) => row['Date'] == '2018-05-11T00:00:00.000Z' ? row['Symbol'] : null,
-          ),
+          styleValue(PaintStyle.empty),
+          labelOf((row) => row['Date'] == '2018-05-11T00:00:00.000Z' ? row['Symbol'] : null),
         ],
         dataProvider: provider,
         transforms: transforms,

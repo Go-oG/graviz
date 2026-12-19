@@ -149,18 +149,15 @@ class _SankeyOptionsState extends State<_SankeyOptions> {
           edgeStyle: _edgeStyle,
           label: _nodeLabel,
           encoders: [
-            Encoder.of(dim: Dim.animationKey, accessor: (vertex, _) => vertex.id),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (vertex, _) => PaintStyle(fillColor: _colorOf(vertex.id), strokeColor: const Color(0xff000000), strokeWidth: 1),
-            ),
+            keyOf((vertex) => vertex.id),
+            styleOf((vertex) => PaintStyle(fillColor: _colorOf(vertex.id), strokeColor: const Color(0xff000000), strokeWidth: 1)),
           ],
         ),
       ],
       coord: [CustomCoord()],
-      legend: const Legend(show: false),
+      legend: Legend.none,
       toolTip: null,
-      interactions: const [],
+      interactions: Interactions.none,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
     );
   }

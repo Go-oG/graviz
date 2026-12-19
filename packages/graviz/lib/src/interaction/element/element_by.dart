@@ -14,7 +14,17 @@ abstract class ElementByInteraction extends Interaction {
   final Duration debounceWait;
   final bool debounceLeading;
   final bool debounceTrailing;
-  late final Debouncer<Offset> _debouncer;
+  late final _debouncer = createDebouncer<Offset>(
+    wait: debounceWait,
+    leading: debounceLeading,
+    trailing: debounceTrailing,
+    callback: (request) {
+      if (!hasContext) {
+        return;
+      }
+      _handleNow(context, request);
+    },
+  );
 
   ElementByInteraction({
     this.multiSelect = false,
@@ -24,22 +34,11 @@ abstract class ElementByInteraction extends Interaction {
     this.debounceTrailing = true,
     super.enable,
     required super.events,
-  }) {
-    _debouncer = Debouncer(
-      wait: debounceWait,
-      leading: debounceLeading,
-      trailing: debounceTrailing,
-      callback: (request) {
-        if (isDisposed || !enable || !hasContext) {
-          return;
-        }
-        _handleNow(context, request);
-      },
-    );
-  }
+  });
 
   final Map<MarkView, _ElementViewTrack> _tracks = Map<MarkView, _ElementViewTrack>.identity();
-  final Map<MarkView, _KeyIndexCache> _keyIndexes = Map<MarkView, _KeyIndexCache>.identity();
+  final ViewRevisionCache<Map<Object, List<MarkElement>>> _keyIndexes = ViewRevisionCache();
+  static const ElementStateApplier _stateApplier = ElementStateApplier();
 
   /// 若 key 为元素自身（如 [ElementHighlight] / [ElementSelect]），可跳过分组索引构建
   @protected
@@ -133,6 +132,7 @@ abstract class ElementByInteraction extends Interaction {
 
     _applyActivate(scopeViews, matchedByView, targetObj);
   }
+
   List<MarkView> _scopeViewsOf(MarkView hitView) {
     final parent = hitView.parent;
     if (parent is CoordView) {
@@ -167,28 +167,21 @@ abstract class ElementByInteraction extends Interaction {
   }
 
   Map<Object, List<MarkElement>> _resolveKeyIndex(MarkView view) {
-    final revision = view.elementStore.revision;
-    final cached = _keyIndexes[view];
-    if (cached != null && cached.storeRevision == revision) {
-      return cached.groups;
-    }
-    final groups = <Object, List<MarkElement>>{};
-    for (final element in view.getAllElements()) {
-      if (element is! MarkElement || element.removed) {
-        continue;
+    _keyIndexes.pruneDisposed();
+    return _keyIndexes.getOrBuild(view, (v) {
+      final groups = <Object, List<MarkElement>>{};
+      for (final element in v.getAllElements()) {
+        if (element is! MarkElement || element.removed) {
+          continue;
+        }
+        final key = getKey(element);
+        if (key == null) {
+          continue;
+        }
+        groups.putIfAbsent(key, () => <MarkElement>[]).add(element);
       }
-      final key = getKey(element);
-      if (key == null) {
-        continue;
-      }
-      groups.putIfAbsent(key, () => <MarkElement>[]).add(element);
-    }
-    _keyIndexes[view] = _KeyIndexCache(storeRevision: revision, groups: groups);
-    // 清理已销毁的视图缓存，避免内存泄漏
-    if (_keyIndexes.length > 8) {
-      _keyIndexes.removeWhere((v, _) => v.isDisposed);
-    }
-    return groups;
+      return groups;
+    });
   }
 
   bool _isGroupSelected(Map<MarkView, List<MarkElement>> matchedByView, MarkElement hitElement) {
@@ -328,6 +321,7 @@ abstract class ElementByInteraction extends Interaction {
       repaintDirty(view, dirty);
     }
   }
+
   void clear(MarkView view) {
     _debouncer.cancel();
     _clearView(view);
@@ -407,14 +401,9 @@ abstract class ElementByInteraction extends Interaction {
   }
 
   void _applyElementChange(MarkElement element, bool Function() mutate, List<Rect> dirty) {
-    final hasShape = element.shape is! EmptyShape;
-    final oldBounds = hasShape ? element.paintBounds : null;
-    if (!mutate()) {
-      return;
-    }
-    if (oldBounds != null) {
-      final nextBounds = element.shape is! EmptyShape ? element.paintBounds : oldBounds;
-      dirty.add(oldBounds.expandToInclude(nextBounds));
+    final dirtyRect = _stateApplier.applyState(element, (_) => mutate());
+    if (dirtyRect != null) {
+      dirty.add(dirtyRect);
     }
   }
 
@@ -433,6 +422,55 @@ abstract class ElementByInteraction extends Interaction {
   NodeState? get notHitState;
 }
 
+/// 悬停高亮类元素交互的公共基类。
+abstract class ElementHighlightBase extends ElementByInteraction {
+  ElementHighlightBase({
+    super.enable,
+    super.multiSelect = false,
+    super.debounceWait,
+    super.debounceLeading,
+    super.debounceTrailing,
+  }) : super(events: const [TriggerEvent.hover], autoChangeState: false);
+
+  @override
+  void onHoverStart(Context c, GestureEvent event) => handle(c, event.position);
+
+  @override
+  void onHoverUpdate(Context c, GestureEvent event) => handle(c, event.position);
+
+  @override
+  void onHoverEnd(Context c, GestureEvent event) => clearAll();
+
+  @override
+  NodeState get hitState => NodeState.active;
+
+  @override
+  NodeState? get notHitState => NodeState.inactive;
+}
+
+/// 点击选中类元素交互的公共基类。
+abstract class ElementSelectBase extends ElementByInteraction {
+  /// 是否允许点击已选中的元素时取消选中
+  final bool toggleOnHit;
+
+  ElementSelectBase({
+    super.multiSelect,
+    super.enable,
+    this.toggleOnHit = true,
+    super.debounceLeading,
+    super.debounceTrailing,
+  }) : super(events: const [TriggerEvent.tap], autoChangeState: toggleOnHit, debounceWait: Duration.zero);
+
+  @override
+  void onTap(Context c, GestureEvent event) => handle(c, event.position);
+
+  @override
+  NodeState get hitState => NodeState.selected;
+
+  @override
+  NodeState? get notHitState => NodeState.unselected;
+}
+
 final class _ElementViewTrack {
   final int storeRevision;
   Set<MarkElement> activeElements;
@@ -445,11 +483,4 @@ final class _ElementViewTrack {
     required this.hasInactiveApplied,
     required this.lastSingleTarget,
   });
-}
-
-final class _KeyIndexCache {
-  final int storeRevision;
-  final Map<Object, List<MarkElement>> groups;
-
-  const _KeyIndexCache({required this.storeRevision, required this.groups});
 }

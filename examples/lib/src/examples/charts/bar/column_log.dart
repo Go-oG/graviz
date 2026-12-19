@@ -12,13 +12,8 @@ final columnLogExample = ExampleItem(
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'letter', accessor: (e, _) => (e)['letter']),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: '',
-            accessor: (e, _) => [(e)['frequency'], kAccuracy],
-            scale: const ScaleSpec(type: ScaleType.log),
-          ),
+          xOf((e) => (e)['letter'], fieldName: 'letter'),
+          yOf((e) => [(e)['frequency'], kAccuracy], fieldName: '', scale: const ScaleSpec(type: ScaleType.log)),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/fb9db6b7-23a5-4c23-bbef-c54a55fee580.csv',

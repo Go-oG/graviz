@@ -21,25 +21,19 @@ ExampleItem _intervalConnector() {
       marks: [
         LinkMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => [e['from'], e['to']]),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xff697474)),
-            ),
+            xOf((e) => [e['from'], e['to']]),
+            yOf((e) => e['value']),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xff697474))),
           ],
           dataProvider: links,
           dash: const [4, 2],
         ),
         ConnectorMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => [e['from'], e['to']]),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => [e['start'], e['end']]),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => (e['end'] as num) - (e['start'] as num)),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xff697474)),
-            ),
+            xOf((e) => [e['from'], e['to']]),
+            yOf((e) => [e['start'], e['end']]),
+            labelOf((e) => (e['end'] as num) - (e['start'] as num)),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xff697474))),
           ],
           dataProvider: ConstDataProvider([
             {
@@ -62,7 +56,7 @@ ExampleItem _intervalConnector() {
         shared.waterfallIntervals(bars),
       ],
       toolTip: shared.waterfallTooltip(),
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }

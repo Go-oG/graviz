@@ -4,7 +4,10 @@ import 'package:graviz/graviz.dart';
 
 final class ScalePipeline {
   ScaleBuildResult? fullBuild(Context context, List<Mark> marks) {
-    if (marks.isEmpty) return null;
+    if (marks.isEmpty) {
+      context.scaleManager.clear();
+      return null;
+    }
     return context.scaleManager.syncBuildScales(
       context,
       marks,
@@ -15,13 +18,15 @@ final class ScalePipeline {
   ScaleBuildResult? incrementalBuild(
     Context context,
     List<Mark> marks,
-    UniqueList<Mark> dirtyMarks,
-  ) {
+    UniqueList<Mark> dirtyMarks, {
+    Set<String>? dirtyKeys,
+  }) {
     if (dirtyMarks.isEmpty) return null;
     return context.scaleManager.syncBuildScales(
       context,
       marks,
       dirtyMarks: dirtyMarks,
+      dirtyKeys: dirtyKeys,
     );
   }
 
@@ -87,8 +92,10 @@ final class ScalePipeline {
   FutureOr<UniqueList<Mark>> applyTransformsPost(
     Context context,
     Iterable<Mark> marks,
-    Map<Mark, DataFrame> frames,
-  ) {
+    Map<Mark, DataFrame> frames, {
+    // 仅限同步、原地写入的默认变换。跨 Mark 的 scope 始终保留完整帧。
+    Map<Mark, List<Datum>>? patches,
+  }) {
     final markList = marks is List<Mark> ? marks : marks.toList(growable: false);
     var hasTransform = false;
     for (final mark in markList) {
@@ -119,8 +126,8 @@ final class ScalePipeline {
       if (transforms.isEmpty) {
         continue;
       }
-      final datumList = frame.datumList;
-      var nextMarks = datumList;
+      final patch = patches?[mark];
+      var nextMarks = patch ?? frame.datumList;
       for (var t = 0; t < transforms.length; t++) {
         final result = transforms[t].onPostScaled(context, mark, nextMarks, scope);
         if (result is Future<List<Datum>>) {
@@ -128,6 +135,7 @@ final class ScalePipeline {
             context: context,
             markList: markList,
             frames: frames,
+            patches: patches,
             scope: scope,
             affectedMarks: affectedMarks,
             markIndex: m,
@@ -137,7 +145,7 @@ final class ScalePipeline {
         }
         nextMarks = result;
       }
-      _commitPostScaledFrame(mark, frame, nextMarks, frames, affectedMarks);
+      if (patch == null) _commitPostScaledFrame(mark, frame, nextMarks, frames, affectedMarks);
     }
 
     for (var m = 0; m < markList.length; m++) {
@@ -169,6 +177,7 @@ final class ScalePipeline {
     required Context context,
     required List<Mark> markList,
     required Map<Mark, DataFrame> frames,
+    required Map<Mark, List<Datum>>? patches,
     required TransformScope scope,
     required UniqueList<Mark> affectedMarks,
     required int markIndex,
@@ -179,10 +188,14 @@ final class ScalePipeline {
     final currentFrame = frames[currentMark]!;
     final currentTransforms = currentMark.transforms;
     var nextMarks = await pendingMarks;
+    if (context.isDisposed) return affectedMarks;
     for (var t = transformIndex; t < currentTransforms.length; t++) {
       nextMarks = await currentTransforms[t].onPostScaled(context, currentMark, nextMarks, scope);
+      if (context.isDisposed) return affectedMarks;
     }
-    _commitPostScaledFrame(currentMark, currentFrame, nextMarks, frames, affectedMarks);
+    if (patches?[currentMark] == null) {
+      _commitPostScaledFrame(currentMark, currentFrame, nextMarks, frames, affectedMarks);
+    }
 
     for (var m = markIndex + 1; m < markList.length; m++) {
       final mark = markList[m];
@@ -194,11 +207,13 @@ final class ScalePipeline {
       if (transforms.isEmpty) {
         continue;
       }
-      var markDatums = frame.datumList;
+      final patch = patches?[mark];
+      var markDatums = patch ?? frame.datumList;
       for (final transform in transforms) {
         markDatums = await transform.onPostScaled(context, mark, markDatums, scope);
+        if (context.isDisposed) return affectedMarks;
       }
-      _commitPostScaledFrame(mark, frame, markDatums, frames, affectedMarks);
+      if (patch == null) _commitPostScaledFrame(mark, frame, markDatums, frames, affectedMarks);
     }
 
     for (final mark in markList) {
@@ -208,6 +223,7 @@ final class ScalePipeline {
       }
       for (final transform in transforms) {
         affectedMarks.addAll(await transform.onPostScaledComplete(scope, mark));
+        if (scope.context.isDisposed) return affectedMarks;
       }
     }
     return affectedMarks;
@@ -222,10 +238,12 @@ final class ScalePipeline {
     required Future<Iterable<Mark>> pendingAffected,
   }) async {
     affectedMarks.addAll(await pendingAffected);
+    if (scope.context.isDisposed) return affectedMarks;
     final currentMark = markList[markIndex];
     final currentTransforms = currentMark.transforms;
     for (var t = transformIndex; t < currentTransforms.length; t++) {
       affectedMarks.addAll(await currentTransforms[t].onPostScaledComplete(scope, currentMark));
+      if (scope.context.isDisposed) return affectedMarks;
     }
     for (var m = markIndex + 1; m < markList.length; m++) {
       final mark = markList[m];
@@ -235,6 +253,7 @@ final class ScalePipeline {
       }
       for (final transform in transforms) {
         affectedMarks.addAll(await transform.onPostScaledComplete(scope, mark));
+        if (scope.context.isDisposed) return affectedMarks;
       }
     }
     return affectedMarks;

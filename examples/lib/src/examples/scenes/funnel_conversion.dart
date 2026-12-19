@@ -76,7 +76,7 @@ class _FunnelConversionExampleState extends SceneExampleState<_FunnelConversionE
 ChartOption _buildFunnelOption(DataProvider<Map<String, Object?>> provider) {
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(16, 16, 48, 16),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         transposed: true,
@@ -101,7 +101,7 @@ ChartOption _buildFunnelOption(DataProvider<Map<String, Object?>> provider) {
         dataProvider: provider,
         corner: const Corner.all(6),
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['index']),
+          keyOf((row) => row['index']),
           xField(
             'stage',
             fieldName: '转化阶段',
@@ -175,7 +175,7 @@ ChartOption _buildFunnelOption(DataProvider<Map<String, Object?>> provider) {
         );
       },
     ),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   );
 }
 

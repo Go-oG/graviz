@@ -19,10 +19,8 @@ dependencies:
   flutter:
     sdk: flutter
 
-  graviz:
-    path: ../graviz
-  graviz_graph:
-    path: ../graviz_graph
+  graviz: ^0.0.1
+  graviz_graph: ^0.0.1
 
 dev_dependencies:
   flutter_test:

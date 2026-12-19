@@ -91,33 +91,15 @@ ChartOption _beeswarmChart(
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: '分组',
-            accessor: (row, _) => row['x'],
-            scale: ScaleSpec(
+          xOf((row) => row['x'], fieldName: '分组', scale: ScaleSpec(
               type: ScaleType.band,
               domains: groups,
               outerPadding: compact ? 0.2 : 0,
-            ),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: '数值',
-            accessor: (row, _) => row['y'],
-            scale: valueScale,
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => row['x'],
-            scale: ScaleSpec(type: ScaleType.ordinal, domains: groups, ranges: styles),
-          ),
+            )),
+          yOf((row) => row['y'], fieldName: '数值', scale: valueScale),
+          styleOf((row) => row['x'], scale: ScaleSpec(type: ScaleType.ordinal, domains: groups, ranges: styles)),
           if (variedShapes)
-            Encoder.of(
-              dim: Dim.shape,
-              accessor: (row, _) => row['x'],
-              scale: ScaleSpec(type: ScaleType.ordinal, domains: groups, ranges: _symbols),
-            ),
+            shapeOf((row) => row['x'], scale: ScaleSpec(type: ScaleType.ordinal, domains: groups, ranges: _symbols)),
           for (final dim in [Dim.width, Dim.height])
             if (simple)
               Encoder.valueOf(dim: dim, value: 7 * markerScale)
@@ -159,6 +141,6 @@ ChartOption _beeswarmChart(
         textStyle: TextStyle(fontFamily: 'NotoSansSC', fontSize: 12, color: Color(0xFF2B3038)),
       ),
     ),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   );
 }

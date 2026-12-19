@@ -55,6 +55,7 @@ flutter:
     - assets/data/github/
     - assets/data/observable/
     - assets/images/charts/image/
+    - assets/images/charts/text/
     - assets/images/components/legend/
     - assets/data/networks/
     - assets/data/hierarchy/tree/

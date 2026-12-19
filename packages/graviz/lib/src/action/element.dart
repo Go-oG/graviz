@@ -92,11 +92,10 @@ class ElementActionHandler extends ActionHandler {
 
     final dirty = <Rect>[];
 
+    const applier = ElementStateApplier();
     for (final node in targetNodes) {
-      final oldBoundary = _boundaryOf(node);
-      if (node.addAndRemoveStates(action.addStates, action.removeStates)) {
-        _addDirty(dirty, oldBoundary, node);
-      }
+      final dirtyRect = applier.applyState(node, (e) => e.addAndRemoveStates(action.addStates, action.removeStates));
+      if (dirtyRect != null) dirty.add(dirtyRect);
     }
 
     _notifyViewNeedsUpdate(view, dirty);
@@ -115,11 +114,10 @@ class ElementActionHandler extends ActionHandler {
     }
 
     final dirty = <Rect>[];
+    const applier = ElementStateApplier();
     for (final node in targetNodes) {
-      final oldBoundary = _boundaryOf(node);
-      if (node.setStatus(action.states)) {
-        _addDirty(dirty, oldBoundary, node);
-      }
+      final dirtyRect = applier.applyState(node, (e) => e.setStatus(action.states));
+      if (dirtyRect != null) dirty.add(dirtyRect);
     }
 
     _notifyViewNeedsUpdate(view, dirty);
@@ -134,27 +132,27 @@ class ElementActionHandler extends ActionHandler {
     }
 
     final clearOnly = highlight.isEmpty;
+    const applier = ElementStateApplier();
     for (final targetView in c.viewManager.markViewMap.values) {
       final dirty = <Rect>[];
       for (final node in targetView.getAllElements()) {
-        final series = _seriesOf(node);
+        final series = InteractionUtil.seriesNameOfElement(node);
         if (series == null) {
           continue;
         }
 
-        final oldBoundary = _boundaryOf(node);
-        bool changed = false;
+        Rect? dirtyRect;
         if (clearOnly) {
           if (unHighlight.contains(series)) {
-            changed = node.removeStates(const [NodeState.active, NodeState.inactive]);
+            dirtyRect = applier.applyState(node, applier.clear);
           }
         } else if (highlight.contains(series)) {
-          changed = node.addAndRemoveState(NodeState.active, NodeState.inactive);
+          dirtyRect = applier.applyState(node, applier.setActive);
         } else if (unHighlight.contains(series)) {
-          changed = node.addAndRemoveState(NodeState.inactive, NodeState.active);
+          dirtyRect = applier.applyState(node, applier.setInactive);
         }
-        if (changed) {
-          _addDirty(dirty, oldBoundary, node);
+        if (dirtyRect != null) {
+          dirty.add(dirtyRect);
         }
       }
       _notifyViewNeedsUpdate(targetView, dirty);
@@ -182,53 +180,6 @@ class ElementActionHandler extends ActionHandler {
       return identical(node.mark, view.mark);
     }
     return false;
-  }
-
-  Rect? _boundaryOf(Element node) {
-    if (node is MarkElement) {
-      if (node.shape is EmptyShape) {
-        return null;
-      }
-      return node.paintBounds;
-    }
-    return node.boundary.asRect;
-  }
-
-  void _addDirty(List<Rect> dirty, Rect? oldBoundary, Element node) {
-    if (oldBoundary == null) {
-      return;
-    }
-    final nextBounds = node is MarkElement ? node.paintBounds : node.boundary.asRect;
-    dirty.add(oldBoundary.expandToInclude(nextBounds));
-  }
-
-  String? _seriesOf(Element node) {
-    if (node is LeafElement) {
-      return _datumSeriesKey(node.datum);
-    }
-    if (node is ElementGroup) {
-      if (node.elementList.isNotEmpty) {
-        final key = _datumSeriesKey(node.elementList.first.datum);
-        if (key != null && key.isNotEmpty) {
-          return key;
-        }
-      }
-      return node.series.value.toString();
-    }
-    return null;
-  }
-
-  String? _datumSeriesKey(Datum datum) {
-    for (final dim in const [Dim.series, Dim.style, Dim.shape]) {
-      final raw = datum.rowDimData(dim);
-      if (raw is SeriesKey) {
-        return raw.value.toString();
-      }
-      if (raw != null) {
-        return raw.toString();
-      }
-    }
-    return (datum.series ?? datum.pickSeriesValue()).value.toString();
   }
 
   void _notifyViewNeedsUpdate(MarkView targetView, List<Rect> dirty) {

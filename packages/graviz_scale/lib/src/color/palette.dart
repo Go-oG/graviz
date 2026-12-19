@@ -4,6 +4,8 @@ import 'dart:ui';
 import 'package:graviz_scale/graviz_scale.dart';
 import 'package:graviz_scale/src/color/colors.dart';
 
+import '../utils.dart' show wrapT;
+
 /// D3 常用调色板集合
 final class Palette {
   Palette._();
@@ -1531,117 +1533,153 @@ final class Palette {
   //=================== 单色顺序插值器=========================
 
   /// 适用于以蓝色深浅表示单向递增的数值，如降水量或水深
-  static Color interpolateBlues(double t) => _interpolateScheme(schemeBlues, t);
+  static Color interpolateBlues(double t) => _rgbBasis.lerp(_blues, t);
 
-  static ColorInterpolator blues() => PaletteInterpolator(interpolateBlues);
+  static final _blues = schemeBlues[9]!;
+
+  static ColorInterpolator blues() => const PaletteInterpolator(interpolateBlues);
 
   /// 适用于以绿色深浅表示单向递增的数值，如植被覆盖率或生态指标
-  static Color interpolateGreens(double t) => _interpolateScheme(schemeGreens, t);
+  static Color interpolateGreens(double t) => _rgbBasis.lerp(_greens, t);
 
-  static ColorInterpolator greens() => PaletteInterpolator(interpolateGreens);
+  static final _greens = schemeGreens[9]!;
+
+  static ColorInterpolator greens() => const PaletteInterpolator(interpolateGreens);
 
   /// 适用于不希望引入色相语义的连续数值，如密度或灰度打印图表
-  static Color interpolateGreys(double t) => _interpolateScheme(schemeGreys, t);
+  static Color interpolateGreys(double t) => _rgbBasis.lerp(_greys, t);
 
-  static ColorInterpolator greys() => PaletteInterpolator(interpolateGreys);
+  static final _greys = schemeGreys[9]!;
+
+  static ColorInterpolator greys() => const PaletteInterpolator(interpolateGreys);
 
   /// 适用于以橙色深浅突出单向递增的数值，如热度或活动强度
-  static Color interpolateOranges(double t) => _interpolateScheme(schemeOranges, t);
+  static Color interpolateOranges(double t) => _rgbBasis.lerp(_oranges, t);
 
-  static ColorInterpolator oranges() => PaletteInterpolator(interpolateOranges);
+  static final _oranges = schemeOranges[9]!;
+
+  static ColorInterpolator oranges() => const PaletteInterpolator(interpolateOranges);
 
   /// 适用于以紫色深浅表示单向递增的数值，如浓度或专题统计指标
-  static Color interpolatePurples(double t) => _interpolateScheme(schemePurples, t);
+  static Color interpolatePurples(double t) => _rgbBasis.lerp(_purples, t);
 
-  static ColorInterpolator purples() => PaletteInterpolator(interpolatePurples);
+  static final _purples = schemePurples[9]!;
+
+  static ColorInterpolator purples() => const PaletteInterpolator(interpolatePurples);
 
   /// 适用于以红色深浅强调单向递增的数值，如风险、告警或损失程度
-  static Color interpolateReds(double t) => _interpolateScheme(schemeReds, t);
+  static Color interpolateReds(double t) => _rgbBasis.lerp(_reds, t);
 
-  static ColorInterpolator reds() => PaletteInterpolator(interpolateReds);
+  static final _reds = schemeReds[9]!;
+
+  static ColorInterpolator reds() => const PaletteInterpolator(interpolateReds);
 
   //===================多色顺序插值器=====================
 
   /// 适用于从低值水域特征过渡到高值植被特征的连续数据
-  static Color interpolateBuGn(double t) => _interpolateScheme(schemeBuGn, t);
+  static Color interpolateBuGn(double t) => _rgbBasis.lerp(_buGn, t);
 
-  static ColorInterpolator buGn() => PaletteInterpolator(interpolateBuGn);
+  static final _buGn = schemeBuGn[9]!;
+
+  static ColorInterpolator buGn() => const PaletteInterpolator(interpolateBuGn);
 
   /// 适用于需要以冷色调区分低值与高值的连续数据，如密度或频次
-  static Color interpolateBuPu(double t) => _interpolateScheme(schemeBuPu, t);
+  static Color interpolateBuPu(double t) => _rgbBasis.lerp(_buPu, t);
 
-  static ColorInterpolator buPu() => PaletteInterpolator(interpolateBuPu);
+  static final _buPu = schemeBuPu[9]!;
+
+  static ColorInterpolator buPu() => const PaletteInterpolator(interpolateBuPu);
 
   /// 适用于从绿色低值过渡到蓝色高值的环境或水文连续数据
-  static Color interpolateGnBu(double t) => _interpolateScheme(schemeGnBu, t);
+  static Color interpolateGnBu(double t) => _rgbBasis.lerp(_gnBu, t);
 
-  static ColorInterpolator gnBu() => PaletteInterpolator(interpolateGnBu);
+  static final _gnBu = schemeGnBu[9]!;
+
+  static ColorInterpolator gnBu() => const PaletteInterpolator(interpolateGnBu);
 
   /// 适用于突出高值风险或热点的连续数据，如火灾强度或病例数量
-  static Color interpolateOrRd(double t) => _interpolateScheme(schemeOrRd, t);
+  static Color interpolateOrRd(double t) => _rgbBasis.lerp(_orRd, t);
 
-  static ColorInterpolator orRd() => PaletteInterpolator(interpolateOrRd);
+  static final _orRd = schemeOrRd[9]!;
+
+  static ColorInterpolator orRd() => const PaletteInterpolator(interpolateOrRd);
 
   /// 适用于需要较丰富冷色层次的连续数据，如水质、深度或空间密度
-  static Color interpolatePuBuGn(double t) => _interpolateScheme(schemePuBuGn, t);
+  static Color interpolatePuBuGn(double t) => _rgbBasis.lerp(_puBuGn, t);
 
-  static ColorInterpolator puBuGn() => PaletteInterpolator(interpolatePuBuGn);
+  static final _puBuGn = schemePuBuGn[9]!;
+
+  static ColorInterpolator puBuGn() => const PaletteInterpolator(interpolatePuBuGn);
 
   /// 适用于从浅紫过渡到深蓝的连续数据，如降水量或统计强度
-  static Color interpolatePuBu(double t) => _interpolateScheme(schemePuBu, t);
+  static Color interpolatePuBu(double t) => _rgbBasis.lerp(_puBu, t);
 
-  static ColorInterpolator puBu() => PaletteInterpolator(interpolatePuBu);
+  static final _puBu = schemePuBu[9]!;
+
+  static ColorInterpolator puBu() => const PaletteInterpolator(interpolatePuBu);
 
   /// 适用于以紫红色突出高值的连续数据，如人口密度或事件频率
-  static Color interpolatePuRd(double t) => _interpolateScheme(schemePuRd, t);
+  static Color interpolatePuRd(double t) => _rgbBasis.lerp(_puRd, t);
 
-  static ColorInterpolator puRd() => PaletteInterpolator(interpolatePuRd);
+  static final _puRd = schemePuRd[9]!;
+
+  static ColorInterpolator puRd() => const PaletteInterpolator(interpolatePuRd);
 
   /// 适用于从浅红过渡到深紫的连续数据，如发生率或强度分布
-  static Color interpolateRdPu(double t) => _interpolateScheme(schemeRdPu, t);
+  static Color interpolateRdPu(double t) => _rgbBasis.lerp(_rdPu, t);
 
-  static ColorInterpolator rdPu() => PaletteInterpolator(interpolateRdPu);
+  static final _rdPu = schemeRdPu[9]!;
+
+  static ColorInterpolator rdPu() => const PaletteInterpolator(interpolateRdPu);
 
   /// 适用于从浅黄到深蓝展示跨度较大的连续数据，如海拔、温度或降水
-  static Color interpolateYlGnBu(double t) => _interpolateScheme(schemeYlGnBu, t);
+  static Color interpolateYlGnBu(double t) => _rgbBasis.lerp(_ylGnBu, t);
 
-  static ColorInterpolator ylGnBu() => PaletteInterpolator(interpolateYlGnBu);
+  static final _ylGnBu = schemeYlGnBu[9]!;
+
+  static ColorInterpolator ylGnBu() => const PaletteInterpolator(interpolateYlGnBu);
 
   /// 适用于从浅黄到深绿展示自然环境连续数据，如植被或产量
-  static Color interpolateYlGn(double t) => _interpolateScheme(schemeYlGn, t);
+  static Color interpolateYlGn(double t) => _rgbBasis.lerp(_ylGn, t);
 
-  static ColorInterpolator ylGn() => PaletteInterpolator(interpolateYlGn);
+  static final _ylGn = schemeYlGn[9]!;
+
+  static ColorInterpolator ylGn() => const PaletteInterpolator(interpolateYlGn);
 
   /// 适用于从浅黄到深棕展示累积型连续数据，如土地利用强度或人口
-  static Color interpolateYlOrBr(double t) => _interpolateScheme(schemeYlOrBr, t);
+  static Color interpolateYlOrBr(double t) => _rgbBasis.lerp(_ylOrBr, t);
 
-  static ColorInterpolator ylOrBr() => PaletteInterpolator(interpolateYlOrBr);
+  static final _ylOrBr = schemeYlOrBr[9]!;
+
+  static ColorInterpolator ylOrBr() => const PaletteInterpolator(interpolateYlOrBr);
 
   /// 适用于从浅黄到深红强调高值的连续数据，如热度、风险或火点密度
-  static Color interpolateYlOrRd(double t) => _interpolateScheme(schemeYlOrRd, t);
+  static Color interpolateYlOrRd(double t) => _rgbBasis.lerp(_ylOrRd, t);
 
-  static ColorInterpolator ylOrRd() => PaletteInterpolator(interpolateYlOrRd);
+  static final _ylOrRd = schemeYlOrRd[9]!;
+
+  static ColorInterpolator ylOrRd() => const PaletteInterpolator(interpolateYlOrRd);
 
   /// 感知均匀和科学可视化插值器
   /// 适用于需要感知均匀且兼顾色觉缺陷可读性的通用科学连续数据
   static Color interpolateViridis(double t) => _sampleRamp(PaletteColors.viridis, t);
 
-  static ColorInterpolator viridis() => PaletteInterpolator(interpolateViridis);
+  static ColorInterpolator viridis() => const PaletteInterpolator(interpolateViridis);
 
   /// 适用于深色背景上的热度、亮度或天文成像数据
   static Color interpolateInferno(double t) => _sampleRamp(PaletteColors.inferno, t);
 
-  static ColorInterpolator inferno() => PaletteInterpolator(interpolateInferno);
+  static ColorInterpolator inferno() => const PaletteInterpolator(interpolateInferno);
 
   /// 适用于从暗部到亮部呈现细节的热度、医学或天文数据
   static Color interpolateMagma(double t) => _sampleRamp(PaletteColors.magma, t);
 
-  static ColorInterpolator magma() => PaletteInterpolator(interpolateMagma);
+  static ColorInterpolator magma() => const PaletteInterpolator(interpolateMagma);
 
   /// 适用于需要鲜明色相变化并保持连续感的科学数据或演示图表
   static Color interpolatePlasma(double t) => _sampleRamp(PaletteColors.plasma, t);
 
-  static ColorInterpolator plasma() => PaletteInterpolator(interpolatePlasma);
+  static ColorInterpolator plasma() => const PaletteInterpolator(interpolatePlasma);
 
   /// 适用于强调感知均匀和色觉缺陷可读性的科学与地理连续数据
   static Color interpolateCividis(double t) {
@@ -1653,7 +1691,7 @@ final class Palette {
     );
   }
 
-  static ColorInterpolator cividis() => PaletteInterpolator(interpolateCividis);
+  static ColorInterpolator cividis() => const PaletteInterpolator(interpolateCividis);
 
   /// 适用于需要高对比度和醒目色彩的热力图或实时监控数据
   static Color interpolateTurbo(double t) {
@@ -1665,129 +1703,126 @@ final class Palette {
     );
   }
 
-  static ColorInterpolator turbo() => PaletteInterpolator(interpolateTurbo);
+  static ColorInterpolator turbo() => const PaletteInterpolator(interpolateTurbo);
 
   /// 适用于表达温度、能量或季节变化中的暖色连续数据
   static Color interpolateWarm(double t) {
     return _interpolateCubeHelixLong(const CubeHelixColor(-100, 0.75, 0.35), const CubeHelixColor(80, 1.5, 0.8), t);
   }
 
-  static ColorInterpolator warm() => PaletteInterpolator(interpolateWarm);
+  static ColorInterpolator warm() => const PaletteInterpolator(interpolateWarm);
 
   /// 适用于表达水体、湿度或低温等冷色连续数据
   static Color interpolateCool(double t) {
     return _interpolateCubeHelixLong(const CubeHelixColor(260, 0.75, 0.35), const CubeHelixColor(80, 1.5, 0.8), t);
   }
 
-  static ColorInterpolator cool() => PaletteInterpolator(interpolateCool);
+  static ColorInterpolator cool() => const PaletteInterpolator(interpolateCool);
 
   /// 适用于需要单调亮度变化并兼顾黑白打印的通用连续数据
   static Color interpolateCubehelixDefault(double t) {
     return _interpolateCubeHelixLong(const CubeHelixColor(300, 0.5, 0), const CubeHelixColor(-240, 0.5, 1), t);
   }
 
-  static ColorInterpolator cubeHelix() => PaletteInterpolator(interpolateCubehelixDefault);
+  static ColorInterpolator cubeHelix() => const PaletteInterpolator(interpolateCubehelixDefault);
 
   /// 发散插值器
   /// 适用于以中性值为中心对比棕色与蓝绿色两端的数据，如干湿偏差
-  static Color interpolateBrBG(double t) => _interpolateScheme(schemeBrBG, t);
+  static Color interpolateBrBG(double t) => _rgbBasis.lerp(_brBG, t);
 
-  static ColorInterpolator brBg() => PaletteInterpolator(interpolateBrBG);
+  static final _brBG = schemeBrBG[11]!;
+
+  static ColorInterpolator brBg() => const PaletteInterpolator(interpolateBrBG);
 
   /// 适用于以中性值为中心对比紫色与绿色两端的数据，如两类倾向差异
-  static Color interpolatePRGn(double t) => _interpolateScheme(schemePRGn, t);
+  static Color interpolatePRGn(double t) => _rgbBasis.lerp(_pRGn, t);
 
-  static ColorInterpolator prGn() => PaletteInterpolator(interpolatePRGn);
+  static final _pRGn = schemePRGn[11]!;
+
+  static ColorInterpolator prGn() => const PaletteInterpolator(interpolatePRGn);
 
   /// 适用于以中性值为中心对比粉色与绿色两端的数据，如变化方向或群体差异
-  static Color interpolatePiYG(double t) => _interpolateScheme(schemePiYG, t);
+  static Color interpolatePiYG(double t) => _rgbBasis.lerp(_piYG, t);
 
-  static ColorInterpolator piYG() => PaletteInterpolator(interpolatePiYG);
+  static final _piYG = schemePiYG[11]!;
+
+  static ColorInterpolator piYG() => const PaletteInterpolator(interpolatePiYG);
 
   /// 适用于以中性值为中心对比紫色与橙色两端的数据，如温差或收支偏差
-  static Color interpolatePuOr(double t) => _interpolateScheme(schemePuOr, t);
+  static Color interpolatePuOr(double t) => _rgbBasis.lerp(_puOr, t);
 
-  static ColorInterpolator puOr() => PaletteInterpolator(interpolatePuOr);
+  static final _puOr = schemePuOr[11]!;
+
+  static ColorInterpolator puOr() => const PaletteInterpolator(interpolatePuOr);
 
   /// 适用于以中性值为中心对比红色与蓝色两端的数据，如温度距平或相关性
-  static Color interpolateRdBu(double t) => _interpolateScheme(schemeRdBu, t);
+  static Color interpolateRdBu(double t) => _rgbBasis.lerp(_rdBu, t);
 
-  static ColorInterpolator rdBu() => PaletteInterpolator(interpolateRdBu);
+  static final _rdBu = schemeRdBu[11]!;
+
+  static ColorInterpolator rdBu() => const PaletteInterpolator(interpolateRdBu);
 
   /// 适用于以中性值为中心突出红色异常并以灰色表示相反方向的数据
-  static Color interpolateRdGy(double t) => _interpolateScheme(schemeRdGy, t);
+  static Color interpolateRdGy(double t) => _rgbBasis.lerp(_rdGy, t);
 
-  static ColorInterpolator rdGy() => PaletteInterpolator(interpolateRdGy);
+  static final _rdGy = schemeRdGy[11]!;
+
+  static ColorInterpolator rdGy() => const PaletteInterpolator(interpolateRdGy);
 
   /// 适用于以中性值为中心展示从暖色到冷色的双向数据，如气温距平
-  static Color interpolateRdYlBu(double t) => _interpolateScheme(schemeRdYlBu, t);
+  static Color interpolateRdYlBu(double t) => _rgbBasis.lerp(_rdYlBu, t);
 
-  static ColorInterpolator rdYlBu() => PaletteInterpolator(interpolateRdYlBu);
+  static final _rdYlBu = schemeRdYlBu[11]!;
+
+  static ColorInterpolator rdYlBu() => const PaletteInterpolator(interpolateRdYlBu);
 
   /// 适用于以中性值为中心展示红黄绿状态的数据，如绩效、健康度或风险等级
-  static Color interpolateRdYlGn(double t) => _interpolateScheme(schemeRdYlGn, t);
+  static Color interpolateRdYlGn(double t) => _rgbBasis.lerp(_rdYlGn, t);
 
-  static ColorInterpolator rdYlGn() => PaletteInterpolator(interpolateRdYlGn);
+  static final _rdYlGn = schemeRdYlGn[11]!;
+
+  static ColorInterpolator rdYlGn() => const PaletteInterpolator(interpolateRdYlGn);
 
   /// 适用于需要多色高对比展示正负偏差或多级变化的科学数据
-  static Color interpolateSpectral(double t) => _interpolateScheme(schemeSpectral, t);
+  static Color interpolateSpectral(double t) => _rgbBasis.lerp(_spectral, t);
 
-  static ColorInterpolator spectral() => PaletteInterpolator(interpolateSpectral);
+  static final _spectral = schemeSpectral[11]!;
+
+  static ColorInterpolator spectral() => const PaletteInterpolator(interpolateSpectral);
 
   //==================循环插值器===========================
 
   /// 适用于首尾相接的周期数据，如角度、方向、时刻或相位
   static Color interpolateRainbow(double t) {
-    var x = t;
-    if (x < 0 || x > 1) {
-      x -= x.floorToDouble();
-    }
+    final x = wrapT(t);
     final ts = (x - 0.5).abs();
-    return CubeHelixColor(360 * x - 100, 1.5 - 1.5 * ts, 0.8 - 0.9 * ts).toColor();
+    return CubeHelixColor.toRgb(360 * x - 100, 1.5 - 1.5 * ts, 0.8 - 0.9 * ts);
   }
 
-  static ColorInterpolator rainbow() => PaletteInterpolator(interpolateRainbow);
+  static ColorInterpolator rainbow() => const PaletteInterpolator(interpolateRainbow);
 
   /// 适用于需要平滑闭合且各色相过渡均衡的周期数据，如方向或相位
   static Color interpolateSinebow(double t) {
-    final a = (0.5 - t) * math.pi;
+    final a = (0.5 - wrapT(t)) * math.pi;
     final r = math.sin(a);
     final g = math.sin(a + math.pi / 3);
     final b = math.sin(a + math.pi * 2 / 3);
     return _rgb255(255 * r * r, 255 * g * g, 255 * b * b);
   }
 
-  static ColorInterpolator sinebow() => PaletteInterpolator(interpolateSinebow);
+  static ColorInterpolator sinebow() => const PaletteInterpolator(interpolateSinebow);
 }
 
-final _rgbBasis = const RgbBasicInterpolator();
-
-///按方案实例缓存最大档位的颜色列表，避免每次插值都扫描 key
-final Map<Map<int, List<Color>>, List<Color>> _maxSchemeColorCache = Map<Map<int, List<Color>>, List<Color>>.identity();
-
-Color _interpolateScheme(Map<int, List<Color>> scheme, double t) {
-  return _rgbBasis.lerp(_maxSchemeColors(scheme), t);
-}
-
-List<Color> _maxSchemeColors(Map<int, List<Color>> scheme) {
-  final cached = _maxSchemeColorCache[scheme];
-  if (cached != null) {
-    return cached;
-  }
-  final maxKey = scheme.keys.reduce((a, b) => a > b ? a : b);
-  final colors = scheme[maxKey]!;
-  _maxSchemeColorCache[scheme] = colors;
-  return colors;
-}
+const _rgbBasis = RgbBasicInterpolator();
 
 Color _sampleRamp(List<Color> colors, double t) {
-  final rawIndex = (t * colors.length).floor();
+  final rawIndex = (clampT(t) * colors.length).floor();
   final index = rawIndex >= colors.length ? colors.length - 1 : rawIndex;
   return colors[index];
 }
 
 Color _interpolateCubeHelixLong(CubeHelixColor start, CubeHelixColor end, double t) {
-  return CubeHelixColor.lerp(start, end, t, useLong: true).toColor();
+  return CubeHelixColor.lerpColor(start, end, t, 1, useLong: true, lightnessT: t);
 }
 
 Color _rgb255(num red, num green, num blue) {

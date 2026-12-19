@@ -4,10 +4,12 @@ import 'package:collection/collection.dart';
 import 'package:graviz/graviz.dart';
 
 class FisheyeInteraction extends Interaction {
+  /// 每帧合并悬停更新后重算 Mark 布局，适用于尺寸也随焦点变化的布局。
+  final bool forceLayout;
   final FisheyeScale xFisheye;
   final FisheyeScale yFisheye;
 
-  FisheyeInteraction({FisheyeScale? xFisheye, FisheyeScale? yFisheye, super.enable = true})
+  FisheyeInteraction({FisheyeScale? xFisheye, FisheyeScale? yFisheye, this.forceLayout = false, super.enable = true})
     : xFisheye = xFisheye ?? FisheyeScale(),
       yFisheye = yFisheye ?? FisheyeScale(),
       super(events: [TriggerEvent.hover]);
@@ -19,11 +21,8 @@ class FisheyeInteraction extends Interaction {
   bool _ownsTransform = false;
   double? _initialXFocus;
   double? _initialYFocus;
-  late final FrameCoalescer<(Context, Offset)> _hoverCoalescer = FrameCoalescer(
-    callback: (payload) {
-      if (isDisposed || !enable) return;
-      _updateFocus(payload.$1, payload.$2);
-    },
+  late final _hoverCoalescer = createFrameCoalescer<(Context, Offset)>(
+    callback: (payload) => _updateFocus(payload.$1, payload.$2),
   );
 
   @override
@@ -60,14 +59,12 @@ class FisheyeInteraction extends Interaction {
   @override
   void onEnableChanged(bool enabled) {
     if (!enabled) {
-      _hoverCoalescer.cancel();
       _clearFocus();
     }
   }
 
   @override
   void onDetach(Context context) {
-    _hoverCoalescer.cancel();
     _restoreFocus();
     _removeOwnedTransform();
     _coordView = null;
@@ -104,16 +101,14 @@ class FisheyeInteraction extends Interaction {
       _clearFocus();
       _bindCoord(coord);
     }
-    if (!_ensureTransform(coord)) {
-      return;
-    }
+    final added = _ensureTransform(coord);
 
     final local = coord.globalToLocal(globalOffset, includeScroll: false);
     final plotLocal = local - coord.windowBox.topLeft;
     final focusX = coord.xViewPort.normalizeOf(plotLocal.dx, includeScroll: true);
     final focusY = coord.yViewPort.normalizeOf(plotLocal.dy, includeScroll: true);
     final focus = coord.dataPositionOfVisual(NormalizedOffset.of(focusX, focusY));
-    if (_setFocus(focus.dx.value, focus.dy.value)) {
+    if (_setFocus(focus.dx.value, focus.dy.value) || added) {
       _applyTransformUpdate(coord);
     }
   }
@@ -140,7 +135,7 @@ class FisheyeInteraction extends Interaction {
     final transform = _transform;
     if (transform != null) {
       if (!_ownsTransform || coord.coord.transform.contains(transform)) {
-        return true;
+        return false;
       }
       coord.coord.transform = List<CoordTransform>.from(coord.coord.transform)..add(transform);
       return true;
@@ -189,6 +184,6 @@ class FisheyeInteraction extends Interaction {
 
   void _applyTransformUpdate(CoordView coord) {
     // CoordTransform 在布局阶段参与像素投影，必须触发 coordZoom 布局使图形与坐标轴同步重算
-    coord.requestLayout(LayoutReason.coordZoom);
+    coord.requestLayout(forceLayout ? LayoutReason.forceLayout : LayoutReason.coordZoom);
   }
 }

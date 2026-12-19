@@ -1,9 +1,10 @@
-import 'dart:collection';
 import 'dart:math' as m;
 import 'dart:ui';
 
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
+
+import 'balance.dart';
 
 enum IndentedSplitMode { nodeCount, leafCount }
 
@@ -40,15 +41,24 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
     this.indentType = IndentType.abut,
     this.alignIndentStep,
     this.keepChildOrderInSplit = true,
-    super.lineStyle = const StepLineStyle.before(),
+    LineStyle? lineStyle,
+    double cornerRadius = 4,
     super.nodeGapFun,
+    super.sizeFun,
+    super.nodeSize,
     super.levelGapFun,
     super.levelGap = 20,
     super.nodeGap = 10,
-  });
-
-  @override
-  bool get optShowNode => true;
+  }) : super(
+         lineStyle:
+             lineStyle ??
+             TreeLinkStyle(
+               TreeLink.elbow,
+               elbow: TreeElbow.before,
+               anchor: EdgeAnchorMode.directionSide,
+               cornerRadius: cornerRadius,
+             ),
+       );
 
   @override
   bool get supportChildLayout => false;
@@ -57,10 +67,12 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
   bool get canDrillDown => false;
 
   @override
+  bool get horizontalLinks => true;
+
+  @override
   void onLayout(CoreMarkView view, TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> dr, _) {
-    final tree = dr.data;
-    final root = tree.root;
-    if (root == null) return;
+    final root = dr.layoutRoot;
+    if (root == null) return syncLineEdges(dr);
 
     final allAttrs = <Rect2LayoutAttr>[];
     final dir = _normalizeDirection(direction);
@@ -100,8 +112,8 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
       ..y = startY + rootSize.height * 0.5;
     allAttrs.add(rootLR);
 
-    var cursorY = startY + rootSize.height + _rowGap(root);
-    final rootChildren = root.children;
+    var cursorY = startY + rootSize.height + _rowGap(0);
+    final rootChildren = layout.childrenOf(root);
     if (rootChildren.isEmpty) return;
 
     final nodeStack = <TreeNode<D>>[];
@@ -127,9 +139,9 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
       final x = _computeChildX(node.parent!, node, parentX, parentW, lr.width, isLtr, isAbut);
       lr.x = x;
       lr.y = cursorY + lr.height * 0.5;
-      cursorY += lr.height + _rowGap(node);
+      cursorY += lr.height + _rowGap(node.depth - root.depth);
 
-      final children = node.children;
+      final children = layout.childrenOf(node);
       for (var i = children.length - 1; i >= 0; i--) {
         nodeStack.add(children[i]);
         pxStack.add(x);
@@ -154,7 +166,12 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
     allAttrs.add(rootLR);
 
     if (root.childCount == 0) return;
-    final (leftRoots, rightRoots) = _splitChildrenBalanced(root.children);
+    final (leftRoots, rightRoots) = balanceBranches(
+      layout,
+      root,
+      leafOnly: splitMode == IndentedSplitMode.leafCount,
+      keepOrder: keepChildOrderInSplit,
+    );
     final startY = rootLR.y + rootLR.height * 0.5 + _rowGapForRootToFirstRow();
 
     _layoutSubtreeListAsColumn(
@@ -194,6 +211,7 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
     required Size fixedSize,
   }) {
     if (subRoots.isEmpty) return;
+    final rootDepth = subRoots.first.depth - 1;
     final isAbut = indentType == IndentType.abut;
     var cursorY = startY;
     final nodeStack = <TreeNode<D>>[];
@@ -219,9 +237,9 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
         final x = _computeChildX(node.parent!, node, parentX, parentW, lr.width, isLtr, isAbut);
         lr.x = x;
         lr.y = cursorY + lr.height * 0.5;
-        cursorY += lr.height + _rowGap(node);
+        cursorY += lr.height + _rowGap(node.depth - rootDepth);
 
-        final children = node.children;
+        final children = layout.childrenOf(node);
         for (var i = children.length - 1; i >= 0; i--) {
           nodeStack.add(children[i]);
           pxStack.add(x);
@@ -252,74 +270,7 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
     return isLtr ? (parentX + indent) : (parentX - indent);
   }
 
-  double _rowGap(TreeNode<D> node) {
-    final d = node.depth;
-    return getLevelGap(d > 0 ? d - 1 : 0, d);
-  }
+  double _rowGap(int depth) => getLevelGap(depth > 0 ? depth - 1 : 0, depth);
 
   double _rowGapForRootToFirstRow() => getLevelGap(0, 1);
-
-  (List<TreeNode<D>> left, List<TreeNode<D>> right) _splitChildrenBalanced(List<TreeNode<D>> children) {
-    final count = children.length;
-    if (count == 0) return (<TreeNode<D>>[], <TreeNode<D>>[]);
-    if (count == 1) return (<TreeNode<D>>[], <TreeNode<D>>[children.first]);
-
-    final weights = List<int>.filled(count, 0);
-    final stack = <TreeNode<D>>[];
-    final countNodes = splitMode == IndentedSplitMode.nodeCount;
-    for (var i = 0; i < count; i++) {
-      var w = 0;
-      stack.add(children[i]);
-      while (stack.isNotEmpty) {
-        final n = stack.removeLast();
-        final kids = n.children;
-        if (countNodes) {
-          w++;
-        } else if (kids.isEmpty) {
-          w++;
-        }
-        if (kids.isNotEmpty) {
-          stack.addAll(kids);
-        }
-      }
-      weights[i] = w;
-    }
-
-    final indices = List<int>.generate(count, (i) => i, growable: false)
-      ..sort((a, b) => weights[b].compareTo(weights[a]));
-
-    final left = <TreeNode<D>>[];
-    final right = <TreeNode<D>>[];
-    var sumL = 0;
-    var sumR = 0;
-
-    for (var i = 0; i < count; i++) {
-      final idx = indices[i];
-      final w = weights[idx];
-      if (sumL <= sumR) {
-        left.add(children[idx]);
-        sumL += w;
-      } else {
-        right.add(children[idx]);
-        sumR += w;
-      }
-    }
-
-    if (keepChildOrderInSplit) {
-      final leftSet = HashSet<TreeNode<D>>.identity()..addAll(left);
-      final leftOrdered = <TreeNode<D>>[];
-      final rightOrdered = <TreeNode<D>>[];
-      for (var i = 0; i < count; i++) {
-        final c = children[i];
-        if (leftSet.contains(c)) {
-          leftOrdered.add(c);
-        } else {
-          rightOrdered.add(c);
-        }
-      }
-      return (leftOrdered, rightOrdered);
-    }
-
-    return (left, right);
-  }
 }

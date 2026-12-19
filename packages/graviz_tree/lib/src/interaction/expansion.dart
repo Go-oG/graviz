@@ -6,6 +6,29 @@ class TreeExpansionController<D> extends ChangeNotifier {
   final String Function(TreeNode<D>) nodeIdGetter;
   final int? initialDepth;
   final Map<String, bool> _overrides = {};
+  final Map<String, WeakReference<TreeNode<D>>> _sources = {};
+
+  bool _defaultFor(TreeNode<D> node) => _allExpanded ?? (initialDepth == null || node.depth < initialDepth!);
+
+  void _override(TreeNode<D> node, bool value) {
+    final id = nodeIdGetter(node);
+    _overrides[id] = value;
+    _sources[id] = WeakReference(node);
+  }
+
+  /// Resolve stable IDs once per revision. Subclasses may implement arbitrary predicates.
+  bool Function(TreeNode<D>) resolveFor(Tree<D> tree, TreeNode<D>? Function(String) lookup) {
+    if (runtimeType != _typeOf<TreeExpansionController<D>>()) return isExpanded;
+    if (_overrides.isEmpty) return _defaultFor;
+    final resolved = Map<TreeNode<D>, bool>.identity();
+    for (final entry in _overrides.entries) {
+      final source = _sources[entry.key]?.target;
+      final node = identical(source?.tree, tree) ? source : lookup(entry.key);
+      if (node != null) resolved[node] = entry.value;
+    }
+    return (node) => resolved[node] ?? _defaultFor(node);
+  }
+
   bool? _allExpanded;
   int _version = 0;
   int get version => _version;
@@ -33,12 +56,12 @@ class TreeExpansionController<D> extends ChangeNotifier {
       final override = _overrides[nodeIdGetter(node)];
       if (override != null) return override;
     }
-    return _allExpanded ?? (initialDepth == null || node.depth < initialDepth!);
+    return _defaultFor(node);
   }
 
   bool setExpanded(TreeNode<D> node, bool expanded) {
     if (!node.hasChildren || isExpanded(node) == expanded) return false;
-    _overrides[nodeIdGetter(node)] = expanded;
+    _override(node, expanded);
     notifyListeners();
     return true;
   }
@@ -53,7 +76,7 @@ class TreeExpansionController<D> extends ChangeNotifier {
     var changed = false;
     for (final ancestor in node.ancestors) {
       if (!isExpanded(ancestor)) {
-        _overrides[nodeIdGetter(ancestor)] = true;
+        _override(ancestor, true);
         changed = true;
       }
     }
@@ -69,6 +92,7 @@ class TreeExpansionController<D> extends ChangeNotifier {
     if (_allExpanded == expanded && _overrides.isEmpty) return;
     _allExpanded = expanded;
     _overrides.clear();
+    _sources.clear();
     notifyListeners();
   }
 
@@ -76,6 +100,7 @@ class TreeExpansionController<D> extends ChangeNotifier {
     if (_allExpanded == null && _overrides.isEmpty) return;
     _allExpanded = null;
     _overrides.clear();
+    _sources.clear();
     notifyListeners();
   }
 }

@@ -16,24 +16,17 @@ final barDivergingExample = ExampleItem(
           transform: [FilterTransform((e) => 2000.equal(e['year'] as num))],
         ),
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['age'].toString(),
-            scale: ScaleSpec(innerPadding: 0.15, sortDomain: true, reverseDomain: true),
-          ),
+          yOf((e) => e['age'].toString(), scale: ScaleSpec(innerPadding: 0.15, sortDomain: true, reverseDomain: true)),
 
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) {
+          xOf((e) {
               final sex = (e)['sex'] == 1;
               final v = e['people'] as num;
               if (sex) {
                 return [-v, 0];
               }
               return [0, v];
-            },
-          ),
-          Encoder.of(dim: Dim.style, accessor: (e, _) => e['sex'].toString()),
+            }),
+          styleOf((e) => e['sex'].toString()),
         ],
       ),
     ],

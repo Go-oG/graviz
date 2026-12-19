@@ -30,29 +30,26 @@ ExampleItem _lineText() {
       marks: [
         LineMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => DateTime.parse(e['date'] as String)),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['type']),
+            xOf((e) => DateTime.parse(e['date'] as String)),
+            yOf((e) => e['value']),
+            styleOf((e) => e['type']),
           ],
           dataProvider: data,
         ),
         ConnectorMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['x']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['y']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xa62c3542)),
-            ),
+            xOf((e) => e['x']),
+            yOf((e) => e['y']),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xa62c3542))),
           ],
           dataProvider: annotation,
           connectLength1: 12,
         ),
         TextMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => (e['x'] as List).first),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => (e['y'] as List).first),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => e['label']),
+            xOf((e) => (e['x'] as List).first),
+            yOf((e) => (e['y'] as List).first),
+            labelOf((e) => e['label']),
           ],
           dataProvider: annotation,
           align: (_, _) => Alignment.bottomRight,

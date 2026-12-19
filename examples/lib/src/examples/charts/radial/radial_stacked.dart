@@ -28,14 +28,10 @@ ChartOption _build() {
         encoders: [
           xField('State', scale: const ScaleSpec(outerPadding: 0.1)),
           yField('人口数量', scale: const ScaleSpec(domains: [0, 200000], nice: false, splitCount: 10)),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['年龄段'],
-            scale: const ScaleSpec(
+          styleOf((e) => e['年龄段'], scale: const ScaleSpec(
               domains: RadialsData.populationAgeDomains,
               ranges: [Color(0xFF6B9BFA), Color(0xFF6ADCAF), Color(0xFF6D7E9D)],
-            ),
-          ),
+            )),
         ],
         dataProvider: dp,
         transforms: const [StackMarkTransform()],

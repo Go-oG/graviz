@@ -12,13 +12,9 @@ import 'selection.dart';
 abstract class GraphInteraction<V, E> extends Interaction {
   final String? markId;
   final GSelectionModel<V, E>? selection;
-  Context? _boundContext;
   final _viewListeners = <GraphView<V, E>, VoidCallback>{};
 
   GraphInteraction({this.markId, this.selection, required super.events, super.enable});
-
-  @protected
-  Context? get interactionContext => _boundContext;
 
   @protected
   Iterable<GraphView<V, E>> graphViews(Context c) =>
@@ -48,7 +44,6 @@ abstract class GraphInteraction<V, E> extends Interaction {
   @override
   void onInit(Context context) {
     _unbindViews();
-    _boundContext = context;
     super.onInit(context);
     for (final view in graphViews(context)) {
       void listener() => onGraphLayoutChanged(view);
@@ -70,7 +65,6 @@ abstract class GraphInteraction<V, E> extends Interaction {
   @override
   void onDetach(Context context) {
     _unbindViews();
-    _boundContext = null;
     super.onDetach(context);
   }
 }

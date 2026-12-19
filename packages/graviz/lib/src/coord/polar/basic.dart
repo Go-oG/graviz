@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
+import 'package:graviz/src/coord/window_zoom.dart';
 
 abstract class BasicPolar extends Coord {
   final bool transposed;
@@ -53,7 +54,7 @@ abstract class BasicPolar extends Coord {
   Angle get endAngle => startAngle + sweepAngle;
 }
 
-abstract class BasicPolarView<T extends BasicPolar> extends CoordView<T> {
+abstract class BasicPolarView<T extends BasicPolar> extends CoordView<T> with WindowZoom<T> {
   CoordRadius radius = const CoordRadius(0, 0);
 
   Offset _coordCenter = Offset.zero;
@@ -152,7 +153,7 @@ abstract class BasicPolarView<T extends BasicPolar> extends CoordView<T> {
     }
 
     for (final child in remainChildren) {
-      final box = child is MarkView ? windowBox : childBox;
+      final box = child is MarkView || child is BrushView ? windowBox : childBox;
       child.layout(reason, box.left, box.top, box.right, box.bottom);
     }
   }
@@ -391,6 +392,12 @@ final class CoordRadius extends Equatable {
 }
 
 mixin PolarAxisMixin<C extends BasicPolarView> on AxisView<C> {
+  @override
+  double get projectedZoom {
+    final scale = coord.contentScale;
+    return math.max(scale.dx, scale.dy);
+  }
+
   Offset get center => coord.coordCenter;
 
   bool get isFullCircle => coord.sweepAngle.isFull;
@@ -468,6 +475,7 @@ mixin PolarAxisMixin<C extends BasicPolarView> on AxisView<C> {
       angleScaleSpec ?? const ScaleSpec(),
       NormalizedRange.full,
       includeBuffer: false,
+      projectedZoom: projectedZoom,
     );
     return axisResult.ticks
         .map((e) => normalizePolarAxisSlot(e.tick.pos, isFullCircle: isFullCircle))

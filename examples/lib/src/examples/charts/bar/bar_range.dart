@@ -12,14 +12,10 @@ final barRangeExample = ExampleItem(
     marks: [
       IntervalMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(dim: Dim.x, fieldName: 'month', accessor: (e, _) => (e)['month']),
-          Encoder.of(dim: Dim.y, fieldName: '', accessor: (e, _) => [(e)['end'], (e)['start']]),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: '',
-            accessor: (e, _) =>
-                (e)['month'] == 'Total' ? 'Total' : ((e['profit'] as num) > 0 ? 'Increase' : 'Decrease'),
-          ),
+          xOf((e) => (e)['month'], fieldName: 'month'),
+          yOf((e) => [(e)['end'], (e)['start']], fieldName: ''),
+          styleOf((e) =>
+                (e)['month'] == 'Total' ? 'Total' : ((e['profit'] as num) > 0 ? 'Increase' : 'Decrease'), fieldName: ''),
         ],
         dataProvider: ConstDataProvider(CommonDatas.data4),
       ),

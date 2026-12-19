@@ -36,19 +36,16 @@ ExampleItem _revenueFlowWaterFall() {
       marks: [
         LinkMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => [e['from'], e['to']]),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xff697474)),
-            ),
+            xOf((e) => [e['from'], e['to']]),
+            yOf((e) => e['value']),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xff697474))),
           ],
           dataProvider: ConstDataProvider(shared.buildLinks(data)),
         ),
         shared.waterfallIntervals(bars),
       ],
       toolTip: shared.waterfallTooltip(),
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }

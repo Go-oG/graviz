@@ -24,22 +24,18 @@ ExampleItem _lineBadge() {
       marks: [
         LineMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => DateTime.parse(e['date'] as String)),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['type']),
+            xOf((e) => DateTime.parse(e['date'] as String)),
+            yOf((e) => e['value']),
+            styleOf((e) => e['type']),
           ],
           dataProvider: data,
         ),
         PointMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['date']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.valueOf(dim: Dim.width, value: 28),
-            Encoder.valueOf(dim: Dim.height, value: 28),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Color(0x8c6395fa)),
-            ),
+            xOf((e) => e['date']),
+            yOf((e) => e['value']),
+            ...sizeValue(28),
+            colorValue(Color(0x8c6395fa)),
           ],
           dataProvider: ConstDataProvider([
             {'date': DateTime.utc(2017, 12, 17), 'value': 100},
@@ -47,9 +43,9 @@ ExampleItem _lineBadge() {
         ),
         TextMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['date']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.of(dim: Dim.label, accessor: (e, _) => e['label']),
+            xOf((e) => e['date']),
+            yOf((e) => e['value']),
+            labelOf((e) => e['label']),
           ],
           dataProvider: ConstDataProvider([
             {'date': DateTime.utc(2017, 12, 17), 'value': 100, 'label': '100'},

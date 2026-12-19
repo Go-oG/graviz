@@ -9,11 +9,11 @@ ChartOption textChart(List<Mark> marks) => ChartOption(
   coord: [
     Cartesian(
       padding: EdgeInsets.zero,
-      axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+      axisStyles: noneAxes,
     ),
   ],
   toolTip: null,
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 Widget fittedTextChart(Size size, ChartOption option) => SizedBox.expand(

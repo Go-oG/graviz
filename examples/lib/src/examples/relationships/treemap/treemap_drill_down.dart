@@ -116,14 +116,10 @@ class _ProductTreemapState extends State<_ProductTreemap> {
           paddingInner: (_) => 1,
         ),
         encoders: [
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: '商品分类',
-            accessor: (node, _) {
+          styleOf((node) {
               final index = node.parent?.children.indexOf(node) ?? 0;
               return PaintStyle.fill(fillColor: _palette[index % _palette.length]);
-            },
-          ),
+            }, fieldName: '商品分类'),
         ],
         label: DataLabel(
           labelEmit: false,
@@ -164,7 +160,7 @@ class _ProductTreemapState extends State<_ProductTreemap> {
         ),
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     interactions: [
       DrillDownInteraction<_Product>(
         leafBehavior: TreeLeafDrillBehavior.ignore,

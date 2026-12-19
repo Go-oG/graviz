@@ -21,12 +21,7 @@ ChartOption _buildChart() {
     asset: 'assets/data/alipay/cb99c4ab-e0a3-4c76-9586-fe7fa2ff1a8c.csv',
   );
   final position = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'year',
-      accessor: (row, _) => int.parse((row['date'] as String).split(' ').last),
-      scale: const ScaleSpec(domains: [2000, 2010.32], start0: false, nice: false, interval: 2),
-    ),
+    xOf((row) => int.parse((row['date'] as String).split(' ').last), fieldName: 'year', scale: const ScaleSpec(domains: [2000, 2010.32], start0: false, nice: false, interval: 2)),
     yField('price', scale: const ScaleSpec(domains: [0, 565], nice: false, interval: 100)),
     seriesField('symbol'),
   ];
@@ -91,8 +86,8 @@ ChartOption _buildChart() {
         tileCache: false,
         encoders: [
           ...position,
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => row['price']),
+          styleValue(PaintStyle.empty),
+          labelOf((row) => row['price']),
         ],
         dataProvider: data,
         transforms: [aggregate],

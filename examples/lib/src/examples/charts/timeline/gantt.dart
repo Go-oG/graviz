@@ -68,6 +68,6 @@ final ganttExample = ExampleItem(
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );

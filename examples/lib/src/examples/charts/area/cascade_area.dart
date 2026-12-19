@@ -22,12 +22,7 @@ ChartOption _buildEnterOrderArea() {
     asset: 'assets/data/alipay/f38a8ad0-6e1f-4bb3-894c-7db50781fdec.json',
   );
   final encodes = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'year',
-      accessor: (row, _) => DateTime.parse(row['year'] as String).year,
-      scale: const ScaleSpec(start0: false, nice: false, interval: 10),
-    ),
+    xOf((row) => DateTime.parse(row['year'] as String).year, fieldName: 'year', scale: const ScaleSpec(start0: false, nice: false, interval: 10)),
     yField<Map<String, Object?>>('revenue', scale: const ScaleSpec(nice: false, interval: 5000)),
     seriesField<Map<String, Object?>>('format'),
     styleField<Map<String, Object?>>('group', scale: const ScaleSpec(domains: _formats)),
@@ -61,10 +56,7 @@ ChartOption _buildEnterOrderArea() {
       LineMark<Map<String, Object?>>(
         encoders: [
           ...encodes.where((encoder) => encoder.dim != Dim.style),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFFFFFFF), strokeWidth: 0.8),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFFFFFFF), strokeWidth: 0.8)),
         ],
         dataProvider: dp,
         lineStyle: MonotoneXCurve(smooth: 0.25),

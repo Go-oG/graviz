@@ -12,21 +12,9 @@ final kAndAreaExample = ExampleItem(
     marks: [
       AreaMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: "date",
-            accessor: (datum, _) => datum["date"],
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: "range",
-            accessor: (datum, _) => datum["range"],
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: "trend",
-            accessor: (datum, _) => datum["trend"],
-          ),
+          xOf((datum) => datum["date"], fieldName: "date"),
+          yOf((datum) => datum["range"], fieldName: "range"),
+          styleOf((datum) => datum["trend"], fieldName: "trend"),
         ],
         dataProvider: AssetDataProvider(
           asset:
@@ -35,6 +23,6 @@ final kAndAreaExample = ExampleItem(
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );

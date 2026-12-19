@@ -16,8 +16,14 @@ final class MaybeSeriesTransform extends MarkTransform {
     List<Datum> input,
     TransformScope scope,
   ) {
-    SeriesHelper.groupDatum(input);
-    return super.onPostScaled(context, mark, input, scope);
+    if (DataFrame.isSimplePosition(context, mark)) {
+      for (final datum in input) {
+        datum.series = SeriesHelper.defaultKey;
+      }
+    } else {
+      SeriesHelper.groupDatum(input);
+    }
+    return input;
   }
 }
 

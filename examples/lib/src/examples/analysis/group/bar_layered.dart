@@ -17,17 +17,13 @@ ChartOption _barLayered() {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['age'].toString()),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => e['people']),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['sex'],
-            scale: const ScaleSpec(
+          xOf((e) => e['age'].toString()),
+          yOf((e) => e['people']),
+          styleOf((e) => e['sex'], scale: const ScaleSpec(
               type: ScaleType.ordinal,
               ranges: [Color(0xffca8861), Color(0xff675193)],
-            ),
-          ),
-          Encoder.valueOf(dim: Dim.opacity, value: 0.7),
+            )),
+          opacityValue(0.7),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/87b2ff47-2a33-4509-869c-dae4cdd81163.csv',
@@ -41,6 +37,6 @@ ChartOption _barLayered() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }

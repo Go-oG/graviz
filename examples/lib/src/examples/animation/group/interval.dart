@@ -14,9 +14,9 @@ ExampleItem _interval() {
       marks: [
         IntervalMark<Map<String, Object>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['year']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['value']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['type']),
+            xOf((e) => e['year']),
+            yOf((e) => e['value']),
+            styleOf((e) => e['type']),
           ],
           dataProvider: ConstDataProvider([
             {'type': 'Apple', 'year': '2001', 'value': 260},

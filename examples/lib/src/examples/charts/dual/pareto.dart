@@ -56,7 +56,7 @@ ChartOption _build() {
   ];
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(24, 32, 28, 24),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     title: const ChartTitle(
       show: true,
       align: Align.start,
@@ -108,10 +108,7 @@ ChartOption _build() {
           category,
           yField('value', scale: const ScaleSpec(domains: [0, 312], nice: false, splitCount: 6)),
           fieldEncoder(dim: Dim.label, field: 'percentage'),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => (row['percentage'] as num) < 0.1 ? lowPercentageColor : barColor,
-          ),
+          styleOf((row) => (row['percentage'] as num) < 0.1 ? lowPercentageColor : barColor),
         ],
         dataProvider: dp,
       ),
@@ -120,8 +117,8 @@ ChartOption _build() {
         defaultShape: ShapeSpec.prism,
         encoders: [
           ...cumulative,
-          Encoder.valueOf(dim: Dim.width, value: 5),
-          Encoder.valueOf(dim: Dim.height, value: 7),
+          widthValue(5),
+          heightValue(7),
         ],
         dataProvider: dp,
       ),

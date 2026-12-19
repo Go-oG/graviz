@@ -43,7 +43,10 @@ class TreeMapMark<D> extends BaseTreeMark<D> {
   MarkType get markType => MarkType.treemap;
 
   /// 按节点层级生成样式编码器
-  static Encoder<TreeNode<D>> depthStyleEncoder<D>(TreeMapDepthStyleBuilder<D> styleBuilder, {String fieldName = 'depth'}) {
+  static Encoder<TreeNode<D>> depthStyleEncoder<D>(
+    TreeMapDepthStyleBuilder<D> styleBuilder, {
+    String fieldName = 'depth',
+  }) {
     return Encoder.of(fieldName: fieldName, accessor: (node, _) => styleBuilder(node, node.depth), dim: Dim.style);
   }
 
@@ -68,6 +71,7 @@ class TreeMapMark<D> extends BaseTreeMark<D> {
       tileCache: tileCache,
       dash: dash,
       defaultShape: defaultShape,
+      drawEdge: drawEdge,
       edgeStyle: edgeStyle,
       expectedStyleType: expectedStyleType,
       drillController: drillController,

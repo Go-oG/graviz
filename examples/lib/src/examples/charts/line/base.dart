@@ -38,11 +38,8 @@ ExampleItem _build() {
         PointMark<Map<String, Object?>>(
           encoders: [
             ...encoders,
-            Encoder.valueOf(dim: Dim.width, value: 6),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(fillColor: Color(0xFFFFFFFF), strokeColor: lineBlue),
-            ),
+            widthValue(6),
+            styleValue(const PaintStyle(fillColor: Color(0xFFFFFFFF), strokeColor: lineBlue)),
           ],
           dataProvider: dp,
           label: DataLabel.of(dim: Dim.y, formater: (value) => value.toString()),

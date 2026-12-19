@@ -21,26 +21,38 @@ abstract class ScaleUtils {
     return true;
   }
 
-  static num pow10(num exponent) => math.pow(10, exponent).toDouble();
+  static num pow10(num exponent) => math.pow(10.0, exponent).toDouble();
 
-  /// 将极小浮点误差规整成较稳定的数值
+  /// 在 14 位有效数字内消除尾差，整数保持原值，以免大数值下相邻刻度合并
   static num prettyNumber(num n) {
-    if (n.abs() < 1e-14) return n;
-    return num.parse(n.toStringAsFixed(14));
+    if (n == 0) return n is int ? 0 : 0.0;
+    if (n is int || !n.isFinite || n == n.truncateToDouble()) return n;
+    final magnitude = (math.log(n.abs()) / math.ln10).floor();
+    final digitsAfterPoint = 13 - magnitude;
+    final factor = pow10(digitsAfterPoint.abs());
+    if (!factor.isFinite) return n;
+    final rounded = digitsAfterPoint <= 0
+        ? (n / factor).roundToDouble() * factor
+        : (n * factor).roundToDouble() / factor;
+    // 只消除浮点尾差，避免将大数值上仍可分辨的小数部分一起抹去。
+    const tolerance = 4 * 2.220446049250313e-16;
+    return (rounded - n).abs() <= tolerance * n.abs() ? rounded : n;
   }
 
-  /// 将数值保留到 12 位小数精度
-  static num round12(num n) => (n * 1e12).round() / 1e12;
+  /// 超过 double 的连续整数精度后，缩放再舍入反而可能引入尾差
+  static num round12(num n) {
+    if (n is int || !n.isFinite || n.abs() >= 9007199254740992 / 1e12) return n;
+    return (n * 1e12).roundToDouble() / 1e12;
+  }
 
   /// 将多个转换函数从右到左组合
   static ScaleTransform compose(ScaleTransform fn, [ScaleTransform? b, ScaleTransform? c, ScaleTransform? d]) {
-    final fns = [fn, b, c, d].whereType<ScaleTransform>().toList();
+    if (b == null && c == null && d == null) return fn;
     return (x) {
-      Object? value = x;
-      for (var i = fns.length - 1; i >= 0; i -= 1) {
-        value = fns[i](value);
-      }
-      return value;
+      if (d != null) x = d(x);
+      if (c != null) x = c(x);
+      if (b != null) x = b(x);
+      return fn(x);
     };
   }
 
@@ -50,7 +62,7 @@ abstract class ScaleUtils {
     var j = hi ?? array.length;
     final get = getter ?? (Object v) => v as num;
     while (i < j) {
-      final mid = ((i + j) / 2).floor();
+      final mid = (i + j) >> 1;
       if (get(array[mid]) > x) {
         j = mid;
       } else {
@@ -69,7 +81,9 @@ abstract class ScaleUtils {
 
   /// 创建将输入归一化到 0 到 1 的函数
   static num Function(num) createNormalize(num a, num b) {
-    return b - a != 0 ? (t) => (t - a) / (b - a) : (_) => 0.5;
+    if (a == b) return (_) => 0.5;
+    final invSpan = 1 / (b - a);
+    return (t) => (t - a) * invSpan;
   }
 
   /// 创建数值线性插值函数
@@ -85,7 +99,10 @@ abstract class ScaleUtils {
 
   /// 对负数保留符号的幂运算
   static double signedPow(num value, num exponent) {
-    final v = value;
+    final v = value.toDouble();
+    if (exponent == 1) return v;
+    if (exponent == 2) return v * v.abs();
+    if (exponent == 0.5) return v < 0 ? -math.sqrt(-v) : math.sqrt(v);
     return v < 0 ? -math.pow(-v, exponent).toDouble() : math.pow(v, exponent).toDouble();
   }
 
@@ -100,36 +117,61 @@ abstract class ScaleUtils {
 
   /// 按尺度类型将数值归一化到 0 到 1
   static num normalizeValue(num value, num domainMin, num domainMax, ScaleType scaleType, num exponent) {
-    if (scaleType == ScaleType.log) {
-      checkLogScaleArgs(domainMin, domainMax, 10);
-      checkArgs(value != 0, 'log value can not be zero');
-      checkArgs(
-        (domainMin > 0 && value > 0) || (domainMin < 0 && value < 0),
-        'log value must have the same sign as domain',
-      );
-    }
-    final minValue = switch (scaleType) {
-      ScaleType.log => _signedLog(domainMin),
-      ScaleType.power => signedPow(domainMin, exponent),
-      _ => domainMin,
-    };
-    final maxValue = switch (scaleType) {
-      ScaleType.log => _signedLog(domainMax),
-      ScaleType.power => signedPow(domainMax, exponent),
-      _ => domainMax,
-    };
-    final normalized = switch (scaleType) {
-      ScaleType.log => _signedLog(value),
-      ScaleType.power => signedPow(value, exponent),
-      _ => value,
-    };
-    checkArgs(maxValue != minValue, 'domain values must not normalize to the same value');
-    return (normalized - minValue) / (maxValue - minValue);
-  }
-
-  static num _signedLog(num value) {
-    return value < 0 ? -math.log(-value) / math.ln10 : math.log(value) / math.ln10;
+    return ValueNormalizer(domainMin, domainMax, scaleType, exponent).normalize(value);
   }
 }
 
-double clampT(double t) => t.clamp(0.0, 1.0);
+/// 预计算非线性尺度的变换端点，正反向映射使用相同的变换空间
+final class ValueNormalizer {
+  final num min, max;
+  final ScaleType type;
+  final num exponent;
+  late final double _start, _span, _invSpan;
+
+  ValueNormalizer(this.min, this.max, this.type, this.exponent) {
+    if (type == ScaleType.log) ScaleUtils.checkLogScaleArgs(min, max, 10);
+    if (type == ScaleType.power && (!exponent.isFinite || exponent == 0)) {
+      throw ArgumentError.value(exponent, 'exponent', 'Expected a finite nonzero exponent');
+    }
+    _start = _transform(min);
+    _span = _transform(max) - _start;
+    checkArgs(_span != 0 && _span.isFinite, 'domain values must normalize to distinct finite values');
+    _invSpan = 1 / _span;
+  }
+
+  double _transform(num x) => switch (type) {
+    ScaleType.log => x < 0 ? -math.log(-x) : math.log(x),
+    ScaleType.power => ScaleUtils.signedPow(x, exponent),
+    _ => x.toDouble(),
+  };
+
+  double normalize(num x) {
+    if (type == ScaleType.log) {
+      checkArgs(min > 0 ? x > 0 : x < 0, 'log value must have the same sign as domain');
+    }
+    if (x == min) return 0;
+    if (x == max) return 1;
+    return (_transform(x) - _start) * _invSpan;
+  }
+
+  num denormalize(double t) {
+    if (t == 0) return min;
+    if (t == 1) return max;
+    final v = _start + t * _span;
+    return switch (type) {
+      ScaleType.log => min < 0 ? -math.exp(-v) : math.exp(v),
+      ScaleType.power => ScaleUtils.signedPow(v, 1 / exponent),
+      _ => v,
+    };
+  }
+}
+
+/// 欧氏余数在极小的负数上可能舍入到 1，周期采样必须回到起点
+double wrapT(double t) {
+  if (t >= 0 && t < 1) return t;
+  if (!t.isFinite) return 0;
+  final fraction = t % 1.0;
+  return fraction == 1 ? 0 : fraction;
+}
+
+double clampT(double t) => t.isNaN ? 0.0 : t.clamp(0.0, 1.0);

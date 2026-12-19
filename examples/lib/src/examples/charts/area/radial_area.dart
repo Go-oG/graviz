@@ -43,12 +43,7 @@ final _chart = _buildChart();
 
 ChartOption _buildChart() {
   final data = ConstDataProvider(sfoDailyTemperatures);
-  final day = Encoder<SfoDailyTemperature>.of(
-    dim: Dim.x,
-    fieldName: 'day',
-    accessor: (day, _) => day.dayIndex,
-    scale: const ScaleSpec(domains: [0, _yearLength], start0: false, nice: false),
-  );
+  final day = xOf<SfoDailyTemperature>((day) => day.dayIndex, fieldName: 'day', scale: const ScaleSpec(domains: [0, _yearLength], start0: false, nice: false));
   const radius = ScaleSpec(domains: [_innerRadius, _outerRadius], start0: false, nice: false);
 
   AreaMark<SfoDailyTemperature> band(
@@ -60,29 +55,22 @@ ChartOption _buildChart() {
     closed: true,
     encoders: [
       day,
-      Encoder.of(
-        dim: Dim.y,
-        accessor: (day, _) => [_radius(low(day)), _radius(high(day))],
-        scale: radius,
-      ),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: PaintStyle.fill(fillColor: color.withValues(alpha: 0.2)),
-      ),
+      yOf((day) => [_radius(low(day)), _radius(high(day))], scale: radius),
+      colorValue(color.withValues(alpha: 0.2)),
     ],
   );
 
   return ChartOption(
     padding: EdgeInsets.zero,
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
-    interactions: const [],
+    interactions: Interactions.none,
     coord: [
       Polar(
         innerRadius: const Num.fixed(_innerRadius),
         outerRadius: const Num.fixed(_outerRadius),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
     marks: [
@@ -93,16 +81,13 @@ ChartOption _buildChart() {
         closed: true,
         encoders: [
           day,
-          Encoder.of(dim: Dim.y, accessor: (day, _) => _radius(day.average), scale: radius),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          yOf((day) => _radius(day.average), scale: radius),
+          styleValue(const PaintStyle.stroke(
               strokeColor: _steelBlue,
               strokeWidth: 1.5,
               strokeJoin: StrokeJoin.round,
               strokeCap: StrokeCap.round,
-            ),
-          ),
+            )),
         ],
       ),
     ],

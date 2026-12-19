@@ -18,13 +18,16 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
   final Fun2<TreeNode<D>, double>? paddingBottom;
   final Fun3<TreeNode<D>, TreeNode<D>, int>? sortFun;
   final bool round;
-  final bool usePolar;
+  // Both the tile and the layout can be shared. Preserve row orientation across
+  // resizes of the same mark without leaking it into other marks.
+  final Expando<Expando<_TreeMapRowCache<D>>> _rowsByMark = Expando();
+
+  Expando<_TreeMapRowCache<D>> _rowCache(Object mark) => _rowsByMark[mark] ??= Expando();
 
   RectTreeMapLayout({
     required this.layout,
     required this.valueFun,
     this.round = true,
-    this.usePolar = false,
     this.paddingBottom,
     this.paddingInner,
     this.paddingLeft,
@@ -111,30 +114,20 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
   }
 
   void _initValues(TreeMapRuntime<D> layout, TreeNode<D> root) {
-    final nodeStack = <TreeNode<D>>[root];
-    final stateStack = <int>[0];
-    while (nodeStack.isNotEmpty) {
-      final node = nodeStack.removeLast();
-      final state = stateStack.removeLast();
-      final children = node.children;
-      if (state == 0) {
-        if (children.isEmpty) {
-          layout[node].value = safeValue(valueFun(node));
-        } else {
-          nodeStack.add(node);
-          stateStack.add(1);
-          for (var i = children.length - 1; i >= 0; i--) {
-            nodeStack.add(children[i]);
-            stateStack.add(0);
-          }
-        }
-      } else {
-        var sum = 0.0;
-        for (var i = 0; i < children.length; i++) {
-          sum += layout[children[i]].value;
-        }
-        layout[node].value = sum;
+    final nodes = <TreeNode<D>>[root];
+    final attrs = <RectLayoutAttr>[layout[root]];
+    final parents = <int>[-1];
+    for (var i = 0; i < nodes.length; i++) {
+      final node = nodes[i];
+      attrs[i].value = node.isLeaf ? safeValue(valueFun(node)) : 0;
+      for (final child in node.children) {
+        nodes.add(child);
+        attrs.add(layout[child]);
+        parents.add(i);
       }
+    }
+    for (var i = nodes.length - 1; i > 0; i--) {
+      attrs[parents[i]].value += attrs[i].value;
     }
   }
 
@@ -195,15 +188,6 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
       return;
     }
 
-    if (usePolar) {
-      throw UnsupportedError('RectTreeMapLayout.usePolar is not supported');
-    }
-
-    final sort = sortFun;
-    if (sort != null) {
-      layout.data.sort((a, b) => sort.call(a, b));
-    }
-
     _initValues(layout, root);
 
     final rootLR = layout[root];
@@ -225,19 +209,7 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
     bool useParentSize,
   ) {
     if (useParentSize) {
-      throw ArgumentError("unsupport userParentSize is true");
-    }
-    if (usePolar) {
-      throw UnsupportedError('RectTreeMapLayout.usePolar is not supported');
-    }
-    final sort = sortFun;
-    if (sort != null) {
-      layoutNode.visitBefore((node) {
-        if (node.children.length > 1) {
-          node.children.sort((a, b) => sort.call(a, b));
-        }
-        return VisitResult.continueVisit;
-      });
+      throw ArgumentError.value(useParentSize, 'useParentSize', 'RectTreeMapLayout does not support parent sizing');
     }
     _initValues(dr, layoutNode);
 
@@ -263,6 +235,23 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
   bool get canDrillDown => true;
 }
 
+extension _TileOrder<D> on TreeMapRuntime<D> {
+  RectTreeMapLayout<D>? get owner {
+    final source = mark;
+    if (source is! BaseTreeMark<D>) return null;
+    final strategy = source.transformLayout;
+    return strategy is RectTreeMapLayout<D> ? strategy : null;
+  }
+
+  List<TreeNode<D>> orderedChildren(TreeNode<D> node, {bool mutable = false}) {
+    final compare = owner?.sortFun;
+    if (compare == null && !mutable) return node.children;
+    final copy = List<TreeNode<D>>.of(node.children, growable: false);
+    if (compare != null) copy.sort(compare);
+    return copy;
+  }
+}
+
 abstract class RectTreeMapChildLayout<D> {
   const RectTreeMapChildLayout();
 
@@ -276,7 +265,7 @@ class BinaryLayout<D> extends RectTreeMapChildLayout<D> {
 
   @override
   void onLayout(Context context, TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect) {
-    final children = node.children;
+    final children = layout.orderedChildren(node, mutable: sort != null);
     final count = children.length;
     if (count == 0) return;
 
@@ -298,7 +287,7 @@ class BinaryLayout<D> extends RectTreeMapChildLayout<D> {
     for (var i = 0; i < count; i++) {
       values[i] = safeValue(attrs[i].value);
     }
-    if (sort != null) {
+    if (sort != null && layout.owner?.sortFun == null) {
       _sortParallelByValue(children, attrs, values, sort!);
     }
 
@@ -313,64 +302,40 @@ class BinaryLayout<D> extends RectTreeMapChildLayout<D> {
       return;
     }
 
-    _partitionAttrs(
-      layout,
-      prefixSums,
-      children,
-      attrs,
-      0,
-      count,
-      acc,
-      rect.left,
-      rect.top,
-      rect.right,
-      rect.bottom,
-    );
-  }
-
-  static void _partitionAttrs<D>(
-    TreeMapRuntime<D> layout,
-    Float64List sums,
-    List<TreeNode<D>> nodes,
-    List<RectLayoutAttr> attrs,
-    int start,
-    int end,
-    double value,
-    double left,
-    double top,
-    double right,
-    double bottom,
-  ) {
-    if (value <= 0) {
-      _clearNodes(layout, nodes, start, end);
-      return;
-    }
-
-    if (start >= end - 1) {
-      if (start < attrs.length) {
-        final nodeData = attrs[start];
-        nodeData.left = left;
-        nodeData.top = top;
-        nodeData.right = right;
-        nodeData.bottom = bottom;
+    final pending = [(0, count, acc, rect.left, rect.top, rect.right, rect.bottom)];
+    while (pending.isNotEmpty) {
+      final (start, end, value, left, top, right, bottom) = pending.removeLast();
+      if (value <= 0) {
+        _clearNodes(layout, children, start, end);
+        continue;
       }
-      return;
-    }
 
-    final splitIndex = _findSplitIndex(sums, start, end, value);
-    final valueOffset = sums[start];
-    final leftValue = sums[splitIndex] - valueOffset;
-    final rightValue = value - leftValue;
-    final width = right - left;
-    final height = bottom - top;
-    if (width > height) {
-      final splitX = left + width * (leftValue / value);
-      _partitionAttrs(layout, sums, nodes, attrs, start, splitIndex, leftValue, left, top, splitX, bottom);
-      _partitionAttrs(layout, sums, nodes, attrs, splitIndex, end, rightValue, splitX, top, right, bottom);
-    } else {
-      final splitY = top + height * (leftValue / value);
-      _partitionAttrs(layout, sums, nodes, attrs, start, splitIndex, leftValue, left, top, right, splitY);
-      _partitionAttrs(layout, sums, nodes, attrs, splitIndex, end, rightValue, left, splitY, right, bottom);
+      if (start >= end - 1) {
+        if (start < attrs.length) {
+          final nodeData = attrs[start];
+          nodeData.left = left;
+          nodeData.top = top;
+          nodeData.right = right;
+          nodeData.bottom = bottom;
+        }
+        continue;
+      }
+
+      final splitIndex = _findSplitIndex(prefixSums, start, end, value);
+      final valueOffset = prefixSums[start];
+      final leftValue = prefixSums[splitIndex] - valueOffset;
+      final rightValue = value - leftValue;
+      final width = right - left;
+      final height = bottom - top;
+      if (width > height) {
+        final splitX = left + width * (leftValue / value);
+        pending.add((start, splitIndex, leftValue, left, top, splitX, bottom));
+        pending.add((splitIndex, end, rightValue, splitX, top, right, bottom));
+      } else {
+        final splitY = top + height * (leftValue / value);
+        pending.add((start, splitIndex, leftValue, left, top, right, splitY));
+        pending.add((splitIndex, end, rightValue, left, splitY, right, bottom));
+      }
     }
   }
 
@@ -478,7 +443,7 @@ class DiceLayout<D> extends RectTreeMapChildLayout<D> {
     if (node.isNotChildren) {
       return;
     }
-    layoutChildren(layout, rect, node.children);
+    layoutChildren(layout, rect, layout.orderedChildren(node));
   }
 }
 
@@ -554,7 +519,7 @@ class SliceLayout<D> extends RectTreeMapChildLayout<D> {
 
   @override
   void onLayout(Context context, TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect) {
-    layoutChildren(layout, rect, node.children);
+    layoutChildren(layout, rect, layout.orderedChildren(node));
   }
 }
 
@@ -564,9 +529,9 @@ class SliceDiceLayout<D> extends RectTreeMapChildLayout<D> {
   @override
   void onLayout(Context context, TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect) {
     if (node.depth.isOdd) {
-      SliceLayout.layoutChildren(layout, rect, node.children);
+      SliceLayout.layoutChildren(layout, rect, layout.orderedChildren(node));
     } else {
-      DiceLayout.layoutChildren(layout, rect, node.children);
+      DiceLayout.layoutChildren(layout, rect, layout.orderedChildren(node));
     }
   }
 }
@@ -582,7 +547,7 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
 
   @override
   void onLayout(Context context, TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect) {
-    final nodes = node.children;
+    final nodes = layout.orderedChildren(node, mutable: sort != null);
     final count = nodes.length;
     if (count == 0) return;
 
@@ -611,87 +576,14 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
     for (var i = 0; i < count; i++) {
       values[i] = safeValue(attrs[i].value);
     }
-    if (sort != null) {
+    if (sort != null && layout.owner?.sortFun == null) {
       _sortParallelByValue(nodes, attrs, values, sort!);
     }
 
-    final safeTargetRatio = ratio.isFinite && ratio > 1.0 ? ratio : 1.0;
-    var x = rect.left;
-    var y = rect.top;
-    var width = rect.width;
-    var height = rect.height;
-    var remainingValue = totalValue;
-    var startIndex = 0;
-
-    while (startIndex < count) {
-      final sideLength = width < height ? width : height;
-      final isVerticalLayout = width < height;
-
-      if (sideLength < _epsilon || remainingValue <= 0) {
-        var sum = 0.0;
-        for (var i = startIndex; i < count; i++) {
-          sum += values[i];
-        }
-        if (isVerticalLayout) {
-          DiceLayout._layoutRangeAttrs(layout, nodes, attrs, values, startIndex, count, sum, x, y, width, height);
-        } else {
-          SliceLayout._layoutRangeAttrs(layout, nodes, attrs, values, startIndex, count, sum, x, y, width, height);
-        }
-        break;
-      }
-
-      var firstIndex = startIndex;
-      var rowSum = values[firstIndex];
-      while (rowSum == 0 && firstIndex + 1 < count) {
-        firstIndex++;
-        rowSum += values[firstIndex];
-      }
-      var rowMax = rowSum;
-      var rowMin = rowSum;
-
-      final aspect = width == 0 || height == 0 ? double.infinity : m.max(height / width, width / height);
-      final alpha = aspect / (remainingValue * safeTargetRatio);
-      var currentWorstRatio = _calculateWorstRatio(rowSum, rowMax, rowMin, alpha);
-
-      var endIndex = firstIndex + 1;
-      while (endIndex < count) {
-        final nextValue = values[endIndex];
-        final nextSum = rowSum + nextValue;
-        final nextMax = nextValue > rowMax ? nextValue : rowMax;
-        final nextMin = nextValue < rowMin ? nextValue : rowMin;
-
-        final nextWorstRatio = _calculateWorstRatio(nextSum, nextMax, nextMin, alpha);
-        if (nextWorstRatio <= currentWorstRatio + _epsilon) {
-          rowSum = nextSum;
-          rowMax = nextMax;
-          rowMin = nextMin;
-          currentWorstRatio = nextWorstRatio;
-          endIndex++;
-        } else {
-          break;
-        }
-      }
-
-      var rowShare = rowSum / remainingValue;
-      if (rowShare < 0.0) rowShare = 0.0;
-      if (rowShare > 1.0) rowShare = 1.0;
-
-      if (isVerticalLayout) {
-        final usedHeight = height * rowShare;
-        DiceLayout._layoutRangeAttrs(layout, nodes, attrs, values, startIndex, endIndex, rowSum, x, y, width, usedHeight);
-        y += usedHeight;
-        height -= usedHeight;
-      } else {
-        final usedWidth = width * rowShare;
-        SliceLayout._layoutRangeAttrs(layout, nodes, attrs, values, startIndex, endIndex, rowSum, x, y, usedWidth, height);
-        x += usedWidth;
-        width -= usedWidth;
-      }
-
-      remainingValue -= rowSum;
-      if (remainingValue <= 0) remainingValue = 0;
-      startIndex = endIndex;
-    }
+    _rows(values, rect, ratio, totalValue, (start, end, sum, dice, bounds) {
+      final draw = dice ? DiceLayout._layoutRangeAttrs<D> : SliceLayout._layoutRangeAttrs<D>;
+      draw(layout, nodes, attrs, values, start, end, sum, bounds.left, bounds.top, bounds.width, bounds.height);
+    });
   }
 
   static List<TreeMapRowNode<D>> calculateRows<D>(
@@ -704,13 +596,27 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
     final resultRows = <TreeMapRowNode<D>>[];
     final count = nodes.length;
     if (count == 0 || totalValue <= 0) return resultRows;
-    final safeTargetRatio = targetRatio.isFinite && targetRatio > 1.0 ? targetRatio : 1.0;
 
     final values = Float64List(count);
     for (var i = 0; i < count; i++) {
       values[i] = safeValue(layout[nodes[i]].value);
     }
 
+    _rows(values, rect, targetRatio, totalValue, (start, end, sum, dice, bounds) {
+      resultRows.add(TreeMapRowNode(nodes, sum, dice, bounds, start: start, endIndex: end));
+    });
+    return resultRows;
+  }
+
+  static void _rows(
+    Float64List values,
+    Rect rect,
+    double targetRatio,
+    double totalValue,
+    void Function(int, int, double, bool, Rect) emit,
+  ) {
+    final count = values.length;
+    final safeTargetRatio = targetRatio.isFinite && targetRatio > 1.0 ? targetRatio : 1.0;
     var x = rect.left;
     var y = rect.top;
     var width = rect.width;
@@ -729,7 +635,7 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
         for (var i = startIndex; i < count; i++) {
           sum += values[i];
         }
-        resultRows.add(TreeMapRowNode(nodes, sum, dice, Rect.fromLTWH(x, y, width, height), start: startIndex, endIndex: count));
+        emit(startIndex, count, sum, dice, Rect.fromLTWH(x, y, width, height));
         break;
       }
 
@@ -774,7 +680,7 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
 
       final rowRect = _createRowRect(x, y, width, height, rowShare, isVerticalLayout);
 
-      resultRows.add(TreeMapRowNode(nodes, rowSum, dice, rowRect, start: startIndex, endIndex: endIndex));
+      emit(startIndex, endIndex, rowSum, dice, rowRect);
 
       // 更新剩余区域
       if (isVerticalLayout) {
@@ -791,8 +697,6 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
       if (remainingValue <= 0) remainingValue = 0;
       startIndex = endIndex;
     }
-
-    return resultRows;
   }
 
   static double _calculateWorstRatio(double sum, double maxVal, double minVal, double alpha) {
@@ -818,8 +722,6 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
 class ResquareLayout<D> extends RectTreeMapChildLayout<D> {
   final double rowsRatio;
 
-  static final Expando<_TreeMapRowCache> _rowCache = Expando();
-
   const ResquareLayout({this.rowsRatio = SquareLayout.phi});
 
   @override
@@ -831,25 +733,31 @@ class ResquareLayout<D> extends RectTreeMapChildLayout<D> {
       return;
     }
 
-    var cachedRows = _rowCache[node] as _TreeMapRowCache<D>?;
-    final isCacheValid = cachedRows != null && _validateCache(cachedRows, children, rowsRatio);
+    final owner = layout.owner;
+    final cache = owner?._rowCache(layout.mark);
+    final order = layout.orderedChildren(node);
+    var cachedRows = cache?[node];
+    final isCacheValid = cachedRows != null && _validateCache(cachedRows, order, rowsRatio);
 
     if (!isCacheValid) {
-      cachedRows = _generateSquarifiedRows(layout, node, rect, rowsRatio);
-      _rowCache[node] = cachedRows;
+      final sorted = List<TreeNode<D>>.of(order, growable: false);
+      if (owner?.sortFun == null) _sortChildrenByValue(layout, sorted, Sort.desc);
+      final rows = SquareLayout.calculateRows(layout, sorted, rect, rowsRatio, totalValue);
+      cachedRows = _TreeMapRowCache(List.of(order), sorted, rows, rowsRatio);
+      if (cache != null) cache[node] = cachedRows;
     }
     _layoutRows(layout, cachedRows, rect, totalValue, updateValues: isCacheValid);
   }
 
   bool _validateCache(_TreeMapRowCache<D> cache, List<TreeNode<D>> currentChildren, double ratio) {
-    final children = cache.children;
+    final children = cache.original;
     if (cache.ratio != ratio || children.length != currentChildren.length) {
       return false;
     }
     for (var i = 0; i < children.length; i++) {
       final oldChild = children[i];
       final currentChild = currentChildren[i];
-      if (!identical(oldChild, currentChild) && oldChild != currentChild) {
+      if (!identical(oldChild, currentChild)) {
         return false;
       }
     }
@@ -911,13 +819,6 @@ class ResquareLayout<D> extends RectTreeMapChildLayout<D> {
       remainingValue -= value;
     }
   }
-
-  _TreeMapRowCache<D> _generateSquarifiedRows(TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect, double ratio) {
-    _sortChildrenByValue(layout, node.children, Sort.desc);
-    final children = List<TreeNode<D>>.of(node.children, growable: false);
-    final rows = SquareLayout.calculateRows(layout, children, rect, ratio, safeValue(layout[node].value));
-    return _TreeMapRowCache(children, rows, ratio);
-  }
 }
 
 class TreeMapRowNode<D> {
@@ -933,19 +834,15 @@ class TreeMapRowNode<D> {
 }
 
 class _TreeMapRowCache<D> {
+  final List<TreeNode<D>> original;
   final List<TreeNode<D>> children;
   final List<TreeMapRowNode<D>> rows;
   final double ratio;
 
-  _TreeMapRowCache(this.children, this.rows, this.ratio);
+  _TreeMapRowCache(this.original, this.children, this.rows, this.ratio);
 }
 
-void _sortParallelByValue<D>(
-  List<TreeNode<D>> children,
-  List<RectLayoutAttr> attrs,
-  Float64List values,
-  Sort sort,
-) {
+void _sortParallelByValue<D>(List<TreeNode<D>> children, List<RectLayoutAttr> attrs, Float64List values, Sort sort) {
   final count = children.length;
   if (count < 2) return;
   final asc = sort == Sort.asc;

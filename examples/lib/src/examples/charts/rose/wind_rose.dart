@@ -131,13 +131,9 @@ ChartOption _build() {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['direction'], scale: const ScaleSpec(innerPadding: 0.42, outerPadding: 0.21)),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => e['value'], scale: const ScaleSpec(nice: false)),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['level'],
-            scale: const ScaleSpec(ranges: ["#E1F4B3", "#BAF8BE", "#83E4BF", "#47CAC1", "#308FDA", "#2575E4", "#0860BF"]),
-          ),
+          xOf((e) => e['direction'], scale: const ScaleSpec(innerPadding: 0.42, outerPadding: 0.21)),
+          yOf((e) => e['value'], scale: const ScaleSpec(nice: false)),
+          styleOf((e) => e['level'], scale: const ScaleSpec(ranges: ["#E1F4B3", "#BAF8BE", "#83E4BF", "#47CAC1", "#308FDA", "#2575E4", "#0860BF"])),
         ],
         dataProvider: ConstDataProvider(values),
         transforms: const [StackMarkTransform()],
@@ -166,6 +162,6 @@ ChartOption _build() {
       formatter: (value) => value.toString().replaceAll('-', '–'),
     ),
     theme: roseTheme,
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }

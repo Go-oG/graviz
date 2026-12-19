@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -7,7 +6,9 @@ import 'package:graviz/graviz.dart';
 
 import '../graviz_tree.dart';
 
-abstract class BaseTreeMark<RD> extends TransformMark<Tree<RD>, TreeNode<RD>, TreeEdge<RD, LayoutAttr>, TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>> {
+abstract class BaseTreeMark<RD>
+    extends
+        TransformMark<Tree<RD>, TreeNode<RD>, TreeEdge<RD, LayoutAttr>, TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>> {
   final int? maxVisibleDepth;
   final bool onlyDrawLeaf;
   final Fun2<MarkElement, PaintStyle>? style;
@@ -21,7 +22,7 @@ abstract class BaseTreeMark<RD> extends TransformMark<Tree<RD>, TreeNode<RD>, Tr
     required TreeDataProvider<RD> dataProvider,
     TreeDrillController<RD>? drillController,
     TreeExpansionController<RD>? expansionController,
-    this.maxVisibleDepth,
+    int? maxVisibleDepth,
     this.onlyDrawLeaf = false,
     this.style,
     super.drawEdge,
@@ -38,16 +39,34 @@ abstract class BaseTreeMark<RD> extends TransformMark<Tree<RD>, TreeNode<RD>, Tr
     super.stateResolver,
     super.coordId,
     super.expectedStyleType,
-    super.lineStyle,
+    LineStyle? lineStyle,
     super.dash,
     super.defaultShape = ShapeSpec.circle,
     super.tileCache,
   }) : drillController = drillController ?? TreeDrillController<RD>(),
-       expansionController = expansionController ?? TreeExpansionController<RD>(nodeIdGetter: dataProvider.nodeIdGetter),
-       super(dataProvider: dataProvider, transformLayout: layout);
+       maxVisibleDepth =
+           maxVisibleDepth ?? (dataProvider is VisibleTreeDataProvider<RD> ? dataProvider.maxVisibleDepth : null),
+       expansionController =
+           expansionController ??
+           (dataProvider is VisibleTreeDataProvider<RD>
+               ? dataProvider.expansionController
+               : TreeExpansionController<RD>(nodeIdGetter: dataProvider.nodeIdGetter)),
+       super(
+         dataProvider: dataProvider,
+         transformLayout: layout,
+         lineStyle: lineStyle ?? (layout is TreeLayout ? (layout as TreeLayout).lineStyle : const NormalLineStyle()),
+       ) {
+    if (dataProvider is VisibleTreeDataProvider<RD> &&
+        (!layout.supportExpandCollapse ||
+            !identical(this.expansionController, dataProvider.expansionController) ||
+            this.maxVisibleDepth != dataProvider.maxVisibleDepth)) {
+      throw ArgumentError('VisibleTreeDataProvider requires an expandable layout with matching controller and depth.');
+    }
+  }
 
   @override
-  HierarchicalLayout<RD, LayoutAttr, LayoutAttr> get transformLayout => super.transformLayout as HierarchicalLayout<RD, LayoutAttr, LayoutAttr>;
+  HierarchicalLayout<RD, LayoutAttr, LayoutAttr> get transformLayout =>
+      super.transformLayout as HierarchicalLayout<RD, LayoutAttr, LayoutAttr>;
 
   @override
   Tree<RD> layoutData(List<TreeNode<RD>> data) => _treeDataProvider.tree;
@@ -70,44 +89,83 @@ abstract class BaseTreeMark<RD> extends TransformMark<Tree<RD>, TreeNode<RD>, Tr
   }
 }
 
-abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>> extends CoreMarkView<Tree<RD>, TreeNode<RD>, TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>, G> {
-  late final VoidCallback _drillListener = _onDrillChanged;
+abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
+    extends CoreMarkView<Tree<RD>, TreeNode<RD>, TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>, G> {
+  late final VoidCallback _controllerListener = _onControllerChanged;
   final _layoutChanges = ValueNotifier<int>(0);
   TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>? _notifiedRuntime;
 
-  Set<TreeNode<RD>>? _renderNodes;
+  final Map<Object, List<MarkElement>> _highlightLayers = Map.identity();
 
-  /// 布局、下钻和深度限制内的节点，父节点排在子节点之前
-  @protected
-  Set<TreeNode<RD>> get visibleRenderNodes {
-    final cached = _renderNodes;
-    if (cached != null) {
-      return cached;
+  final Map<Object, void Function(Canvas2, Boundary)> _pathLayers = Map.identity();
+
+  void requestPathRepaint() {
+    if (!isDisposed) repaintParent(null);
+  }
+
+  void setPathLayer(Object owner, void Function(Canvas2, Boundary)? painter) {
+    if (isDisposed) return;
+    if (painter == null) {
+      if (_pathLayers.remove(owner) == null) return;
+    } else {
+      _pathLayers[owner] = painter;
     }
-    final nodes = LinkedHashSet<TreeNode<RD>>.identity();
-    final data = renderData;
-    if (data == null) {
-      return nodes;
+    repaintParent(null);
+  }
+
+  /// Draw transient highlights outside both the tile cache and the world pictures.
+  void setHighlightLayer(Object owner, Set<TreeNode<RD>> nodes) {
+    final runtime = renderData;
+    if (isDisposed) return;
+    if (runtime == null || nodes.isEmpty) {
+      if (_highlightLayers.remove(owner) == null) return;
+    } else {
+      _highlightLayers[owner] = [
+        if (mark.drawEdge) ...runtime.edgesWithin(nodes),
+        for (final node in nodes) ?runtime.element(node),
+      ];
     }
-    final root = effectiveStartRenderNode(data) ?? data.data.root;
-    if (root == null || !data.isLayoutNode(root)) {
-      return nodes;
+    repaintParent(null);
+  }
+
+  @override
+  void onDraw(Canvas2 canvas) {
+    if ((_highlightLayers.isEmpty && _pathLayers.isEmpty) || !isKeyframeReady) {
+      super.onDraw(canvas);
+      return;
     }
-    final depth = maxVisibleDepth;
-    final rootDepth = root.depth;
-    final stack = <TreeNode<RD>>[root];
-    while (stack.isNotEmpty) {
-      final node = stack.removeLast();
-      nodes.add(node);
-      if (depth == null || node.depth - rootDepth < depth) {
-        final children = data.childrenOf(node);
-        if (children.isNotEmpty) {
-          stack.addAll(children);
+    final dim = _highlightLayers.isNotEmpty;
+    if (dim) canvas.saveLayer(selfScrollBox, Paint()..color = const Color(0x55ffffff));
+    try {
+      super.onDraw(canvas);
+    } finally {
+      if (dim) canvas.restore();
+    }
+    coord.paintContent(canvas, () {
+      final viewport = RectBoundary.fromRect(visibleContentBox);
+      for (final painter in _pathLayers.values) {
+        painter(canvas, viewport);
+      }
+      for (final layer in _highlightLayers.values) {
+        for (final element in layer) {
+          if (element.removed || !isRenderElement(element)) continue;
+          // Resolve the active appearance only during this overlay draw.
+          final added = element.addState(NodeState.active);
+          try {
+            element.draw(canvas, viewport);
+          } finally {
+            if (added) element.removeState(NodeState.active);
+          }
         }
       }
-    }
-    return _renderNodes = nodes;
+    });
   }
+
+  int _layoutGeneration = 0;
+  bool _storeReady = false;
+
+  @protected
+  Set<TreeNode<RD>> get visibleRenderNodes => renderData?.topology ?? const {};
 
   /// 当前绘制/命中生效的可见节点集合，子类可覆盖以提供 LOD 集合
   Set<TreeNode<RD>> activeRenderNodes(TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr> data) => visibleRenderNodes;
@@ -131,27 +189,57 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>> extends CoreMarkView
   bool get drawsEdgeLabels => mark.drawEdge && mark.label != null;
 
   @override
+  LineStyle get edgeLineStyle => mark.lineStyle;
+
+  @override
   void onCreated() {
     super.onCreated();
-    mark.drillController.addListener(_drillListener);
-    mark.expansionController.addListener(_drillListener);
+    final provider = mark.dataProvider;
+    if (provider is VisibleTreeDataProvider<RD>) {
+      provider.attachDrillController(mark.drillController);
+    }
+    mark.drillController.addListener(_controllerListener);
+    mark.expansionController.addListener(_controllerListener);
+  }
+
+  void _resetTreeResources() {
+    _layoutGeneration++;
+    _notifiedRuntime = null;
+    _storeReady = false;
+    _highlightLayers.clear();
+    _pathLayers.clear();
+    _batchPainter = null;
+  }
+
+  @override
+  void releaseKeyframeResources() {
+    _resetTreeResources();
+    super.releaseKeyframeResources();
   }
 
   @override
   void dispose() {
     if (isDisposed) return;
-    mark.drillController.removeListener(_drillListener);
-    mark.expansionController.removeListener(_drillListener);
+    _resetTreeResources();
+    mark.drillController.removeListener(_controllerListener);
+    mark.expansionController.removeListener(_controllerListener);
+    final provider = mark.dataProvider;
+    if (provider is VisibleTreeDataProvider<RD>) {
+      provider.detachDrillController(mark.drillController);
+    }
     super.dispose();
     _layoutChanges.value++;
     _layoutChanges.dispose();
-    _renderNodes = null;
   }
 
-  void _onDrillChanged() {
-    _renderNodes = null;
+  void _onControllerChanged() {
+    _layoutGeneration++;
+    _storeReady = false;
     incrementInteractionVersion();
-    requestLayout(LayoutReason.childMounted);
+    // The provider's row update is the sole layout request for a visible tree.
+    if (mark.dataProvider is! VisibleTreeDataProvider<RD>) {
+      requestLayout(LayoutReason.childMounted);
+    }
   }
 
   @override
@@ -160,11 +248,14 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>> extends CoreMarkView
     final runtime = renderData;
     if (!isDisposed && isKeyframeReady && runtime != null && !identical(runtime, _notifiedRuntime)) {
       _notifiedRuntime = runtime;
+      _storeReady = true;
       final rendered = runtime.renderNodes;
-      for (final entry in runtime.vertexNodeMap.entries) {
-        if (!rendered.contains(entry.key)) {
-          entry.value.shape = EmptyShape();
-          entry.value.disposeLabel();
+      if (rendered.length < runtime.vertexNodeMap.length) {
+        for (final entry in runtime.vertexNodeMap.entries) {
+          if (!rendered.contains(entry.key)) {
+            if (entry.value.shape is! EmptyShape) entry.value.shape = EmptyShape();
+            if (entry.value.labels.isNotEmpty) entry.value.disposeLabel();
+          }
         }
       }
       _layoutChanges.value++;
@@ -173,12 +264,24 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>> extends CoreMarkView
 
   @override
   void onLayoutData(TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr> data, LayoutReason reason) {
-    _renderNodes = null;
+    _layoutGeneration++;
+    _storeReady = false;
+    _notifiedRuntime = null;
+    final generation = _layoutGeneration;
     if (mark.drillController.synchronize(data.data, data.nodeIdGetter, notify: false)) {
       incrementInteractionVersion();
     }
     final node = effectiveStartRenderNode(data);
     if (node == null || !mark.transformLayout.supportChildLayout) {
+      if (data.vertexNodeMap.length >= 512 &&
+          mark.transformLayout is TreeLayout &&
+          !mark.transformLayout.isDynamicLayout &&
+          mark.animationConfig(context, reason, AnimationType.layout) == null &&
+          mark.label == null &&
+          !mark.transforms.any((transform) => transform.postLayoutEnabled)) {
+        _layoutStaticTree(data, reason, generation);
+        return;
+      }
       super.onLayoutData(data, reason);
       return;
     }
@@ -189,10 +292,61 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>> extends CoreMarkView
       try {
         mark.transformLayout.onLayoutChildren(this, data, callback, node, false);
         await callback.rebuildShapes();
-        if (isDisposed || !identical(renderData, data)) return;
+        if (isDisposed || generation != _layoutGeneration || !identical(renderData, data) || !callback.active) return;
         callback.layoutEnd();
       } catch (e, s) {
-        logE(e, s);
+        if (generation == _layoutGeneration && !isDisposed && callback.active) callback.layoutError(e, s);
+      }
+    }());
+  }
+
+  /// Without transitions the core diff snapshots and temporary animation sets
+  /// serve no purpose. Keep the core completion callback as the sole commit of
+  /// the spatial index, pending disposals and keyframe notification.
+  void _layoutStaticTree(TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr> data, LayoutReason reason, int generation) {
+    final callback = createLayoutCallback(reason);
+    bool active() => !isDisposed && generation == _layoutGeneration && callback.active && identical(renderData, data);
+    final layout = mark.transformLayout as StaticHierarchicalLayout<RD, LayoutAttr, LayoutAttr>;
+    // Keep synchronous layouts in the current paint frame. Only yield for real
+    // futures so the next draw never presents a partially updated tree.
+    unawaited(() async {
+      try {
+        layout.stopLayout();
+        final result = layout.onLayout(this, data, callback);
+        if (result is Future<void>) await result;
+        if (!active()) return;
+        final nodes = List<MarkElement>.of(data.vertexElementList);
+        final reuseGeometry =
+            reason == LayoutReason.childMounted && mark.shapeBuilder == null && context.option.shapeBuilders.isEmpty;
+        for (final node in nodes) {
+          final shape = reuseGeometry ? updateNodePosition(node) : updateNodeShape(node);
+          if (shape is Future<void>) {
+            await shape;
+            if (!active()) return;
+          }
+          final style = node.syncStyle();
+          if (style is Future<void>) await style;
+          if (!active()) return;
+        }
+        mark.transformLayout.sortElements(this, nodes);
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].drawOrder = i;
+        }
+        var index = 0;
+        for (final edge in data.edgeElementList) {
+          final shape = edge.syncShape(this);
+          if (shape is Future<void>) {
+            await shape;
+            if (!active()) return;
+          }
+          final style = edge.syncStyle();
+          if (style is Future<void>) await style;
+          if (!active()) return;
+          edge.drawOrder = index++;
+        }
+        if (active()) callback.layoutEnd();
+      } catch (error, stack) {
+        if (active()) callback.layoutError(error, stack);
       }
     }());
   }
@@ -211,27 +365,24 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>> extends CoreMarkView
 
   bool isRenderNode(TreeNode<RD> node) => identical(node.tree, renderData?.data) && visibleRenderNodes.contains(node);
 
-  bool isDisplayLeaf(TreeNode<RD> node) {
-    final root = effectiveStartRenderNode() ?? renderData?.data.root;
-    return node.isLeaf ||
-        (mark.transformLayout.supportExpandCollapse && !mark.expansionController.isExpanded(node)) ||
-        (maxVisibleDepth != null && root != null && node.depth - root.depth >= maxVisibleDepth!);
-  }
+  bool isDisplayLeaf(TreeNode<RD> node) => renderData?.isDisplayLeaf(node) ?? false;
 
-  bool isDrawableNode(TreeNode<RD> node) => isRenderNode(node) && (!onlyDrawLeaves || isDisplayLeaf(node));
+  bool isDrawableNode(TreeNode<RD> node, {Set<TreeNode<RD>>? activeNodes}) =>
+      (activeNodes?.contains(node) ?? isRenderNode(node)) && (!onlyDrawLeaves || isDisplayLeaf(node));
 
-  bool isRenderElement(Element element) {
+  bool isRenderElement(Element element, {Set<TreeNode<RD>>? activeNodes}) {
     if (element is LeafElement) {
       final node = element.datum.origin;
-      return node is TreeNode<RD> && isDrawableNode(node);
+      return node is TreeNode<RD> && isDrawableNode(node, activeNodes: activeNodes);
     }
-    if (element is TreeEdge<RD, LayoutAttr>) {
-      return isRenderNode(element.from) && isRenderNode(element.to);
-    }
-    return false;
+    if (!mark.drawEdge || element is! TreeEdge<RD, LayoutAttr>) return false;
+    return activeNodes == null
+        ? isRenderNode(element.from) && isRenderNode(element.to)
+        : activeNodes.contains(element.from) && activeNodes.contains(element.to);
   }
 
-  ({Boundary viewport, List<Element> elements})? _drawQuery;
+  ({Boundary viewport, List<LeafElement> nodes, List<TreeEdge<RD, LayoutAttr>> edges})? _drawQuery;
+  PrimitiveBatchPainter? _batchPainter;
 
   @protected
   bool get isDrawingTreeElements => _drawQuery != null;
@@ -239,7 +390,19 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>> extends CoreMarkView
   @override
   PaintResult onDrawElements(Canvas2 canvas, Boundary viewport) {
     final previous = _drawQuery;
-    _drawQuery = (viewport: viewport, elements: queryDrawElements(viewport));
+    final nodes = <LeafElement>[];
+    final edges = <TreeEdge<RD, LayoutAttr>>[];
+    // A committed store already contains only the current topology and drawable leaves.
+    final filtered = _storeReady && isKeyframeReady && !inAnimation;
+    for (final element in queryDrawElements(viewport)) {
+      if (!filtered && !isRenderElement(element)) continue;
+      if (element is LeafElement) {
+        nodes.add(element);
+      } else if (element is TreeEdge<RD, LayoutAttr>) {
+        edges.add(element);
+      }
+    }
+    _drawQuery = (viewport: viewport, nodes: nodes, edges: edges);
     try {
       return super.onDrawElements(canvas, viewport);
     } finally {
@@ -247,156 +410,63 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>> extends CoreMarkView
     }
   }
 
-  List<Element> _candidatesFor(Boundary viewport) {
-    final query = _drawQuery;
-    if (query != null && identical(query.viewport, viewport)) return query.elements;
-    return queryDrawElements(viewport);
-  }
-
   List<LeafElement> visibleNodeElements(Boundary viewPort, {bool onlyDrawLeaf = false}) {
+    final query = _drawQuery;
+    if (query != null && identical(query.viewport, viewPort) && onlyDrawLeaf == onlyDrawLeaves) return query.nodes;
     final data = renderData;
-    if (data == null) {
-      return const [];
-    }
-
-    final candidates = _candidatesFor(viewPort);
-    if (candidates.isEmpty) {
-      return const [];
-    }
-    final tree = data.data;
-    final activeNodes = activeRenderNodes(data);
-    final depthLimit = onlyDrawLeaf ? maxVisibleDepth : null;
-    final root = depthLimit != null ? (effectiveStartRenderNode(data) ?? tree.root) : null;
-    final rootDepth = root?.depth ?? 0;
-    final expansion = mark.expansionController;
-    final checkExpand = onlyDrawLeaf && mark.transformLayout.supportExpandCollapse && !expansion.isAllExpanded;
-
-    final list = <LeafElement>[];
-    for (final element in candidates) {
-      if (element is! LeafElement) {
-        continue;
-      }
+    if (data == null) return const [];
+    final visible = activeRenderNodes(data);
+    final result = <LeafElement>[];
+    for (final element in queryDrawElements(viewPort)) {
+      if (element is! LeafElement) continue;
       final node = element.datum.origin;
-      if (node is! TreeNode<RD> || !identical(node.tree, tree) || !activeNodes.contains(node)) {
-        continue;
+      if (node is TreeNode<RD> && visible.contains(node) && (!onlyDrawLeaf || data.isDisplayLeaf(node))) {
+        result.add(element);
       }
-      if (onlyDrawLeaf &&
-          !node.isLeaf &&
-          !(checkExpand && !expansion.isExpanded(node)) &&
-          !(depthLimit != null && root != null && node.depth - rootDepth >= depthLimit)) {
-        continue;
-      }
-      list.add(element);
     }
-    return list;
+    return result;
   }
 
   List<TreeEdge<RD, LayoutAttr>> visibleEdgeElements(Boundary viewPort) {
-    final data = renderData;
-    if (data == null) {
-      return const [];
-    }
-
-    final candidates = _candidatesFor(viewPort);
-    if (candidates.isEmpty) {
-      return const [];
-    }
-    final tree = data.data;
-    final activeNodes = activeRenderNodes(data);
-    final list = <TreeEdge<RD, LayoutAttr>>[];
-    for (final element in candidates) {
-      if (element is TreeEdge<RD, LayoutAttr> &&
-          identical(element.from.tree, tree) &&
-          identical(element.to.tree, tree) &&
-          activeNodes.contains(element.from) &&
-          activeNodes.contains(element.to)) {
-        list.add(element);
-      }
-    }
-    return list;
+    final query = _drawQuery;
+    if (query != null && identical(query.viewport, viewPort)) return query.edges;
+    if (!mark.drawEdge || renderData == null) return const [];
+    return [
+      for (final element in queryDrawElements(viewPort))
+        if (element is TreeEdge<RD, LayoutAttr> && isRenderElement(element)) element,
+    ];
   }
 
-  PaintResult drawVisibleNodes(Canvas2 canvas, Boundary viewPort, {bool onlyDrawLeaf = false, bool drawLabel = true}) {
-    final data = renderData;
-    if (data == null) {
-      return PaintResult.none;
-    }
-    final candidates = _candidatesFor(viewPort);
-    if (candidates.isEmpty) {
-      return PaintResult.none;
-    }
-    final tree = data.data;
-    final activeNodes = activeRenderNodes(data);
-    final depthLimit = onlyDrawLeaf ? maxVisibleDepth : null;
-    final root = depthLimit != null ? (effectiveStartRenderNode(data) ?? tree.root) : null;
-    final rootDepth = root?.depth ?? 0;
-    final expansion = mark.expansionController;
-    final checkExpand = onlyDrawLeaf && mark.transformLayout.supportExpandCollapse && !expansion.isAllExpanded;
-
-    PrimitiveBatchPainter? batch;
-    for (final element in candidates) {
-      if (element is! LeafElement) {
-        continue;
+  PaintResult _drawBatch(Canvas2 canvas, Boundary viewport, List<MarkElement> elements, bool labels) {
+    if (elements.isEmpty) return PaintResult.none;
+    final batch = _batchPainter ?? PrimitiveBatchPainter(canvas, viewport);
+    _batchPainter = null;
+    try {
+      batch.reset(canvas, viewport);
+      for (final element in elements) {
+        batch.draw(element, labels: labels);
       }
-      final node = element.datum.origin;
-      if (node is! TreeNode<RD> || !identical(node.tree, tree) || !activeNodes.contains(node)) {
-        continue;
-      }
-      if (onlyDrawLeaf &&
-          !node.isLeaf &&
-          !(checkExpand && !expansion.isExpanded(node)) &&
-          !(depthLimit != null && root != null && node.depth - rootDepth >= depthLimit)) {
-        continue;
-      }
-      batch ??= PrimitiveBatchPainter(canvas, viewPort);
-      batch.draw(element, labels: drawLabel);
+      batch.flush();
+      return batch.hasPainted ? PaintResult.painted : PaintResult.none;
+    } finally {
+      batch.releaseCanvas();
+      _batchPainter ??= batch;
     }
-    if (batch == null) {
-      return PaintResult.none;
-    }
-    batch.flush();
-    return PaintResult.painted;
   }
 
-  PaintResult drawVisibleEdges(Canvas2 canvas, Boundary viewPort) {
-    final data = renderData;
-    if (data == null) {
-      return PaintResult.none;
-    }
-    final candidates = _candidatesFor(viewPort);
-    if (candidates.isEmpty) {
-      return PaintResult.none;
-    }
-    final tree = data.data;
-    final activeNodes = activeRenderNodes(data);
-    PrimitiveBatchPainter? batch;
-    for (final element in candidates) {
-      if (element is TreeEdge<RD, LayoutAttr> &&
-          identical(element.from.tree, tree) &&
-          identical(element.to.tree, tree) &&
-          activeNodes.contains(element.from) &&
-          activeNodes.contains(element.to)) {
-        batch ??= PrimitiveBatchPainter(canvas, viewPort);
-        batch.draw(element);
-      }
-    }
-    if (batch == null) {
-      return PaintResult.none;
-    }
-    batch.flush();
-    return PaintResult.painted;
-  }
+  PaintResult drawVisibleNodes(Canvas2 canvas, Boundary viewPort, {bool onlyDrawLeaf = false, bool drawLabel = true}) =>
+      _drawBatch(canvas, viewPort, visibleNodeElements(viewPort, onlyDrawLeaf: onlyDrawLeaf), drawLabel);
+
+  PaintResult drawVisibleEdges(Canvas2 canvas, Boundary viewPort) =>
+      _drawBatch(canvas, viewPort, visibleEdgeElements(viewPort), drawsEdgeLabels);
 
   @override
-  PaintResult onDrawNodes(Canvas2 canvas, Boundary viewPort) => drawVisibleNodes(canvas, viewPort, onlyDrawLeaf: onlyDrawLeaves, drawLabel: drawsNodeLabels);
+  PaintResult onDrawNodes(Canvas2 canvas, Boundary viewPort) =>
+      drawVisibleNodes(canvas, viewPort, onlyDrawLeaf: onlyDrawLeaves, drawLabel: drawsNodeLabels);
 
   @override
-  PaintResult onDrawEdges(Canvas2 canvas, Boundary viewPort) {
-    if (!mark.drawEdge) {
-      return PaintResult.none;
-    }
-    return drawVisibleEdges(canvas, viewPort);
-  }
+  PaintResult onDrawEdges(Canvas2 canvas, Boundary viewPort) =>
+      mark.drawEdge ? drawVisibleEdges(canvas, viewPort) : PaintResult.none;
 
   @override
   Element? hitTestElement(Offset offset) => hitTestElements(offset).firstOrNull;
@@ -416,74 +486,16 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>> extends CoreMarkView
   }
 
   @override
-  Iterable<MarkElement> getAllElements() {
-    final data = renderData;
-    if (data == null) return const [];
-    final tree = data.data;
-    final activeNodes = activeRenderNodes(data);
-    final onlyLeaf = onlyDrawLeaves;
-    final depthLimit = onlyLeaf ? maxVisibleDepth : null;
-    final root = depthLimit != null ? (effectiveStartRenderNode(data) ?? tree.root) : null;
-    final rootDepth = root?.depth ?? 0;
-    final expansion = mark.expansionController;
-    final checkExpand = onlyLeaf && mark.transformLayout.supportExpandCollapse && !expansion.isAllExpanded;
-    final result = <MarkElement>[];
-    for (final element in super.getAllElements()) {
-      if (element is LeafElement) {
-        final node = element.datum.origin;
-        if (node is! TreeNode<RD> || !identical(node.tree, tree) || !activeNodes.contains(node)) continue;
-        if (onlyLeaf &&
-            !node.isLeaf &&
-            !(checkExpand && !expansion.isExpanded(node)) &&
-            !(depthLimit != null && root != null && node.depth - rootDepth >= depthLimit)) {
-          continue;
-        }
-        result.add(element);
-      } else if (element is TreeEdge<RD, LayoutAttr>) {
-        if (identical(element.from.tree, tree) &&
-            identical(element.to.tree, tree) &&
-            activeNodes.contains(element.from) &&
-            activeNodes.contains(element.to)) {
-          result.add(element);
-        }
-      }
-    }
-    return result;
-  }
+  Iterable<MarkElement> getAllElements() => _filterRenderElements(super.getAllElements());
 
-  List<Element> _filterRenderElements(List<Element> candidates) {
+  List<T> _filterRenderElements<T extends Element>(Iterable<T> candidates) {
     final data = renderData;
-    if (data == null) return const [];
-    final tree = data.data;
-    final activeNodes = activeRenderNodes(data);
-    final onlyLeaf = onlyDrawLeaves;
-    final depthLimit = onlyLeaf ? maxVisibleDepth : null;
-    final root = depthLimit != null ? (effectiveStartRenderNode(data) ?? tree.root) : null;
-    final rootDepth = root?.depth ?? 0;
-    final expansion = mark.expansionController;
-    final checkExpand = onlyLeaf && mark.transformLayout.supportExpandCollapse && !expansion.isAllExpanded;
-    final result = <Element>[];
-    for (final element in candidates) {
-      if (element is LeafElement) {
-        final node = element.datum.origin;
-        if (node is! TreeNode<RD> || !identical(node.tree, tree) || !activeNodes.contains(node)) continue;
-        if (onlyLeaf &&
-            !node.isLeaf &&
-            !(checkExpand && !expansion.isExpanded(node)) &&
-            !(depthLimit != null && root != null && node.depth - rootDepth >= depthLimit)) {
-          continue;
-        }
-        result.add(element);
-      } else if (element is TreeEdge<RD, LayoutAttr>) {
-        if (identical(element.from.tree, tree) &&
-            identical(element.to.tree, tree) &&
-            activeNodes.contains(element.from) &&
-            activeNodes.contains(element.to)) {
-          result.add(element);
-        }
-      }
-    }
-    return result;
+    if (data == null) return [];
+    final active = activeRenderNodes(data);
+    return [
+      for (final e in candidates)
+        if (isRenderElement(e, activeNodes: active)) e,
+    ];
   }
 }
 

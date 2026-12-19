@@ -68,33 +68,22 @@ ChartOption _buildEmaChart() {
         dash: const [4, 2],
         encoders: [
           x,
-          Encoder.of(dim: Dim.y, fieldName: 'y', accessor: (sample, _) => sample.y, scale: yScale),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFCCCCCC), strokeWidth: 1),
-          ),
+          yOf((sample) => sample.y, fieldName: 'y', scale: yScale),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFCCCCCC), strokeWidth: 1)),
         ],
       ),
       LineMark<_Sample>(
         dataProvider: data,
         encoders: [
           x,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'emaY',
-            accessor: (sample, _) => sample.emaY,
-            scale: yScale,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFFF9900), strokeWidth: 2),
-          ),
+          yOf((sample) => sample.emaY, fieldName: 'emaY', scale: yScale),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFFF9900), strokeWidth: 2)),
         ],
       ),
     ],
     toolTip: const Tooltip(
       item: FieldTooltipItemSpec(titleDim: Dim.y, valueDim: Dim.y),
     ),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }

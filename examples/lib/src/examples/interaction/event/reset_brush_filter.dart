@@ -32,19 +32,17 @@ class _Example extends StatefulWidget {
 
 class _ExampleState extends State<_Example> {
   late final _option = _build();
-  late final _brushInteraction = _ScatterFilter();
+  late final _brushInteraction = BrushFilterInteraction(brush: _brush);
 
   ChartOption _build() {
     final mark = PointMark<Map<String, Object?>>(
       animation: AnimationSpec.none,
-
       dataProvider: AssetDataProvider(asset: 'assets/data/alipay/scatter.json'),
       encoders: [
         xField('height', scale: const ScaleSpec(domains: [140, 200], nice: false)),
         yField('weight', scale: const ScaleSpec(domains: [0, 150], nice: false, splitCount: 7)),
         styleField('gender', scale: const ScaleSpec(ranges: _styles)),
-        Encoder.valueOf(dim: Dim.width, value: 6),
-        Encoder.valueOf(dim: Dim.height, value: 6),
+        ...sizeValue(6),
       ],
     );
     return ChartOption(
@@ -78,9 +76,7 @@ class _ExampleState extends State<_Example> {
         Padding(
           padding: const EdgeInsets.only(left: 12, top: 4),
           child: OutlinedButton(
-            onPressed: () {
-              _brushInteraction.removeBrush(c: _option.context);
-            },
+            onPressed: _brushInteraction.removeBrush,
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(52, 25),
               padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -99,24 +95,4 @@ class _ExampleState extends State<_Example> {
       ],
     ),
   );
-}
-
-class _ScatterFilter extends BrushFilterInteraction {
-  _ScatterFilter() : super(brush: _brush);
-
-  @override
-  void didEndBrush(Context c, CoordView coord, Rect rect) {
-    super.didEndBrush(c, coord, _dataRect(coord, rect));
-  }
-
-  @override
-  void didSyncBrush(Context c, CoordView coord, Rect rect) {
-    super.didSyncBrush(c, coord, _dataRect(coord, rect));
-  }
-
-  // 筛选使用从低到高的数值比例，选框则使用从上到下的屏幕位置。
-  Rect _dataRect(CoordView coord, Rect rect) {
-    final centerY = coord.globalOffset.dy + coord.windowBox.center.dy;
-    return Rect.fromLTRB(rect.left, 2 * centerY - rect.bottom, rect.right, 2 * centerY - rect.top);
-  }
 }

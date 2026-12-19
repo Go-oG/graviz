@@ -51,7 +51,21 @@ const _bundleColors = [
   Color(0xFF666666),
 ];
 
-_Diagram _tangledDiagram(List raw) {
+class _FamilySettings {
+  double nodeGap = 22, levelGap = 70, bundleGap = 14, radius = 16;
+
+  List<Widget> controls(void Function(VoidCallback) change) => [
+    section('家族连线'),
+    slider('圆角半径', radius, (v) => change(() => radius = v), max: 22),
+    slider('线束间距', bundleGap, (v) => change(() => bundleGap = v), min: 6, max: 32),
+    section('布局'),
+    slider('节点间距', nodeGap, (v) => change(() => nodeGap = v), min: 16, max: 52),
+    slider('层级间距', levelGap, (v) => change(() => levelGap = v), min: 48, max: 160),
+  ];
+}
+
+_Diagram _tangledDiagram(List raw, _FamilySettings settings) {
+  final _FamilySettings(:nodeGap, :levelGap, :bundleGap, :radius) = settings;
   final levels = [
     for (var i = 0; i < raw.length; i++)
       [
@@ -105,12 +119,12 @@ _Diagram _tangledDiagram(List raw) {
   }
   var xOffset = 8.0, yOffset = 8.0;
   for (var level = 0; level < levels.length; level++) {
-    xOffset += levelBundles[level].length * 14;
+    xOffset += levelBundles[level].length * bundleGap;
     yOffset += 16;
     for (final node in levels[level]) {
-      node.x = node.level * 70 + xOffset;
-      node.y = 22 + yOffset + node.height / 2;
-      yOffset += 22 + node.height;
+      node.x = node.level * levelGap + xOffset;
+      node.y = nodeGap + yOffset + node.height / 2;
+      yOffset += nodeGap + node.height;
     }
   }
   var count = 0;
@@ -118,9 +132,9 @@ _Diagram _tangledDiagram(List raw) {
     for (final bundle in levelBundles[level]) {
       bundle.x =
           bundle.parents.map((node) => node.x).reduce(math.max) +
-          70 +
-          (levelBundles[level].length - 1 - bundle.index) * 14;
-      bundle.y = count * 22.0;
+          levelGap +
+          (levelBundles[level].length - 1 - bundle.index) * bundleGap;
+      bundle.y = count * nodeGap;
       // 在压缩前固定连线坐标，后续各层使用同一份原始间距计算偏移
       for (final link in bundle.links) {
         link.initialSourceY;
@@ -134,7 +148,8 @@ _Diagram _tangledDiagram(List raw) {
     final links = levelBundles[level].expand((bundle) => bundle.links).toList();
     if (links.isNotEmpty) {
       compression +=
-          links.map((link) => link.initialSourceY - link.initialTargetY - 48).reduce(math.min) - 22;
+          links.map((link) => link.initialSourceY - link.initialTargetY - 48).reduce(math.min) -
+          nodeGap;
     }
     for (final node in levels[level]) {
       node.y -= compression;
@@ -146,17 +161,21 @@ _Diagram _tangledDiagram(List raw) {
     final path = Path();
     for (final link in bundle.links) {
       final targetY = link.target.slot(bundle);
-      final c1 = link.source.level - link.target.level > 1
-          ? [86.0, bundle.x - link.target.x, bundle.y - targetY].reduce(math.min) - 16
-          : 16.0;
+      final c1 = link.source.level - link.target.level > 1 && radius > 0
+          ? math.max(
+              0.0,
+              [levelGap + radius, bundle.x - link.target.x, bundle.y - targetY].reduce(math.min) -
+                  radius,
+            )
+          : radius;
       path
         ..moveTo(link.target.x, targetY)
         ..lineTo(bundle.x - c1, targetY)
         ..arcToPoint(Offset(bundle.x, targetY + c1), radius: Radius.circular(c1), clockwise: true)
-        ..lineTo(bundle.x, link.source.y - 16)
+        ..lineTo(bundle.x, link.source.y - radius)
         ..arcToPoint(
-          Offset(bundle.x + 16, link.source.y),
-          radius: const Radius.circular(16),
+          Offset(bundle.x + radius, link.source.y),
+          radius: Radius.circular(radius),
           clockwise: false,
         )
         ..lineTo(link.source.x, link.source.y);

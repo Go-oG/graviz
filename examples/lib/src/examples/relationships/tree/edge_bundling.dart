@@ -13,6 +13,7 @@ import 'package:graviz_tree/graviz_tree.dart';
 import '../../../model/base.dart';
 
 import '../../source_code.g.dart';
+import 'controls.dart';
 
 // 合并自 D3 的 Hierarchical edge bundling 与 Hierarchical edge bundling II
 // https://observablehq.com/@d3/hierarchical-edge-bundling
@@ -102,78 +103,122 @@ class _EdgeBundlingViewState extends State<_EdgeBundlingView> {
   @override
   Widget build(BuildContext context) {
     final layout = _layout;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-          child: Row(
-            children: [
-              const Text('颜色'),
-              const SizedBox(width: 8),
-              SegmentedButton<_ColorMode>(
-                segments: [
-                  for (final mode in _ColorMode.values)
-                    ButtonSegment(value: mode, label: Text(mode.label)),
-                ],
-                selected: {_mode},
-                showSelectedIcon: false,
-                style: const ButtonStyle(
-                  visualDensity: VisualDensity.compact,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                onSelectionChanged: (selection) => setState(() {
-                  _mode = selection.first;
-                  _layout?.updateHighlight(_mode, _hovered);
-                }),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  _status,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-              ),
-            ],
+    if (layout == null) {
+      return Center(
+        child: _loadFailed
+            ? TextButton(
+                onPressed: _loadLayout,
+                child: const Text('本地数据加载失败，点击重试'),
+              )
+            : const CircularProgressIndicator(),
+      );
+    }
+
+    void update(VoidCallback edit) {
+      setState(edit);
+      _option!.requestLayout(_graphId);
+    }
+
+    final settings = layout.settings;
+    return TreePanel(
+      onReset: () => update(() {
+        layout.settings = _BundleSettings();
+        _mode = _ColorMode.classic;
+        _hovered = null;
+        layout.updateHighlight(_mode, null);
+      }),
+      controls: [
+        section('连线'),
+        choice('连线样式', settings.bundled, const {
+          true: '层级捆绑',
+          false: '直线',
+        }, (v) => update(() => settings.bundled = v)),
+        if (settings.bundled)
+          slider(
+            '捆绑强度',
+            settings.strength,
+            (v) => update(() => settings.strength = v),
+            max: 1,
+            unit: '',
+            digits: 2,
           ),
+        choice(
+          '配色',
+          _mode,
+          {for (final mode in _ColorMode.values) mode: mode.label},
+          (v) => setState(() {
+            _mode = v;
+            layout.updateHighlight(v, _hovered);
+          }),
         ),
-        Expanded(
-          child: layout == null
-              ? Center(
-                  child: _loadFailed
-                      ? TextButton(
-                          onPressed: _loadLayout,
-                          child: const Text('本地数据加载失败，点击重试'),
-                        )
-                      : const CircularProgressIndicator(),
-                )
-              : Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      child: SizedBox.square(
-                        dimension: _EdgeBundlingLayout.size,
-                        child: MouseRegion(
-                          onHover: _handleHover,
-                          onExit: _clearHover,
-                          child: RepaintBoundary(
-                            child: ColoredBox(
-                              color: Colors.white,
-                              child: Chart(_option!),
-                            ),
-                          ),
+        section('布局'),
+        choice('布局方向', settings.clockwise, const {
+          true: '顺时针',
+          false: '逆时针',
+        }, (v) => update(() => settings.clockwise = v)),
+        slider(
+          '旋转角度',
+          settings.rotate,
+          (v) => update(() => settings.rotate = v),
+          min: -180,
+          max: 180,
+          unit: '°',
+        ),
+        slider(
+          '叶节点半径',
+          settings.radius,
+          (v) => update(() => settings.radius = v),
+          min: 240,
+          max: _EdgeBundlingLayout.leafRadius,
+        ),
+      ],
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: Text(
+              _status,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Center(
+                child: FittedBox(
+                  child: SizedBox.square(
+                    dimension: _EdgeBundlingLayout.size,
+                    child: MouseRegion(
+                      onHover: _handleHover,
+                      onExit: _clearHover,
+                      child: RepaintBoundary(
+                        child: ColoredBox(
+                          color: Colors.white,
+                          child: Chart(_option!),
                         ),
                       ),
                     ),
                   ),
                 ),
-        ),
-      ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
+}
+
+const _graphId = 'edge-bundling-graph';
+
+class _BundleSettings {
+  bool bundled = true;
+  double strength = .85;
+  double radius = _EdgeBundlingLayout.leafRadius;
+  double rotate = 0;
+  bool clockwise = true;
 }
 
 const _incomingColor = Color(0xFF0000FF);
@@ -207,6 +252,7 @@ class _EdgeBundlingLayout {
   final List<_BundleLink> links;
   List<_BundleLabel> labels = [];
   late final _layout = _BundleGraphLayout(this);
+  var settings = _BundleSettings();
   _ColorMode mode = _ColorMode.classic;
   _BundleNode? hovered;
 
@@ -279,28 +325,22 @@ class _EdgeBundlingLayout {
   ChartOption buildOption() => ChartOption(
     coord: [CustomCoord()],
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
-    interactions: const [],
+    interactions: Interactions.none,
     advanceConfig: const EngineConfig(enableMarkTiling: false),
     marks: [
       GraphMark<_BundleNode, _BundleLink>(
-        id: 'edge-bundling-graph',
+        id: _graphId,
         dataProvider: ConstGraphDataProvider(graph),
         layout: _layout,
-        lineStyle: const _D3BundleCurve(),
+        lineStyle: _D3BundleCurve(this),
         animation: AnimationSpec.none,
         tileCache: false,
-        stateResolver: (_) => hovered == null
-            ? const _BundleBlendFilter(BlendMode.multiply)
-            : const _BundleBlendFilter(BlendMode.srcOver),
-        encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (node, _) => node.id),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Colors.black),
-          ),
-        ],
+        // 白底上叠加 20% 黑色等效于用 #CCC 正片叠底，避免逐条连线读取背景
+        stateResolver: (_) =>
+            hovered == null ? const TintFilter(Color(0x33000000)) : null,
+        encoders: [keyOf((node) => node.id), colorValue(Colors.black)],
         edgeStyle: (edge) =>
             _bundleEdgeStyles[mode != _ColorMode.classic
                 ? 0
@@ -385,12 +425,15 @@ class _BundleGraphLayout
           edgeBuilder: (_, _) => LineLayoutAttr(),
           nodeIdGetter: (node) => node.data.id,
         );
-    TreeD3DendrogramLayout<_BundleNode>().onLayout(view, treeRuntime, ref);
+    ClusterLayout<_BundleNode>().layoutNodes(view, treeRuntime, model.tree, 0);
+    final settings = model.settings;
+    final angleStep = (settings.clockwise ? 1 : -1) * math.pi * 2 / view.width;
+    final start = settings.rotate * math.pi / 180;
     for (final node in treeNodes) {
       final attr = treeRuntime[node];
       node.data
-        ..angle = attr.x / view.width * math.pi * 2
-        ..radius = attr.y / view.height * _EdgeBundlingLayout.leafRadius;
+        ..angle = (start + attr.x * angleStep) % (math.pi * 2)
+        ..radius = attr.y / view.height * settings.radius;
     }
     model.labels = [for (final node in model.leaves) _BundleLabel(node)];
     final labelByNode = {for (final label in model.labels) label.node: label};
@@ -428,8 +471,9 @@ class _BundleGraphLayout
     for (final edge in runtime.edgeList) {
       if (view.isDisposed || !identical(view.renderData, runtime)) return;
       final shape = runtime.edgeMap[edge]?.shape;
-      if (shape is _BundleEdgeShape && shape.curves.isNotEmpty)
+      if (shape is _BundleEdgeShape && shape.curves.isNotEmpty) {
         shape.prepareGradient();
+      }
       // 首帧后分批准备渐变，每批让出事件循环以响应鼠标与页面绘制
       if (watch.elapsedMicroseconds >= 3000) {
         await Future<void>.delayed(Duration.zero);
@@ -572,7 +616,8 @@ class _BundleEdgeShape extends Shape with ShapeMixin {
       i * 3 + 5,
     ],
   ]);
-  static final _paint = Paint()..blendMode = BlendMode.darken;
+  // 渐变由顶点颜色插值，叠加到画布时使用默认的 srcOver
+  static final _paint = Paint();
   final _EdgeBundlingLayout model;
   final List<Curve> curves;
   final Path path;
@@ -673,16 +718,25 @@ Path _curvePath(List<Curve> curves) {
 
 // 框架 LineStyle 的 D3 curveBundle 适配，补足其 Basis 端点处理
 class _D3BundleCurve implements LineStyle {
-  const _D3BundleCurve();
+  final _EdgeBundlingLayout model;
+  const _D3BundleCurve(this.model);
 
   @override
   List<Curve> apply(List<Offset> input) {
     if (input.length < 2) return [];
+    final strength = model.settings.strength;
+    if (!model.settings.bundled || strength == 0) {
+      return [CurveUtil.ofLine(input.first, input.last)];
+    }
     final first = input.first;
     final delta = input.last - first;
     final points = [
       for (var i = 0; i < input.length; i++)
-        input[i] * 0.85 + (first + delta * (i / (input.length - 1))) * 0.15,
+        Offset.lerp(
+          first + delta * (i / (input.length - 1)),
+          input[i],
+          strength,
+        )!,
     ];
     Curve line(Offset a, Offset b) =>
         Curve.of(a, Offset.lerp(a, b, 1 / 3)!, Offset.lerp(a, b, 2 / 3)!, b);
@@ -704,13 +758,6 @@ class _D3BundleCurve implements LineStyle {
     curves.add(line(end, points.last));
     return curves;
   }
-}
-
-class _BundleBlendFilter implements StyleFilter {
-  final BlendMode mode;
-  const _BundleBlendFilter(this.mode);
-  @override
-  Paint apply(Paint paint) => Paint.from(paint)..blendMode = mode;
 }
 
 class _BundleNode {

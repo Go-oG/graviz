@@ -15,27 +15,13 @@ BoxMark<Map<String, Object?>> candlestickMark(
 }) {
   return BoxMark<Map<String, Object?>>(
     encoders: [
-      Encoder.of(
-        dim: Dim.x,
-        fieldName: xField,
-        accessor: (e, _) => e[xField],
-        scale: const ScaleSpec(innerPadding: 0.35, outerPadding: 0.05),
-      ),
-      Encoder.of(
-        dim: Dim.y,
-        fieldName: '',
-        accessor: (e, _) =>
-            _candlestickValues(e[lowField], e[openField], e[closeField], e[highField]),
-        scale: const ScaleSpec(start0: false),
-      ),
-      Encoder.of(
-        dim: Dim.style,
-        fieldName: trendField ?? '',
-        accessor: (e, _) {
+      xOf((e) => e[xField], fieldName: xField, scale: const ScaleSpec(innerPadding: 0.35, outerPadding: 0.05)),
+      yOf((e) =>
+            _candlestickValues(e[lowField], e[openField], e[closeField], e[highField]), fieldName: '', scale: const ScaleSpec(start0: false)),
+      styleOf((e) {
           final trend = trendField == null ? _trend(e[openField], e[closeField]) : e[trendField];
           return _stockStyle(trend);
-        },
-      ),
+        }, fieldName: trendField ?? ''),
     ],
     dataProvider: dataProvider,
     boxType: BoxType.candlestick,

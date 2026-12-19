@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:graviz/graviz.dart';
 
@@ -13,7 +12,7 @@ class SliderWheel extends Interaction {
   final SliderWheelDirection y;
   final bool transposed;
 
-  late final FrameCoalescer<_WheelBatch> _wheelCoalescer = FrameCoalescer(
+  late final _wheelCoalescer = createFrameCoalescer<_WheelBatch>(
     callback: _applyWheelBatch,
     merge: (prev, next) => prev.mergeWith(next),
   );
@@ -28,31 +27,18 @@ class SliderWheel extends Interaction {
     this.transposed = false,
   });
 
-  @override
-  void onEnableChanged(bool enabled) {
-    if (!enabled) {
-      _wheelCoalescer.cancel();
-    }
-  }
-
-  @override
-  void onDetach(Context context) {
-    _wheelCoalescer.cancel();
-    super.onDetach(context);
-  }
-
   double get _safeMinRange => minRange.clamp(0.000001, 1).toDouble();
 
   @override
-  bool hitTest(Context c, Offset globalOffset) => _findWheelCoord(c, globalOffset) != null;
+  bool hitTest(Context c, Offset globalOffset) => findTopCoord(c, globalOffset, useContainerBox: true) != null;
 
   @override
   void onScrollUpdate(Context c, GestureEvent event) {
-    if (!_isWheelEvent(event.rawEvent)) {
+    if (!event.isWheel) {
       return;
     }
 
-    final coord = _findWheelCoord(c, event.position);
+    final coord = findTopCoord(c, event.position, useContainerBox: true);
     if (coord == null) {
       return;
     }
@@ -68,9 +54,6 @@ class SliderWheel extends Interaction {
   }
 
   void _applyWheelBatch(_WheelBatch batch) {
-    if (isDisposed || !enable) {
-      return;
-    }
     for (final payload in batch.entries.values) {
       _applyWheelPayload(payload);
     }
@@ -95,14 +78,6 @@ class SliderWheel extends Interaction {
         }
       }
     });
-  }
-
-  bool _isWheelEvent(PointerEvent event) {
-    return event is PointerScrollEvent || (event is PointerMoveEvent && !event.down);
-  }
-
-  CoordView? _findWheelCoord(Context c, Offset globalOffset) {
-    return findTopCoord(c, globalOffset, useContainerBox: true);
   }
 
   List<AxisDim> _activeAxes(CoordView coord) {

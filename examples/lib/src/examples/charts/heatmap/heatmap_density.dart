@@ -42,7 +42,7 @@ ChartOption _buildDensityChart() {
 
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(16, 16, 24, 12),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: [
@@ -87,23 +87,10 @@ ChartOption _buildDensityChart() {
       PointMark<Map<String, Object?>>(
         dataProvider: diamonds,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'carat',
-            accessor: (row, _) => row['carat'],
-            scale: xScale,
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'price',
-            accessor: (row, _) => row['price'],
-            scale: yScale,
-          ),
-          Encoder.valueOf(dim: Dim.width, value: 6.0),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: PaintStyle.stroke(strokeColor: Color(0xD94C82DB), strokeWidth: 0.9),
-          ),
+          xOf((row) => row['carat'], fieldName: 'carat', scale: xScale),
+          yOf((row) => row['price'], fieldName: 'price', scale: yScale),
+          widthValue(6.0),
+          styleValue(PaintStyle.stroke(strokeColor: Color(0xD94C82DB), strokeWidth: 0.9)),
         ],
         expectedStyleType: StyleType.side,
       ),

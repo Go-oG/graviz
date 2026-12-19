@@ -133,12 +133,12 @@ ChartOption _buildRadarOption(
   return ChartOption(
     theme: ChartTheme.dark.copyWith(background: _backgroundColor, plotBackground: _backgroundColor),
     padding: EdgeInsets.zero,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Polar(
         background: _backgroundColor,
         padding: const EdgeInsets.all(8),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
     marks: [
@@ -156,9 +156,7 @@ ChartOption _buildRadarOption(
               _ => 2.0,
             };
           }),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) {
+          styleOf((row) {
               final alpha = switch (row['kind']) {
                 'rim' => 0.45,
                 'center' => 0.9,
@@ -166,8 +164,7 @@ ChartOption _buildRadarOption(
                 _ => 0.18,
               };
               return PaintStyle.fill(fillColor: _scanColor.withValues(alpha: alpha));
-            },
-          ),
+            }),
         ],
       ),
       // 扫描光束：前缘最亮，向后拖出渐隐的尾迹
@@ -177,11 +174,8 @@ ChartOption _buildRadarOption(
         encoders: [
           ..._polarEncoders(),
           ..._dotSizeEncoders((row) => row['size'] as double),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) =>
-                PaintStyle.fill(fillColor: _scanColor.withValues(alpha: row['alpha'] as double)),
-          ),
+          styleOf((row) =>
+                PaintStyle.fill(fillColor: _scanColor.withValues(alpha: row['alpha'] as double))),
         ],
       ),
       PointMark<Map<String, Object?>>(
@@ -191,9 +185,7 @@ ChartOption _buildRadarOption(
         encoders: [
           ..._polarEncoders(),
           ..._dotSizeEncoders((row) => row['size'] as double),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) {
+          styleOf((row) {
               final color = _targetColors[row['targetType']]!;
               final alpha = row['alpha'] as double;
               return PaintStyle(
@@ -201,8 +193,7 @@ ChartOption _buildRadarOption(
                 strokeColor: color.withValues(alpha: 0.5 * alpha),
                 strokeWidth: 1.5,
               );
-            },
-          ),
+            }),
         ],
       ),
     ],
@@ -220,14 +211,14 @@ ChartOption _buildRadarOption(
         );
       },
     ),
-    interactions: [SceneMarkTooltipInteraction(_targetMarkId)],
+    interactions: [TooltipInteraction(markFilter: (mark) => mark.id == _targetMarkId)],
   );
 }
 
 List<Encoder<Map<String, Object?>>> _polarEncoders() => [
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
-  Encoder.of(dim: Dim.x, accessor: (row, _) => row['angle'], scale: _angleScale),
-  Encoder.of(dim: Dim.y, accessor: (row, _) => row['distance'], scale: _distanceScale),
+  keyOf((row) => row['key']),
+  xOf((row) => row['angle'], scale: _angleScale),
+  yOf((row) => row['distance'], scale: _distanceScale),
 ];
 
 List<Encoder<Map<String, Object?>>> _dotSizeEncoders(

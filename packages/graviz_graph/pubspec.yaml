@@ -22,12 +22,10 @@ dependencies:
   equatable: ^3.0.0
   vector_math: ^2.2.0
   ml_linalg: ^13.12.9
-  dart_graph: ^1.3.0
-  dart_dagre: ^1.0.0
-  d_util: ^1.1.8
-
-  graviz:
-    path: ../graviz
+  dart_graph: ^1.3.4
+  dart_dagre: ^1.1.0
+  d_util: ^1.3.3
+  graviz: ^0.0.1
   graviz_op: ^0.0.1
 
 dev_dependencies:

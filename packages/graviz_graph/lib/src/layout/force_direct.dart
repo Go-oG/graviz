@@ -19,7 +19,7 @@ class GraphForceDirectedLayout<V, E> extends RectDynamicGraphLayout<ForceDirectD
   double _bhPy = 0;
   double _bhFx = 0;
   double _bhFy = 0;
-  late final double _theta2 = theta * theta;
+  double _theta2 = 0;
 
   GraphForceDirectedLayout({
     this.center = const [Num.percent(0.5), Num.percent(0.5)],
@@ -170,7 +170,8 @@ class GraphForceDirectedLayout<V, E> extends RectDynamicGraphLayout<ForceDirectD
     dispX.fillRange(0, n, 0.0);
     dispY.fillRange(0, n, 0.0);
 
-    // Barnes-Hut 四叉树斥力
+    // Barnes-Hut 斥力。按当前阈值计算平方值，供本步的所有四叉树遍历复用。
+    _theta2 = theta * theta;
     final tree = QuadTree<int>((i) => posX[i], (i) => posY[i]);
     tree.addAll(tickData._nodeIndices);
     _accumulateMass(tree);

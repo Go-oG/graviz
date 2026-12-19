@@ -29,10 +29,7 @@ ExampleItem _histogramMeanLine() {
               value: 1,
               scale: const ScaleSpec(domains: [0, 1000], nice: false),
             ),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Color(0xff5b8ff9)),
-            ),
+            colorValue(Color(0xff5b8ff9)),
           ],
           dataProvider: data,
           transforms: [
@@ -45,7 +42,7 @@ ExampleItem _histogramMeanLine() {
           shapeBuilder: shared.referenceLineShape,
           encoders: [
             xField('IMDB Rating'),
-            Encoder.valueOf(dim: Dim.style, value: shared.annotationStyle),
+            styleValue(shared.annotationStyle),
           ],
           dataProvider: data,
           transforms: [

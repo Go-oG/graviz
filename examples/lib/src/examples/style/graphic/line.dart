@@ -20,7 +20,7 @@ final lineExample = ExampleItem(
   sourceCode: exampleSources['style/graphic/line.dart']!,
   option: ChartOption(
     padding: const EdgeInsets.fromLTRB(42, 22, 36, 20),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -45,10 +45,7 @@ final lineExample = ExampleItem(
         ]),
         encoders: [
           _x,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xffb7b7b7), strokeWidth: 1.4),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xffb7b7b7), strokeWidth: 1.4)),
         ],
         shapeBuilder: (view, _, desc) {
           final binding = view.xBinding;
@@ -68,14 +65,11 @@ final lineExample = ExampleItem(
         encoders: [
           _x,
           _y,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          styleValue(const PaintStyle.stroke(
               strokeColor: Color(0x209c9c9c),
               strokeWidth: 6,
               strokeCap: StrokeCap.round,
-            ),
-          ),
+            )),
         ],
       ),
       LineMark<Map<String, Object?>>(
@@ -84,18 +78,15 @@ final lineExample = ExampleItem(
         encoders: [
           _x,
           _y,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          styleValue(const PaintStyle.stroke(
               strokeColor: Color(0xff87d0ef),
               strokeWidth: 4.5,
               strokeCap: StrokeCap.round,
-            ),
-          ),
+            )),
         ],
       ),
     ],
-    interactions: [TooltipInteraction(shared: true)],
+    interactions: Interactions.tooltip(),
   ),
 );
 

@@ -36,6 +36,15 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
   Priority get priority => Priority.highest;
 
   @override
+  void onEnableChanged(bool enabled) {
+    if (!enabled) {
+      _lastHitPos = null;
+      _lastHit = null;
+      _release(cancelled: true);
+    }
+  }
+
+  @override
   GestureDragBehavior get dragBehavior => GestureDragBehavior.captureOnStart;
 
   GraphNodeHitResult<V, E>? _hitNode(Context c, Offset position, {bool reuseLast = false}) {
@@ -143,7 +152,7 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
   }
 
   GraphView<V, E>? _viewOf(Vertex<V> node, GraphView<V, E>? requested) {
-    final c = interactionContext;
+    final c = contextOrNull;
     final candidates = requested == null
         ? (c == null || c.isDisposed ? <GraphView<V, E>>[] : graphViews(c))
         : [requested];
@@ -186,7 +195,7 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
   /// 释放当前作用范围内全部固定节点，包括布局预先设置的固定坐标
   int releaseAll() {
     _release(cancelled: true);
-    final c = interactionContext;
+    final c = contextOrNull;
     if (c == null || c.isDisposed) return 0;
     var count = 0;
     for (final view in graphViews(c)) {

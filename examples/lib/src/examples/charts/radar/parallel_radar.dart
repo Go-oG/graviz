@@ -27,11 +27,7 @@ ChartOption _build() {
         encoders: [
           xField('metric', scale: metricRadarCategories(_metrics)),
           Encoder.of(dim: Dim.series, accessor: (_, index) => index),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: 'weight (lb)',
-            accessor: (row, _) => row['weight (lb)'],
-            scale: const ScaleSpec(
+          styleOf((row) => row['weight (lb)'], fieldName: 'weight (lb)', scale: const ScaleSpec(
               type: ScaleType.color,
               colorInterpolator: RgbInterpolator(),
               ranges: [
@@ -42,9 +38,8 @@ ChartOption _build() {
                 Color(0xAABC8D43),
                 Color(0xCC86561F),
               ],
-            ),
-          ),
-          Encoder.valueOf(dim: Dim.width, value: 1.15),
+            )),
+          widthValue(1.15),
         ],
         dataProvider: source,
       ),

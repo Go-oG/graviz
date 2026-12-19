@@ -34,11 +34,7 @@ final treemapExample = ExampleItem(
         ),
         expectedStyleType: StyleType.both,
         encoders: [
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: '学派',
-            accessor: (node, _) => _schoolOf(node),
-            scale: ScaleSpec(
+          styleOf((node) => _schoolOf(node), fieldName: '学派', scale: ScaleSpec(
               type: ScaleType.ordinal,
               domains: _schoolColors.keys.toList(),
               ranges: [
@@ -49,9 +45,8 @@ final treemapExample = ExampleItem(
                     strokeWidth: 0.6,
                   ),
               ],
-            ),
-          ),
-          Encoder.of(dim: Dim.label, fieldName: '哲学家', accessor: (node, _) => node.data['name']),
+            )),
+          labelOf((node) => node.data['name'], fieldName: '哲学家'),
         ],
         label: DataLabel(
           position: (_) => LabelPosition.bottomRight,

@@ -5,7 +5,7 @@ const radialAxisColor = Color(0xFF999B9E);
 const radialTextColor = Color(0xFF262B33);
 const radialAxisStroke = PaintStyle.stroke(strokeColor: Color(0xFFAFB2B6), strokeWidth: 0.6);
 const radialTick = AxisTick(inside: false, tick: MainTick(length: 3, style: radialAxisStroke));
-const hiddenRadialAxes = [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)];
+const hiddenRadialAxes = noneAxes;
 
 AxisLabel radialBandLabels({double fontSize = 12, double padding = 4, double? maxWidth, bool showAll = false}) =>
     AxisLabel(

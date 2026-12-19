@@ -2,12 +2,15 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import '../../../model/base.dart';
+
 import 'package:material_ui/material_ui.dart' hide Animation, Curve, Element;
 import 'package:flutter/services.dart';
 import 'package:graviz/graviz.dart' hide Align, Stack;
 import 'package:graviz_tree/graviz_tree.dart';
 
 import '../../source_code.g.dart';
+import 'controls.dart';
+import 'playground.dart';
 
 part 'tree_layouts/drawing.dart';
 part 'tree_layouts/hierarchy.dart';
@@ -25,7 +28,7 @@ final treeLayoutsExample = ExampleItem.of(
 
 enum _LayoutMode {
   radialCluster('径向聚类树', '叶节点排列在同一个圆周上'),
-  cluster('水平聚类树', '叶节点对齐到同一列'),
+  cluster('水平聚类树', '可按深度排列或将叶节点对齐到同一列'),
   radialTree('径向整齐树', '按节点深度确定半径，紧凑排列分支'),
   tree('水平整齐树', '按节点深度分层，紧凑排列分支'),
   tangled('Tangled Tree（多父节点）', '保留多个父节点，以彩色捆绑曲线连接家族');
@@ -36,7 +39,28 @@ enum _LayoutMode {
   const _LayoutMode(this.label, this.description);
 
   bool get radial => this == radialCluster || this == radialTree;
-  bool get clustered => this == radialCluster || this == cluster;
+  RectTreeLayout<_TreeDatum> layout(Size size, int depth) {
+    const dot = Size.square(5);
+    if (radial) {
+      // 为最外圈标签预留空间，层间距由树的实际深度决定。
+      final diameter = size.shortestSide - 300;
+      return TreeRadialLayout<_TreeDatum>(
+        useTidy: this == radialTree,
+        rotateAngle: const Angle.radians(-math.pi / 2),
+        nodeSize: dot,
+        levelGap: (diameter - (depth + 1) * dot.width) / math.max(1, depth),
+        splitFun: (a, b) => (a.parent == b.parent ? 1.0 : 2.0) / math.max(1, a.depth),
+      );
+    }
+    if (this == cluster) {
+      return ClusterLayout<_TreeDatum>(direction: Direction.ltr, nodeSize: dot);
+    }
+    return TidyTreeLayout<_TreeDatum>.uniform(
+      direction: Direction.ltr,
+      fitMode: TreeFitMode.stretch,
+      nodeSize: dot,
+    );
+  }
 }
 
 typedef _Diagram = ({ChartOption option, Size size, int nodes, int links});
@@ -53,6 +77,8 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
   final _transform = TransformationController();
   _LayoutMode _mode = _LayoutMode.radialCluster;
   _Diagram? _diagram;
+  Size _content = Size.zero;
+  var _family = _FamilySettings();
   Size _viewport = Size.zero;
 
   Future<List<Object?>> _loadAssets() async => Future.wait([
@@ -61,8 +87,8 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
   ]);
 
   void _fit({bool actualSize = false}) {
-    final size = _diagram?.size;
-    if (size == null || _viewport.isEmpty) return;
+    final size = _content;
+    if (size.isEmpty || _viewport.isEmpty) return;
     final scale = actualSize
         ? 1.0
         : math.min(_viewport.width / size.width, _viewport.height / size.height) * 0.96;
@@ -75,6 +101,29 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
       )
       ..scaleByDouble(scale, scale, 1, 1);
   }
+
+  Widget _canvas(ChartOption option, Size size) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (size != _content || constraints.biggest != _viewport) {
+        _content = size;
+        _viewport = constraints.biggest;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _fit();
+        });
+      }
+      return InteractiveViewer(
+        transformationController: _transform,
+        constrained: false,
+        minScale: 0.01,
+        maxScale: 8,
+        boundaryMargin: EdgeInsets.all(size.longestSide),
+        child: SizedBox.fromSize(
+          size: size,
+          child: RepaintBoundary(child: Chart(option, key: ValueKey(_mode))),
+        ),
+      );
+    },
+  );
 
   @override
   void dispose() {
@@ -94,6 +143,7 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
             children: [
               const Text('布局算法'),
               DropdownButton<_LayoutMode>(
+                key: const ValueKey('布局算法'),
                 value: _mode,
                 items: [
                   for (final mode in _LayoutMode.values)
@@ -103,6 +153,8 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
                   if (mode == null || mode == _mode) return;
                   setState(() {
                     _mode = mode;
+                    _family = _FamilySettings();
+                    _content = Size.zero;
                     _diagram = null;
                   });
                 },
@@ -137,9 +189,8 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
               }
               final data = snapshot.data;
               if (data == null) return const Center(child: CircularProgressIndicator());
-              final changed = _diagram == null;
               _diagram ??= _mode == _LayoutMode.tangled
-                  ? _tangledDiagram(data[2] as List)
+                  ? _tangledDiagram(data[2] as List, _family)
                   : _hierarchyDiagram(data[_mode.radial ? 0 : 1] as Map<String, dynamic>, _mode);
               final diagram = _diagram!;
               return Column(
@@ -149,32 +200,29 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
                     style: const TextStyle(fontSize: 11, color: Colors.black54),
                   ),
                   Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final viewport = constraints.biggest;
-                        if (changed || viewport != _viewport) {
-                          _viewport = viewport;
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (mounted) _fit();
-                          });
-                        }
-                        return InteractiveViewer(
-                          transformationController: _transform,
-                          constrained: false,
-                          minScale: 0.05,
-                          maxScale: 8,
-                          boundaryMargin: EdgeInsets.all(
-                            math.max(diagram.size.width, diagram.size.height),
-                          ),
-                          child: SizedBox.fromSize(
-                            size: diagram.size,
-                            child: RepaintBoundary(
-                              child: Chart(diagram.option, key: ValueKey(_mode)),
+                    child: _mode == _LayoutMode.tangled
+                        ? TreePanel(
+                            controls: _family.controls(
+                              (edit) => setState(() {
+                                edit();
+                                _diagram = null;
+                              }),
                             ),
+                            onReset: () => setState(() {
+                              _family = _FamilySettings();
+                              _diagram = null;
+                              _content = Size.zero;
+                            }),
+                            child: _canvas(diagram.option, diagram.size),
+                          )
+                        : TreePlayground<_TreeDatum>(
+                            key: ValueKey(_mode),
+                            option: diagram.option,
+                            size: diagram.size,
+                            dense: true,
+                            canvas: _canvas,
+                            onReset: _fit,
                           ),
-                        );
-                      },
-                    ),
                   ),
                 ],
               );
@@ -186,12 +234,13 @@ class _TreeLayoutsState extends State<_TreeLayouts> {
   }
 }
 
-ChartOption _chartOption(Mark mark) => ChartOption(
+ChartOption _chartOption(Mark mark, {EdgeInsets padding = EdgeInsets.zero}) => ChartOption(
+  padding: padding,
   marks: [mark],
   coord: [CustomCoord()],
   animation: AnimationSpec.none,
-  legend: const Legend(show: false),
+  legend: Legend.none,
   toolTip: null,
-  interactions: const [],
+  interactions: Interactions.none,
   gestureConfig: const GestureConfig(enableScroll: false, enableZoom: false),
 );

@@ -9,11 +9,8 @@ LineXMark<num> fixedLineX(num value, {List<double> dash = const [3, 3]}) {
   return LineXMark<num>(
     shapeBuilder: referenceLineShape,
     encoders: [
-      Encoder.of(dim: Dim.x, accessor: (e, _) => e),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.stroke(strokeColor: Color(0x73000000)),
-      ),
+      xOf((e) => e),
+      styleValue(const PaintStyle.stroke(strokeColor: Color(0x73000000))),
     ],
     dataProvider: ConstDataProvider([value]),
     dash: dash,
@@ -24,11 +21,8 @@ LineYMark<num> fixedLineY(num value, {List<double> dash = const [3, 3]}) {
   return LineYMark<num>(
     shapeBuilder: referenceLineShape,
     encoders: [
-      Encoder.of(dim: Dim.y, accessor: (e, _) => e),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.stroke(strokeColor: Color(0x73000000)),
-      ),
+      yOf((e) => e),
+      styleValue(const PaintStyle.stroke(strokeColor: Color(0x73000000))),
     ],
     dataProvider: ConstDataProvider([value]),
     dash: dash,
@@ -65,7 +59,7 @@ TextMark<num> lineText(
 }) => TextMark<num>(
   encoders: [
     Encoder.of(dim: vertical ? Dim.x : Dim.y, accessor: (value, _) => value),
-    Encoder.valueOf(dim: Dim.label, value: text),
+    labelValue(text),
   ],
   dataProvider: ConstDataProvider([value]),
   xFun: vertical ? null : (_, _) => const Num.percent(1),

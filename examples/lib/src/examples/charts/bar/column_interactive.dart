@@ -30,11 +30,7 @@ final columnInteractiveExample = ExampleItem(
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => (e)['letter'],
-            scale: ScaleSpec(outerPadding: 0.05, innerPadding: 0.1),
-          ),
+          xOf((e) => (e)['letter'], scale: ScaleSpec(outerPadding: 0.05, innerPadding: 0.1)),
           yField<Map<String, Object?>>('frequency'),
         ],
         dataProvider: AssetDataProvider(

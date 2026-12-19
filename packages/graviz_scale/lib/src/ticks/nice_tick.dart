@@ -3,6 +3,9 @@ import 'dart:math';
 import 'package:d_util/d_util.dart';
 import 'package:equatable/equatable.dart';
 
+import 'd3_log.dart';
+import 'tick_method.dart';
+
 final class LinearNice {
   LinearNice._();
 
@@ -146,17 +149,11 @@ final class LinearNiceResult extends Equatable {
 
   const LinearNiceResult({required this.minValue, required this.maxValue, required this.interval});
 
-  int get step => ((maxValue - minValue) / interval).floor();
+  int get step => ((maxValue - minValue) / interval).round();
 
   List<double> asList() {
-    final list = <double>[];
-
-    double current = minValue;
-    while (current <= maxValue + interval * 1e-10) {
-      list.add(current == -0.0 ? 0.0 : current);
-      current += interval;
-    }
-    return list;
+    final count = step;
+    return List.generate(count + 1, (i) => i == count ? maxValue : minValue + i * interval);
   }
 
   @override
@@ -597,3 +594,40 @@ double _signedPow(double value, double exponent) {
 }
 
 double _logBase(num value, double base) => log(value) / log(base);
+
+/// 将 nice 系列算法接入 TickScale，可作为 tickMethod 或 niceTickMethod。
+class LinearNiceTickMethod implements TickMethod {
+  const LinearNiceTickMethod();
+
+  @override
+  List<num> ticks(num start, num stop, [int? count, TickOption? options]) {
+    final values = LinearNice.nice(start, stop, splitCount: count, start0: false).asList();
+    return start > stop ? values.reversed.toList() : values;
+  }
+}
+
+class LogNiceTickMethod implements TickMethod {
+  const LogNiceTickMethod();
+
+  @override
+  List<num> ticks(num start, num stop, [int? count, TickOption? options]) {
+    final base = options is D3LogTickOptions ? options.base.toDouble() : 10.0;
+    if (start == 0 || stop == 0 || start.isNegative != stop.isNegative) {
+      throw ArgumentError('Log domain must have the same nonzero sign');
+    }
+    final values = LogNice.nice(start.abs(), stop.abs(), base: base, splitCount: count).ticks;
+    final signed = start < 0 ? values.reversed.map((e) => -e).toList() : values;
+    return start > stop ? signed.reversed.toList() : signed;
+  }
+}
+
+class PowNiceTickMethod implements TickMethod {
+  final double exponent;
+  const PowNiceTickMethod({required this.exponent});
+
+  @override
+  List<num> ticks(num start, num stop, [int? count, TickOption? options]) {
+    final values = PowNice.nice(start, stop, exponent: exponent, splitCount: count, start0: false).ticks;
+    return start > stop ? values.reversed.toList() : values;
+  }
+}

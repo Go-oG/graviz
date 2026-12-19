@@ -4,6 +4,8 @@ import 'package:graviz/graviz.dart';
 final class SeriesHelper {
   SeriesHelper._();
 
+  static const defaultKey = SeriesKey(index: 0, value: '', dim: Dim.series);
+
   static Pair<Map<SeriesKey, List<LeafElement>>, List<SeriesKey>> group(List<LeafElement> elements) {
     return _groupInner(elements, (e) => e.datum);
   }
@@ -85,7 +87,7 @@ final class SeriesHelper {
 
   static SeriesKey _resolveKey(Datum datum, Dim? dim, Map<Object, SeriesKey> keyMap) {
     if (dim == null) {
-      return keyMap.putIfAbsent('', () => const SeriesKey(index: 0, value: '', dim: Dim.series));
+      return defaultKey;
     }
 
     final value = datum.get(dim) ?? datum.rowDimData(dim) ?? '';

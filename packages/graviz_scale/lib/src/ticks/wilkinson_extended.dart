@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:graviz_scale/src/utils.dart';
 
 import 'tick_method.dart';
+import 'tick_steps.dart';
 
 /// Wilkinson Extended tick 配置
 class WilkinsonTickOptions implements TickOption {
@@ -38,106 +39,75 @@ class WilkinsonTickMethod implements TickMethod {
     final loose = extendedOptions.onlyLoose;
     final q = extendedOptions.qValues;
     final w = extendedOptions.weights;
-    final m = (n ?? 5) < 0 ? 0 : (n ?? 5).round();
-    if (dMin.isNaN || dMax.isNaN || m == 0) return [];
-    if (dMax - dMin < 1e-15 || m == 1) return [dMin];
-    const eps = 2.220446049250313e-16 * 100;
-
-    num mod(num a, num b) => ((a % b) + b) % b;
-    num roundLocal(num value) => (value * 1e12).round() / 1e12;
-    num simplicity(num value, int j, num lmin, num lmax, num lstep) {
-      final index = q.indexOf(value);
-      var v = 0;
-      final r = mod(lmin, lstep);
-      if ((r < eps || lstep - r < eps) && lmin <= 0 && lmax >= 0) v = 1;
-      return 1 - index / (q.length - 1) - j + v;
+    final m = n ?? 5;
+    if (!dMin.isFinite || !dMax.isFinite || m <= 0) return [];
+    if (m == 1 || dMin == dMax) return [dMin];
+    if (dMin > dMax) return ticks(dMax, dMin, m, options).reversed.toList();
+    final span = dMax.toDouble() - dMin;
+    if (!span.isFinite || span < 1e-15 || q.isEmpty) return [dMin, dMax];
+    if (w.length != 4 || w.any((e) => !e.isFinite || e < 0) || q.any((e) => !e.isFinite || e <= 0)) {
+      throw ArgumentError('Expected positive factors and four nonnegative weights');
     }
-
-    num simplicityMax(num value, int j) {
-      final index = q.indexOf(value);
-      return 1 - index / (q.length - 1) - j + 1;
-    }
-
-    num density(int k, int target, num dataMin, num dataMax, num lMin, num lMax) {
-      final r = (k - 1) / (lMax - lMin);
-      final rt = (target - 1) / (math.max(lMax, dataMax) - math.min(dataMin, lMin));
-      return 2 - math.max(r / rt, rt / r);
-    }
-
-    num densityMax(int k, int target) => k >= target ? 2 - (k - 1) / (target - 1) : 1;
-    num coverage(num dataMin, num dataMax, num lMin, num lMax) {
-      final range = dataMax - dataMin;
-      return 1 - (0.5 * (math.pow(dataMax - lMax, 2) + math.pow(dataMin - lMin, 2))) / math.pow(0.1 * range, 2);
-    }
-
-    num coverageMax(num dataMin, num dataMax, num span) {
-      final range = dataMax - dataMin;
-      if (span > range) {
-        final half = (span - range) / 2;
-        return 1 - math.pow(half, 2) / math.pow(0.1 * range, 2);
-      }
-      return 1;
-    }
-
-    final best = {'score': -2.0, 'lmin': 0.0, 'lmax': 0.0, 'lstep': 0.0};
-    var j = 1;
-    while (j < 1000) {
-      var stopJ = false;
-      for (final value in q) {
-        final sm = simplicityMax(value, j);
-        if (w[0] * sm + w[1] + w[2] + w[3] < best['score']!) {
-          stopJ = true;
-          break;
-        }
-        var k = 2;
-        while (k < 1000) {
-          final dm = densityMax(k, m);
-          if (w[0] * sm + w[1] + w[2] * dm + w[3] < best['score']!) {
-            break;
-          }
-          final delta = (dMax - dMin) / (k + 1) / j / value;
-          var z = (math.log(delta) / math.ln10).ceil();
-          while (z < 1000) {
-            final step = j * value * ScaleUtils.pow10(z);
-            final cm = coverageMax(dMin, dMax, step * (k - 1));
-            if (w[0] * sm + w[1] * cm + w[2] * dm + w[3] < best['score']!) {
-              break;
-            }
-            final minStart = (dMax / step).floor() * j - (k - 1) * j;
-            final maxStart = (dMin / step).ceil() * j;
-            if (minStart <= maxStart) {
-              for (var start = minStart; start <= maxStart; start += 1) {
-                final lMin = start * (step / j);
-                final lMax = lMin + step * (k - 1);
-                final score =
-                    w[0] * simplicity(value, j, lMin, lMax, step) +
-                    w[1] * coverage(dMin, dMax, lMin, lMax) +
-                    w[2] * density(k, m, dMin, dMax, lMin, lMax) +
-                    w[3];
-                if (score > best['score']! && (!loose || (lMin <= dMin && lMax >= dMax))) {
-                  best['lmin'] = lMin.toDouble();
-                  best['lmax'] = lMax.toDouble();
-                  best['lstep'] = step.toDouble();
-                  best['score'] = score.toDouble();
-                }
+    final ws = w[0].toDouble(), wc = w[1].toDouble(), wd = w[2].toDouble(), wl = w[3].toDouble();
+    const eps = 2.220446049250313e-14;
+    final scale = span * 0.1;
+    final divisor = math.max(1, q.length - 1);
+    var bestScore = -2.0;
+    var bestMin = 0.0;
+    var bestStep = 0.0;
+    var bestCount = 0;
+    // 单调上界已经低于当前最优值时，后续候选无需评分。
+    search:
+    for (var j = 1; j < 1000; j++) {
+      for (var i = 0; i < q.length; i++) {
+        final value = q[i].toDouble();
+        final sm = 2 - i / divisor - j;
+        if (ws * sm + wc + wd + wl < bestScore) break search;
+        for (var k = 2; k < 1000; k++) {
+          final dm = k >= m ? 2 - (k - 1) / (m - 1) : 1.0;
+          final upper = ws * sm + wd * dm + wl;
+          if (upper + wc < bestScore) break;
+          final delta = span / (k + 1) / j / value;
+          if (delta <= 0 || !delta.isFinite) continue;
+          final z = (math.log(delta) / math.ln10).ceil();
+          var step = j * value * ScaleUtils.pow10(z).toDouble();
+          while (step > 0 && step.isFinite) {
+            final length = step * (k - 1);
+            final excess = math.max(0.0, length - span) / (2 * scale);
+            if (!length.isFinite || upper + wc * (1 - excess * excess) < bestScore) break;
+            final minStart = ((dMax / step).floorToDouble() - (k - 1)) * j;
+            final maxStart = (dMin / step).ceilToDouble() * j;
+            final unit = step / j;
+            // 大索引可能无法用 double 表示相邻整数，只递增局部偏移量。
+            final limit = maxStart - minStart;
+            for (var offset = 0; offset <= limit; offset++) {
+              final lMin = (minStart + offset) * unit;
+              final lMax = lMin + length;
+              if (loose && (lMin > dMin || lMax < dMax)) continue;
+              final r = lMin % step;
+              final simple = (r < eps || step - r < eps) && lMin <= 0 && lMax >= 0 ? sm : sm - 1;
+              final a = (dMax - lMax) / scale;
+              final b = (dMin - lMin) / scale;
+              final coverage = 1 - 0.5 * (a * a + b * b);
+              final ratio = (math.max(lMax, dMax) - math.min(dMin, lMin)) / ((m - 1) * step);
+              final density = 2 - math.max(ratio, 1 / ratio);
+              final score = ws * simple + wc * coverage + wd * density + wl;
+              if (score > bestScore) {
+                bestMin = lMin;
+                bestStep = step;
+                bestCount = k;
+                bestScore = score;
               }
             }
-            z += 1;
+            if (wc == 0 && length >= span) break;
+            step *= 10;
           }
-          k += 1;
+          if (wd == 0 && k >= m) break;
         }
       }
-      if (stopJ) break;
-      j += 1;
+      if (ws == 0) break;
     }
-    final lmax = ScaleUtils.prettyNumber(best['lmax']!);
-    final lmin = ScaleUtils.prettyNumber(best['lmin']!);
-    final lstep = ScaleUtils.prettyNumber(best['lstep']!);
-    final tickCount = roundLocal((lmax - lmin) / lstep).floor() + 1;
-    final ticks = <num>[lmin];
-    for (var i = 1; i < tickCount; i += 1) {
-      ticks.add(ScaleUtils.prettyNumber(ticks[i - 1] + lstep));
-    }
-    return ticks;
+    if (bestCount == 0) return [dMin, dMax];
+    return TickSteps.ticksFromStep(bestMin, bestStep, bestCount);
   }
 }

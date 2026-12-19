@@ -57,7 +57,16 @@ final groupHoverScaleExample = ExampleItem(
       transitionDuration: Duration.zero,
       item: TooltipItemSpec.field(titleDim: Dim.y, valueDim: Dim.y, shape: ShapeSpec.circle),
     ),
-    interactions: [_GroupScale(), TooltipInteraction()],
+    interactions: [
+      ElementHoverScale(
+        hoverScaleRatio: 1.08,
+        groupBy: (datum) => datum.rowDimData(Dim.style),
+        transformOrigin: (element) => element.containsState(NodeState.active)
+            ? element.boundary.boxCenter
+            : element.boundary.asRect.bottomCenter,
+      ),
+      TooltipInteraction(),
+    ],
   ),
 );
 
@@ -67,29 +76,3 @@ const _axisText = LabelStyle(
 const _axisTitle = LabelStyle(
   textStyle: TextStyle(fontSize: 12, color: Color(0xFF282828), fontFamily: 'NotoSansSC'),
 );
-
-class _GroupScale extends ElementHoverScale {
-  _GroupScale() : super(hoverScaleRatio: 1.08);
-
-  @override
-  void repaintDirty(MarkView view, List<Rect> dirty) {
-    final elements = view.getAllElements().whereType<LeafElement>().toList();
-    final series = elements
-        .where((e) => e.containsState(NodeState.active))
-        .firstOrNull
-        ?.datum
-        .rowDimData(Dim.style);
-    for (final element in elements) {
-      final scale = series != null && element.datum.rowDimData(Dim.style) == series
-          ? hoverScaleRatio
-          : 1.0;
-      if (element.shape.scaleX == scale) continue;
-      dirty.add(element.paintBounds);
-      element.shape
-        ..transformOrigin = element.boundary.asRect.bottomCenter
-        ..scale = scale;
-      dirty.add(element.paintBounds);
-    }
-    super.repaintDirty(view, dirty);
-  }
-}

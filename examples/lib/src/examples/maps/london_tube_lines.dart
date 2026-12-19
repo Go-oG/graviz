@@ -40,10 +40,7 @@ ChartOption _buildLondonTubeLines() {
         projection: projection,
         padding: padding,
         encoders: [
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(fillColor: Color(0xffe5e7eb), strokeColor: Color(0xffffffff), strokeWidth: 1),
-          ),
+          styleValue(const PaintStyle(fillColor: Color(0xffe5e7eb), strokeColor: Color(0xffffffff), strokeWidth: 1)),
         ],
       ),
       GeoMark(
@@ -52,11 +49,8 @@ ChartOption _buildLondonTubeLines() {
         projection: projection,
         padding: padding,
         encoders: [
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (feature, _) =>
-                PaintStyle.stroke(strokeColor: lineColors[feature.id] ?? const Color(0xff64748b), strokeWidth: 2),
-          ),
+          styleOf((feature) =>
+                PaintStyle.stroke(strokeColor: lineColors[feature.id] ?? const Color(0xff64748b), strokeWidth: 2)),
         ],
         tooltip: geoTooltip(),
       ),
@@ -86,7 +80,7 @@ ChartOption _buildLondonTubeLines() {
         ),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
   );
 }

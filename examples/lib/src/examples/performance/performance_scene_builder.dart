@@ -167,10 +167,7 @@ BuiltPerformanceScene _buildSpatialCanvas(
     sliders: sliders,
     flingBehavior: FlingBehavior.fling,
     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-    axisStyles: const [
-      AxisSpec.ofX(enable: false),
-      AxisSpec.ofY(enable: false),
-    ],
+    axisStyles: noneAxes,
   );
 
   if (config.spatialMarkKind == SpatialMarkKind.point) {
@@ -201,32 +198,17 @@ BuiltPerformanceScene _buildSpatialCanvas(
         return origin is SpatialDatum ? '#${origin.id}' : null;
       }),
       encoders: [
-        Encoder.of(
-          dim: Dim.x,
-          fieldName: 'x',
-          accessor: (d, _) => d.x,
-          scale: const ScaleSpec(type: ScaleType.linear, domains: [0, 100]),
-        ),
-        Encoder.of(
-          dim: Dim.y,
-          fieldName: 'y',
-          accessor: (d, _) => d.y,
-          scale: const ScaleSpec(type: ScaleType.linear, domains: [0, 100]),
-        ),
-        Encoder.of(
-          dim: Dim.style,
-          fieldName: 'style',
-          accessor: (d, _) => styles[d.colorIdx],
-        ),
-        Encoder.valueOf(dim: Dim.width, value: dotSize),
-        Encoder.valueOf(dim: Dim.height, value: dotSize),
+        xOf((d) => d.x, fieldName: 'x', scale: const ScaleSpec(type: ScaleType.linear, domains: [0, 100])),
+        yOf((d) => d.y, fieldName: 'y', scale: const ScaleSpec(type: ScaleType.linear, domains: [0, 100])),
+        styleOf((d) => styles[d.colorIdx], fieldName: 'style'),
+        ...sizeValue(dotSize),
       ],
     );
     sw.stop();
     final option = ChartOption(
       marks: [mark],
       coord: [coord],
-      legend: const Legend(show: false),
+      legend: Legend.none,
       toolTip: config.enableHoverHighlight
           ? const Tooltip(confine: true)
           : null,
@@ -270,33 +252,19 @@ BuiltPerformanceScene _buildSpatialCanvas(
       return origin is GridCellDatum ? origin.value.toStringAsFixed(0) : null;
     }),
     encoders: [
-      Encoder.of(
-        dim: Dim.x,
-        fieldName: 'col',
-        accessor: (d, _) => d.col,
-        scale: ScaleSpec(
+      xOf((d) => d.col, fieldName: 'col', scale: ScaleSpec(
           type: ScaleType.band,
           domains: xDomains,
           innerPadding: 0,
           outerPadding: 0,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.y,
-        fieldName: 'row',
-        accessor: (d, _) => d.row,
-        scale: ScaleSpec(
+        )),
+      yOf((d) => d.row, fieldName: 'row', scale: ScaleSpec(
           type: ScaleType.band,
           domains: yDomains,
           innerPadding: 0,
           outerPadding: 0,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.style,
-        fieldName: 'style',
-        accessor: (d, _) => styles[d.colorIdx],
-      ),
+        )),
+      styleOf((d) => styles[d.colorIdx], fieldName: 'style'),
     ],
   );
   sw.stop();
@@ -304,7 +272,7 @@ BuiltPerformanceScene _buildSpatialCanvas(
   final option = ChartOption(
     marks: [mark],
     coord: [coord],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: config.enableHoverHighlight ? const Tooltip(confine: true) : null,
     animation: AnimationSpec.none,
     interactions: interactions,
@@ -348,33 +316,19 @@ BuiltPerformanceScene _buildRealtimeStream(
     animation: AnimationSpec.none,
     tileCache: config.markTile,
     encoders: [
-      Encoder.of(
-        dim: Dim.x,
-        fieldName: 'col',
-        accessor: (d, _) => d.col,
-        scale: ScaleSpec(
+      xOf((d) => d.col, fieldName: 'col', scale: ScaleSpec(
           type: ScaleType.band,
           domains: xDomains,
           innerPadding: 0,
           outerPadding: 0,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.y,
-        fieldName: 'row',
-        accessor: (d, _) => d.row,
-        scale: ScaleSpec(
+        )),
+      yOf((d) => d.row, fieldName: 'row', scale: ScaleSpec(
           type: ScaleType.band,
           domains: yDomains,
           innerPadding: 0,
           outerPadding: 0,
-        ),
-      ),
-      Encoder.of(
-        dim: Dim.style,
-        fieldName: 'style',
-        accessor: (d, _) => styles[d.colorIdx],
-      ),
+        )),
+      styleOf((d) => styles[d.colorIdx], fieldName: 'style'),
     ],
   );
   sw.stop();
@@ -384,16 +338,13 @@ BuiltPerformanceScene _buildRealtimeStream(
     coord: [
       Cartesian(
         padding: const EdgeInsets.all(12),
-        axisStyles: const [
-          AxisSpec.ofX(enable: false),
-          AxisSpec.ofY(enable: false),
-        ],
+        axisStyles: noneAxes,
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
     animation: AnimationSpec.none,
-    interactions: const [],
+    interactions: Interactions.none,
     advanceConfig: _advanceConfig(config, onDrawStats),
   );
   return BuiltPerformanceScene(
@@ -434,13 +385,12 @@ BuiltPerformanceScene _buildHierarchyTree(
     final mark = TreeMark<PerfTreeItem>(
       id: markId,
       dataProvider: provider,
-      layout: TreeD3Layout<PerfTreeItem>(
+      layout: TidyTreeLayout<PerfTreeItem>.uniform(
         direction: Direction.ttb,
-        useNodeSize: true,
+        fitMode: TreeFitMode.none,
         nodeGap: 14,
         levelGap: 68,
         nodeSize: const Size.square(6),
-        lineStyle: const NormalLineStyle(),
       ),
       tileCache: config.markTile,
       animation: AnimationSpec.none,
@@ -448,12 +398,8 @@ BuiltPerformanceScene _buildHierarchyTree(
       maxVisibleDepth: depthLimit,
       edgeStyle: (_) => edgePaint,
       encoders: [
-        Encoder.of(
-          dim: Dim.style,
-          fieldName: 'style',
-          accessor: (node, _) =>
-              nodeStyles[node.data.colorIdx % nodeStyles.length],
-        ),
+        styleOf((node) =>
+              nodeStyles[node.data.colorIdx % nodeStyles.length], fieldName: 'style'),
       ],
       label: _buildBudgetLabel(config, (e) {
         if (e is! LeafElement) return null;
@@ -465,7 +411,7 @@ BuiltPerformanceScene _buildHierarchyTree(
     final option = ChartOption(
       marks: [mark],
       coord: [CustomCoord(flingBehavior: FlingBehavior.fling)],
-      legend: const Legend(show: false),
+      legend: Legend.none,
       toolTip: null,
       animation: AnimationSpec.none,
       interactions: [
@@ -504,12 +450,8 @@ BuiltPerformanceScene _buildHierarchyTree(
     tileCache: config.markTile,
     animation: AnimationSpec.none,
     encoders: [
-      Encoder.of(
-        dim: Dim.style,
-        fieldName: 'style',
-        accessor: (node, _) =>
-            nodeStyles[node.data.colorIdx % nodeStyles.length],
-      ),
+      styleOf((node) =>
+            nodeStyles[node.data.colorIdx % nodeStyles.length], fieldName: 'style'),
     ],
     label: _buildBudgetLabel(config, (e) {
       if (e is! LeafElement) return null;
@@ -521,7 +463,7 @@ BuiltPerformanceScene _buildHierarchyTree(
   final option = ChartOption(
     marks: [mark],
     coord: [CustomCoord(flingBehavior: FlingBehavior.fling)],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
     animation: AnimationSpec.none,
     interactions: [
@@ -592,13 +534,9 @@ BuiltPerformanceScene _buildNetworkGraph(
     tileCache: config.markTile,
     edgeStyle: (_) => edgeStyle,
     encoders: [
-      Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
-      Encoder.of(
-        dim: Dim.style,
-        fieldName: 'group',
-        accessor: (vertex, _) =>
-            nodeStyles[(vertex.data?.group ?? 0) % nodeStyles.length],
-      ),
+      shapeValue(ShapeSpec.circle),
+      styleOf((vertex) =>
+            nodeStyles[(vertex.data?.group ?? 0) % nodeStyles.length], fieldName: 'group'),
     ],
     label: _buildBudgetLabel(config, (e) {
       if (e is! LeafElement) return null;
@@ -613,7 +551,7 @@ BuiltPerformanceScene _buildNetworkGraph(
   final option = ChartOption(
     marks: [mark],
     coord: [CustomCoord(flingBehavior: FlingBehavior.fling)],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
     animation: AnimationSpec.none,
     interactions: [
@@ -695,22 +633,9 @@ Future<BuiltPerformanceScene> _buildMillionSeries(
     tileCache: config.markTile,
     transforms: transforms,
     encoders: [
-      Encoder.of(
-        dim: Dim.x,
-        fieldName: 'x',
-        accessor: (d, _) => d.x,
-        scale: ScaleSpec(type: ScaleType.linear, domains: [0, count - 1]),
-      ),
-      Encoder.of(
-        dim: Dim.y,
-        fieldName: 'y',
-        accessor: (d, _) => d.y,
-        scale: const ScaleSpec(type: ScaleType.linear, domains: [0, 210]),
-      ),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: PaintStyle.stroke(strokeColor: strokeColor, strokeWidth: 1.4),
-      ),
+      xOf((d) => d.x, fieldName: 'x', scale: ScaleSpec(type: ScaleType.linear, domains: [0, count - 1])),
+      yOf((d) => d.y, fieldName: 'y', scale: const ScaleSpec(type: ScaleType.linear, domains: [0, 210])),
+      styleValue(PaintStyle.stroke(strokeColor: strokeColor, strokeWidth: 1.4)),
     ],
   );
   sw.stop();
@@ -729,7 +654,7 @@ Future<BuiltPerformanceScene> _buildMillionSeries(
         ],
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
     animation: AnimationSpec.none,
     interactions: [

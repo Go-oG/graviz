@@ -10,6 +10,7 @@ final class LegendManager implements Disposable {
   ContinuousLegendItem? _continuousLegend;
   LegendType _resolvedType = LegendType.discrete;
   bool _hasSynced = false;
+  final _skippedPositions = <Mark>{};
 
   UnmodifiableMapView<SeriesKey, LegendItem> get legendMap => _legendMapView;
 
@@ -24,6 +25,28 @@ final class LegendManager implements Disposable {
   ContinuousLegendItem? get continuousLegend => _continuousLegend;
 
   LegendType get resolvedType => _resolvedType;
+
+  @internal
+  bool tracksDiscreteKeys(Mark mark) => !_skippedPositions.contains(mark);
+
+  @internal
+  bool positionScaleAffectsLegend(Context context, Mark mark) {
+    final legend = context.option.legend;
+    return legend?.preserveSelectionOnDataChange == false ||
+        legend?.continuous.dim?.isPosDim == true ||
+        legend?.valueFun != null ||
+        tracksDiscreteKeys(mark) != _usesPositionLegend(context, mark);
+  }
+
+  /// 没有配置图例或图例交互时，连续坐标值不代表离散系列。
+  bool _usesPositionLegend(Context context, Mark mark) {
+    final option = context.option;
+    if (option.legend != null || option.interactions.any((i) => i is LegendFilter || i is LegendHighlight)) {
+      return true;
+    }
+    return context.scaleOf(mark, Dim.x)?.scaleType.isContinuous != true ||
+        context.scaleOf(mark, Dim.y)?.scaleType.isContinuous != true;
+  }
 
   void syncLegends(Context context, Iterable<Mark> marks, Map<Mark, DataFrame> dataFrameMap) {
     final nextItems = _buildLegend(context: context, marks: marks, dataFrameMap: dataFrameMap);
@@ -87,18 +110,27 @@ final class LegendManager implements Disposable {
     required Map<Mark, DataFrame> dataFrameMap,
   }) {
     final builderMap = <SeriesKey, _ItemBuilder>{};
+    _skippedPositions.clear();
 
     for (final mark in marks) {
-      final datumList = dataFrameMap[mark]?.datumList;
+      final datumList = dataFrameMap[mark]?.legendDatums;
       if (datumList == null || datumList.isEmpty) {
         continue;
       }
 
-      final channelList = context.encodeManager.channelSet(mark)?.channelList;
+      final positionOnly = DataFrame.isSimplePosition(context, mark);
+      if (positionOnly && !_usesPositionLegend(context, mark)) {
+        _skippedPositions.add(mark);
+        continue;
+      }
+      final channels = context.encodeManager.channelSet(mark);
+      final styleScale = channels?.get(Dim.style)?.scaleOf(context, mark);
+      final shapeScale = channels?.get(Dim.shape)?.scaleOf(context, mark);
       final seenSeries = <SeriesKey>{};
 
       for (final datum in datumList) {
-        final seriesKey = datum.pickSeriesValue();
+        // 已经填充的旧行可能带有 MaybeSeriesTransform 生成的样式对象，统一从原始编码取键。
+        final seriesKey = datum.rawSeriesKey();
         if (_isDirectStyleValue(seriesKey.value)) {
           continue;
         }
@@ -108,33 +140,13 @@ final class LegendManager implements Disposable {
         final itemBuilder = builderMap.putIfAbsent(seriesKey, () => _ItemBuilder(seriesKey: seriesKey));
         itemBuilder.effectMarks.add(mark);
 
-        if (channelList == null || channelList.isEmpty) {
-          continue;
+        if (styleScale != null) {
+          final value = datum.rowDimData(Dim.style) ?? seriesKey.value;
+          itemBuilder.tryMergeStyle(_resolvePaintStyle(styleScale, value));
         }
-
-        for (final channel in channelList) {
-          final dim = channel.dim;
-          if (!dim.effectLegend) {
-            continue;
-          }
-
-          final scale = context.scaleManager.get(mark, channel.encoder);
-          if (scale == null) {
-            continue;
-          }
-
-          switch (dim) {
-            case Dim.style:
-              final style = _resolvePaintStyle(scale: scale, seriesKey: seriesKey);
-              itemBuilder.tryMergeStyle(style);
-              break;
-            case Dim.shape:
-              final shapeType = _resolveShapeType(scale: scale, seriesKey: seriesKey);
-              itemBuilder.tryMergeShapeType(shapeType, mark);
-              break;
-            default:
-              break;
-          }
+        if (shapeScale != null) {
+          final value = datum.rowDimData(Dim.shape) ?? seriesKey.value;
+          itemBuilder.tryMergeShapeType(_resolveShapeType(shapeScale, value), mark);
         }
       }
     }
@@ -252,8 +264,8 @@ final class LegendManager implements Disposable {
     };
   }
 
-  PaintStyle? _resolvePaintStyle({required dynamic scale, required SeriesKey seriesKey}) {
-    final dynamic mapped = _mapScaleValue(scale: scale, seriesKey: seriesKey);
+  PaintStyle? _resolvePaintStyle(Scale scale, Object value) {
+    final mapped = _mapScaleValue(scale, value);
 
     if (mapped is PaintStyle) {
       return mapped;
@@ -265,8 +277,8 @@ final class LegendManager implements Disposable {
     return null;
   }
 
-  ShapeSpec? _resolveShapeType({required dynamic scale, required SeriesKey seriesKey}) {
-    final dynamic mapped = _mapScaleValue(scale: scale, seriesKey: seriesKey);
+  ShapeSpec? _resolveShapeType(Scale scale, Object value) {
+    final mapped = _mapScaleValue(scale, value);
 
     if (mapped is ShapeSpec) {
       return mapped;
@@ -278,25 +290,10 @@ final class LegendManager implements Disposable {
     return null;
   }
 
-  dynamic _mapScaleValue({required Scale scale, required SeriesKey seriesKey}) {
-    // 第一优先级：直接用 seriesKey.key 做映射
-    final value1 = _tryMapScale(scale, seriesKey.value);
-    if (value1 != null) {
-      return value1;
-    }
-
-    // 第二优先级：如果 SeriesKey 本身可映射，则尝试直接映射
-    final value2 = _tryMapScale(scale, seriesKey);
-    if (value2 != null) {
-      return value2;
-    }
-
-    // 最后兜底：domain 首项
-    final domains = scale.domain;
-    if (domains.isNotEmpty) {
-      return _tryMapScale(scale, domains.first);
-    }
-    return null;
+  Object? _mapScaleValue(Scale scale, Object value) {
+    final mapped = _tryMapScale(scale, Channel.scaleValue(value, scale));
+    if (mapped != null || scale.domain.isEmpty) return mapped;
+    return _tryMapScale(scale, scale.domain.first);
   }
 
   dynamic _tryMapScale(Scale scale, dynamic value) {
@@ -309,7 +306,7 @@ final class LegendManager implements Disposable {
 
   bool _legendEquals(LegendItem a, LegendItem b) {
     if (!identical(a, b)) {
-      if (a.seriesKey != b.seriesKey) return false;
+      if (a.seriesKey != b.seriesKey || a.seriesKey.dim != b.seriesKey.dim) return false;
       if (a.disabled != b.disabled) return false;
       if (a.displayName != b.displayName) return false;
       if (a.value != b.value) return false;
@@ -351,6 +348,7 @@ final class LegendManager implements Disposable {
       _safeDisposeItem(item);
     }
     _legendMap.clear();
+    _skippedPositions.clear();
     _continuousLegend = null;
   }
 

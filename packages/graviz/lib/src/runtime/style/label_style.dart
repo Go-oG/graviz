@@ -43,6 +43,60 @@ class LabelStyle extends Style {
     this.minAngle = 0,
   });
 
+  static const hidden = LabelStyle(show: false);
+
+  factory LabelStyle.text({
+    Color? color,
+    double? fontSize,
+    FontWeight? fontWeight,
+    String? fontFamily,
+    double? height,
+    double? letterSpacing,
+    bool show = true,
+    Angle rotate = Angle.zero,
+    int maxLines = 10000000000,
+    int maxLength = 10000000000,
+    BoxDecoration? decoration,
+    TextOverflow overFlow = TextOverflow.ellipsis,
+    Alignment rotateAlign = Alignment.center,
+    String? ellipsis,
+    double textScale = 1.0,
+    double? maxWidth,
+    double? maxHeight,
+    TextAlign textAlign = TextAlign.center,
+    AxisDir direction = AxisDir.horizontal,
+    GuideLine? guideLine,
+    double lineMargin = 4,
+    double minAngle = 0,
+  }) {
+    return LabelStyle(
+      show: show,
+      rotate: rotate,
+      textStyle: TextStyle(
+        color: color ?? const Color(0xFF000000),
+        fontSize: fontSize ?? 15,
+        fontWeight: fontWeight,
+        fontFamily: fontFamily,
+        height: height,
+        letterSpacing: letterSpacing,
+      ),
+      maxLines: maxLines,
+      maxLength: maxLength,
+      decoration: decoration,
+      overFlow: overFlow,
+      rotateAlign: rotateAlign,
+      ellipsis: ellipsis,
+      textScale: textScale,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      textAlign: textAlign,
+      direction: direction,
+      guideLine: guideLine,
+      lineMargin: lineMargin,
+      minAngle: minAngle,
+    );
+  }
+
   LabelStyle copyWith({
     bool? show,
     Angle? rotate,

@@ -26,7 +26,7 @@ final sunburstInteractionExample = ExampleItem(
         boxShadow: [BoxShadow(color: Color(0x20000000), blurRadius: 12, offset: Offset(0, 4))],
       ),
     ),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
     stateResolver: (states) => states?.contains(NodeState.active) == true ? const _ActiveOutline() : null,
   ),
 );

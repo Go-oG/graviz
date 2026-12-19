@@ -11,7 +11,7 @@ final areaExample = ExampleItem(
   sourceCode: exampleSources['style/graphic/area.dart']!,
   option: ChartOption(
     padding: const EdgeInsets.fromLTRB(13, 10, 12, 12),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: [
@@ -46,20 +46,17 @@ final areaExample = ExampleItem(
             scale: const ScaleSpec(start0: false, nice: false, interval: 1),
           ),
           yField('price', scale: const ScaleSpec(domains: [0, 720], nice: false, splitCount: 7)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(
+          styleValue(const PaintStyle.fill(
               fillGradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [Color(0xff329cff), Color(0xffa4d3f0), Color(0xfffcfeff)],
               ),
-            ),
-          ),
+            )),
         ],
       ),
     ],
-    interactions: [TooltipInteraction(shared: true)],
+    interactions: Interactions.tooltip(),
   ),
 );
 

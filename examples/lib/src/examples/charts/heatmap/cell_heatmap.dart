@@ -22,11 +22,9 @@ ChartOption _buildHeatmap() {
     marks: [
       CellMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => (e)['year']),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => (e)['name']),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) {
+          xOf((e) => (e)['year']),
+          yOf((e) => (e)['name']),
+          styleOf((e) {
               final value = e['value'];
               if (value == null) {
                 return const Color(0xffeeeeee);
@@ -36,8 +34,7 @@ ChartOption _buildHeatmap() {
                 return const Color(0xffffffff);
               }
               return Palette.interpolatePuRd((number / 3000).clamp(0, 1));
-            },
-          ),
+            }),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/antv/vaccines.json',
@@ -48,11 +45,8 @@ ChartOption _buildHeatmap() {
       LineXMark(
         shapeBuilder: line.referenceLineShape,
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => 1963),
-          Encoder.valueOf(
-            value: const PaintStyle.stroke(strokeColor: Color(0xff222222)),
-            dim: Dim.style,
-          ),
+          xOf((e) => 1963),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff222222))),
         ],
         dataProvider: ConstDataProvider([1963]),
       ),

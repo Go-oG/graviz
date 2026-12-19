@@ -32,12 +32,9 @@ ChartOption _build() {
       LinkMark(
         dash: [2, 2],
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => [e['name'], e['name']]),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => [0, e['value']]),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: PaintStyle.stroke(strokeColor: Color(0xFFDFDFDF)),
-          ),
+          xOf((e) => [e['name'], e['name']]),
+          yOf((e) => [0, e['value']]),
+          styleValue(PaintStyle.stroke(strokeColor: Color(0xFFDFDFDF))),
         ],
         dataProvider: dp,
       ),
@@ -46,7 +43,7 @@ ChartOption _build() {
         encoders: [
           xField('name'),
           yField('value', scale: ScaleSpec(domains: [0, 50])),
-          Encoder.valueOf(value: 0.5, dim: Dim.opacity),
+          opacityValue(0.5),
         ],
         dataProvider: dp,
       ),
@@ -55,9 +52,8 @@ ChartOption _build() {
         encoders: [
           xField('name'),
           yField('value'),
-          Encoder.of(dim: Dim.shape, accessor: (e, _) => ImageShapeSpec.assets(e['url'])),
-          Encoder.valueOf(value: 40, dim: Dim.width),
-          Encoder.valueOf(value: 40, dim: Dim.height),
+          shapeOf((e) => ImageShapeSpec.assets(e['url'])),
+          ...sizeValue(40),
         ],
         dataProvider: dp,
       ),

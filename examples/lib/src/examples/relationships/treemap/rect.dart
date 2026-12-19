@@ -103,7 +103,7 @@ class _RectTreeMapsState extends State<_RectTreeMaps> {
         ),
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
   );
 
   @override

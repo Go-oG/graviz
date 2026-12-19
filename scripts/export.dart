@@ -1,8 +1,8 @@
 import 'dart:io';
 
 void main() {
-  //exportGraviz();
-  exportGraph();
+  exportGraviz();
+ // exportGraph();
   //exportTree();
   // exportScale();
   //

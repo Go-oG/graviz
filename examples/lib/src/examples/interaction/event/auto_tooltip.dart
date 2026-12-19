@@ -1,5 +1,3 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart' hide Align;
 import 'package:graviz/graviz.dart';
 
@@ -50,13 +48,11 @@ class _ExampleState extends State<_Example> {
         ),
       ),
     ];
-    final marks = [
-      IntervalMark<Map<String, Object?>>(
-        dataProvider: data,
-        animation: AnimationSpec.none,
-        encoders: encoders,
-      ),
-    ];
+    final bars = IntervalMark<Map<String, Object?>>(
+      dataProvider: data,
+      animation: AnimationSpec.none,
+      encoders: encoders,
+    );
     return ChartOption(
       padding: const EdgeInsets.fromLTRB(16, 10, 24, 14),
       legend: const Legend(
@@ -70,81 +66,30 @@ class _ExampleState extends State<_Example> {
             const AxisSpec.ofX(title: AxisTitle('genre', align: Align.center)),
             AxisSpec.ofY(
               title: const AxisTitle.ofY('sold'),
-
               splitLine: const SplitLine(dash: [3, 4]),
             ),
           ],
         ),
       ],
-      marks: marks,
+      marks: [bars],
       toolTip: Tooltip(
         minWidth: 130,
         transitionDuration: Duration.zero,
         fixPosition: const [Num.percent(.56), Num.percent(.28)],
-        item: TooltipItemSpec.mapper((context, view, element, tooltip) {
-          final leaf = element as LeafElement;
-          final row = leaf.datum.origin as Map<String, Object?>;
-          final value = row['sold'];
-          return TooltipItem(
-            element: leaf,
-            markIndex: leaf.datum.markIndex,
-            title: 'sold',
-            value: value,
-            desc: value.toString(),
-            style: leaf.style,
-            shape: ShapeSpec.circle,
-            titleStyle: tooltip.getTitleStyle(context),
-            descStyle: tooltip.getItemDescStyle(context),
-          );
-        }),
+        item: TooltipItemSpec.format<Map<String, Object?>>(
+          title: (_) => 'sold',
+          value: (row) => row['sold'],
+          desc: (row) => '${row['sold']}',
+          shape: ShapeSpec.circle,
+        ),
       ),
-      interactions: [_InitialTooltip(marks.last)],
+      interactions: [
+        TooltipInteraction(
+          showOnTap: true,
+          initialTarget: TooltipTarget.where((datum) => datum.rowDimData(Dim.x) == 'Action'),
+          disableAutoHide: true,
+        ),
+      ],
     );
   }
-}
-
-class _InitialTooltip extends TooltipInteraction {
-  _InitialTooltip(this.mark)
-    : super(
-        shared: false,
-        crosshairsX: false,
-        disableAutoHide: true,
-        filter: (item) => identical(item.mark, mark),
-      );
-  final Mark mark;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        if (view == null) return;
-        final item = view
-            .getAllElements()
-            .whereType<LeafElement>()
-            .where((element) => element.datum.rowDimData(Dim.x) == 'Action')
-            .firstOrNull;
-        if (item == null) return;
-        shown = true;
-        final position = view.localToGlobal(item.boundary.boxCenter, includeScroll: true);
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (!identical(contextOrNull, context) || context.isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-
-  @override
-  void onTap(Context context, GestureEvent event) => onHoverUpdate(context, event);
 }

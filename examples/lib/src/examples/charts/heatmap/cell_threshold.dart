@@ -21,15 +21,12 @@ ChartOption _buildThresholdHeatmap() {
         encoders: [
           Encoder.of(dim: Dim.x, accessor: (e, i) => (i ~/ 5) + 1),
           Encoder.of(dim: Dim.y, accessor: (e, i) => (i % 5) + 1),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) {
+          styleOf((e) {
               final salary = e['salary'] as num;
               if (salary >= 100000) return '2';
               if (salary >= 10000) return '1';
               return '0';
-            },
-            scale: ScaleSpec(
+            }, scale: ScaleSpec(
               type: ScaleType.ordinal,
               domains: ['0', '1', '2'],
               ranges: [
@@ -46,8 +43,7 @@ ChartOption _buildThresholdHeatmap() {
                   strokeColor: const Color(0xff000000),
                 ),
               ],
-            ),
-          ),
+            )),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/89c20fe8-0c6f-46c8-b36b-4cb653dba8ed.json',

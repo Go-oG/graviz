@@ -34,8 +34,6 @@ class _AlgoChartState extends State<AlgoChart> {
   @override
   void didUpdateWidget(covariant AlgoChart oldWidget) {
     super.didUpdateWidget(oldWidget);
-    assert(widget.data.keys.toSet().containsAll(_providers.keys));
-    assert(widget.data.length == _providers.length);
     for (final entry in widget.data.entries) {
       if (!identical(entry.value, oldWidget.data[entry.key])) {
         _providers[entry.key]!.setData(entry.value);
@@ -63,17 +61,9 @@ List<Encoder<AlgoRow>> algoXY({
   List<double> xDomain = const [0, 1],
   List<double> yDomain = const [0, 1],
 }) => [
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['id']),
-  Encoder.of(
-    dim: Dim.x,
-    accessor: (row, _) => row['x'],
-    scale: ScaleSpec(domains: xDomain, nice: false, start0: false),
-  ),
-  Encoder.of(
-    dim: Dim.y,
-    accessor: (row, _) => row['y'],
-    scale: ScaleSpec(domains: yDomain, nice: false, start0: false),
-  ),
+  keyOf((row) => row['id']),
+  xOf((row) => row['x'], scale: ScaleSpec(domains: xDomain, nice: false, start0: false)),
+  yOf((row) => row['y'], scale: ScaleSpec(domains: yDomain, nice: false, start0: false)),
 ];
 
 const algoUpdateAnimation = AnimationSpec(
@@ -103,16 +93,13 @@ ChartOption algoChartOption(
   padding: padding,
   coord: [
     Cartesian(
-      axisStyles: const [
-        AxisSpec.ofX(enable: false),
-        AxisSpec.ofY(enable: false),
-      ],
+      axisStyles: noneAxes,
       padding: EdgeInsets.zero,
     ),
   ],
   marks: marks,
   animation: AnimationSpec.none,
-  interactions: const [],
+  interactions: Interactions.none,
   toolTip: null,
 );
 
@@ -131,11 +118,7 @@ PointMark<AlgoRow> algoGridMark(DataProvider<AlgoRow> provider) =>
       animation: AnimationSpec.none,
       encoders: [
         ...algoXY(),
-        Encoder.valueOf(dim: Dim.width, value: 2.4),
-        Encoder.valueOf(dim: Dim.height, value: 2.4),
-        Encoder.valueOf(
-          dim: Dim.style,
-          value: const PaintStyle.fill(fillColor: Color(0xffeef3f9)),
-        ),
+        ...sizeValue(2.4),
+        colorValue(Color(0xffeef3f9)),
       ],
     );

@@ -150,9 +150,8 @@ class _KMeansCanvas extends StatelessWidget {
         animation: algoUpdateAnimation,
         encoders: [
           ...algoXY(),
-          Encoder.valueOf(dim: Dim.width, value: 9),
-          Encoder.valueOf(dim: Dim.height, value: 9),
-          Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+          ...sizeValue(9),
+          styleOf((row) => row['style']),
         ],
       ),
       PointMark<AlgoRow>(
@@ -162,16 +161,12 @@ class _KMeansCanvas extends StatelessWidget {
         expectedStyleType: StyleType.both,
         encoders: [
           ...algoXY(),
-          Encoder.valueOf(dim: Dim.width, value: 24),
-          Encoder.valueOf(dim: Dim.height, value: 24),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => PaintStyle(
+          ...sizeValue(24),
+          styleOf((row) => PaintStyle(
               fillColor: Colors.white,
               strokeColor: row['color'] as Color,
               strokeWidth: 3,
-            ),
-          ),
+            )),
         ],
       ),
       PointMark<AlgoRow>(
@@ -180,13 +175,9 @@ class _KMeansCanvas extends StatelessWidget {
         animation: algoUpdateAnimation,
         encoders: [
           ...algoXY(),
-          Encoder.valueOf(dim: Dim.width, value: 7),
-          Encoder.valueOf(dim: Dim.height, value: 7),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) =>
-                PaintStyle.fill(fillColor: row['color'] as Color),
-          ),
+          ...sizeValue(7),
+          styleOf((row) =>
+                PaintStyle.fill(fillColor: row['color'] as Color)),
         ],
       ),
     ]),

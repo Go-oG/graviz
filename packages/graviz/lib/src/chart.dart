@@ -75,6 +75,37 @@ class ChartOption {
     );
   }
 
+  factory ChartOption.single({
+    required Mark mark,
+    List<Mark> overlays = const [],
+    Coord? coord,
+    ChartTitle? title,
+    Legend? legend,
+    Tooltip? toolTip = const Tooltip(),
+    AnimationSpec? animation,
+    GestureConfig gestureConfig = const GestureConfig(),
+    EdgeInsets padding = const EdgeInsets.all(0),
+    EngineConfig advanceConfig = const EngineConfig(),
+    ChartTheme theme = ChartTheme.light,
+    List<Interaction>? interactions,
+    List<ShapeBuilder> shapeBuilders = const [],
+  }) {
+    return ChartOption(
+      marks: [mark, ...overlays],
+      coord: coord == null ? null : [coord],
+      title: title,
+      legend: legend,
+      toolTip: toolTip,
+      animation: animation,
+      gestureConfig: gestureConfig,
+      padding: padding,
+      advanceConfig: advanceConfig,
+      theme: theme,
+      interactions: interactions,
+      shapeBuilders: shapeBuilders,
+    );
+  }
+
   factory ChartOption.custom({
     required List<Mark> marks,
     ChartTitle? title,
@@ -118,7 +149,7 @@ class ChartOption {
     ChartTheme theme = ChartTheme.light,
     List<Interaction>? interactions,
     this.shapeBuilders = const [],
-  }) : interactions = interactions ?? [ElementHighlight()],
+  }) : interactions = interactions ?? [TooltipInteraction()],
        _theme = theme;
 
   static List<Coord> _completeCoord(List<Mark> marks, List<Coord>? coord) {

@@ -245,12 +245,34 @@ class BrushView extends ViewNode with ActionHandler, DisposerMixin {
 
 enum BrushPhase { idle, brushing, finished }
 
-class BrushSelection {
+class BrushSelection extends DomainRangeSelection {
   final Rect localRect;
   final Rect globalRect;
   final BrushMode mode;
 
-  const BrushSelection({required this.localRect, required this.globalRect, required this.mode});
+  final CoordView? coord;
+
+  /// 回调中的命中快照，折线、面积图按顶点返回叶节点。
+  final List<LeafElement> elements;
+  final List<Datum> datums;
+  final Map<Mark, DomainRangeSelection> domains;
+  final Map<(Mark, AxisDim), (Object?, Object?)> _ranges;
+
+  const BrushSelection({
+    required this.localRect,
+    required this.globalRect,
+    required this.mode,
+    this.coord,
+    this.elements = const [],
+    this.datums = const [],
+    this.domains = const {},
+    super.domainX = NormalizedRange.full,
+    super.domainY = NormalizedRange.full,
+    Map<(Mark, AxisDim), (Object?, Object?)> ranges = const {},
+  }) : _ranges = ranges;
+
+  /// 选区端点在指定图层上的数据值，时间轴返回 DateTime，分类轴返回类别。
+  (Object?, Object?)? rangeOf(Mark mark, AxisDim axis) => _ranges[(mark, axis)];
 
   bool get isEmpty => localRect.isEmpty;
 

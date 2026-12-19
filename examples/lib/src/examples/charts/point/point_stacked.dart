@@ -16,10 +16,10 @@ ChartOption _buildStackScatter() {
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => 2021 - ((e['birth'] as num?) ?? 0)),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => (e)['gender'] == 'M' ? 1 : -1),
-          Encoder.of(dim: Dim.style, accessor: (e, _) => (e)['gender']),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          xOf((e) => 2021 - ((e['birth'] as num?) ?? 0)),
+          yOf((e) => (e)['gender'] == 'M' ? 1 : -1),
+          styleOf((e) => (e)['gender']),
+          shapeValue(ShapeSpec.circle),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/88c601cd-c1ff-4c9b-90d5-740d0b710b7e.json',
@@ -27,7 +27,7 @@ ChartOption _buildStackScatter() {
         transforms: [StackMarkTransform()],
       ),
       LineYMark(
-        encoders: [Encoder.of(dim: Dim.y, accessor: (e, _) => 0)],
+        encoders: [yOf((e) => 0)],
         dataProvider: ConstDataProvider([0]),
       ),
     ],

@@ -24,12 +24,7 @@ ChartOption _buildGradientArea() {
   );
 
   final List<Encoder<Map<String, Object?>>> encodes = [
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'date',
-      accessor: (row, _) => _stockMonth(row['date'] as String),
-      scale: const ScaleSpec(start0: false, nice: false, tickMethod: AreaCalendarTicks(12)),
-    ),
+    xOf((row) => _stockMonth(row['date'] as String), fieldName: 'date', scale: const ScaleSpec(start0: false, nice: false, tickMethod: AreaCalendarTicks(12))),
     yField('price', scale: const ScaleSpec(nice: false, interval: 100)),
   ];
 
@@ -62,18 +57,15 @@ ChartOption _buildGradientArea() {
       AreaMark<Map<String, Object?>>(
         encoders: [
           ...encodes,
-          Encoder.of(dim: Dim.style, accessor: (e, _) => style),
+          styleOf((e) => style),
         ],
         dataProvider: dp,
       ),
       LineMark<Map<String, Object?>>(
         encoders: [
           ...encodes,
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) =>
-                PaintStyle.stroke(strokeColor: const Color(0xff126000), strokeWidth: 2),
-          ),
+          styleOf((e) =>
+                PaintStyle.stroke(strokeColor: const Color(0xff126000), strokeWidth: 2)),
         ],
         dataProvider: dp,
       ),

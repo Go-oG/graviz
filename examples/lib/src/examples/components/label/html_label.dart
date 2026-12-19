@@ -11,7 +11,7 @@ final htmlLabelExample = ExampleItem(
   option: ChartOption(
     padding: const EdgeInsets.only(top: 8),
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -60,7 +60,7 @@ final htmlLabelExample = ExampleItem(
         ),
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   ),
 );
 

@@ -36,9 +36,7 @@ final lineGradientEncodingExample = ExampleItem(
         encoders: [
           calendarX<Map<String, Object?>>((row) => DateTime.parse(row['date'] as String), months: 3),
           yField('value', scale: const ScaleSpec(domains: [40, 70], interval: 5)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(
+          styleValue(const PaintStyle.stroke(
               strokeWidth: 1.5,
               strokeGradient: LinearGradient(
                 begin: Alignment.bottomCenter,
@@ -46,8 +44,7 @@ final lineGradientEncodingExample = ExampleItem(
                 colors: _colors,
                 stops: [0.117, 0.215, 0.313, 0.412, 0.51, 0.608, 0.707, 0.805, 0.903],
               ),
-            ),
-          ),
+            )),
         ],
         dataProvider: AssetDataProvider(asset: 'assets/data/antv/temperatures2.json'),
       ),

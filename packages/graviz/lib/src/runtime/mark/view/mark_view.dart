@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' hide LayoutCallback;
 import 'package:graviz/graviz.dart';
-import 'package:graviz/src/runtime/key_frame/key_frame_mixin.dart';
 
 /// 所有 Mark 视图的基础实现，[G] 表示当前视图绑定的 Mark 类型
 ///

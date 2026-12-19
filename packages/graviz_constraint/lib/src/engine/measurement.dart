@@ -7,6 +7,11 @@ import 'constraint_node.dart';
 import 'engine.dart';
 import 'types.dart';
 
+/// 渲染运行时在获知视图尺寸前就需要过滤隐藏节点和关联边。
+void prepareConstraintNodes(List<ConstraintNode> nodes, TextDirection textDirection) {
+  ConstraintEngine(Solver(), ConstraintNode.parent(0, 0), nodes, textDirection: textDirection).prepare();
+}
+
 /// 供布局适配器共享的底层测量流程
 ConstraintLayoutResult measureConstraintNodes(
   Iterable<ConstraintNode> nodes, {

@@ -15,70 +15,28 @@ ExampleItem _barRange() {
     sourceCode: exampleSources['annotations/range/bar_range.dart']!,
     option: ChartOption(
       coord: [
-        Cartesian(
-          axisStyles: [
-            AxisSpec.ofX(title: AxisTitle('职业', align: Align.center)),
-            AxisSpec.ofY(
-              title: AxisTitle.ofY('平均年收入'),
-              label: AxisLabel(formatter: (v) => v is num ? '${v.toInt()}万' : '$v万'),
-            ),
-          ],
+        Cartesian.axes(
+          xTitle: '职业',
+          yTitle: '平均年收入',
+          yFormat: (v) => v is num ? '${v.toInt()}万' : '$v万',
+          yGrid: false,
         ),
       ],
       legend: const Legend(icon: ShapeSpec.rect),
       marks: [
-        RangeMark<Map<String, Object?>>(
-          id: 'income-ranges',
-          extendX: true,
-          encoders: [
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['y']),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (e, _) => PaintStyle.fill(
-                fillColor: e['region'] == 1 ? const Color(0x66d8d0c0) : const Color(0x66a3dda1),
-              ),
-            ),
-          ],
-          dataProvider: ConstDataProvider([
-            {
-              'y': [0, 25],
-              'region': 1,
-            },
-            {
-              'y': [25, 50],
-              'region': 2,
-            },
-          ]),
-        ),
+        RangeMark.bandY(0, 25, id: 'income-range-low', color: const Color(0x66d8d0c0)),
+        RangeMark.bandY(25, 50, id: 'income-range-high', color: const Color(0x66a3dda1)),
         IntervalMark<Map<String, Object?>>(
           id: 'income-bars',
-          encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['job']),
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e['income']),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['city']),
-          ],
+          encoders: [xField('job'), yField('income'), styleField('city')],
           dataProvider: data,
           transforms: [DodgeTransform()],
           tooltip: Tooltip(
-            item: CallbackTooltipItemSpec((context, view, element, tooltip) {
-              final node = element as LeafElement;
-              final value = node.datum.rowDimData(Dim.y);
-              return TooltipItem(
-                title: '平均年收入',
-                desc: '$value万',
-                value: value,
-                element: node,
-                markIndex: node.datum.markIndex,
-                shape: node.generateShapeType(),
-                style: node.style,
-                titleStyle: tooltip.getTitleStyle(context),
-                descStyle: tooltip.getItemDescStyle(context),
-              );
-            }),
+            item: TooltipItemSpec.dim(Dim.y, title: '平均年收入', formatter: (value) => '$value万'),
           ),
         ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+      interactions: Interactions.basic(),
     ),
   );
 }

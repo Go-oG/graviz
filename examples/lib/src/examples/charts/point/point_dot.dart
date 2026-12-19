@@ -20,7 +20,7 @@ ChartOption _buildDotPlot() {
         encoders: [
           xField('population'),
           yField('state'),
-          Encoder.valueOf(value: PaintStyle.stroke(), dim: Dim.style),
+          styleValue(PaintStyle.stroke()),
         ],
         dataProvider: dp,
         transforms: [
@@ -36,7 +36,7 @@ ChartOption _buildDotPlot() {
         encoders: [
           xField('population'),
           yField('state'),
-          Encoder.of(dim: Dim.style, accessor: (e, _) => (e)['age']),
+          styleOf((e) => (e)['age']),
         ],
         dataProvider: dp,
       ),

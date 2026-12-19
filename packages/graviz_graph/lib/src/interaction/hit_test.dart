@@ -26,7 +26,10 @@ sealed class GraphHitResult<V, E> {
 
   /// 布局重建、视图销毁或元素被替换后命中结果失效
   bool get isCurrent =>
-      !view.isDisposed && !element.removed && identical(view.renderData, runtime) && _containsElement;
+      !view.isDisposed &&
+      !element.removed &&
+      identical(view.renderData, runtime) &&
+      _containsElement;
 
   bool get _containsElement;
 }
@@ -50,7 +53,8 @@ final class GraphNodeHitResult<V, E> extends GraphHitResult<V, E> {
 
   @override
   bool get _containsElement =>
-      identical(runtime.data.vertexOfNull(node.id), node) && identical(runtime.element(node), element);
+      identical(runtime.data.vertexOfNull(node.id), node) &&
+      identical(runtime.element(node), element);
 }
 
 final class GraphEdgeHitResult<V, E> extends GraphHitResult<V, E> {
@@ -72,7 +76,8 @@ final class GraphEdgeHitResult<V, E> extends GraphHitResult<V, E> {
 
   @override
   bool get _containsElement =>
-      identical(runtime.data.edgeOfNull(edge.id), edge) && identical(runtime.edgeMap[edge], element);
+      identical(runtime.data.edgeOfNull(edge.id), edge) &&
+      identical(runtime.edgeMap[edge], element);
 }
 
 /// 统一解析图节点与边，高层视图优先，同一视图内节点优先
@@ -81,13 +86,19 @@ class GraphHitTester<V, E> {
 
   const GraphHitTester({this.markId});
 
-  GraphHitResult<V, E>? hitTest(Iterable<MarkView> views, Offset globalPosition) {
+  GraphHitResult<V, E>? hitTest(
+    Iterable<MarkView> views,
+    Offset globalPosition,
+  ) {
     final hits = hitTestAll(views, globalPosition);
     return hits.isEmpty ? null : hits.first;
   }
 
   /// 仅解析命中的最高层有效图节点，避免构造和反查全部边结果
-  GraphNodeHitResult<V, E>? hitTestNode(Iterable<MarkView> views, Offset globalPosition) {
+  GraphNodeHitResult<V, E>? hitTestNode(
+    Iterable<MarkView> views,
+    Offset globalPosition,
+  ) {
     final graphViews = _sortedGraphViews(views);
     if (graphViews.isEmpty) return null;
     final hits = InteractionUtil.hitElementsByView(graphViews, globalPosition);
@@ -122,12 +133,16 @@ class GraphHitTester<V, E> {
   List<GraphView<V, E>> _sortedGraphViews(Iterable<MarkView> views) {
     final graphViews = <GraphView<V, E>>[];
     for (final view in views) {
-      if (view is GraphView<V, E> && !view.isDisposed && (markId == null || view.mark.id == markId)) {
+      if (view is GraphView<V, E> &&
+          !view.isDisposed &&
+          (markId == null || view.mark.id == markId)) {
         graphViews.add(view);
       }
     }
     if (graphViews.length > 1) {
-      final order = <GraphView<V, E>, int>{for (var i = 0; i < graphViews.length; i++) graphViews[i]: i};
+      final order = <GraphView<V, E>, int>{
+        for (var i = 0; i < graphViews.length; i++) graphViews[i]: i,
+      };
       graphViews.sort((a, b) {
         final zOrder = a.zIndex.compareTo(b.zIndex);
         return zOrder == 0 ? order[a]!.compareTo(order[b]!) : zOrder;
@@ -137,7 +152,10 @@ class GraphHitTester<V, E> {
   }
 
   /// 局部坐标包含视口的缩放和平移，元素顺序沿用视图的命中顺序
-  List<GraphHitResult<V, E>> hitTestAll(Iterable<MarkView> views, Offset globalPosition) {
+  List<GraphHitResult<V, E>> hitTestAll(
+    Iterable<MarkView> views,
+    Offset globalPosition,
+  ) {
     final graphViews = _sortedGraphViews(views);
     if (graphViews.isEmpty) return const [];
     final hits = InteractionUtil.hitElementsByView(graphViews, globalPosition);
@@ -186,7 +204,10 @@ class GraphHitTester<V, E> {
     return result;
   }
 
-  Edge<E>? _edgeOfElement(GraphLayoutRuntime<V, E, LayoutAttr, LayoutAttr> runtime, MarkElement element) {
+  Edge<E>? _edgeOfElement(
+    GraphLayoutRuntime<V, E, LayoutAttr, LayoutAttr> runtime,
+    MarkElement element,
+  ) {
     final edge = runtime.data.edgeOfNull(element.id);
     if (edge != null && identical(runtime.edgeMap[edge], element)) return edge;
     // 自定义边元素的标识可能不同于图数据中的边标识，使用 O(1) 反向索引表

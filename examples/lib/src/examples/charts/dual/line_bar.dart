@@ -17,7 +17,7 @@ ChartOption _build() {
   const peopleColor = Color(0xFFFFA047);
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(28, 34, 28, 29),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -53,7 +53,7 @@ ChartOption _build() {
         encoders: [
           xField('time', scale: const ScaleSpec(innerPadding: 0.1, outerPadding: 0.1)),
           yField('waiting', scale: const ScaleSpec(domains: [0, 9], nice: false, splitCount: 5)),
-          Encoder.valueOf(dim: Dim.style, value: queueBlue),
+          styleValue(queueBlue),
         ],
         dataProvider: data,
       ),
@@ -66,8 +66,8 @@ ChartOption _build() {
             scaleId: 'people',
             scale: const ScaleSpec(domains: [1, 5], splitCount: 4),
           ),
-          Encoder.valueOf(dim: Dim.style, value: peopleColor),
-          Encoder.valueOf(dim: Dim.width, value: 1.5),
+          styleValue(peopleColor),
+          widthValue(1.5),
         ],
         dataProvider: data,
       ),

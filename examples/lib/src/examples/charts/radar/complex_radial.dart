@@ -30,20 +30,9 @@ ChartOption _build() {
     marks: [
       LineMark<Map<String, Object>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['x'],
-            scale: const ScaleSpec(domains: [0, 360], splitCount: 18, nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['y'],
-            scale: const ScaleSpec(domains: [0, 1.5], nice: false),
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFE69A35), strokeWidth: 2),
-          ),
+          xOf((e) => e['x'], scale: const ScaleSpec(domains: [0, 360], splitCount: 18, nice: false)),
+          yOf((e) => e['y'], scale: const ScaleSpec(domains: [0, 1.5], nice: false)),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFE69A35), strokeWidth: 2)),
         ],
         dataProvider: dp,
       ),

@@ -43,7 +43,7 @@ ChartOption _polarBoxplot() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
     toolTip: const Tooltip(confine: true),
   );
 }

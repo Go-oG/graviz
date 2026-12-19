@@ -17,11 +17,11 @@ BoxMark<Map<String, Object?>> boxMark(
     encoders: [
       ...boxPositions(xField: xField, yField: yField, categoryScale: categoryScale, valueScale: valueScale),
       if (seriesField != null)
-        Encoder.of(dim: Dim.series, fieldName: seriesField, accessor: (row, _) => row[seriesField]),
+        seriesOf((row) => row[seriesField], fieldName: seriesField),
       if (colors != null)
         boxColorEncoder(seriesField ?? xField, colors)
       else
-        Encoder.valueOf(dim: Dim.style, value: _boxStyle(color)),
+        styleValue(_boxStyle(color)),
     ],
     dataProvider: data,
     boxType: BoxType.boxplot,
@@ -35,8 +35,8 @@ List<Encoder<Map<String, Object?>>> boxPositions({
   required ScaleSpec categoryScale,
   required ScaleSpec valueScale,
 }) => [
-  Encoder.of(dim: Dim.x, fieldName: xField, accessor: (row, _) => row[xField].toString(), scale: categoryScale),
-  Encoder.of(dim: Dim.y, fieldName: yField, accessor: (row, _) => row[yField], scale: valueScale),
+  xOf((row) => row[xField].toString(), fieldName: xField, scale: categoryScale),
+  yOf((row) => row[yField], fieldName: yField, scale: valueScale),
 ];
 
 PointMark<Map<String, Object?>> outlierMark(
@@ -55,16 +55,12 @@ PointMark<Map<String, Object?>> outlierMark(
     encoders: [
       ...boxPositions(xField: xField, yField: yField, categoryScale: categoryScale, valueScale: valueScale),
       if (seriesField != null)
-        Encoder.of(dim: Dim.series, fieldName: seriesField, accessor: (row, _) => row[seriesField]),
-      Encoder.valueOf(dim: Dim.width, value: 6),
-      Encoder.valueOf(dim: Dim.height, value: 6),
+        seriesOf((row) => row[seriesField], fieldName: seriesField),
+      ...sizeValue(6),
       if (colors != null)
         boxColorEncoder(seriesField ?? xField, colors, scaleId: 'outlier-colors')
       else
-        Encoder.valueOf(
-          dim: Dim.style,
-          value: PaintStyle.stroke(strokeColor: color),
-        ),
+        styleValue(PaintStyle.stroke(strokeColor: color)),
     ],
     dataProvider: dataProvider,
     transforms: transforms,
@@ -72,7 +68,7 @@ PointMark<Map<String, Object?>> outlierMark(
 }
 
 Encoder<Map<String, Object?>> boxColorEncoder(String field, ScaleSpec scale, {String? scaleId}) =>
-    Encoder.of(dim: Dim.style, fieldName: field, accessor: (row, _) => row[field], scale: scale, scaleId: scaleId);
+    styleOf((row) => row[field], fieldName: field, scaleId: scaleId, scale: scale);
 
 ScaleSpec boxColors(List<String> categories, {bool outline = false}) => ScaleSpec(
   domains: categories,

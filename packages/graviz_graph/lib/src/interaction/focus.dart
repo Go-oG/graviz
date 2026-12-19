@@ -44,7 +44,7 @@ class GFocusInteraction<V, E> extends GraphInteraction<V, E> {
   bool fitAll() => _focus(all: true);
 
   bool _focus({Iterable<Vertex<V>> nodes = const [], Iterable<Edge<E>> edges = const [], bool all = false}) {
-    final c = interactionContext;
+    final c = contextOrNull;
     if (!enable || c == null || c.isDisposed) return false;
     final requestedNodes = nodes.toList();
     final requestedEdges = edges.toList();
@@ -97,9 +97,7 @@ class GFocusInteraction<V, E> extends GraphInteraction<V, E> {
       camera.batch(() {
         changed = camera.zoomAtView(zoom.clamp(minZoom, maxZoom), Offset.zero) || changed;
         changed =
-            camera.scrollTo(
-              rect.center - Offset(width / (2 * camera.x.zoom), height / (2 * camera.y.zoom)),
-            ) ||
+            camera.scrollTo(rect.center - Offset(width / (2 * camera.x.zoom), height / (2 * camera.y.zoom)),) ||
             changed;
       });
       entry.key.repaint();

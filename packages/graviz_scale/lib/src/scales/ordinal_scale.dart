@@ -7,14 +7,16 @@ import 'base_scale.dart';
 class OrdinalScale<D, R> extends Scale<D, R, D?> {
   Object? unknown;
   Comparator<D>? compare;
-  final Map<String, int> domainIndexMap = {};
-  final Map<String, int> rangeIndexMap = {};
+  final Map<Object?, int> _domainIndexMap = {};
+  final Map<Object?, int> _rangeIndexMap = {};
 
   List<D>? _sortedDomain;
 
-  static String keyOf(Object? value) {
-    if (value is DateTime) return value.toIso8601String();
-    return value.toString();
+  static Object? keyOf(Object? value) => value;
+
+  int indexOfDomain(Object? x) {
+    if (_domainIndexMap.isEmpty) _updateIndexMap(_domainIndexMap, getDomain());
+    return _domainIndexMap[x] ?? -1;
   }
 
   OrdinalScale({required super.domain, required super.range, this.unknown, this.compare});
@@ -22,19 +24,17 @@ class OrdinalScale<D, R> extends Scale<D, R, D?> {
   /// 更新配置并清理索引缓存
   void update({List<D>? domain, List<R>? range, Object? unknown, Comparator<D>? compare}) {
     if (domain != null) {
-      this.domain = List.unmodifiable(domain);
-      domainIndexMap.clear();
-      _sortedDomain = null;
+      setDomain(domain);
+      _clearDomainCache();
     }
     if (range != null) {
-      this.range = List.unmodifiable(range);
-      rangeIndexMap.clear();
+      setRange(range);
+      _rangeIndexMap.clear();
     }
     if (unknown != null) this.unknown = unknown;
     if (compare != null) {
       this.compare = compare;
-      domainIndexMap.clear();
-      _sortedDomain = null;
+      _clearDomainCache();
     }
   }
 
@@ -43,31 +43,27 @@ class OrdinalScale<D, R> extends Scale<D, R, D?> {
   void didExtendDomain(D value) {}
 
   void _clearDomainCache() {
-    domainIndexMap.clear();
+    _domainIndexMap.clear();
     _sortedDomain = null;
   }
 
   int _extendDomain(D value) {
-    domain = List<D>.from(domain)..add(value);
+    setDomain([...domain, value]);
     _clearDomainCache();
     didExtendDomain(value);
-    final domainList = getDomain();
-    _updateIndexMap(domainIndexMap, domainList);
-    return domainIndexMap[keyOf(value)] ?? domainList.length - 1;
+    return indexOfDomain(value);
   }
 
-  void _updateIndexMap<T>(Map<String, int> target, List<T> arr) {
+  void _updateIndexMap<T>(Map<Object?, int> target, List<T> arr) {
     for (var i = 0; i < arr.length; i += 1) {
-      target.putIfAbsent(keyOf(arr[i]), () => i);
+      target[arr[i]] ??= i;
     }
   }
 
   @override
   R? map(D x) {
-    final domainList = getDomain();
-    if (domainIndexMap.isEmpty) _updateIndexMap(domainIndexMap, domainList);
-    var mappedIndex = domainIndexMap[keyOf(x)];
-    if (mappedIndex == null) {
+    var mappedIndex = indexOfDomain(x);
+    if (mappedIndex < 0) {
       if (unknown != defaultUnknown) {
         return unknown is R ? unknown as R : null;
       }
@@ -83,21 +79,21 @@ class OrdinalScale<D, R> extends Scale<D, R, D?> {
   @override
   D? invert(R y) {
     final rangeList = getRange();
-    if (rangeIndexMap.isEmpty) _updateIndexMap(rangeIndexMap, rangeList);
-    final mappedIndex = rangeIndexMap[keyOf(y)];
+    if (_rangeIndexMap.isEmpty) _updateIndexMap(_rangeIndexMap, rangeList);
+    final mappedIndex = _rangeIndexMap[y];
     if (mappedIndex == null) {
-      return unknown is D ? unknown as D : null;
+      return unknown != defaultUnknown && unknown is D ? unknown as D : null;
     }
     final domainList = getDomain();
     if (domainList.isEmpty) {
-      return unknown is D ? unknown as D : null;
+      return unknown != defaultUnknown && unknown is D ? unknown as D : null;
     }
     return domainList[mappedIndex % domainList.length];
   }
 
   List<D> getDomain() {
     if (_sortedDomain != null) return _sortedDomain!;
-    _sortedDomain = compare != null ? (List<D>.from(domain)..sort(compare)) : domain;
+    _sortedDomain = compare != null ? List<D>.unmodifiable(List<D>.of(domain)..sort(compare)) : domain;
     return _sortedDomain!;
   }
 

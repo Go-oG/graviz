@@ -8,12 +8,7 @@ final anomalyAreaLineExample = _anomalyAreaLine();
 
 ExampleItem _anomalyAreaLine() {
   final data = ConstDataProvider(_anomalyData);
-  Encoder<List<Object>> dateEncoder() => Encoder.of(
-    dim: Dim.x,
-    fieldName: 'date',
-    accessor: (row, _) => DateTime.parse('2001-${row[0]}T00:00:00Z'),
-    scale: const ScaleSpec(type: ScaleType.time, start0: false),
-  );
+  Encoder<List<Object>> dateEncoder() => xOf((row) => DateTime.parse('2001-${row[0]}T00:00:00Z'), fieldName: 'date', scale: const ScaleSpec(type: ScaleType.time, start0: false));
   return ExampleItem(
     '异动趋势图',
     'assets/previews/annotations/line/anomaly_area_line.png',
@@ -39,11 +34,8 @@ ExampleItem _anomalyAreaLine() {
           id: 'trend-range',
           encoders: [
             dateEncoder(),
-            Encoder.of(dim: Dim.y, accessor: (row, _) => [row[1], row[2]]),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Color(0x1affa500)),
-            ),
+            yOf((row) => [row[1], row[2]]),
+            colorValue(Color(0x1affa500)),
           ],
           dataProvider: data,
           lineStyle: MonotoneXCurve(smooth: 0.4),
@@ -52,11 +44,8 @@ ExampleItem _anomalyAreaLine() {
           id: 'orange-trend',
           encoders: [
             dateEncoder(),
-            Encoder.of(dim: Dim.y, accessor: (row, _) => row[3]),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xffff6b3b), strokeWidth: 2),
-            ),
+            yOf((row) => row[3]),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xffff6b3b), strokeWidth: 2)),
           ],
           dataProvider: data,
           lineStyle: MonotoneXCurve(smooth: 0.4),
@@ -65,11 +54,8 @@ ExampleItem _anomalyAreaLine() {
           id: 'blue-trend',
           encoders: [
             dateEncoder(),
-            Encoder.of(dim: Dim.y, accessor: (row, _) => row[4]),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xff5b8ff9), strokeWidth: 2),
-            ),
+            yOf((row) => row[4]),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xff5b8ff9), strokeWidth: 2)),
           ],
           dataProvider: data,
         ),
@@ -78,13 +64,9 @@ ExampleItem _anomalyAreaLine() {
           expectedStyleType: StyleType.both,
           encoders: [
             dateEncoder(),
-            Encoder.of(dim: Dim.y, accessor: (row, _) => row[1]),
-            Encoder.valueOf(dim: Dim.width, value: 6),
-            Encoder.valueOf(dim: Dim.height, value: 6),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(fillColor: Color(0xffff6b3b), strokeColor: Colors.white),
-            ),
+            yOf((row) => row[1]),
+            ...sizeValue(6),
+            styleValue(const PaintStyle(fillColor: Color(0xffff6b3b), strokeColor: Colors.white)),
           ],
           dataProvider: ConstDataProvider(_anomalyPoints),
         ),

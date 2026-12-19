@@ -66,8 +66,8 @@ Future<LocalGeoScene> _loadUsaChoropleth() async {
           ),
         ),
       ],
-      legend: const Legend(show: false),
-      interactions: [ElementHighlight(), TooltipInteraction()],
+      legend: Legend.none,
+      interactions: Interactions.basic(shared: false),
     ),
     overlays: [
       Positioned(

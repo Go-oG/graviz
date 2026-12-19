@@ -125,12 +125,12 @@ ChartOption _buildSkyOption(DataProvider<Map<String, Object?>> provider) {
   return ChartOption(
     theme: ChartTheme.dark.copyWith(background: _backgroundColor, plotBackground: _backgroundColor),
     padding: EdgeInsets.zero,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         padding: EdgeInsets.zero,
         background: _backgroundColor,
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
     marks: [
@@ -139,15 +139,12 @@ ChartOption _buildSkyOption(DataProvider<Map<String, Object?>> provider) {
         dataProvider: provider,
         animation: _pointAnimation,
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+          keyOf((row) => row['key']),
           xField('x', fieldName: '位置', scale: _positionScale),
           yField('y', fieldName: '位置', scale: _positionScale),
           Encoder.of(dim: Dim.width, accessor: (row, _) => row['size'], scale: _sizeScale),
           Encoder.of(dim: Dim.height, accessor: (row, _) => row['size'], scale: _sizeScale),
-          Encoder.of(
-            dim: Dim.style,
-            // 亮度逐帧变化，样式按行直接计算，而不是按类型使用离散比例尺
-            accessor: (row, _) {
+          styleOf((row) {
               final brightness = row['brightness'] as double;
               if (row['type'] == 'star') {
                 return PaintStyle.fill(
@@ -159,8 +156,7 @@ ChartOption _buildSkyOption(DataProvider<Map<String, Object?>> provider) {
                 strokeColor: _meteorColor.withValues(alpha: brightness * 0.5),
                 strokeWidth: 1,
               );
-            },
-          ),
+            }),
         ],
       ),
     ],
@@ -178,7 +174,7 @@ ChartOption _buildSkyOption(DataProvider<Map<String, Object?>> provider) {
         );
       },
     ),
-    interactions: [SceneMarkTooltipInteraction(_pointMarkId)],
+    interactions: [TooltipInteraction(markFilter: (mark) => mark.id == _pointMarkId)],
   );
 }
 

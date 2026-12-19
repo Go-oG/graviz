@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:graviz_scale/graviz_scale.dart';
 
 /// 幂函数连续尺度
@@ -22,13 +20,48 @@ class PowScale extends ContinuousScale<num, num> {
 
   @override
   List<ScaleTransform> chooseTransforms() {
-    if (exponent == 1) return [(x) => x, (x) => x];
-    ScaleTransform transform = (x) => asNum(x) < 0 ? -math.pow(-asNum(x), exponent) : math.pow(asNum(x), exponent);
-    num untransform(x) => asNum(x) < 0 ? -math.pow(-asNum(x), 1 / exponent) : math.pow(asNum(x), 1 / exponent);
-    if (exponent == 0.5) {
-      transform = (x) => asNum(x) < 0 ? -math.sqrt(-asNum(x)) : math.sqrt(asNum(x));
+    final power = _validateExponent(exponent);
+    final inverse = 1 / power;
+    if (power == 1) return [ContinuousScale.identity, ContinuousScale.identity];
+    return [(x) => ScaleUtils.signedPow(x as num, power), (x) => ScaleUtils.signedPow(x as num, inverse)];
+  }
+
+  static num _validateExponent(num value) {
+    if (!value.isFinite || value == 0) {
+      throw ArgumentError.value(value, 'exponent', 'Expected a finite nonzero exponent');
     }
-    return [transform, untransform];
+    return value;
+  }
+
+  @override
+  void update({
+    List<num>? domain,
+    List<num>? range,
+    num? unknown,
+    bool? nice,
+    bool? clamp,
+    bool? round,
+    Object Function(num t) Function(Object a, Object b)? interpolate,
+    int? tickCount,
+    TickMethod? tickMethod,
+    TickMethod? niceTickMethod,
+    List<BreakOptions>? breaks,
+    num? exponent,
+  }) {
+    if (exponent != null) this.exponent = _validateExponent(exponent);
+    super.update(
+      domain: domain,
+      range: range,
+      unknown: unknown,
+      nice: nice,
+      clamp: clamp,
+      round: round,
+      interpolate: interpolate,
+      tickCount: tickCount,
+      tickMethod: tickMethod,
+      niceTickMethod: niceTickMethod,
+      breaks: breaks,
+    );
   }
 
   @override

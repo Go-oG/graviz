@@ -19,13 +19,8 @@ ChartOption _buildMultiShapeScatter() {
           xField('x'),
           yField('y'),
           styleField('category'),
-          Encoder.of(
-            dim: Dim.shape,
-            accessor: (e, _) => (e)['category'],
-            scale: ScaleSpec(ranges: [ShapeSpec.circle, ShapeSpec.rect, ShapeSpec.triangle, ShapeSpec.prism]),
-          ),
-          Encoder.valueOf(dim: Dim.width, value: 5),
-          Encoder.valueOf(dim: Dim.height, value: 5),
+          shapeOf((e) => (e)['category'], scale: ScaleSpec(ranges: [ShapeSpec.circle, ShapeSpec.rect, ShapeSpec.triangle, ShapeSpec.prism])),
+          ...sizeValue(5),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/bd73a175-4417-4749-8b88-bc04d955e899.csv',

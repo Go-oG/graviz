@@ -16,20 +16,13 @@ ChartOption _barAggregatedWithStacked() {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => ((e['date'] as DateTime).month - 1).toString(),
-          ),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => 1),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['weather'],
-            scale: ScaleSpec(
+          xOf((e) => ((e['date'] as DateTime).month - 1).toString()),
+          yOf((e) => 1),
+          styleOf((e) => e['weather'], scale: ScaleSpec(
               domains: ["sun", "fog", "drizzle", "rain", "snow"],
               ranges: ["#e7ba52", "#c7c7c7", "#aec7e8", "#1f77b4", "#9467bd"],
-            ),
-          ),
-          Encoder.of(dim: Dim.series, accessor: (e, _) => e['weather']),
+            )),
+          seriesOf((e) => e['weather']),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/3ed6f372-5362-4861-a33b-a16a9efbc922.csv',
@@ -43,6 +36,6 @@ ChartOption _barAggregatedWithStacked() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }

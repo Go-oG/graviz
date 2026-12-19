@@ -32,16 +32,13 @@ ChartOption _chart() {
     encoders: [
       xField('date', scale: position),
       yField('profit', scaleId: 'profit', independent: true),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.stroke(strokeColor: Color(0xfff14f54), strokeWidth: 2),
-      ),
+      styleValue(const PaintStyle.stroke(strokeColor: Color(0xfff14f54), strokeWidth: 2)),
     ],
   );
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(10, 14, 14, 8),
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -79,7 +76,7 @@ ChartOption _chart() {
         encoders: [
           xField('date', scale: position),
           yField('sales'),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xa61890ff)),
+          styleValue(const Color(0xa61890ff)),
         ],
       ),
       profit,
@@ -88,43 +85,15 @@ ChartOption _chart() {
         encoders: [
           xField('date', scale: position),
           yField('revenue', scaleId: 'revenue', independent: true),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0x6652c41a)),
+          styleValue(const Color(0x6652c41a)),
         ],
       ),
     ],
     interactions: [
-      _AdaptViewRange(data, points),
-      TooltipInteraction(shared: true, crosshairsX: true),
+      ViewportAutoFitInteraction(filterOutside: true),
+      TooltipInteraction(shared: true, crosshair: Crosshair.x),
     ],
   );
-}
-
-class _AdaptViewRange extends Interaction {
-  _AdaptViewRange(this.data, this.points) : super(events: const []);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-  final List<Map<String, Object?>> points;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    if (data.isNotEmpty && data.length != points.length) data.setData(points);
-    var first = 0;
-    var last = points.length;
-    addDispose(
-      context.listenerEvent<SliderFilterEvent>((event) {
-        if (event.initValue) return;
-        // 整个视图共享日期选区，各图形按自己的纵轴重新推断范围。
-
-        final start = (event.range.start.value * points.length).floor().clamp(0, points.length - 1);
-        final end = (event.range.end.value * points.length).ceil().clamp(start + 1, points.length);
-        if (start == first && end == last) return;
-        first = start;
-        last = end;
-        data.setData(points.getRange(first, last));
-      }),
-    );
-  }
 }
 
 class _DayHandle extends DefaultSliderHandle {

@@ -4,54 +4,6 @@ import 'dart:ui';
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-final class LayoutBounds {
-  double left = double.infinity;
-  double right = double.negativeInfinity;
-  double top = double.infinity;
-  double bottom = double.negativeInfinity;
-
-  bool get isValid => left.isFinite && right.isFinite && top.isFinite && bottom.isFinite;
-
-  double get width => right - left;
-
-  double get height => bottom - top;
-
-  void includeRect({required double left, required double top, required double right, required double bottom}) {
-    this.left = math.min(this.left, left);
-    this.right = math.max(this.right, right);
-    this.top = math.min(this.top, top);
-    this.bottom = math.max(this.bottom, bottom);
-  }
-
-  void includeRect2(Rect2LayoutAttr attr) {
-    includeRect(left: attr.left, top: attr.top, right: attr.right, bottom: attr.bottom);
-  }
-}
-
-LayoutBounds rect2LayoutBounds<T>(Iterable<T> nodes, Rect2LayoutAttr Function(T node) attrOf) {
-  final bounds = LayoutBounds();
-  for (final node in nodes) {
-    bounds.includeRect2(attrOf(node));
-  }
-  return bounds;
-}
-
-List<TreeNode<D>> treeNodeList<D>(Tree<D> tree, {bool breadthFirst = false}) {
-  final nodes = <TreeNode<D>>[];
-
-  VisitResult visitor(TreeNode<D> node) {
-    nodes.add(node);
-    return VisitResult.continueVisit;
-  }
-
-  if (breadthFirst) {
-    tree.visitBFS(visitor);
-  } else {
-    tree.visit(visitor);
-  }
-  return nodes;
-}
-
 void fitRect2Attrs({
   required List<Rect2LayoutAttr> attrs,
   required Size viewSize,
@@ -113,41 +65,4 @@ void fitRect2Attrs({
     attr.width *= sx;
     attr.height *= sy;
   }
-}
-
-void fitRect2Layout<T>({
-  required Iterable<T> nodes,
-  required Rect2LayoutAttr Function(T node) attrOf,
-  required Size viewSize,
-  required TreeFitMode fitMode,
-  double padding = 0,
-}) {
-  final attrs = <Rect2LayoutAttr>[];
-  for (final node in nodes) {
-    attrs.add(attrOf(node));
-  }
-  fitRect2Attrs(attrs: attrs, viewSize: viewSize, fitMode: fitMode, padding: padding);
-}
-
-void fitTreeRect2Layout<D>({
-  required Tree<D> tree,
-  required Rect2LayoutAttr Function(TreeNode<D> node) attrOf,
-  required Size viewSize,
-  required TreeFitMode fitMode,
-  double padding = 0,
-  bool breadthFirst = false,
-}) {
-  final root = tree.root;
-  if (root == null) return;
-  final attrs = <Rect2LayoutAttr>[];
-  final stack = <TreeNode<D>>[root];
-  while (stack.isNotEmpty) {
-    final node = stack.removeLast();
-    attrs.add(attrOf(node));
-    final children = node.children;
-    for (var i = children.length - 1; i >= 0; i--) {
-      stack.add(children[i]);
-    }
-  }
-  fitRect2Attrs(attrs: attrs, viewSize: viewSize, fitMode: fitMode, padding: padding);
 }

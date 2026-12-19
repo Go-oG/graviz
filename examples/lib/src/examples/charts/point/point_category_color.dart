@@ -18,12 +18,12 @@ ChartOption _example() {
           xField('Sepal.Length'),
           yField('Sepal.Width'),
           styleField('Species'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          shapeValue(ShapeSpec.circle),
         ],
         dataProvider: ConstDataProvider(_irisRows),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 

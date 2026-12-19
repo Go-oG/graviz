@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
+import 'tree_store.dart';
+
 /// 具备层次结构的视图，缓存静态树在世界坐标中的绘制指令
 class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
   TreeView(super.context, super.mark);
@@ -14,8 +16,22 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
   Set<TreeNode<V>>? _lodNodes;
   Map<TreeNode<V>, ui.Rect>? _subtreeBounds;
   int? _lodLevel;
+  double _minimumBranchExtent = double.infinity;
   final LinkedHashMap<int, ({Set<TreeNode<V>> nodes, ElementStore? store})> _lodCache = LinkedHashMap();
   static const int _maxLodCacheEntries = 6;
+
+  @override
+  void setElementSets({required Iterable<MarkElement> vertices, required Iterable<MarkElement> edges}) {
+    // A size change already proves that the prior set cannot be reused.
+    // Retire it before the generic manager copies it for an identity comparison.
+    if (vertices is List &&
+        edges is List &&
+        (vertexElementSet.isNotEmpty || edgeElementSet.isNotEmpty) &&
+        vertexElementSet.length + edgeElementSet.length != vertices.length + edges.length) {
+      clearNodeSet();
+    }
+    super.setElementSets(vertices: vertices, edges: edges);
+  }
 
   @override
   void setNodeSet(Iterable<Element> newSet) {
@@ -42,18 +58,27 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
   }
 
   Map<TreeNode<V>, ui.Rect> _buildSubtreeBounds(TreeLayoutRuntime<V, LayoutAttr, LayoutAttr> data) {
-    final ordered = visibleRenderNodes.toList(growable: false);
     final bounds = HashMap<TreeNode<V>, ui.Rect>.identity();
-    // 按遍历逆序直接合并子节点范围，叶节点直接复用原 Rect，避免中间 Rect 分配
-    for (var i = ordered.length - 1; i >= 0; i--) {
-      final node = ordered[i];
-      final self = data.element(node)!.paintBounds;
+    _minimumBranchExtent = double.infinity;
+    final rendered = data.renderNodes;
+    data.visitVisibleAfter((node) {
+      final self = data.element(node)?.paintBounds;
+      if (self == null || (onlyDrawLeaves && !rendered.contains(node))) {
+        ui.Rect? union;
+        for (final child in data.childrenOf(node)) {
+          final rect = bounds[child];
+          if (rect != null) union = union?.expandToInclude(rect) ?? rect;
+        }
+        if (union != null) bounds[node] = union;
+        return;
+      }
       var left = self.left;
       var top = self.top;
       var right = self.right;
       var bottom = self.bottom;
       var expanded = false;
-      for (final child in data.childrenOf(node)) {
+      final children = data.childrenOf(node);
+      for (final child in children) {
         final cb = bounds[child];
         if (cb == null) continue;
         if (cb.left < left) {
@@ -73,8 +98,10 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
           expanded = true;
         }
       }
-      bounds[node] = expanded ? ui.Rect.fromLTRB(left, top, right, bottom) : self;
-    }
+      final rect = expanded ? ui.Rect.fromLTRB(left, top, right, bottom) : self;
+      bounds[node] = rect;
+      if (children.isNotEmpty) _minimumBranchExtent = math.min(_minimumBranchExtent, rect.longestSide);
+    });
     return bounds;
   }
 
@@ -93,7 +120,9 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
       _clearLod();
       return null;
     }
-    final level = (math.log(scale) / math.ln2).ceil();
+    final previous = _lodLevel;
+    final zoom = math.log(scale) / math.ln2;
+    final level = previous != null && zoom > previous - 1.06 && zoom <= previous + 0.06 ? previous : zoom.ceil();
     if (_lodLevel == level && _subtreeBounds != null) return _lodStore;
 
     final data = renderData;
@@ -113,15 +142,25 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
       return _lodStore = cached.store;
     }
 
+    final extent = mark.minSubtreeExtent / math.pow(2, level);
+    // No branch can be pruned. Share the committed topology and its index.
+    if (extent < _minimumBranchExtent) {
+      final nodes = data.topology;
+      if (_lodStore != null) _releasePicture();
+      _lodLevel = level;
+      _lodNodes = nodes;
+      _putLodCache(level, nodes, null);
+      return _lodStore = null;
+    }
+    final rendered = data.renderNodes;
     final selected = LinkedHashSet<TreeNode<V>>.identity();
     final stack = <TreeNode<V>>[root];
-    final extent = mark.minSubtreeExtent / math.pow(2, level);
     while (stack.isNotEmpty) {
       final node = stack.removeLast();
       final rect = bounds[node];
       if (rect == null) continue;
       selected.add(node);
-      if (rect.longestSide > extent) {
+      if (rect.longestSide > extent || !rendered.contains(node) || data.element(node) == null) {
         final children = data.childrenOf(node);
         if (children.isNotEmpty) {
           stack.addAll(children);
@@ -138,13 +177,18 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
     final ElementStore? store;
     if (selected.length == bounds.length) {
       store = null;
+    } else if (!onlyDrawLeaves && selected.length > 256 && selected.length * 8 >= bounds.length) {
+      // A dense level needs no second index. Filter the viewport's candidates
+      // on demand. Sparse levels still benefit from their own small index.
+      store = elementStore;
     } else {
       final elements = <Element>[];
       for (final node in selected) {
-        elements.add(data.element(node)!);
+        final element = data.element(node);
+        if (element != null && rendered.contains(node)) elements.add(element);
       }
-      elements.addAll(data.edgesWithin(selected));
-      store = RTreeStore()..addAll(elements);
+      if (mark.drawEdge) elements.addAll(data.edgesWithin(selected));
+      store = TreeElementStore()..addAll(elements);
     }
     _lodNodes = selected;
     _putLodCache(level, selected, store);
@@ -161,8 +205,17 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
   }
 
   @override
-  List<Element> queryDrawElements(Boundary viewport) =>
-      _prepareLod()?.searchSorted(viewport.asRect) ?? super.queryDrawElements(viewport);
+  List<Element> queryDrawElements(Boundary viewport) {
+    final store = _prepareLod();
+    if (store == null) return super.queryDrawElements(viewport);
+    final candidates = store.searchSorted(viewport.asRect);
+    if (!identical(store, elementStore)) return candidates;
+    final active = _lodNodes!;
+    return [
+      for (final item in candidates)
+        if (isRenderElement(item, activeNodes: active)) item,
+    ];
+  }
 
   @override
   Set<TreeNode<V>> activeRenderNodes(TreeLayoutRuntime<V, LayoutAttr, LayoutAttr> data) {
@@ -187,11 +240,14 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
   PaintResult onDrawElements(Canvas2 canvas, Boundary viewport) {
     if (_pictureChange != _PictureChange.none) _releasePicture();
     _prepareLod();
-    if (!mark.tileCache || !context.option.advanceConfig.enableMarkTiling || !coord.hasUnboundedContent || !isKeyframeReady) {
+    if (!mark.tileCache ||
+        !context.option.advanceConfig.enableMarkTiling ||
+        !coord.hasUnboundedContent ||
+        !isKeyframeReady) {
       _releasePicture();
       return super.onDrawElements(canvas, viewport);
     }
-    if (elementStore.elementAllCount > 256) {
+    if ((_lodStore ?? elementStore).elementAllCount > 256) {
       final cache = _worldPictures ??= WorldPictureCache(
         capacity: math.max(1, context.option.advanceConfig.maxCacheMarkTiles),
       );
@@ -272,14 +328,19 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
 
   @override
   void notifyKeyframeChanged() {
-    _releaseWholePicture();
+    _releasePicture();
     super.notifyKeyframeChanged();
   }
 
   @override
   ElementStore createElementStore() {
-    if (mark.minSubtreeExtent <= 0) return super.createElementStore();
-    final _LodBoundsUpdates store = transformLayout.isDynamicLayout ? _TreeGridStore() : _TreeRTreeStore();
+    final packed = !transformLayout.isDynamicLayout && (renderData?.vertexNodeMap.length ?? 0) >= 512;
+    if (mark.minSubtreeExtent <= 0) return packed ? TreeElementStore() : super.createElementStore();
+    final _LodBoundsUpdates store = transformLayout.isDynamicLayout
+        ? _TreeGridStore()
+        : packed
+        ? _PackedTreeStore()
+        : _TreeRTreeStore();
     store.onBoundsChanged = (element) {
       if (element is LeafElement && _subtreeBounds != null) {
         _subtreeBounds = null;
@@ -288,7 +349,7 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
       } else if (_lodCache.isNotEmpty) {
         _lodCache.clear();
       }
-      if (_lodStore?.getBounds(element) != null) {
+      if (!identical(_lodStore, store) && _lodStore?.getBounds(element) != null) {
         _lodStore!.update(element);
       }
     };
@@ -320,6 +381,13 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
   }
 
   @override
+  void dispose() {
+    if (isDisposed) return;
+    _clearTreeCache();
+    super.dispose();
+  }
+
+  @override
   void clearNodeSet() {
     _clearTreeCache();
     super.clearNodeSet();
@@ -341,3 +409,4 @@ mixin _LodBoundsUpdates on ElementStore {
 
 class _TreeGridStore = HashGridStore with _LodBoundsUpdates;
 class _TreeRTreeStore = RTreeStore with _LodBoundsUpdates;
+class _PackedTreeStore = TreeElementStore with _LodBoundsUpdates;

@@ -74,12 +74,12 @@ class _HexagonLayoutsState extends State<_HexagonLayouts> {
           ),
         ),
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (vertex, _) => vertex.id),
-          Encoder.of(dim: Dim.style, accessor: (vertex, _) => vertex.id),
+          keyOf((vertex) => vertex.id),
+          styleOf((vertex) => vertex.id),
         ],
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
   );
 
   @override

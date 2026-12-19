@@ -103,7 +103,7 @@ ChartOption funnelChart(
     coord: [
       Cartesian(
         padding: EdgeInsets.zero,
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
         transform: [if (plot != null) _FunnelPlotTransform(plot)],
       ),
     ],
@@ -123,26 +123,13 @@ ChartOption funnelChart(
         corner: corner,
         expectedStyleType: separatorWidth == 0 ? StyleType.fill : StyleType.both,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (band, _) => [band._left, band._right],
-            scale: const ScaleSpec(type: ScaleType.linear, domains: [0, 1], nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (band, _) => band.index,
-            scale: ScaleSpec(
+          xOf((band) => [band._left, band._right], scale: const ScaleSpec(type: ScaleType.linear, domains: [0, 1], nice: false)),
+          yOf((band) => band.index, scale: ScaleSpec(
               type: ScaleType.band,
               domains: List.generate(stageCount, (index) => index),
               innerPadding: 0,
-            ),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: '阶段',
-            accessor: (band, _) => band.name,
-            scale: ScaleSpec(domains: names, ranges: styles),
-          ),
+            )),
+          styleOf((band) => band.name, fieldName: '阶段', scale: ScaleSpec(domains: names, ranges: styles)),
         ],
         label: labels ?? funnelLabels((band, _) => LabelItem('${band.name}\n${band.value}')),
         shapeBuilder: (_, _, desc) => _funnelShape(desc),

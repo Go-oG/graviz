@@ -33,8 +33,8 @@ final hexbinChinaExample = ExampleItem(
         tooltip: geoTooltip(value: 'count', suffix: ' 个采样点'),
       ),
     ],
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
   ),
 );
 

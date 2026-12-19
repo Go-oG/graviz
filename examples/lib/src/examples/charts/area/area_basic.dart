@@ -32,7 +32,7 @@ ChartOption _buildBasicArea() {
             'value',
             yScale: const ScaleSpec(nice: false, interval: 5000),
           ),
-          Encoder.valueOf(dim: Dim.opacity, value: 0.2),
+          opacityValue(0.2),
         ],
         dataProvider: dp,
       ),

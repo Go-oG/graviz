@@ -62,7 +62,7 @@ Tree<RD> treeFromRows<RD>(
   }
 
   final ids = List<String>.filled(count, '');
-  final rowById = <Object, int>{};
+  final rowById = <String, int>{};
   for (var i = 0; i < count; i++) {
     final id = requiredId(rowList[i][idKey], idKey);
     if (rowById.containsKey(id)) {
@@ -72,7 +72,7 @@ Tree<RD> treeFromRows<RD>(
     rowById[id] = i;
   }
 
-  final childrenByParentId = <Object, List<int>>{};
+  final childrenByParentId = <String, List<int>>{};
   final roots = <int>[];
   for (var i = 0; i < count; i++) {
     final parentId = _optionalId(rowList[i][parentIdKey]);
@@ -180,10 +180,10 @@ String requiredId(Object? value, String key) {
   if (id == null) {
     throw ArgumentError('Tree node "$key" can not be empty');
   }
-  return id is String ? id : id.toString();
+  return id;
 }
 
-Object? _optionalId(Object? value) {
+String? _optionalId(Object? value) {
   if (value == null) {
     return null;
   }
@@ -193,5 +193,5 @@ Object? _optionalId(Object? value) {
     if (first > 0x20 && first < 0x7F) return value;
     if (value.trim().isEmpty) return null;
   }
-  return value;
+  return value.toString();
 }

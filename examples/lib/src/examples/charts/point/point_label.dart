@@ -32,7 +32,7 @@ ChartOption _buildLabeledScatter() {
         encoders: [
           xField('mpg'),
           yField('hp'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          shapeValue(ShapeSpec.circle),
           Encoder.of(dim: Dim.of('label'), accessor: (e, _) => [e['name']]),
         ],
         dataProvider: AssetDataProvider(

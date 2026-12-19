@@ -21,39 +21,24 @@ ChartOption _helixGene() {
         coordId: coordId,
         clip: false,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'time',
-            accessor: (row, _) => row['time'],
-            scale: ScaleSpec(
+          xOf((row) => row['time'], fieldName: 'time', scale: ScaleSpec(
               type: ScaleType.band,
               domains: [for (var hour = 0; hour < _wtLogFpkm.length; hour++) '${hour}h'],
               innerPadding: 0.12,
               outerPadding: 0.06,
-            ),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'group',
-            accessor: (row, _) => row['group'],
-            scale: const ScaleSpec(
+            )),
+          yOf((row) => row['group'], fieldName: 'group', scale: const ScaleSpec(
               type: ScaleType.band,
               domains: ['WT', 'KO'],
               innerPadding: 0,
               outerPadding: 0,
-            ),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: 'logFPKM',
-            accessor: (row, _) => row['logFPKM'],
-            scale: const ScaleSpec(
+            )),
+          styleOf((row) => row['logFPKM'], fieldName: 'logFPKM', scale: const ScaleSpec(
               type: ScaleType.color,
               domains: [1.55, 2.8],
               ranges: [Color(0xFFFFFFFF), Color(0xFFEC4839)],
               colorInterpolator: RgbInterpolator(),
-            ),
-          ),
+            )),
         ],
         dataProvider: ConstDataProvider(data, idGetter: (row) => '${row['time']}:${row['group']}'),
         animation: const AnimationSpec(enter: AnimData(animation: FadeInAnimation())),
@@ -77,7 +62,7 @@ ChartOption _helixGene() {
       ],
     ),
     legend: helixLegend('logFPKM', const [1.6, 1.8, 2, 2.2, 2.4, 2.6]),
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   );
 }
 

@@ -93,7 +93,7 @@ ChartOption _buildStockOption(
 
   return ChartOption(
     padding: const EdgeInsets.all(16),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: [
@@ -121,28 +121,23 @@ ChartOption _buildStockOption(
         dataProvider: provider,
         boxType: BoxType.candlestick,
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['time']),
+          keyOf((row) => row['time']),
           xField(
             'time',
             fieldName: '交易日',
             scale: const ScaleSpec(type: ScaleType.band, innerPadding: 0.35, outerPadding: 0.1),
           ),
           // K 线标记按最低价、实体下沿、实体上沿、最高价同时绘制实体和影线
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: '价格',
-            accessor: (row, _) {
+          yOf((row) {
               final open = row['start'] as double;
               final close = row['end'] as double;
               return [row['min'], math.min(open, close), math.max(open, close), row['max']];
-            },
-            scale: ScaleSpec(
+            }, fieldName: '价格', scale: ScaleSpec(
               type: ScaleType.linear,
               start0: false,
               domains: [minPrice, maxPrice],
               nice: false,
-            ),
-          ),
+            )),
           styleField(
             'trend',
             scale: ScaleSpec(
@@ -178,7 +173,7 @@ ChartOption _buildStockOption(
         );
       },
     ),
-    interactions: [ElementHighlight(), TooltipInteraction(crosshairs: true)],
+    interactions: Interactions.basic(shared: false, crosshair: Crosshair.all),
   );
 }
 

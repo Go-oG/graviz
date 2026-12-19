@@ -6,7 +6,6 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graviz/graviz.dart' hide isTrue;
 import 'package:graviz_tree/graviz_tree.dart';
-import 'package:graviz_tree/src/layout/tree/tidy/core/tidy_tree.dart' as core;
 
 void main() {
   test('Tree 和 Cluster 与 D3 3.1.2 不对称树参考结果一致', () {
@@ -18,8 +17,8 @@ void main() {
     }
     for (final key in ['tree', 'cluster']) {
       final RectTreeLayout<String> layout = key == 'tree'
-          ? TreeD3Layout<String>(fitMode: TreeFitMode.none, nodeGap: 1, levelGap: 1)
-          : TreeD3DendrogramLayout<String>();
+          ? TidyTreeLayout<String>.uniform(fitMode: TreeFitMode.none, nodeGap: 1, levelGap: 1)
+          : ClusterLayout<String>();
       final rt = runtime(tree, layout);
       layout.onLayout(view(rt, const Size(200, 100)), rt, callback());
       final expected = fixture[key] as List;
@@ -99,6 +98,26 @@ void main() {
     for (final n in tree.root!.children) {
       expect(rt[n].width, closeTo(50, 1e-8));
       expect(rt[n].height, closeTo(50, 1e-8));
+    }
+  });
+
+  test('Resquare 共享同一布局的两个图表分别保存各自首帧的行方向', () {
+    final tree = star(8);
+    double value(TreeNode<String> n) => n.isLeaf ? (8 - int.parse(n.data)).toDouble() : 0;
+    final layout = RectTreeMapLayout<String>(layout: const ResquareLayout(), valueFun: value, round: false);
+    final reference = RectTreeMapLayout<String>(layout: const SquareLayout(), valueFun: value, round: false);
+    final a = runtime(tree, layout), b = runtime(tree, layout), expected = runtime(tree, reference);
+    const wide = Size(500, 100), tall = Size(100, 500);
+    layout.onLayout(view(a, wide), a, callback());
+    layout.onLayout(view(b, tall), b, callback());
+    reference.onLayout(view(expected, tall), expected, callback());
+    for (final child in tree.root!.children) {
+      expectRect(rect(b[child]), rect(expected[child]));
+    }
+    layout.onLayout(view(a, wide), a, callback());
+    reference.onLayout(view(expected, wide), expected, callback());
+    for (final child in tree.root!.children) {
+      expectRect(rect(a[child]), rect(expected[child]));
     }
   });
 
@@ -185,10 +204,9 @@ void main() {
     expect(rt[children.last].bottom, 81);
   });
 
-  test('Partition 过滤小矩形时保留位置与份额', () {
+  test('Flame 过滤小矩形时保留位置与份额', () {
     final tree = star(3);
-    final layout = PartitionLayout<String>(
-      coordUsePolar: false,
+    final layout = FlameLayout<String>(
       isFlame: false,
       minRectWidth: 1,
       valueFun: (n) => n.data == '0'
@@ -207,49 +225,41 @@ void main() {
     expect(rt[tree.getNode('2')!].width, closeTo(50, 1e-9));
   });
 
-  test('Partition 与 Sunburst 为根和后代分配独立同心层', () {
+  test('Sunburst 为根和后代分配独立同心层', () {
     final tree = chain(3);
-    void check<A extends LayoutAttr>(PartitionLayoutBase<String, A> layout) {
-      final rt = runtime(tree, layout);
-      layout.onLayout(view(rt, const Size(200, 200)), rt, callback());
-      for (var i = 0; i < 3; i++) {
-        final dynamic a = rt[tree.getNode('$i')!];
-        expect(a.ir, closeTo(i * 30, 1e-9));
-        expect(a.or, closeTo((i + 1) * 30, 1e-9));
-        final Angle sweep = a.sweepAngle;
-        expect(sweep.radians, closeTo(math.pi * 2, 1e-9));
-        if (a is PartitionAttr) expect(a.coordUsePolar, isTrue);
-      }
-      layout.onLayoutChildren(view(rt), rt, callback(), tree.getNode('1')!, false);
-      final dynamic child = rt[tree.getNode('2')!];
-      expect(child.ir, closeTo(45, 1e-9));
-      expect(child.or, closeTo(90, 1e-9));
+    final layout = SunburstLayout<String>(valueFun: (_) => 1, radius: const [Num.fixed(0), Num.fixed(90)]);
+    final rt = runtime(tree, layout);
+    layout.onLayout(view(rt, const Size(200, 200)), rt, callback());
+    for (var i = 0; i < 3; i++) {
+      final a = rt[tree.getNode('$i')!];
+      expect(a.ir, closeTo(i * 30, 1e-9));
+      expect(a.or, closeTo((i + 1) * 30, 1e-9));
+      expect(a.sweepAngle.radians, closeTo(math.pi * 2, 1e-9));
     }
-
-    check(
-      PartitionLayout<String>(valueFun: (_) => 1, coordUsePolar: true, radius: const [Num.fixed(0), Num.fixed(90)]),
-    );
-    check(SunburstTransform<String>(valueFun: (_) => 1, radius: const [Num.fixed(0), Num.fixed(90)]));
+    layout.onLayoutChildren(view(rt), rt, callback(), tree.getNode('1')!, false);
+    final child = rt[tree.getNode('2')!];
+    expect(child.ir, closeTo(45, 1e-9));
+    expect(child.or, closeTo(90, 1e-9));
   });
 
-  test('D3 cluster 单节点与紧凑模式间距符合定义', () {
+  test('Cluster 单节点与紧凑模式间距符合定义', () {
     final single = chain(1);
-    final layout = TreeD3DendrogramLayout<String>();
+    final layout = ClusterLayout<String>();
     final rt = runtime(single, layout);
     layout.onLayout(view(rt), rt, callback());
     expect(rt[single.root!].x, 50);
     expect(rt[single.root!].y, 0);
     final tree = star(2);
-    final compact = TreeD3DendrogramLayout<String>(useCompactGap: true, nodeGap: 20, levelGap: 40, padding: 5);
+    final compact = ClusterLayout<String>(useCompactGap: true, nodeGap: 20, levelGap: 40, padding: 5);
     final cr = runtime(tree, compact);
     compact.onLayout(view(cr), cr, callback());
     expect(cr[tree.getNode('1')!].x - cr[tree.getNode('0')!].x, 20);
     expect(cr[tree.getNode('0')!].y - cr[tree.root!].y, 40);
   });
 
-  test('D3 单链拉伸后横轴居中', () {
+  test('TidyTree uniform 单链拉伸后横轴居中', () {
     final tree = chain(3);
-    final layout = TreeD3Layout<String>(useNodeSize: false);
+    final layout = TidyTreeLayout<String>.uniform(fitMode: TreeFitMode.stretch);
     final rt = runtime(tree, layout);
     layout.onLayout(view(rt), rt, callback());
     for (final n in rt.visibleNodes) {
@@ -257,26 +267,24 @@ void main() {
     }
   });
 
-  for (final skip in [false, true]) {
-    test('D3 RTL 在非正方形画布上镜像 LTR skipTidy=$skip', () {
-      checkMirror((d) => TreeD3Layout<String>(direction: d, skipTidy: skip));
+  for (final mode in TidyTreeMode.values) {
+    test('TidyTree $mode RTL 在非正方形画布上镜像 LTR', () {
+      checkMirror((d) => TidyTreeLayout<String>(mode: mode, direction: d));
     });
   }
-  test('Tidy RTL 在非正方形画布上镜像 LTR', () {
-    checkMirror((d) => TidyLayout<String>(direction: d));
-  });
-  test('Dendrogram 水平方向沿 x 轴递进', () {
+
+  test('Cluster 水平方向沿 x 轴递进', () {
     final tree = chain(3);
-    final layout = TreeDendrogramLayout<String>(direction: Direction.ltr, fitMode: TreeFitMode.none);
+    final layout = ClusterLayout<String>(direction: Direction.ltr, alignLeaves: false, useCompactGap: true);
     final rt = runtime(tree, layout);
     layout.onLayout(view(rt), rt, callback());
     expect(rt[tree.getNode('2')!].x, greaterThan(rt[tree.root!].x));
     expect(rt[tree.getNode('2')!].y, rt[tree.root!].y);
   });
 
-  test('Compact 反向末端对齐与正向互为镜像', () {
+  test('TidyTree layered 反向末端对齐与正向互为镜像', () {
     checkMirror(
-      (d) => TreeCompactLayout<String>(
+      (d) => TidyTreeLayout<String>.layered(
         direction: d,
         levelAlign: Align.end,
         fitMode: TreeFitMode.contain,
@@ -333,12 +341,11 @@ void main() {
   }
 
   for (final layout in <RectTreeLayout<String>>[
-    TreeCompactLayout(),
-    TreeDendrogramLayout(),
+    TidyTreeLayout.layered(),
+    TidyTreeLayout.nonLayered(sizeFun: (_) => const Size(80, 30)),
     TreeIndentedLayout(fitMode: TreeFitMode.contain),
     TreeMindMapLayout(),
     TreeFishboneLayout(),
-    TidyLayout(nodeSizeFun: (_) => const Size(80, 30)),
   ]) {
     test('${layout.runtimeType} 缩小时完整包含节点且重复布局稳定', () {
       final tree = star(10);
@@ -390,12 +397,12 @@ void main() {
     expect(left - right, greaterThanOrEqualTo(10 - 1e-8));
   });
 
-  test('Tidy 水平布局保留节点尺寸方向', () {
+  test('TidyTree nonLayered 水平布局保留节点尺寸方向', () {
     final tree = chain(2);
-    final layout = TidyLayout<String>(
+    final layout = TidyTreeLayout<String>.nonLayered(
       direction: Direction.ltr,
       fitMode: TreeFitMode.none,
-      nodeSizeFun: (_) => const Size(80, 20),
+      sizeFun: (_) => const Size(80, 20),
     );
     final rt = runtime(tree, layout);
     layout.onLayout(view(rt), rt, callback());
@@ -403,24 +410,36 @@ void main() {
     expect(rt[tree.root!].height, 20);
   });
 
-  test('Tidy 三种核心布局随机树保持节点不相交并可重复运行', () {
+  test('TidyTree layered 和 nonLayered 随机树保持节点不相交并可重复运行', () {
     final random = math.Random(7);
-    for (final type in TidyLayoutType.values) {
-      for (var sample = 0; sample < 40; sample++) {
-        final t = core.TidyTree.withBasicLayout(parentChildMargin: 5, peerMargin: 3)..changeLayout(type);
-        for (var i = 0; i < 40; i++) {
-          t.addNode(i, 1 + random.nextDouble() * 80, 1 + random.nextDouble() * 100, i == 0 ? -1 : random.nextInt(i));
+    for (var sample = 0; sample < 40; sample++) {
+      final tree = Tree<String>();
+      final sizes = <String, Size>{};
+      for (var i = 0; i < 40; i++) {
+        sizes['$i'] = Size(1 + random.nextDouble() * 80, 1 + random.nextDouble() * 100);
+        tree.add(i == 0 ? null : '${random.nextInt(i)}', '$i');
+      }
+      Size size(TreeNode<String> node) => sizes[node.data]!;
+      for (final layout in <RectTreeLayout<String>>[
+        TidyTreeLayout.nonLayered(sizeFun: size, levelGap: 5, nodeGap: 3),
+        TidyTreeLayout.layered(sizeFun: size, levelGap: 5, nodeGap: 3),
+      ]) {
+        final rt = runtime(tree, layout);
+        List<Rect> run() {
+          layout.onLayout(view(rt), rt, callback());
+          return [
+            for (final node in rt.visibleNodes)
+              Rect.fromCenter(center: rt[node].center, width: rt[node].width, height: rt[node].height),
+          ];
         }
-        t.layout();
-        final nodes = t.nodes.toList();
+
+        final nodes = run();
         for (var i = 0; i < nodes.length; i++) {
           for (var j = i + 1; j < nodes.length; j++) {
-            expect(nodes[i].intersects(nodes[j]), isFalse, reason: '$type $sample $i $j');
+            expect(nodes[i].overlaps(nodes[j]), isFalse, reason: '$layout $sample $i $j');
           }
         }
-        final before = t.getPos();
-        t.layout();
-        expect(t.getPos(), before);
+        expect(run(), nodes);
       }
     }
   });

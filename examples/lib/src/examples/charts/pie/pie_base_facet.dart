@@ -40,8 +40,8 @@ ChartOption _buildFacetDonuts() {
         IntervalMark<(num, Color)>(
           coordId: facet.id,
           encoders: [
-            Encoder.of(dim: Dim.y, accessor: (row, _) => row.$1, scale: pieValueScale),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row.$2),
+            yOf((row) => row.$1, scale: pieValueScale),
+            styleOf((row) => row.$2),
           ],
           dataProvider: ConstDataProvider([(facet.value, facet.color), (100 - facet.value, const Color(0xffe9e9e9))]),
           transforms: const [pieStack],

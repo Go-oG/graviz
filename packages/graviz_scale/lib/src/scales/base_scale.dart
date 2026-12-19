@@ -7,15 +7,22 @@ import 'package:graviz_scale/graviz_scale.dart';
 
 /// 所有尺度实现的基础抽象
 abstract class Scale<D, R, I> {
-  static const int _floatingSignificantDigits = 14;
   static const double _accuracy = 1e-9;
-  late List<D> domain;
-  late List<R> range;
+  List<D> _domain;
+  List<R> _range;
 
-  Scale({required Iterable<D> domain, required List<R> range}) {
-    this.domain = List.unmodifiable(domain);
-    this.range = List.unmodifiable(range);
-  }
+  Scale({required Iterable<D> domain, required List<R> range})
+    : _domain = List<D>.unmodifiable(domain),
+      _range = List<R>.unmodifiable(range);
+
+  List<D> get domain => _domain;
+  List<R> get range => _range;
+
+  @protected
+  void setDomain(Iterable<D> values) => _domain = List<D>.unmodifiable(values);
+
+  @protected
+  void setRange(Iterable<R> values) => _range = List<R>.unmodifiable(values);
 
   /// 将 domain 值映射到 range 值
   R? map(D x);
@@ -65,9 +72,12 @@ abstract class Scale<D, R, I> {
       return AxisTickInfo(tick: tick, value: value, label: options.formatLabel(value, unit));
     }).toList();
 
-    final labelInfos = domains.map((label) {
-      return AxisLabelInfo(scaleData: label, value: label.value, label: options.formatLabel(label.value, unit));
-    }).toList();
+    final shared = identical(ticks, domains);
+    final labelInfos = List.generate(domains.length, (i) {
+      final label = domains[i];
+      final text = shared ? tickInfos[i].label : options.formatLabel(label.value, unit);
+      return AxisLabelInfo(scaleData: label, value: label.value, label: text);
+    });
 
     return AxisShowData(
       scaleType: scaleType,
@@ -104,8 +114,25 @@ abstract class Scale<D, R, I> {
 
   /// 根据尺度数据点生成相邻 band
   List<ScaleBand> bandsBetween(List<ScaleData> data) {
-    final sorted = data.toList(growable: false)..sort((a, b) => a.pos.value.compareTo(b.pos.value));
-    return _bandsFromPositions(sorted.map((e) => e.pos.value).toList(growable: false));
+    final count = data.length;
+    if (count < 2) return const [];
+    var isSorted = true;
+    for (var i = 1; i < count; i++) {
+      if (data[i].pos.value < data[i - 1].pos.value) {
+        isSorted = false;
+        break;
+      }
+    }
+    if (isSorted) {
+      final bandCount = count - 1;
+      return List<ScaleBand>.generate(
+        bandCount,
+        (i) => ScaleBand(index: i, allBandCount: bandCount, start: data[i].pos.value, end: data[i + 1].pos.value),
+        growable: false,
+      );
+    }
+    final positions = [for (final item in data) item.pos.value]..sort();
+    return _bandsFromPositions(positions);
   }
 
   /// 按位置排序并去除重复位置
@@ -131,55 +158,38 @@ abstract class Scale<D, R, I> {
   }
 
   /// 修正浮点运算产生的尾差
-  double fixFloatingError(double value) {
-    if (!value.isFinite) return value;
-    if (value == 0) return value;
+  double fixFloatingError(double value) => ScaleUtils.prettyNumber(value).toDouble();
 
-    final magnitude = (math.log(value.abs()) / math.ln10).floor();
-    final digitsAfterPoint = _floatingSignificantDigits - magnitude - 1;
-
-    if (digitsAfterPoint <= 0) {
-      final factor = math.pow(10, -digitsAfterPoint).toDouble();
-      if (!factor.isFinite || factor == 0) {
-        return value;
-      }
-      return (value / factor).roundToDouble() * factor;
-    }
-
-    final factor = math.pow(10, digitsAfterPoint).toDouble();
-    final scaled = value * factor;
-    if (!factor.isFinite || factor == 0 || !scaled.isFinite) {
-      return value;
-    }
-    return scaled.roundToDouble() / factor;
+  double? mapDomainPosition(Object? value) {
+    if (value is! D) return null;
+    final result = map(value);
+    return result is num ? result.toDouble() : null;
   }
-
-  double? mapDomainPosition(Object? value) => ScaleAdapter.mapPosition(this, value);
 
   /// 查询离指定位置最近的已映射 domain
   ScaleData? nearestMappedDomain(double pos) {
-    ScaleData? nearest;
-    double? nearestDistance;
+    var nearestIndex = -1;
+    var nearestMapped = 0.0;
+    var nearestDistance = double.infinity;
     final domains = domain;
     for (var index = 0; index < domains.length; index++) {
-      final value = domains[index];
-      final mapped = mapDomainPosition(value);
-      if (mapped == null) {
-        continue;
-      }
+      final mapped = mapDomainPosition(domains[index]);
+      if (mapped == null) continue;
       final distance = (mapped - pos).abs();
-      if (nearestDistance == null || distance < nearestDistance) {
+      if (distance < nearestDistance) {
         nearestDistance = distance;
-        nearest = ScaleData(
-          index: index,
-          allIndex: domains.length,
-          pos: Normalized(mapped.clamp(0.0, 1.0)),
-          band: null,
-          value: value,
-        );
+        nearestIndex = index;
+        nearestMapped = mapped;
       }
     }
-    return nearest;
+    if (nearestIndex < 0) return null;
+    return ScaleData(
+      index: nearestIndex,
+      allIndex: domains.length,
+      pos: Normalized(nearestMapped.clamp(0.0, 1.0)),
+      band: null,
+      value: domains[nearestIndex],
+    );
   }
 
   /// 过滤并排序落在查询范围内的 domain 数据
@@ -264,6 +274,12 @@ final class AxisComputeOption extends Equatable {
 
   /// 返回有效的期望分割数量
   int get effectiveSplitCount => splitCount <= 0 ? 5 : splitCount;
+
+  /// 加入缓冲范围时，保持可见部分原有的刻度密度。
+  int splitCountFor(NormalizedRange query) {
+    final visible = visibleRange.range;
+    return visible > 0 ? math.max(1, (effectiveSplitCount * query.range / visible).round()) : effectiveSplitCount;
+  }
 
   /// 根据可见范围和尺度类型计算查询范围
   NormalizedRange queryRange({required bool isCategory}) {

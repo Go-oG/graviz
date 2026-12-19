@@ -50,24 +50,16 @@ ChartOption _chart() {
       LineMark<Map<String, Object?>>(
         dataProvider: data,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'date',
-            accessor: (row, _) => DateTime.parse(row['date'].toString()),
-            scale: const ScaleSpec(timeUnit: TimeUnit.day),
-          ),
+          xOf((row) => DateTime.parse(row['date'].toString()), fieldName: 'date', scale: const ScaleSpec(timeUnit: TimeUnit.day)),
           yField('close', scale: const ScaleSpec(domains: [0, 700], interval: 100, nice: false)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff6488b0), strokeWidth: 1.1),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff6488b0), strokeWidth: 1.1)),
         ],
       ),
     ],
     interactions: [
       SliderWheel(wheelSensitivity: .08, minRange: .02, y: SliderWheelDirection.never),
-      _FitPriceRange(data),
-      TooltipInteraction(shared: true, crosshairsX: true),
+      ViewportAutoFitInteraction(padding: .08, minPadding: 4, useViewport: true),
+      TooltipInteraction(shared: true, crosshair: Crosshair.x),
     ],
   );
 }
@@ -168,66 +160,3 @@ class _DateHandle implements SliderHandle {
 PaintStyle _dateGrid(ScaleData tick) => _dateTick(tick.value).isEmpty
     ? PaintStyle.empty
     : const PaintStyle.stroke(strokeColor: Color(0xffeeeeee));
-
-// 横轴缩放或拖动结束后，纵轴显示可见交易日的价格范围。
-class _FitPriceRange extends Interaction {
-  _FitPriceRange(this.data) : super(events: const []);
-
-  final AssetDataProvider data;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var registered = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (registered || event.type != LifecycleType.afterRender || data.isEmpty) return;
-        final coord = context.viewManager.coordView;
-        if (coord == null) return;
-        registered = true;
-
-        final first = DateTime.parse(data[0]['date'].toString());
-        final last = DateTime.parse(data[data.length - 1]['date'].toString());
-        final period = last.difference(first).inDays;
-        final prices = [
-          for (final row in data.value)
-            (
-              at: DateTime.parse(row['date'].toString()).difference(first).inDays / period,
-              close: (row['close'] as num).toDouble(),
-            ),
-        ];
-        var previous = NormalizedRange.full;
-        addDispose(
-          coord.viewport.listen((event) {
-            if (!event.hasX) return;
-            final range = coord.xViewPort.dataRange;
-            if (range == previous) return;
-            previous = range;
-            final values = prices
-                .where((price) => price.at >= range.start.value && price.at <= range.end.value)
-                .map((price) => price.close);
-            if (values.isEmpty) return;
-            final low = values.reduce(math.min);
-            final high = values.reduce(math.max);
-            final padding = math.max(4, (high - low) * .08);
-            const upperLimit = 700;
-            final target = range == NormalizedRange.full
-                ? NormalizedRange.full
-                : NormalizedRange.of(
-                    1 - (high + padding).clamp(0, upperLimit) / upperLimit,
-                    1 - (low - padding).clamp(0, upperLimit) / upperLimit,
-                  );
-            dispatchAction(
-              CoordZoomToRangeAction(
-                coord: coord.coord,
-                direction: AxisDim.y,
-                range: target,
-                expandMaxZoom: true,
-              ),
-            );
-          }, Priority.low),
-        );
-      }),
-    );
-  }
-}

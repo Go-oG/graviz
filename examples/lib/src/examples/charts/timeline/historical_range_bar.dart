@@ -51,7 +51,7 @@ final historicalRangeBarExample = ExampleItem(
             'civilization',
             scale: ScaleSpec(outerPadding: 0.2, innerPadding: 0.2),
           ),
-          Encoder.of(dim: Dim.y, accessor: (e, _) => [(e)['start'], e['end']]),
+          yOf((e) => [(e)['start'], e['end']]),
           styleField('region'),
         ],
         dataProvider: AssetDataProvider(

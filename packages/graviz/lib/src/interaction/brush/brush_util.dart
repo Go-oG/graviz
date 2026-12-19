@@ -6,6 +6,35 @@ import 'package:graviz/graviz.dart';
 final class BrushUtil {
   BrushUtil._();
 
+  static Rect normalizeRect(Rect rect) {
+    return Rect.fromLTRB(
+      math.min(rect.left, rect.right),
+      math.min(rect.top, rect.bottom),
+      math.max(rect.left, rect.right),
+      math.max(rect.top, rect.bottom),
+    );
+  }
+
+  static bool matchesRect(Rect target, Rect selection, BrushHitStrategy strategy) {
+    return switch (strategy) {
+      BrushHitStrategy.intersect => target.overlaps(selection),
+      BrushHitStrategy.contain =>
+        target.left >= selection.left &&
+            target.right <= selection.right &&
+            target.top >= selection.top &&
+            target.bottom <= selection.bottom,
+      BrushHitStrategy.center => selection.contains(target.center),
+    };
+  }
+
+  static bool matchesRange(double start, double end, double selectionStart, double selectionEnd, BrushHitStrategy strategy) {
+    return switch (strategy) {
+      BrushHitStrategy.intersect => end >= selectionStart && start <= selectionEnd,
+      BrushHitStrategy.contain => start >= selectionStart && end <= selectionEnd,
+      BrushHitStrategy.center => (start + end) / 2 >= selectionStart && (start + end) / 2 <= selectionEnd,
+    };
+  }
+
   static Rect normalizeBrushRect(Offset a, Offset b, Rect extent) {
     final ax = a.dx.clamp(extent.left, extent.right).toDouble();
     final bx = b.dx.clamp(extent.left, extent.right).toDouble();

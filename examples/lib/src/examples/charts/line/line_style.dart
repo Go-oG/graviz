@@ -43,9 +43,9 @@ ChartOption _buildLineStyle() {
     marks: [
       LinkMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (row, _) => [row['from'], row['to']], scale: yearScale),
-          Encoder.of(dim: Dim.y, accessor: (row, _) => row['count'], scale: countScale),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFFB8BEC3)),
+          xOf((row) => [row['from'], row['to']], scale: yearScale),
+          yOf((row) => row['count'], scale: countScale),
+          styleValue(const Color(0xFFB8BEC3)),
         ],
         dash: const [3, 3],
         dataProvider: AssetDataProvider(
@@ -71,10 +71,7 @@ ChartOption _buildLineStyle() {
         encoders: [
           x,
           y,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeWidth: 9, strokeColor: Color(0xFFE4E6E8), strokeCap: StrokeCap.round),
-          ),
+          styleValue(const PaintStyle.stroke(strokeWidth: 9, strokeColor: Color(0xFFE4E6E8), strokeCap: StrokeCap.round)),
         ],
         dataProvider: provider,
       ),
@@ -83,9 +80,9 @@ ChartOption _buildLineStyle() {
         encoders: [
           x,
           y,
-          Encoder.of(dim: Dim.style, accessor: (row, _) => linePalette[years.indexOf(row['year'] as String)]),
+          styleOf((row) => linePalette[years.indexOf(row['year'] as String)]),
           Encoder.valueOf(dim: Dim.series, value: lineBlue),
-          Encoder.valueOf(dim: Dim.width, value: 3),
+          widthValue(3),
         ],
         dataProvider: provider,
       ),
@@ -94,7 +91,7 @@ ChartOption _buildLineStyle() {
           x,
           y,
           seriesField('year'),
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
+          styleValue(PaintStyle.empty),
         ],
         dataProvider: provider,
         label: DataLabel.of(dim: Dim.y, formater: (value) => value.toString(), position: (_) => LabelPosition.topRight),

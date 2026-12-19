@@ -111,23 +111,20 @@ final _chartOption = ChartOption(
         },
       ),
       encoders: [
-        Encoder.of(
-          dim: Dim.style,
-          accessor: (node, _) {
+        styleOf((node) {
             if (node.isRoot) {
               return PaintStyle.empty;
             }
             final color = _groupColors[node.data.group] ?? const Color(0xffbab0ab);
             return PaintStyle.fill(fillColor: color.withValues(alpha: 0.7));
-          },
-        ),
+          }),
       ],
     ),
   ],
   coord: [CustomCoord()],
-  legend: const Legend(show: false),
+  legend: Legend.none,
   toolTip: null,
-  interactions: const [],
+  interactions: Interactions.none,
 );
 
 class _BubbleNode {

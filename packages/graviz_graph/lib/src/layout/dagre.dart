@@ -13,7 +13,7 @@ class GDagreTransform<V, E> extends StaticGraphLayout<V, E, DagreVertexAttr, Dag
   @Deprecated('dart_dagre 当前布局流程按有向图处理，此参数不会改变布局行为')
   final bool directedGraph;
 
-  final dg.DagreConfig config;
+  final dg.GraphAttr config;
 
   final Fun3<Vertex<V>, Vertex<V>, DagreEdgeConfig> edgeConfigFun;
 
@@ -62,48 +62,51 @@ class GDagreTransform<V, E> extends StaticGraphLayout<V, E, DagreVertexAttr, Dag
   @override
   void onLayout(CoreMarkView view, GraphLayoutRuntime<V, E, DagreVertexAttr, DagreEdgeAttr> layout, _) {
     final graph = layout.data;
-    final layoutGraph = dg.DagreGraph();
+    final layoutGraph = dg.LayoutGraph(multigraph: true, compound: true)..setGraph(config.copy());
     final vertices = graph.vertexIterator.toList();
     sortIfNeed(vertices);
     for (final vertex in vertices) {
       final lr = layout[vertex];
-      layoutGraph.addNode(dg.DagreNode(vertex.id, width: lr.layoutWidth, height: lr.layoutHeight));
+      layoutGraph.setNode(vertex.id, dg.NodeAttr(width: lr.layoutWidth, height: lr.layoutHeight));
     }
     for (var e in graph.edgeIterator) {
       final source = graph.vertexOf(e.from);
       final target = graph.vertexOf(e.to);
       final eConfig = edgeConfigFun(source, target);
-      final edge = dg.DagreEdge(
-        source.id,
-        target.id,
-        minLen: eConfig.minLen,
-        weight: e.weight,
-        labelOffset: eConfig.labelOffset,
-        width: eConfig.width,
-        height: eConfig.height,
-        labelPos: eConfig.labelPos,
-        id: e.id,
+      layoutGraph.setEdge(
+        dg.Edge(v: source.id, w: target.id, name: e.id),
+        dg.EdgeAttr(
+          minLen: eConfig.minLen,
+          weight: e.weight,
+          labelOffset: eConfig.labelOffset,
+          width: eConfig.width,
+          height: eConfig.height,
+          labelPos: eConfig.labelPos,
+        ),
       );
-      layoutGraph.addEdge(edge);
     }
-    dg.layout(layoutGraph, config);
-    layoutGraph.nodes.each((e, i) {
-      var node = graph.vertexOf(e.id);
-      var p = e.position!;
+    dg.dagreLayout(layoutGraph);
+    for (final nodeId in layoutGraph.nodes()) {
+      final node = graph.vertexOf(nodeId);
+      final dagreNode = layoutGraph.node(nodeId);
+      if (dagreNode?.x == null || dagreNode?.y == null) {
+        continue;
+      }
       final lr = layout[node];
-      final center = p.center;
-      lr.left = center.dx - lr.rawWidth / 2;
-      lr.top = center.dy - lr.rawHeight / 2;
-      lr.right = center.dx + lr.rawWidth / 2;
-      lr.bottom = center.dy + lr.rawHeight / 2;
-    });
-    layoutGraph.edges.each((e, i) {
-      final edge = graph.edgeOf(e.id);
-      layout.edgeAttr(edge).dagreEdge = e;
-    });
-
-    // graph.width = result.graphWidth;
-    // graph.height = result.graphHeight;
+      lr.x = dagreNode!.x!;
+      lr.y = dagreNode.y!;
+    }
+    for (final dagreEdge in layoutGraph.edges()) {
+      final edgeId = dagreEdge.name;
+      if (edgeId == null) {
+        continue;
+      }
+      final edge = graph.edgeOfNull(edgeId);
+      final edgeAttr = layoutGraph.edge(dagreEdge);
+      if (edge != null && edgeAttr != null) {
+        layout.edgeAttr(edge).dagreEdge = edgeAttr;
+      }
+    }
   }
 
   @override
@@ -128,7 +131,7 @@ class DagreEdgeConfig {
 
 class DagreEdgeAttr extends LayoutAttr {
   Edge edge;
-  dg.DagreEdge? dagreEdge;
+  dg.EdgeAttr? dagreEdge;
 
   DagreEdgeAttr(this.edge);
 
@@ -138,23 +141,26 @@ class DagreEdgeAttr extends LayoutAttr {
     if (re == null) {
       return EmptyShape();
     }
-    return PathsShape.fromVertex(re.points, style: lineStyle, dash: dash);
+    return PathsShape.fromVertex(re.offsetPoints, style: lineStyle, dash: dash);
   }
 }
 
-class DagreVertexAttr extends LayoutAttr {
+class DagreVertexAttr extends OffsetLayoutAttr {
   final double rawWidth;
   final double rawHeight;
   final double layoutWidth;
   final double layoutHeight;
-  double left = 0;
-  double top = 0;
-  double right = 0;
-  double bottom = 0;
-
   DagreVertexAttr({required this.rawWidth, required this.rawHeight, double? layoutWidth, double? layoutHeight})
     : layoutWidth = layoutWidth ?? rawWidth,
       layoutHeight = layoutHeight ?? rawHeight;
+
+  double get left => x - rawWidth / 2;
+
+  double get top => y - rawHeight / 2;
+
+  double get right => x + rawWidth / 2;
+
+  double get bottom => y + rawHeight / 2;
 
   @override
   Future<Shape> toShape(view, element, shapeType, lineStyle, List<double> dash) async {

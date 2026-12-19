@@ -124,6 +124,10 @@ void main() {
       );
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
       await pumpFor(tester, 2200);
+      if (item.imgPath.endsWith('/shape_wordle.png')) {
+        // 字形光栅化由引擎异步完成，推进测试时钟无法保证词云已经绘制。
+        await waitForShapeWordle(tester);
+      }
       if (item.imgPath.endsWith('/mds.png')) {
         // MDS 在独立 isolate 中计算布局，需要等待真实时间
         await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 3)));
@@ -135,4 +139,18 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
     });
   }
+}
+
+Future<void> waitForShapeWordle(WidgetTester tester) async {
+  for (var i = 0; i < 1000; i++) {
+    final chart = tester.widgetList<g.Chart>(find.byType(g.Chart)).firstOrNull;
+    final view = chart?.option.context?.viewManager.markViewMap.values.firstOrNull;
+    if (view?.isKeyframeReady == true) {
+      await tester.pumpAndSettle();
+      return;
+    }
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2)));
+    await tester.pump();
+  }
+  fail('等待 ShapeWordle 布局超时');
 }

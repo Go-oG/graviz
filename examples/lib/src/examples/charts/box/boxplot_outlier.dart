@@ -32,7 +32,7 @@ ChartOption _boxplotOutlier() {
     ],
     coord: [shared.boxAxes(categoryTitle: 'Expt', valueTitle: 'Speed')],
     padding: shared.boxPadding,
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
     toolTip: Tooltip(confine: true),
   );
 }

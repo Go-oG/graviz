@@ -8,6 +8,8 @@ import 'constraint_node.dart';
 import 'node_constraint.dart';
 import 'types.dart';
 
+part 'flow.dart';
+
 /// 将节点描述编译为线性约束，尺寸和可见性先于锚点统一解析
 final class ConstraintEngine {
   final Solver solver;
@@ -173,7 +175,7 @@ final class ConstraintEngine {
 
   void setVisibility(String id, Visibility visibility) {
     if (_record(id, VisibilityConstraint(visibility))) return;
-    get(id).nodeVisibility = visibility;
+    get(id).resolveVisibility(visibility);
   }
 
   void setChainStyle(String id, AxisDir axis, ChainStyle style) {
@@ -214,6 +216,26 @@ final class ConstraintEngine {
     }
     _nonNegative(value, 'size bound');
     (isMin ? _specs[id]!.minimum : _specs[id]!.maximum)[axis] = value;
+  }
+
+  void setWrapBehavior(String id, WrapBehavior behavior) {
+    if (_record(id, WrapBehaviorConstraint(behavior))) return;
+    _specs[id]!.wrapBehavior = behavior;
+  }
+
+  void applyFlow(String id, FlowConstraint flow) {
+    if (_record(id, flow)) return;
+    _specs[id]!.flow = flow;
+  }
+
+  void applyGroup(String id, GroupConstraint group) {
+    if (_record(id, group)) return;
+    _specs[id]!.group = group;
+  }
+
+  void applyPlaceholder(String id, PlaceholderConstraint placeholder) {
+    if (_record(id, placeholder)) return;
+    _specs[id]!.placeholder = placeholder;
   }
 
   void applyCircular(String id, String target, double radius, double angle) {
@@ -336,6 +358,8 @@ final class ConstraintEngine {
   final Set<(String, AxisDir)> _chained = {};
 
   Map<Anchor, AnchorLinkConstraint> _links(_Spec spec) {
+    final cached = spec.resolvedLinks;
+    if (cached != null) return cached;
     final result = <Anchor, AnchorLinkConstraint>{};
     for (final link in spec.links.values.where(
       (c) =>
@@ -354,7 +378,7 @@ final class ConstraintEngine {
     for (final link in links) {
       result[_physical(link.sourceAnchor)] = link;
     }
-    return result;
+    return spec.resolvedLinks = result;
   }
 
   double _margin(ConstraintNode node, AnchorLinkConstraint? link) {
@@ -369,21 +393,21 @@ final class ConstraintEngine {
   Expression _target(ConstraintNode node, AnchorLinkConstraint link) =>
       _anchor(link.targetId, link.targetAnchor) + cm(_margin(node, link));
 
-  void _build() {
-    for (final constraint in _compiled.reversed) {
-      solver.removeConstraint(constraint);
-    }
-    _compiled.clear();
+  // 由辅助对象管理位置的成员不能再被自动链或原来的定位约束接管。
+  final Map<String, String> _arrangedBy = {};
+
+  /// 在 Graviz 创建可绘制元素和边之前解析与容器大小无关的配置。
+  void prepare() {
+    _arrangedBy.clear();
     _specs.clear();
     _chains.clear();
     _chained.clear();
     _building = true;
     try {
       for (final node in _idMap.values) {
+        node.resolveVisibility();
         _specs[node.id] = _Spec(node);
       }
-      _add(parent.left.equals(cm(0)));
-      _add(parent.top.equals(cm(0)));
       // 全局分阶段执行，确保引用后声明的 gone 节点也能正确解析
       final pending = <(ConstraintNode, NodeConstraint)>[
         for (final node in _idMap.values)
@@ -395,41 +419,128 @@ final class ConstraintEngine {
           c.apply(this, node);
         }
       }
-      for (final axis in AxisDir.values) {
-        _buildParentDimension(axis);
-      }
-      _discoverChains();
-      for (final chain in _chains) {
-        for (final id in chain.nodes) {
-          get(id);
-          if (!_chained.add((id, chain.axis))) {
-            throw ArgumentError('Node $id belongs to multiple chains on ${chain.axis}');
-          }
-        }
-      }
-      for (final node in _idMap.values.where((n) => n != parent)) {
-        final spec = _specs[node.id]!;
-        if (spec.guideline != null) _buildGuideline(node.id, spec.guideline!);
-        if (spec.barrier != null) _buildBarrier(node.id, spec.barrier!);
-        _buildDimension(node, spec, AxisDir.horizontal);
-        _buildDimension(node, spec, AxisDir.vertical);
-        _add(Term(node.baselineOffsetVar, 1).equals(cm(node.isGone ? 0 : spec.baseline)));
-        if (!node.isGone &&
-            spec.ratio != null &&
-            (spec.widthMode == SizeMode.matchConstraint || spec.heightMode == SizeMode.matchConstraint)) {
-          _add(node.widthTerm.equals(node.heightTerm * cm(spec.ratio!)));
-        }
-      }
-      for (final node in _idMap.values.where((n) => n != parent)) {
-        _buildPosition(node, _specs[node.id]!);
-      }
-      for (final chain in _chains) {
-        _buildChain(chain);
-      }
-      _buildParentWrap();
+      _prepareHelpers();
     } finally {
       _building = false;
     }
+  }
+
+  ConstraintNode _member(String owner, String id) {
+    final member = get(id);
+    if (member.isVirtual || owner == id) {
+      throw ArgumentError("Helper '$owner' requires a non-virtual member: '$id'");
+    }
+    return member;
+  }
+
+  ConstraintNode _claim(String owner, String id) {
+    final member = _member(owner, id);
+    if (_arrangedBy.containsKey(id)) {
+      throw ArgumentError("Node '$id' already belongs to '${_arrangedBy[id]}'");
+    }
+    _arrangedBy[id] = owner;
+    return member;
+  }
+
+  void _prepareHelpers() {
+    for (final MapEntry(key: id, value: spec) in _specs.entries) {
+      final helpers = [
+        spec.group,
+        spec.placeholder,
+        spec.barrier,
+        spec.guideline,
+        spec.flow,
+      ].whereType<NodeConstraint>();
+      if (helpers.length > 1 ||
+          (helpers.isNotEmpty && spec.barrier == null && (!get(id).isVirtual || id == parentId))) {
+        throw ArgumentError("Expected one helper on a virtual node: '$id'");
+      }
+      final group = spec.group;
+      if (group == null) continue;
+      for (final member in group.nodes) {
+        _member(id, member).resolveVisibility(get(id).nodeVisibility);
+      }
+    }
+    for (final MapEntry(key: id, value: spec) in _specs.entries) {
+      if (spec.flow != null) _prepareFlow(id, spec.flow!);
+      final slot = spec.placeholder;
+      if (slot == null) continue;
+      final content = slot.contentId;
+      if (content == null) {
+        get(id).resolveVisibility(slot.emptyVisibility);
+        continue;
+      }
+      final member = _claim(id, content);
+      if (get(id).isGone || (get(id).isInvisible && member.isVisible)) {
+        member.resolveVisibility(get(id).nodeVisibility);
+      }
+      if (member.isGone) get(id).resolveVisibility(Visibility.gone);
+      final child = _specs[content]!;
+      spec.intrinsic = Size(
+        child.widthMode == SizeMode.fixed ? child.width : member.intrinsicWidth,
+        child.heightMode == SizeMode.fixed ? child.height : member.intrinsicHeight,
+      );
+      spec.baseline = child.baseline;
+    }
+  }
+
+  void _build() {
+    for (final constraint in _compiled.reversed) {
+      solver.removeConstraint(constraint);
+    }
+    _compiled.clear();
+    _chained.clear();
+    _add(parent.left.equals(cm(0)));
+    _add(parent.top.equals(cm(0)));
+    for (final axis in AxisDir.values) {
+      _buildParentDimension(axis);
+    }
+    for (final chain in _chains) {
+      for (final id in chain.nodes) {
+        get(id);
+        if (_arrangedBy.containsKey(id)) {
+          throw ArgumentError("Node '$id' cannot belong to both a helper and a chain");
+        }
+        if (!_chained.add((id, chain.axis))) {
+          throw ArgumentError('Node $id belongs to multiple chains on ${chain.axis}');
+        }
+      }
+    }
+    for (final node in _idMap.values.where((n) => n != parent)) {
+      final spec = _specs[node.id]!;
+      if (spec.guideline != null) _buildGuideline(node.id, spec.guideline!);
+      if (spec.barrier != null) _buildBarrier(node.id, spec.barrier!);
+      final owner = _arrangedBy[node.id];
+      if (owner != null && _specs[owner]!.placeholder != null) {
+        final slot = get(owner);
+        _add(node.left.equals(slot.left));
+        _add(node.top.equals(slot.top));
+        _add(node.widthTerm.equals(slot.widthTerm));
+        _add(node.heightTerm.equals(slot.heightTerm));
+        _add(Term(node.baselineOffsetVar, 1).equals(cm(node.isGone ? 0 : spec.baseline)));
+        continue;
+      }
+      if (owner != null) {
+        final offset = _specs[owner]!.plan?.offsets[node.id] ?? Offset.zero;
+        _add(node.left.equals(get(owner).left + cm(offset.dx)));
+        _add(node.top.equals(get(owner).top + cm(offset.dy)));
+      }
+      _buildDimension(node, spec, AxisDir.horizontal);
+      _buildDimension(node, spec, AxisDir.vertical);
+      _add(Term(node.baselineOffsetVar, 1).equals(cm(node.isGone ? 0 : spec.baseline)));
+      if (!node.isGone &&
+          spec.ratio != null &&
+          (spec.widthMode == SizeMode.matchConstraint || spec.heightMode == SizeMode.matchConstraint)) {
+        _add(node.widthTerm.equals(node.heightTerm * cm(spec.ratio!)));
+      }
+    }
+    for (final node in _idMap.values.where((n) => n != parent)) {
+      if (!_arrangedBy.containsKey(node.id)) _buildPosition(node, _specs[node.id]!);
+    }
+    for (final chain in _chains) {
+      _buildChain(chain);
+    }
+    _buildParentWrap();
   }
 
   bool _parentWrap(AxisDir axis) {
@@ -437,12 +548,10 @@ final class ConstraintEngine {
     return (axis == AxisDir.horizontal ? spec.widthMode : spec.heightMode) == SizeMode.wrap;
   }
 
-  SizeMode _effectiveMode(_Spec spec, AxisDir axis) {
-    final mode = axis == AxisDir.horizontal ? spec.widthMode : spec.heightMode;
-    // 包裹轴上的 matchParent 先以内容尺寸参与父容器测量
-    return mode == SizeMode.matchParent && _parentWrap(axis) && !_cappedParentSizes.containsKey(axis)
-        ? SizeMode.wrap
-        : mode;
+  bool _parentExtentKnown(AxisDir axis) {
+    if (!_parentWrap(axis) || _cappedParentSizes.containsKey(axis)) return true;
+    final spec = _specs[parentId]!;
+    return spec.maximum[axis] == (spec.minimum[axis] ?? 0);
   }
 
   void _buildParentDimension(AxisDir axis) {
@@ -477,8 +586,10 @@ final class ConstraintEngine {
       final startSide = axis == AxisDir.horizontal ? Anchor.left : Anchor.top;
       final endSide = axis == AxisDir.horizontal ? Anchor.right : Anchor.bottom;
       for (final node in _idMap.values) {
-        if (node == parent || node.isVirtual || node.isGone) continue;
-        final links = _links(_specs[node.id]!);
+        final spec = _specs[node.id]!;
+        if (node == parent || node.isGone || _arrangedBy.containsKey(node.id)) continue;
+        if (node.isVirtual && !spec.isBoxHelper || !spec.includedInWrap(axis)) continue;
+        final links = _links(spec);
         final startLink = links[startSide];
         final endLink = links[endSide];
         final before = startLink?.targetId == parentId && _physical(startLink!.targetAnchor) == startSide
@@ -496,9 +607,9 @@ final class ConstraintEngine {
   void _buildDimension(ConstraintNode node, _Spec spec, AxisDir axis) {
     final horizontal = axis == AxisDir.horizontal;
     final term = horizontal ? node.widthTerm : node.heightTerm;
-    final mode = _effectiveMode(spec, axis);
+    final mode = spec.mode(axis);
     final value = horizontal ? spec.width : spec.height;
-    final intrinsic = horizontal ? node.intrinsicWidth : node.intrinsicHeight;
+    final intrinsic = horizontal ? spec.intrinsic.width : spec.intrinsic.height;
     _add(term >= cm(0));
     if (node.isGone) {
       _add(term.equals(cm(0)));
@@ -509,10 +620,16 @@ final class ConstraintEngine {
       return;
     }
     if (mode == SizeMode.matchParent) {
-      if (_parentWrap(axis)) {
-        _add(term.equals(cm(intrinsic)), Priority.medium);
+      // 包裹轴以固有尺寸作为首选下限，允许其他内容把父容器撑大。
+      if (_parentWrap(axis) && spec.includedInWrap(axis)) {
+        _add(term >= cm(intrinsic), Priority.medium);
       }
-      _add(term.equals(horizontal ? parent.widthTerm : parent.heightTerm), Priority.strong);
+      final links = _links(spec);
+      final before = _margin(node, links[horizontal ? Anchor.left : Anchor.top]);
+      final after = _margin(node, links[horizontal ? Anchor.right : Anchor.bottom]);
+      final parentTerm = horizontal ? parent.widthTerm : parent.heightTerm;
+      // 边距总和可能超过可用空间。保持起始位置，用非负下界截断尺寸。
+      _add(term.equals(parentTerm - cm(before - after)), Priority.strong);
       return;
     }
     final min = spec.minimum[axis];
@@ -530,7 +647,16 @@ final class ConstraintEngine {
     } else if (percent != null) {
       _add(term.equals((horizontal ? parent.widthTerm : parent.heightTerm) * cm(percent)), Priority.strong);
     } else if (mode == SizeMode.matchConstraint && spec.ratio == null && !_chained.contains((node.id, axis))) {
+      final owner = _specs[_arrangedBy[node.id]];
+      if (owner?.flow != null) {
+        final flex = owner!.flow!.axis == axis ? owner.plan?.flexSizes[node.id] : null;
+        _add(term.equals(cm(flex ?? intrinsic.clamp(min ?? 0, max ?? double.infinity).toDouble())));
+        return;
+      }
       final links = _links(spec);
+      if (spec.flow != null && !_parentExtentKnown(axis)) {
+        _add(term.equals(cm(intrinsic)), Priority.medium);
+      }
       if (!links.containsKey(horizontal ? Anchor.left : Anchor.top) ||
           !links.containsKey(horizontal ? Anchor.right : Anchor.bottom)) {
         _add(term.equals(cm(intrinsic.clamp(min ?? 0, max ?? double.infinity).toDouble())));
@@ -554,7 +680,7 @@ final class ConstraintEngine {
       final endSide = horizontal ? Anchor.right : Anchor.bottom;
       final start = node.getAnchor(startSide);
       final end = node.getAnchor(endSide);
-      final mode = _effectiveMode(spec, axis);
+      final mode = spec.mode(axis);
       final a = links[startSide];
       final b = links[endSide];
       if (!horizontal && links.containsKey(Anchor.baseline)) {
@@ -564,7 +690,6 @@ final class ConstraintEngine {
       }
       if (mode == SizeMode.matchParent && !node.isGone) {
         _add(start.equals(parent.getAnchor(startSide) + cm(_margin(node, a))));
-        _add(end.equals(parent.getAnchor(endSide) + cm(_margin(node, b))));
       } else if (a != null && b != null) {
         final sameTarget = a.targetId == b.targetId && _physical(a.targetAnchor) == _physical(b.targetAnchor);
         final targetStart = sameTarget ? _anchor(a.targetId, a.targetAnchor) : _target(node, a);
@@ -590,7 +715,7 @@ final class ConstraintEngine {
         _add(start.equals(_target(node, a)), a.strength);
       } else if (b != null) {
         _add(end.equals(_target(node, b)), b.strength);
-      } else if (!node.isVirtual) {
+      } else if (!node.isVirtual || spec.isBoxHelper) {
         _add(start.equals(cm(0)), Priority.weak);
       }
       final center = links[horizontal ? Anchor.centerX : Anchor.centerY];
@@ -604,7 +729,7 @@ final class ConstraintEngine {
     for (final axis in AxisDir.values) {
       final start = axis == AxisDir.horizontal ? Anchor.left : Anchor.top;
       final end = axis == AxisDir.horizontal ? Anchor.right : Anchor.bottom;
-      final used = {for (final chain in _chains.where((c) => c.axis == axis)) ...chain.nodes};
+      final used = {..._arrangedBy.keys, for (final chain in _chains.where((c) => c.axis == axis)) ...chain.nodes};
       for (final node in _idMap.values.where((n) => n != parent && !n.isVirtual)) {
         if (used.contains(node.id)) continue;
         final links = _links(_specs[node.id]!);
@@ -787,11 +912,15 @@ final class ConstraintEngine {
 
   Set flush() {
     _cappedParentSizes.clear();
+    prepare();
+    _discoverChains();
     final changed = <dynamic>{};
-    // 每个轴最多启用一次上限，重新求解后另一轴可随 ratio 或百分比变化
-    for (var pass = 0; pass < 3; pass++) {
+    // 先稳定换行和列宽，再判断父容器是否超限，避免用临时几何触发截断。
+    final hasFlows = _specs.values.any((s) => s.flow != null);
+    for (var pass = 0; pass < (hasFlows ? 12 : 3); pass++) {
       _build();
       changed.addAll(solver.flushUpdates());
+      if (hasFlows && _updateFlows()) continue;
       var needsLayout = false;
       for (final axis in AxisDir.values) {
         if (!_parentWrap(axis) || _cappedParentSizes.containsKey(axis)) {
@@ -804,9 +933,9 @@ final class ConstraintEngine {
           needsLayout = true;
         }
       }
-      if (!needsLayout) break;
+      if (!needsLayout) return changed;
     }
-    return changed;
+    throw StateError('Flow did not converge. Check circular dependencies between dimensions and available space.');
   }
 
   Rect rectOf(String id) {
@@ -821,11 +950,26 @@ final class _Spec {
   double width;
   double height;
   double baseline;
+  Size intrinsic;
+  SizeMode mode(AxisDir axis) => axis == AxisDir.horizontal ? widthMode : heightMode;
+  WrapBehavior wrapBehavior = WrapBehavior.included;
+  bool includedInWrap(AxisDir axis) => switch (wrapBehavior) {
+    WrapBehavior.included => true,
+    WrapBehavior.horizontalOnly => axis == AxisDir.horizontal,
+    WrapBehavior.verticalOnly => axis == AxisDir.vertical,
+    WrapBehavior.skipped => false,
+  };
+  FlowConstraint? flow;
+  _FlowPlan? plan;
+  bool get isBoxHelper => flow != null || placeholder != null;
+  GroupConstraint? group;
+  PlaceholderConstraint? placeholder;
   double? ratio;
   CircularConstraint? circle;
   GuidelineConstraint? guideline;
   BarrierConstraint? barrier;
   final Map<Anchor, AnchorLinkConstraint> links = {};
+  Map<Anchor, AnchorLinkConstraint>? resolvedLinks;
   final Map<AxisDir, double> bias = {};
   final Map<AxisDir, double> percent = {};
   final Map<AxisDir, double> minimum = {};
@@ -834,7 +978,8 @@ final class _Spec {
   final Map<AxisDir, double> weight = {};
 
   _Spec(ConstraintNode node)
-    : widthMode = node.widthMode,
+    : intrinsic = node.intrinsicSize,
+      widthMode = node.widthMode,
       heightMode = node.heightMode,
       width = node.intrinsicWidth,
       height = node.intrinsicHeight,

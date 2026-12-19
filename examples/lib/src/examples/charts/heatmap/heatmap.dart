@@ -93,9 +93,9 @@ ChartOption _buildMap() {
         peakFraction: 0.65,
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 

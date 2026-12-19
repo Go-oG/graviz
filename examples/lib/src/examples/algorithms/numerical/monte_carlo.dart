@@ -188,14 +188,11 @@ class _ScatterChart extends StatelessWidget {
           encoders: [
             ...algoXY(),
             Encoder.valueOf(dim: Dim.y0, value: 0.0),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle(
+            styleValue(const PaintStyle(
                 fillColor: Color(0x142f80ed),
                 strokeColor: AlgoColors.blue,
                 strokeWidth: 2,
-              ),
-            ),
+              )),
           ],
         ),
         LinkMark<AlgoRow>(
@@ -204,10 +201,7 @@ class _ScatterChart extends StatelessWidget {
           animation: AnimationSpec.none,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xffeeeef4)),
-            ),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xffeeeef4))),
           ],
         ),
         LineMark<AlgoRow>(
@@ -216,13 +210,10 @@ class _ScatterChart extends StatelessWidget {
           animation: AnimationSpec.none,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(
+            styleValue(const PaintStyle.stroke(
                 strokeColor: AlgoColors.blue,
                 strokeWidth: 2,
-              ),
-            ),
+              )),
           ],
         ),
         PolygonMark<AlgoRow>(
@@ -232,10 +223,7 @@ class _ScatterChart extends StatelessWidget {
           expectedStyleType: StyleType.side,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Color(0xffdbe3ee)),
-            ),
+            styleValue(const PaintStyle.stroke(strokeColor: Color(0xffdbe3ee))),
           ],
         ),
         PointMark<AlgoRow>(
@@ -244,13 +232,9 @@ class _ScatterChart extends StatelessWidget {
           animation: AnimationSpec.none,
           encoders: [
             ...algoXY(),
-            Encoder.valueOf(dim: Dim.width, value: 4.2),
-            Encoder.valueOf(dim: Dim.height, value: 4.2),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (row, _) =>
-                  PaintStyle.fill(fillColor: row['color'] as Color),
-            ),
+            ...sizeValue(4.2),
+            styleOf((row) =>
+                  PaintStyle.fill(fillColor: row['color'] as Color)),
           ],
         ),
       ], padding: const EdgeInsets.all(8)),
@@ -298,13 +282,10 @@ class _EstimateChart extends StatelessWidget {
             dash: const [4, 3],
             encoders: [
               ...xy(),
-              Encoder.valueOf(
-                dim: Dim.style,
-                value: const PaintStyle.stroke(
+              styleValue(const PaintStyle.stroke(
                   strokeColor: AlgoColors.green,
                   strokeWidth: 1.2,
-                ),
-              ),
+                )),
             ],
           ),
           AreaMark<AlgoRow>(
@@ -314,10 +295,7 @@ class _EstimateChart extends StatelessWidget {
             encoders: [
               ...xy(),
               Encoder.valueOf(dim: Dim.y0, value: domain.first),
-              Encoder.valueOf(
-                dim: Dim.style,
-                value: const PaintStyle.fill(fillColor: Color(0x202f80ed)),
-              ),
+              colorValue(Color(0x202f80ed)),
             ],
           ),
           LineMark<AlgoRow>(
@@ -326,13 +304,10 @@ class _EstimateChart extends StatelessWidget {
             animation: AnimationSpec.none,
             encoders: [
               ...xy(),
-              Encoder.valueOf(
-                dim: Dim.style,
-                value: const PaintStyle.stroke(
+              styleValue(const PaintStyle.stroke(
                   strokeColor: AlgoColors.blue,
                   strokeWidth: 1.6,
-                ),
-              ),
+                )),
             ],
           ),
           PointMark<AlgoRow>(
@@ -341,12 +316,8 @@ class _EstimateChart extends StatelessWidget {
             animation: AnimationSpec.none,
             encoders: [
               ...xy(),
-              Encoder.valueOf(dim: Dim.width, value: 5.2),
-              Encoder.valueOf(dim: Dim.height, value: 5.2),
-              Encoder.valueOf(
-                dim: Dim.style,
-                value: const PaintStyle.fill(fillColor: AlgoColors.blue),
-              ),
+              ...sizeValue(5.2),
+              colorValue(AlgoColors.blue),
             ],
           ),
         ], padding: const EdgeInsets.all(4));

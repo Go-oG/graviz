@@ -5,7 +5,10 @@ import 'package:graviz/graviz.dart';
 
 import 'edge_element.dart';
 
-typedef GRectRuntime<V, E> = GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr>;
+typedef GRectRuntime<V, E> =
+    GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr>;
+
+typedef GRuntime<V, E> = GraphLayoutRuntime<V, E, LayoutAttr, LayoutAttr>;
 
 class GraphLayoutRuntime<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
     extends LayoutRuntime<Graph<RV, RE>, Vertex<RV>, Edge<RE>, VL, EL> {
@@ -34,7 +37,9 @@ class GraphLayoutRuntime<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
   VL operator [](Vertex<RV> v) {
     final ele = vertexNodeMap[v];
     if (ele == null) {
-      throw StateError('Can not find runtime mark element for vertex(${v.id}).');
+      throw StateError(
+        'Can not find runtime mark element for vertex(${v.id}).',
+      );
     }
     final rawAttr = ele.attr;
     if (rawAttr is VL) {
@@ -59,7 +64,12 @@ class GraphLayoutRuntime<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
     }
     final nextAttr = edgeBuilder(e);
     if (rawAttr == null) {
-      final element = GraphEdgeElement<RE, EL>(context, nextAttr, e, mark: mark);
+      final element = GraphEdgeElement<RE, EL>(
+        context,
+        nextAttr,
+        e,
+        mark: mark,
+      );
       edgeMap[e] = element;
       _edgeByElement?[element] = e;
       _incidentEdgesCache = null;
@@ -96,13 +106,15 @@ class GraphLayoutRuntime<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
 
   Map<String, List<MarkElement>>? _incidentEdgesCache;
 
-  Map<String, List<MarkElement>> get _incidentEdges => _incidentEdgesCache ??= _buildIncidentEdges();
+  Map<String, List<MarkElement>> get _incidentEdges =>
+      _incidentEdgesCache ??= _buildIncidentEdges();
 
   Map<String, List<MarkElement>> _buildIncidentEdges() {
     final result = <String, List<MarkElement>>{};
     for (final entry in edgeMap.entries) {
       (result[entry.key.from] ??= []).add(entry.value);
-      if (entry.key.to != entry.key.from) (result[entry.key.to] ??= []).add(entry.value);
+      if (entry.key.to != entry.key.from)
+        (result[entry.key.to] ??= []).add(entry.value);
     }
     return result;
   }
@@ -122,7 +134,8 @@ class GraphLayoutRuntime<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
     return map[element];
   }
 
-  List<MarkElement> incidentEdges(Vertex<RV> node) => _incidentEdges[node.id] ?? const [];
+  List<MarkElement> incidentEdges(Vertex<RV> node) =>
+      _incidentEdges[node.id] ?? const [];
 
   List<Vertex<RV>>? _vertexList;
 
@@ -143,7 +156,8 @@ class GraphLayoutRuntime<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
     return _nodeView ??= UnmodifiableListView(vertexList);
   }
 
-  UnmodifiableListView<Vertex<RV>> get unmodifiableVertices => unmodifiedVertices;
+  UnmodifiableListView<Vertex<RV>> get unmodifiableVertices =>
+      unmodifiedVertices;
 
   UnmodifiableListView<Edge<RE>>? _edgeView;
 

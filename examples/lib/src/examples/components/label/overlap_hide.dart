@@ -15,12 +15,7 @@ final overlapHideExample = ExampleItem(
 ChartOption _chart() {
   final data = AssetDataProvider(asset: 'assets/data/antv/aapl.json');
   final encoders = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'date',
-      accessor: (row, _) => DateTime.parse(row['date'].toString()),
-      scale: const ScaleSpec(timeUnit: TimeUnit.day),
-    ),
+    xOf((row) => DateTime.parse(row['date'].toString()), fieldName: 'date', scale: const ScaleSpec(timeUnit: TimeUnit.day)),
     yField('close', scale: const ScaleSpec(start0: false, interval: 100, nice: false)),
   ];
   return ChartOption(
@@ -46,17 +41,14 @@ ChartOption _chart() {
         dataProvider: data,
         encoders: [
           ...encoders,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff3285f9), strokeWidth: 1)),
         ],
       ),
       PointMark<Map<String, Object?>>(
         dataProvider: data,
         encoders: [
           ...encoders,
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
+          styleValue(PaintStyle.empty),
         ],
         label: DataLabel(
           text: (element) => LabelFormatters.ofDim(
@@ -71,7 +63,7 @@ ChartOption _chart() {
         ),
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 

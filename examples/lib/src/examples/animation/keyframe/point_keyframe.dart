@@ -45,12 +45,10 @@ final pointKeyframeExample = ExampleItem(
             scale: const ScaleSpec(type: ScaleType.band, domains: ['male', 'female']),
           ),
           ..._sharedEncoders(),
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['gender']),
+          keyOf((row) => row['gender']),
         ],
         transforms: [
-          GroupXTransform(
-            reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.mean)],
-          ),
+          GroupXTransform.mean(Dim.y),
         ],
       ),
       PointMark<Map<String, Object?>>(
@@ -61,26 +59,19 @@ final pointKeyframeExample = ExampleItem(
           xField('height', scale: const ScaleSpec(start0: false)),
           ..._sharedEncoders(),
           Encoder.of(dim: Dim.animationKey, accessor: (row, index) => 'sample-$index'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
-          Encoder.valueOf(dim: Dim.width, value: 6),
-          Encoder.valueOf(dim: Dim.height, value: 6),
+          shapeValue(ShapeSpec.circle),
+          ...sizeValue(6),
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );
 
 /// 共享体重比例尺与性别配色，切换图形时保持数值和颜色含义一致
 List<Encoder<Map<String, Object?>>> _sharedEncoders() => [
   yField('weight', scaleId: 'weight'),
-  Encoder.of(
-    dim: Dim.style,
-    fieldName: 'gender',
-    accessor: (row, _) => row['gender'],
-    scaleId: 'gender',
-    scale: const ScaleSpec(domains: ['male', 'female']),
-  ),
+  styleOf((row) => row['gender'], fieldName: 'gender', scaleId: 'gender', scale: const ScaleSpec(domains: ['male', 'female'])),
 ];
 
 Cartesian _frameCoord(String id, String xTitle) => Cartesian(

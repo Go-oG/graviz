@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/widgets.dart' as fw;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graviz/graviz.dart' hide isTrue;
@@ -205,6 +207,93 @@ void main() {
       ),
     );
     expect(tester.getSize(find.byKey(target)).width, 80);
+  });
+
+  testWidgets('Chart mounts the tooltip overlay only for TooltipInteraction', (tester) async {
+    Future<void> pumpChart(List<Interaction>? interactions) async {
+      final coord = Cartesian();
+      final option = ChartOption(marks: [_makeMark(coord)], coord: [coord], interactions: interactions);
+      await tester.pumpWidget(fw.Directionality(textDirection: fw.TextDirection.ltr, child: Chart(option)));
+      await tester.pumpAndSettle();
+    }
+
+    await pumpChart(const []);
+    expect(find.byType(TooltipWidget), findsNothing);
+    await pumpChart(null);
+    expect(find.byType(TooltipWidget), findsOneWidget);
+    final overlay = tester.widget<TooltipWidget>(find.byType(TooltipWidget));
+    final chart = tester.widget<Chart>(find.byType(Chart));
+    expect(overlay.option, same(chart.option));
+    expect(overlay.controller, same(chart.option.context!.controller));
+    await pumpChart([ElementHighlight()]);
+    expect(find.byType(TooltipWidget), findsNothing);
+  });
+
+  testWidgets('TooltipInteraction follows the mouse, changes content and hides on exit', (tester) async {
+    final coord = Cartesian();
+    final interaction = TooltipInteraction(shared: true, clickLock: true);
+    final controller = ChartController();
+    addTearDown(controller.dispose);
+    const padding = fw.EdgeInsets.only(left: 32, top: 24);
+    const spec = Tooltip(transitionDuration: Duration.zero, padding: fw.EdgeInsets.zero);
+    final option = ChartOption(
+      marks: [_makeMark(coord)],
+      coord: [coord],
+      interactions: [interaction, PointDragEditInteraction()],
+      padding: padding,
+      toolTip: spec,
+    );
+    await tester.pumpWidget(
+      fw.Directionality(textDirection: fw.TextDirection.ltr, child: Chart(option, controller: controller)),
+    );
+    await tester.pumpAndSettle();
+    final overlay = tester.widget<TooltipWidget>(find.byType(TooltipWidget));
+    expect(overlay.controller, same(controller));
+    final stack = tester.widget<fw.Stack>(
+      find.ancestor(of: find.byWidget(overlay), matching: find.byType(fw.Stack)).first,
+    );
+    expect((stack.children.last as fw.IgnorePointer).child, same(overlay));
+    final context = controller.context!;
+    final view = context.viewManager.coordView!;
+    final anchor = view.windowBox.center + view.globalOffset;
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer();
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(padding.topLeft + anchor);
+    await tester.pumpAndSettle();
+    final content = find.byType(TooltipContentLayout);
+    expect(tester.getTopLeft(content), padding.topLeft + anchor + spec.gap);
+    expect(find.descendant(of: content, matching: find.text('3')), findsOneWidget);
+
+    final nearby = padding.topLeft + anchor + const fw.Offset(14, 16);
+    await mouse.moveTo(nearby);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.getTopLeft(content), nearby + spec.gap);
+
+    final next = padding.topLeft + anchor - fw.Offset(view.windowBox.width * 0.4, 0);
+    await mouse.moveTo(next);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.getTopLeft(content), next + spec.gap);
+    expect(find.descendant(of: content, matching: find.text('3')), findsNothing);
+    expect(find.descendant(of: content, matching: find.text('2')), findsOneWidget);
+
+    await mouse.down(next);
+    await mouse.up();
+    await mouse.moveTo(nearby);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(content), next + spec.gap);
+    expect(find.descendant(of: content, matching: find.text('2')), findsOneWidget);
+
+    await mouse.down(nearby);
+    await mouse.up();
+    await mouse.moveTo(padding.topLeft + anchor);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(content), padding.topLeft + anchor + spec.gap);
+    expect(find.descendant(of: content, matching: find.text('3')), findsOneWidget);
+
+    await mouse.moveTo(fw.Offset.zero);
+    await tester.pumpAndSettle();
+    expect(content, findsNothing);
   });
 
   testWidgets('Tooltip bounds its content height and includes the title width', (tester) async {

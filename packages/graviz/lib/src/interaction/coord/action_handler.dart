@@ -36,7 +36,7 @@ class CoordActionHandler extends ActionHandler {
     if (_ownerView == null) {
       return false;
     }
-    return identical(action.coord, coord) || action.coord == coord;
+    return InteractionUtil.coordMatches(action.coord, coord);
   }
 
   @override

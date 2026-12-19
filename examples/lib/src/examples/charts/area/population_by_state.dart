@@ -43,27 +43,17 @@ ChartOption _buildChart(DataProvider<_Population> data) {
       _height - _plot.bottom,
     ),
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [_PopulationCoord()],
     marks: [
       AreaMark<_Population>(
         dataProvider: data,
         transforms: const [StackMarkTransform(), NormalizeMarkTransform()],
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'date',
-            accessor: (row, _) => _daysSinceStart(row.year),
-            scale: ScaleSpec(domains: [0, _lastDay], nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'population',
-            accessor: (row, _) => row.value,
-            scale: const ScaleSpec(domains: [0, 1], nice: false),
-          ),
-          Encoder.of(dim: Dim.series, fieldName: 'state', accessor: (row, _) => row.state.name),
-          Encoder.of(dim: Dim.style, accessor: (row, _) => styles[row.state.division]),
+          xOf((row) => _daysSinceStart(row.year), fieldName: 'date', scale: ScaleSpec(domains: [0, _lastDay], nice: false)),
+          yOf((row) => row.value, fieldName: 'population', scale: const ScaleSpec(domains: [0, 1], nice: false)),
+          seriesOf((row) => row.state.name, fieldName: 'state'),
+          styleOf((row) => styles[row.state.division]),
         ],
       ),
     ],
@@ -82,25 +72,15 @@ ChartOption _buildChart(DataProvider<_Population> data) {
       itemDescStyle: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 14),
       itemBuilder: (item, _) => Text(item.desc, style: item.descStyle),
     ),
-    interactions: [_PopulationTooltip()],
+    interactions: [
+      TooltipInteraction(wait: Duration.zero, events: const [TriggerEvent.hover, TriggerEvent.point]),
+    ],
   );
 }
 
 Color _outlineOf(Color color) {
   final lab = LABColor.fromColor(color);
   return LABColor(lab.l - 18, lab.a, lab.b).toColor();
-}
-
-class _PopulationTooltip extends TooltipInteraction {
-  _PopulationTooltip()
-    : super(wait: Duration.zero, events: const [TriggerEvent.hover, TriggerEvent.point]);
-
-  @override
-  void onPoint(Context context, PointerEvent event) {
-    if (event is PointerDownEvent) {
-      onHoverUpdate(context, GestureEvent(type: GestureType.point, rawEvent: event));
-    }
-  }
 }
 
 class _PopulationByState extends StatefulWidget {
@@ -148,7 +128,7 @@ class _PopulationByStateState extends State<_PopulationByState> {
 
 class _PopulationCoord extends Cartesian {
   _PopulationCoord()
-    : super(axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)]);
+    : super(axisStyles: noneAxes);
 
   @override
   GridCoordView asCoordView(Context context) => _PopulationView(context, this);

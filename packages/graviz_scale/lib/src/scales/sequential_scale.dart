@@ -15,25 +15,19 @@ class SequentialScale extends LinearScale {
     super.tickMethod = TickMethods.d3Ticks,
     super.niceTickMethod,
     num Function(num)? interpolator,
-  }) : interpolator = interpolator ?? ((t) => t) {
-    rebuild();
-  }
+  }) : interpolator = interpolator ?? ((t) => t);
 
   @override
   void rebuild() {
-    range = [interpolator(0), interpolator(1)];
-    final transform = chooseTransforms()[0];
-    final clampFn = chooseClamp(transform);
-    final transformedDomain = domain.map((value) => transform(value)).map(asNum).toList(growable: false);
-    final normalizeValue = ScaleUtils.createNormalize(transformedDomain[0], transformedDomain[1]);
-    num normalize(Object? value) => normalizeValue(asNum(value));
-    final interp = round
-        ? (Object? t) {
-            final res = interpolator(asNum(t));
-            return res.round();
-          }
-        : (Object? t) => interpolator(asNum(t));
-    output = ScaleUtils.compose(interp, normalize, clampFn, transform);
+    if (breaks?.isNotEmpty == true) throw ArgumentError('Axis breaks are unsupported by $runtimeType');
+    prepareDomainAndRange();
+    setRange([interpolator(0), interpolator(1)]);
+    final normalize = ScaleUtils.createNormalize(domain.first, domain.last);
+    output = (value) {
+      final t = normalize(value as num);
+      final result = interpolator(clamp ? t.clamp(0.0, 1.0) : t);
+      return round && result.isFinite ? result.round() : result;
+    };
   }
 
   @override
@@ -51,6 +45,7 @@ class SequentialScale extends LinearScale {
     List<BreakOptions>? breaks,
     num Function(num)? interpolator,
   }) {
+    if (breaks?.isNotEmpty == true) throw ArgumentError('Axis breaks are unsupported by $runtimeType');
     if (interpolator != null) this.interpolator = interpolator;
     super.update(
       domain: domain,
@@ -65,7 +60,6 @@ class SequentialScale extends LinearScale {
       niceTickMethod: niceTickMethod,
       breaks: breaks,
     );
-    rebuild();
   }
 
   /// 序列尺度当前不支持反向映射

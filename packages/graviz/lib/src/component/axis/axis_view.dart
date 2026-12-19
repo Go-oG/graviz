@@ -5,13 +5,26 @@ import 'package:flutter/foundation.dart';
 import 'package:graviz/graviz.dart';
 import 'package:material_ui/material_ui.dart' hide Align, Viewport;
 
+/// 绑定一条比例尺的坐标轴视图，[C] 为所属坐标系的视图类型。
+///
+/// 子类在测量时为标签和标题预留空间，并通过各个 `onBuild*` 方法
+/// 将比例尺上的位置转换为具体图形。构建方法返回 `null` 时跳过该图形。
+///
+/// 绘制时，[getShowRange] 确定可见区间，[computeAxisShowData] 生成刻度、
+/// 标签和分区。缩放连续轴或时间轴时，刻度间隔可随可见区间变化，
+/// 刻度和数据图元仍使用同一条全域比例尺定位。
 abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMixin, DisposerMixin {
   final C coord;
   final ScaleBinding scaleBinding;
   final AxisIndex axisIndex = AxisIndex();
+
+  /// 按刻度缓存分隔线。值为 `null` 表示子类已处理该刻度并决定跳过绘制
   final Map<AxisTickInfo, AxisSplitLineShape?> splitLineMap = {};
+
+  /// 按区间缓存分隔区域，与 [splitLineMap] 一样保留空的构建结果
   final Map<ScaleBand, AxisSplitAreaShape?> splitAreaMap = {};
 
+  /// 先布局标签并处理重叠，再按可见性规则生成刻度，管理两者的复用和过渡动画
   @protected
   late final axisBuffer = AxisBuffer(
     coordTransposed: coord.isTransposed,
@@ -33,18 +46,28 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
   List<AxisSplitLineShape>? _cachedSplitLines;
   List<(AxisSplitAreaShape, PaintStyle)>? _cachedSplitAreas;
 
+  /// 子类测量后记录的标签占用尺寸，用于确定轴厚度和绘制偏移
   @protected
   Size labelMaxSize = Size.zero;
 
-  ///存储解析后的Label尺寸
+  // 动画期间新旧标签可能同时可见，预留尺寸可以暂时大于本次测量的目标尺寸
   Size _reservedLabelSize = Size.zero;
   Size _targetLabelSize = Size.zero;
+
+  // 仅缓存全域采样的测量结果，缩放后可见标签的尺寸单独计算
   ({List<Object?> domain, AxisSpec spec, LabelStyle style, Size size})? _labelMeasure;
 
-  ///控制动画相关
+  // 测量阶段已算出的刻度可供紧接着的绘制复用一次
+  ({Scale scale, AxisShowData data})? _measuredTicks;
+
   List<AnimNode> _axisShapeAnimations = [];
+
+  // 视口、布局或比例尺变化后，延迟到下一次绘制统一重建图形
   bool _axisShapeDirty = true;
+
+  // 标记下次更新是否允许过渡动画。缩放和数据变化都可能置位
   bool _axisZoomChanged = false;
+  double _lastProjectedZoom = 1;
 
   AxisSpec? _axisSpec;
   int _defaultSpecIndex = 0;
@@ -59,9 +82,11 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     return _directionSpecs.firstWhereOrNull((spec) => spec.scaleId == scaleId);
   }
 
+  /// 已通过 `scaleId` 匹配配置的轴不占用同方向的默认配置名额
   @internal
   bool get hasScaleAxisSpec => _scaleSpec != null;
 
+  /// 由坐标系在分配未指定 `scaleId` 的轴配置时调用，序号从零开始
   @internal
   void setDefaultSpecIndex(int index) {
     if (_defaultSpecIndex == index) return;
@@ -71,13 +96,17 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     clearShape();
   }
 
+  /// 优先按 `scaleId` 匹配，其次按序选取同一数据方向的默认配置
+  /// 序号越界时复用第一份默认配置，没有默认配置时由 [onBuildAxisSpec] 推断
   AxisSpec get axisSpec {
-    final cached = _axisSpec;
-    if (cached != null) return cached;
-    final named = _scaleSpec;
-    if (named != null) return _axisSpec = named;
+    final spec = _axisSpec ?? _scaleSpec;
+    if (spec != null) {
+      return _axisSpec = spec;
+    }
     final defaults = _directionSpecs.where((spec) => spec.scaleId?.isNotEmpty != true).toList(growable: false);
-    if (defaults.isEmpty) return _axisSpec = onBuildAxisSpec();
+    if (defaults.isEmpty) {
+      return _axisSpec = onBuildAxisSpec();
+    }
     return _axisSpec = _defaultSpecIndex < defaults.length ? defaults[_defaultSpecIndex] : defaults.first;
   }
 
@@ -95,6 +124,10 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     super.dispose();
   }
 
+  /// 停止当前动画并释放轴线、标题、分隔线和分隔区域
+  ///
+  /// [keepAnimRecords] 为真时保留刻度和标签，供 [AxisBuffer] 在下次更新时
+  /// 匹配新旧图形并复用已有对象
   @protected
   void clearShape({bool keepAnimRecords = false}) {
     _clearAxisAnimations();
@@ -110,7 +143,6 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     splitLineMap.clear();
     _axisLine?.dispose();
     _axisLine = null;
-
     _titleNode?.dispose();
     _titleNode = null;
   }
@@ -119,6 +151,7 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
   void themeChange(ChartTheme oldTheme, ChartTheme newTheme) {
     super.themeChange(oldTheme, newTheme);
     _labelMeasure = null;
+    _measuredTicks = null;
     _cachedSplitLines = null;
     _cachedSplitAreas = null;
     _axisShapeDirty = true;
@@ -138,6 +171,7 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
   void onScaleChanged(ScaleChangeEvent e) {
     if (scaleKey != e.scaleKey) return;
     _labelMeasure = null;
+    _measuredTicks = null;
     _axisShapeDirty = true;
     _axisZoomChanged = true;
     clearShape(keepAnimRecords: true);
@@ -221,18 +255,23 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     return _cachedSplitAreas = entries;
   }
 
+  /// 根据 [tick] 在全域比例尺上的位置构建刻度，[range] 表示当前可见区间
   @protected
   AxisTickShape? onBuildTick(AxisTick axisTick, Scale scale, NormalizedRange range, AxisTickInfo tick);
 
+  /// 构建经过指定刻度的分隔线，具体形状由坐标系决定
   @protected
   AxisSplitLineShape? onBuildSplitLine(SplitLine splitLine, Scale scale, NormalizedRange range, AxisTickInfo tick);
 
+  /// 构建 [band] 覆盖的分隔区域
   @protected
   AxisSplitAreaShape? onBuildSplitArea(SplitArea splitArea, Scale scale, NormalizedRange range, ScaleBand band);
 
+  /// 未提供 [labelPlacer] 时，由子类根据格式化后的 [label] 构建标签图形
   @protected
   AxisLabelShape? onBuildLabel(AxisLabel axisLabel, Scale scale, NormalizedRange range, AxisLabelInfo label);
 
+  /// 可选的标签定位回调。提供后，[AxisBuffer] 可根据新位置直接复用已有标签
   @protected
   AxisLabelPlacer? get labelPlacer => null;
 
@@ -252,11 +291,13 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     return style.copyWith(rotate: angle);
   }
 
+  /// 标签旋转前的文本尺寸，用于计算绘制锚点
   @protected
   Size axisLabelRawSize(AxisLabel axisLabel, String text, [Angle rotate = Angle.zero]) {
     return axisLabelStyle(axisLabel, rotate).measure(text);
   }
 
+  /// 标签旋转后的轴对齐包围盒尺寸，[rotate] 为子类附加的旋转角度
   @protected
   Size axisLabelSize(AxisLabel axisLabel, String text, [Angle rotate = Angle.zero]) {
     final style = axisLabelStyle(axisLabel, rotate);
@@ -269,6 +310,10 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     );
   }
 
+  /// 估算布局时应为标签预留的最大宽高，包含旋转和用户指定的最小占位
+  ///
+  /// 先从全域采样，避免平移时轴厚度频繁变化。连续轴放大后，
+  /// 纵轴或标签有旋转的轴还会测量当前可见标签，以容纳更宽的文本
   @protected
   Size measureLabelMaxSize(AxisLabel axisLabel) {
     final style = axisLabelStyle(axisLabel);
@@ -276,17 +321,26 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
       return _targetLabelSize = _reservedLabelSize = Size.zero;
     }
 
-    final domain = axisScale?.domain;
+    final scale = axisScale;
+    final domain = scale?.domain;
     final cached = _labelMeasure;
     final spec = axisSpec;
-    final measure =
+    var measure =
         cached != null && identical(cached.domain, domain) && identical(cached.spec, spec) && cached.style == style
         ? cached.size
-        : _measureLabelDomain(style, domain);
-    // 用户的 formatter 可能读取外部状态，正常的重新布局仍需重新调用它。
+        : _measureLabels(style, _sampleMeasureLabels(domain ?? const []));
+    // 用户的 formatter 可能读取外部状态，正常的重新布局仍需重新调用它
     _labelMeasure = domain != null && axisLabel.formatter == null
         ? (domain: domain, spec: spec, style: style, size: measure)
         : null;
+    // 小数或时分秒可能比全域端点更宽。未旋转的横轴标签只占用文本高度
+    _measuredTicks = null;
+    if (scale is ContinuousScale && axisViewPort.zoom > 1 && (axisDim == AxisDim.y || !style.rotate.isZero)) {
+      final data = _calculateTicks(scale, getShowRange());
+      _measuredTicks = (scale: scale, data: data);
+      final visible = _measureLabels(style, data.labels.map((label) => label.label));
+      measure = Size(math.max(measure.width, visible.width), math.max(measure.height, visible.height));
+    }
     final specifiedSize = axisLabel.labelExtendSize ?? 0;
     _targetLabelSize = Size(math.max(measure.width, specifiedSize), math.max(measure.height, specifiedSize));
 
@@ -301,8 +355,7 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     return _reservedLabelSize;
   }
 
-  Size _measureLabelDomain(LabelStyle style, List<Object?>? domain) {
-    if (domain == null || domain.isEmpty) return Size.zero;
+  Size _measureLabels(LabelStyle style, Iterable<String> labels) {
     final sinValue = style.rotate.sin.abs();
     final cosValue = style.rotate.cos.abs();
     final isZeroRotate = style.rotate.isZero;
@@ -318,7 +371,7 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
 
     var maxW = 0.0;
     var maxH = 0.0;
-    for (final text in _sampleMeasureLabels(domain)) {
+    for (final text in labels) {
       final size = measureText(text);
       if (size.width > maxW) maxW = size.width;
       if (size.height > maxH) maxH = size.height;
@@ -401,6 +454,10 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     return Text2(text: axisName.name, labelStyle: style, alignPoint: alignPoint, align: align);
   }
 
+  /// 同步视觉方向上的滚动偏移，并使上次可见区间的刻度和图形失效
+  ///
+  /// 平移时在下次绘制更新可见内容。连续轴缩放还可能改变标签尺寸，
+  /// 因此除非坐标系正在布局，否则会请求重新测量
   @protected
   void onAxisViewportChange(ViewportEvent event) {
     if (axisDim.isX) {
@@ -408,23 +465,71 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     } else {
       scrollY = axisViewPort.scroll;
     }
+    _measuredTicks = null;
     if (event == ViewportEvent.zoomChange) {
       _axisZoomChanged = true;
+      if (axisScale is ContinuousScale && coord.mRState != RenderState.inLayout) {
+        markSelfDirtyLayout(LayoutReason.coordZoom);
+      }
     }
     _axisShapeDirty = true;
     clearShape(keepAnimRecords: true);
   }
 
-  ///返回坐标轴的显示范围[0,1]通过该方法 可以优化绘制效果
+  /// 返回可见部分在全域比例尺上的归一化区间，两个端点均在 `[0, 1]` 内
+  /// 视口方向与比例尺方向不一致时，直线轴可通过 [rangeForPixels] 换算
   @protected
-  NormalizedRange getShowRange() => NormalizedRange.full;
+  NormalizedRange getShowRange() => axisViewPort.dataRange;
 
+  /// 用 [pixelOf] 映射的两个端点反推直线轴的可见区间。
+  /// 保留像素跨度的正负号以兼容反向轴，再将结果按比例尺位置升序排列。
   @protected
-  AxisShowData computeAxisShowData(Scale scale, NormalizedRange range) {
-    return AxisHelper.calculate(scale, axisSpec, encoder.scale ?? const ScaleSpec(), range, includeBuffer: false);
+  NormalizedRange rangeForPixels(double start, double end) {
+    final origin = pixelOf(Normalized.zero);
+    final span = pixelOf(Normalized.one) - origin;
+    if (span.abs() <= Viewport.defaultEpsilon) return axisViewPort.dataRange;
+    final a = ((start - origin) / span).clamp(0.0, 1.0);
+    final b = ((end - origin) / span).clamp(0.0, 1.0);
+    return NormalizedRange.of(math.min(a, b), math.max(a, b));
   }
 
-  ///==========绘制=============
+  /// 坐标投影后的额外放大倍率，默认无额外缩放
+  ///
+  /// 例如极坐标的矩形选区难以表示为单个角度区间，可覆盖此值，
+  /// 让 [AxisHelper] 在原有轴范围内增加目标刻度数
+  @protected
+  double get projectedZoom => 1;
+
+  // 按可见区间选择步长。例如线性轴目标为 5 段时，可见范围从 0–100
+  // 缩小到 40–50，自动步长可从 20 变为 2。时间轴则可改用更细的日历单位
+  AxisShowData _calculateTicks(Scale scale, NormalizedRange range) {
+    final spec =
+        encoder.scale ?? (scale is ContinuousScale ? ScaleSpec(splitCount: scale.tickCount) : const ScaleSpec());
+    return AxisHelper.calculate(
+      scale,
+      axisSpec,
+      spec,
+      range,
+      includeBuffer: false,
+      projectedZoom: projectedZoom,
+    );
+  }
+
+  /// 为当前可见区间生成刻度、标签和分区，供 [axisBuffer] 更新图形
+  ///
+  /// 测量与绘制之间可能发生视口变化，只有比例尺实例和可见区间
+  /// 都匹配时才复用测量结果。子类可在此基础上同步多条轴的刻度
+  @protected
+  AxisShowData computeAxisShowData(Scale scale, NormalizedRange range) {
+    final measured = _measuredTicks;
+    _measuredTicks = null;
+    if (measured != null && identical(measured.scale, scale) && measured.data.visibleRange == range) {
+      return measured.data;
+    }
+    return _calculateTicks(scale, range);
+  }
+
+  /// 按需更新轴图形，再从底层到顶层绘制分隔区域、分隔线、轴线、刻度、标签和标题
   @override
   void onDraw(Canvas2 canvas) {
     final axisScale = this.axisScale;
@@ -435,7 +540,14 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
 
     final range = getShowRange();
     assert((range.begin >= 0 && range.begin <= 1 && range.end >= 0 && range.end <= 1), "获取坐标轴显示范围异常:$range");
+    // 框选缩放可能只改变投影窗口，没有轴视口事件。
+    final zoom = projectedZoom;
+    if (!_axisShapeDirty && (axisBuffer.result.visibleRange != range || zoom != _lastProjectedZoom)) {
+      clearShape(keepAnimRecords: true);
+      _axisShapeDirty = true;
+    }
     if (_axisShapeDirty) {
+      _lastProjectedZoom = zoom;
       _clearAxisAnimations();
       final nodes = axisBuffer.update(axisSpec, range, axisScale, encoder.scale, animate: _axisZoomChanged);
       if (nodes.isNotEmpty) {
@@ -531,6 +643,7 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     }
   }
 
+  /// 将全域归一化位置映射到当前轴的像素坐标，与数据图元使用相同的坐标变换。
   @nonVirtual
   @protected
   double pixelOf(Normalized v) {
@@ -543,8 +656,10 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
   @override
   Clipper? get clipper => null;
 
+  /// 编码器对应的数据方向，用于匹配轴配置，不受坐标系转置影响。
   AxisDim get dataAxisDim => scaleBinding.encoder.dim.isXPos ? AxisDim.x : AxisDim.y;
 
+  /// 考虑坐标系转置后的视觉方向，决定使用哪个视口及如何计算轴厚度。
   AxisDim get axisDim => coord.visualAxisOf(dataAxisDim);
 
   @protected
@@ -572,6 +687,7 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
 
   bool get isAlignToEnd => axisSpec.align == Align.end;
 
+  /// 标签在垂直于轴线方向上的占用尺寸。横轴取高度，纵轴取宽度
   double get labelMainSize {
     if (axisDim.isX) return labelMaxSize.height;
     return labelMaxSize.width;
@@ -594,12 +710,14 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     removeAnimations(nodes);
   }
 
+  // 当前批次的动画全部结束后，再通过布局回收旧标签多占的空间
   void _onAxisAnimationComplete(AnimNode node) {
     if (!_axisShapeAnimations.contains(node) || _axisShapeAnimations.any((item) => !item.isFinished)) return;
     _axisShapeAnimations = [];
     if (_reservedLabelSize != _targetLabelSize) requestLayout(LayoutReason.other);
   }
 
+  /// 按字符串长度选取全域中最长的标签，实际像素尺寸由 [measureLabelMaxSize] 估算
   @protected
   String get maxLabelText {
     final domains = axisScale?.domain;
@@ -610,15 +728,21 @@ abstract class AxisView<C extends CoordView> extends ViewNode with ScaleEventMix
     return labels.maxBy((a, b) => a.length.compareTo(b.length))!;
   }
 
-  String formatLabel(Object? value) =>
-      AxisHelper.formatLabel(axisSpec, value, unit: encoder.scale?.timeUnit ?? TimeUnit.day);
+  /// 按轴配置格式化全域采样值。缩放后的时间刻度可在计算时另选更细的时间单位
+  String formatLabel(Object? value) {
+    final scale = value is DateTime ? axisScale : null;
+    final unit = scale is TimeScale ? scale.timeUnit : encoder.scale?.timeUnit ?? TimeUnit.day;
+    return AxisHelper.formatLabel(axisSpec, value, unit: unit);
+  }
 }
 
+/// 坐标系分组后为每条轴分配的组内序号（从零开始）和组内轴总数
 final class AxisIndex {
   int index = 0;
   int total = 0;
 }
 
+/// 无需绘制坐标轴时使用的占位视图，沿 [dim] 方向占满可用空间，厚度为 1
 final class NoneAxisView extends AxisView {
   final AxisDim dim;
 

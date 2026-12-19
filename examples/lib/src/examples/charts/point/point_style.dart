@@ -20,19 +20,15 @@ ChartOption _buildPointStyle() {
           xField('x'),
           yField('y'),
           Encoder.of(dim: Dim.width, accessor: (e, _) => (e)['size']),
-          Encoder.of(dim: Dim.shape, accessor: (e, _) => (e)['shape']),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: 'hot',
-            accessor: (e, _) {
+          shapeOf((e) => (e)['shape']),
+          styleOf((e) {
               final hot = (e)['hot'] as bool;
               return PaintStyle(
                 strokeColor: hot ? const Color(0xfff5222d) : const Color(0xff0958d9),
                 strokeWidth: 2,
                 fillColor: hot ? const Color(0x33f5222d) : const Color(0x331677ff),
               );
-            },
-          ),
+            }, fieldName: 'hot'),
         ],
         dataProvider: ConstDataProvider([
           {'x': 12, 'y': 28, 'size': 12, 'shape': ShapeSpec.circle, 'hot': false},

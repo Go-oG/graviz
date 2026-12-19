@@ -52,7 +52,7 @@ ChartOption _buildPercentStackedArea() {
       AreaMark<Map<String, Object>>(
         encoders: [
           ...encoders,
-          Encoder.valueOf(dim: Dim.opacity, value: 0.3),
+          opacityValue(0.3),
         ],
         dataProvider: data,
         transforms: transforms,

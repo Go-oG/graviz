@@ -304,7 +304,7 @@ ChartOption _buildChart(_MapData data, _ColorScheme scheme, double scale) {
         ),
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     interactions: [
       TooltipInteraction(
         filter: (item) =>

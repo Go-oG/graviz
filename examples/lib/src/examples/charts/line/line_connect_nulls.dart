@@ -29,7 +29,7 @@ ChartOption _buildMissingLine() {
         encoders: [
           calendarX(stockDate),
           yField('close', scale: closeScale),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF9FA3A7)),
+          styleValue(const Color(0xFF9FA3A7)),
         ],
         dataProvider: provider,
       ),
@@ -37,8 +37,8 @@ ChartOption _buildMissingLine() {
         encoders: [
           calendarX(stockDate),
           yField('close', scale: closeScale),
-          Encoder.of(dim: Dim.series, accessor: (row, _) => stockDate(row).year),
-          Encoder.valueOf(dim: Dim.style, value: lineBlue),
+          seriesOf((row) => stockDate(row).year),
+          styleValue(lineBlue),
         ],
         dataProvider: provider,
       ),

@@ -62,10 +62,7 @@ ShapeMark<_Conversion> _conversionMarks(List<shared.FunnelBand> bands) {
     expectedStyleType: StyleType.side,
     animation: AnimationSpec.none,
     encoders: [
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.stroke(strokeColor: Color(0xFFC3C5C8), strokeWidth: 0.7),
-      ),
+      styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFC3C5C8), strokeWidth: 0.7)),
     ],
     shapeBuilder: (view, _, desc) {
       final callout = desc.datum?.origin;

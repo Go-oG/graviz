@@ -37,6 +37,6 @@ ChartOption _buildDonut({bool compact = false}) {
     ],
     legend: pieLegend(),
     toolTip: piePercentageTooltip,
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }

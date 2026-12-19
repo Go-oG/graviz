@@ -25,12 +25,9 @@ ChartOption sunburstChart({
     marks: [
       TreeMapMark<TreeDataMap>(
         dataProvider: data,
-        transformLayout: SunburstTransform(valueFun: data.leafValue, radius: [coffee ? Num.zero : Num.percent(0.2), Num.percent(0.9)]),
+        transformLayout: SunburstLayout(valueFun: data.leafValue, radius: [coffee ? Num.zero : Num.percent(0.2), Num.percent(0.9)]),
         encoders: [
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (node, _) => node.isRoot ? const PaintStyle.fill(fillColor: Color(0x00000000)) : (style ?? _branchStyle)(node, data.indexOf(node)),
-          ),
+          styleOf((node) => node.isRoot ? const PaintStyle.fill(fillColor: Color(0x00000000)) : (style ?? _branchStyle)(node, data.indexOf(node))),
         ],
         label: labels ? _sunburstLabels() : null,
         stateResolver: stateResolver ?? StateResolvers.defaultResolver,

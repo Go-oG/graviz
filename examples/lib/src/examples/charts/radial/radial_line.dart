@@ -22,18 +22,17 @@ ChartOption _build({bool compact = false}) {
       IntervalMark<Map<String, Object>>(
         encoders: [
           ..._radialLineEncoders(),
-          Encoder.valueOf(dim: Dim.style, value: _blue),
-          Encoder.valueOf(dim: Dim.height, value: 1.5),
+          styleValue(_blue),
+          heightValue(1.5),
         ],
         dataProvider: _data,
       ),
       PointMark<Map<String, Object>>(
         encoders: [
           ..._radialLineEncoders(),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
-          Encoder.valueOf(dim: Dim.width, value: 10),
-          Encoder.valueOf(dim: Dim.height, value: 10),
-          Encoder.valueOf(dim: Dim.style, value: _blue),
+          shapeValue(ShapeSpec.circle),
+          ...sizeValue(10),
+          styleValue(_blue),
         ],
         dataProvider: _data,
       ),
@@ -64,21 +63,13 @@ ChartOption _build({bool compact = false}) {
     toolTip: const Tooltip(
       item: FieldTooltipItemSpec(titleDim: Dim.y, valueDim: Dim.x),
     ),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }
 
 List<Encoder<Map<String, Object>>> _radialLineEncoders() {
   return [
-    Encoder.of(
-      dim: Dim.y,
-      accessor: (e, _) => e['term'],
-      scale: const ScaleSpec(domains: RadialsData.radialLineTermDomains, innerPadding: 0.6, outerPadding: 0.2),
-    ),
-    Encoder.of(
-      dim: Dim.x,
-      accessor: (e, _) => e['count'],
-      scale: const ScaleSpec(domains: [0, 10], splitCount: 5, nice: false),
-    ),
+    yOf((e) => e['term'], scale: const ScaleSpec(domains: RadialsData.radialLineTermDomains, innerPadding: 0.6, outerPadding: 0.2)),
+    xOf((e) => e['count'], scale: const ScaleSpec(domains: [0, 10], splitCount: 5, nice: false)),
   ];
 }

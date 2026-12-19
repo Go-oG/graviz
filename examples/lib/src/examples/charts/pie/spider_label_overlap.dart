@@ -19,7 +19,7 @@ final spiderLabelOverlapExample = ExampleItem(
             'type',
             scale: const ScaleSpec(ranges: [...pieColors, Color(0xff81c653), Color(0xffba9747), Color(0xfff18dcb), Color(0xff5095b4), Color(0xff65c77e)]),
           ),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => "${row['type']} (${row['value']})"),
+          labelOf((row) => "${row['type']} (${row['value']})"),
         ],
         dataProvider: ConstDataProvider(_socialMediaData),
         label: DataLabel(
@@ -40,7 +40,7 @@ final spiderLabelOverlapExample = ExampleItem(
       ),
     ],
     coord: [Theta(padding: const EdgeInsets.symmetric(horizontal: 92, vertical: 16), axisStyles: pieAxes)],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 

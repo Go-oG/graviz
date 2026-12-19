@@ -107,7 +107,7 @@ ChartOption _buildFacetKeyframe() {
       elementKeyOf: (frame, view, element) => _industryOf(element),
     ),
     toolTip: const Tooltip(),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 
@@ -128,37 +128,22 @@ AreaMark<_Row> _area({
       ..._areaEncoders(),
       // 显式零基线让叠加帧从零开始填充，堆叠帧会由 StackMarkTransform 覆写
       Encoder.valueOf(dim: Dim.y0, value: 0),
-      Encoder.valueOf(dim: Dim.opacity, value: opacity),
+      opacityValue(opacity),
     ],
   );
 }
 
 List<Encoder<_Row>> _areaEncoders() {
   return [
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'date',
-      scaleId: _dateScaleId,
-      scale: const ScaleSpec(
+    xOf((row) => DateTime.parse(row['date'] as String), fieldName: 'date', scaleId: _dateScaleId, scale: const ScaleSpec(
         type: ScaleType.time,
         start0: false,
         nice: false,
         splitCount: 5,
-      ),
-      accessor: (row, _) => DateTime.parse(row['date'] as String),
-    ),
+      )),
     yField('unemployed'),
-    Encoder.of(
-      dim: Dim.style,
-      fieldName: 'industry',
-      scaleId: _colorScaleId,
-      scale: const ScaleSpec(domains: _industries),
-      accessor: (row, _) => row['industry'],
-    ),
-    Encoder.of(
-      dim: Dim.animationKey,
-      accessor: (row, _) => '${row['industry']}-${row['date']}',
-    ),
+    styleOf((row) => row['industry'], fieldName: 'industry', scaleId: _colorScaleId, scale: const ScaleSpec(domains: _industries)),
+    keyOf((row) => '${row['industry']}-${row['date']}'),
   ];
 }
 

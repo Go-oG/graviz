@@ -98,10 +98,7 @@ ChartOption _buildStocks() {
         Theta(
           id: frame,
           outerRadius: const Num.percent(0.9),
-          axisStyles: const [
-            AxisSpec.ofX(enable: false),
-            AxisSpec.ofY(enable: false),
-          ],
+          axisStyles: noneAxes,
         ),
       );
     } else if (frame == 'rose') {
@@ -177,7 +174,7 @@ ChartOption _buildStocks() {
       groupKeyOf: (frame, view, element) =>
           _isRecordFrame(frame.key) ? _symbolOf(element) : null,
     ),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 
@@ -193,7 +190,7 @@ AreaMark<_Stock> _area(
     ..._timeEncoders(),
     // 显式零基线使叠加面积图各自从零填充，堆叠变换会覆写这个基线
     Encoder.valueOf(dim: Dim.y0, value: 0),
-    Encoder.valueOf(dim: Dim.opacity, value: opacity),
+    opacityValue(opacity),
   ],
   transforms: filters,
   lineStyle: MonotoneXCurve(smooth: 0.4),
@@ -234,16 +231,11 @@ IntervalMark<_Stock> _bars(String frame) {
             : null,
       ),
       _colorEncoder(),
-      Encoder.of(
-        dim: Dim.animationKey,
-        accessor: (row, _) => '${row['symbol']}-${row['date']}',
-      ),
+      keyOf((row) => '${row['symbol']}-${row['date']}'),
     ],
     transforms: [
       if (!record)
-        GroupColorTransform(
-          reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.sum)],
-        ),
+        GroupColorTransform.sum(Dim.y),
       if (frame == 'normalizeBar') ...[
         const StackMarkTransform(reversed: true),
         const NormalizeMarkTransform(),
@@ -255,37 +247,22 @@ IntervalMark<_Stock> _bars(String frame) {
 }
 
 List<Encoder<_Stock>> _timeEncoders({bool sharedFacetScale = false}) => [
-  Encoder.of(
-    dim: Dim.x,
-    fieldName: 'date',
-    accessor: (row, _) => _dateOf(row['date'] as String),
-    scaleId: 'stock-date',
-    scale: const ScaleSpec(
+  xOf((row) => _dateOf(row['date'] as String), fieldName: 'date', scaleId: 'stock-date', scale: const ScaleSpec(
       type: ScaleType.time,
       start0: false,
       nice: false,
       splitCount: 5,
-    ),
-  ),
+    )),
   yField(
     'price',
     scaleId: sharedFacetScale ? 'facet-line-price' : null,
     scale: const ScaleSpec(splitCount: 3),
   ),
   _colorEncoder(),
-  Encoder.of(
-    dim: Dim.animationKey,
-    accessor: (row, _) => '${row['symbol']}-${row['date']}',
-  ),
+  keyOf((row) => '${row['symbol']}-${row['date']}'),
 ];
 
-Encoder<_Stock> _colorEncoder() => Encoder.of(
-  dim: Dim.style,
-  fieldName: 'symbol',
-  accessor: (row, _) => row['symbol'],
-  scaleId: 'stock-color',
-  scale: const ScaleSpec(domains: _symbols),
-);
+Encoder<_Stock> _colorEncoder() => styleOf((row) => row['symbol'], fieldName: 'symbol', scaleId: 'stock-color', scale: const ScaleSpec(domains: _symbols));
 
 Cartesian _cartesian(
   String id, {

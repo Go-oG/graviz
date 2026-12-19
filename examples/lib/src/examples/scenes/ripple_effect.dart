@@ -141,12 +141,12 @@ ChartOption _buildRippleOption(
     coord: [
       Cartesian(
         padding: EdgeInsets.zero,
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
-    interactions: const [],
+    interactions: Interactions.none,
     marks: [
       // 静态水面使用独立数据源，不参与粒子的逐帧动画
       PointMark<Map<String, Object?>>(
@@ -155,31 +155,23 @@ ChartOption _buildRippleOption(
         encoders: [
           xField('x', scale: _positionScale),
           yField('y', scale: _positionScale),
-          Encoder.valueOf(dim: Dim.width, value: 2.2),
-          Encoder.valueOf(dim: Dim.height, value: 2.2),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: PaintStyle.fill(fillColor: Color(0x8cd9d9d9)),
-          ),
+          ...sizeValue(2.2),
+          colorValue(Color(0x8cd9d9d9)),
         ],
       ),
       PointMark<Map<String, Object?>>(
         dataProvider: provider,
         defaultShape: ShapeSpec.circle,
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+          keyOf((row) => row['key']),
           xField('x', scale: _positionScale),
           yField('y', scale: _positionScale),
           Encoder.of(dim: Dim.width, accessor: (row, _) => row['size'], scale: _sizeScale),
           Encoder.of(dim: Dim.height, accessor: (row, _) => row['size'], scale: _sizeScale),
-          Encoder.of(
-            dim: Dim.style,
-            // 颜色与透明度按行直接计算；若交给离散样式比例尺，数值型 ring 会被当作连续域插值成调色板颜色
-            accessor: (row, _) {
+          styleOf((row) {
               final color = _ringColors[row['ring'] as int];
               return PaintStyle.fill(fillColor: color.withValues(alpha: row['alpha'] as double));
-            },
-          ),
+            }),
         ],
         animation: _rippleAnimation,
       ),

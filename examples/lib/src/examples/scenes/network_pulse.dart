@@ -118,10 +118,10 @@ ChartOption _buildNetworkOption(
       Cartesian(
         padding: EdgeInsets.zero,
         background: _backgroundColor,
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     marks: [
       // 静态连接单独绘制，避免每一帧重新生成连接线上的采样点
       LinkMark<Map<String, Object?>>(
@@ -130,34 +130,24 @@ ChartOption _buildNetworkOption(
         encoders: [
           xFields(['x', 'toX'], scale: _positionScale),
           yFields(['y', 'toY'], scale: _positionScale),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xff2a2a3e), strokeWidth: 1),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xff2a2a3e), strokeWidth: 1)),
         ],
       ),
       PointMark<Map<String, Object?>>(
         dataProvider: pulseProvider,
         encoders: [
           ..._pointEncoders(),
-          Encoder.of(
-            dim: Dim.opacity,
-            accessor: (row, _) => row['opacity'],
-            scale: const ScaleSpec(
+          opacityOf((row) => row['opacity'], scale: const ScaleSpec(
               type: ScaleType.linear,
               domains: [0, 1],
               ranges: [0, 1],
               nice: false,
-            ),
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(
+            )),
+          styleValue(const PaintStyle(
               fillColor: _pulseColor,
               strokeColor: _pulseColor,
               strokeWidth: 1,
-            ),
-          ),
+            )),
         ],
         animation: const AnimationSpec(
           enter: AnimData(
@@ -220,12 +210,12 @@ ChartOption _buildNetworkOption(
         );
       },
     ),
-    interactions: [SceneMarkTooltipInteraction(_nodeMarkId)],
+    interactions: [TooltipInteraction(markFilter: (mark) => mark.id == _nodeMarkId)],
   );
 }
 
 List<Encoder<Map<String, Object?>>> _pointEncoders() => [
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+  keyOf((row) => row['key']),
   xField('x', scale: _positionScale),
   yField('y', scale: _positionScale),
   Encoder.of(dim: Dim.width, accessor: (row, _) => row['size'], scale: _sizeScale),

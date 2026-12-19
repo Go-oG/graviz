@@ -80,7 +80,52 @@ class TreeHitTester<D> {
 
   const TreeHitTester({this.markId, this.strategy = TreeHitStrategy.deepest, this.includeEdges = false});
 
-  TreeHitResult<D>? hitTest(Iterable<MarkView> views, Offset position) => hitTestAll(views, position).firstOrNull;
+  TreeNode<D> _target(TreeNode<D> node, TreeNode<D>? root) {
+    if (strategy != TreeHitStrategy.directChild) return node;
+    while (node.parent != null && !identical(node.parent, root) && !identical(node, root)) {
+      node = node.parent!;
+    }
+    return node;
+  }
+
+  TreeHitResult<D>? hitTest(Iterable<MarkView> views, Offset position) {
+    if (includeEdges || views.length != 1) return hitTestAll(views, position).firstOrNull;
+    final view = views.first;
+    if (view is! BaseTreeView<D, BaseTreeMark<D>> || view.isDisposed || (markId != null && markId != view.mark.id)) {
+      return null;
+    }
+    final runtime = view.renderData;
+    if (runtime == null || !view.isInteractive || !view.hasSize || !view.globalBox.contains(position)) return null;
+    final local = view.globalToLocal(position, includeScroll: true);
+    final root = strategy == TreeHitStrategy.directChild
+        ? view.effectiveStartRenderNode(runtime) ?? runtime.data.root
+        : null;
+    // A single pointer target needs no sorting, result list or deduplication set.
+    TreeNode<D>? best;
+    LeafElement? target;
+    for (final element in view.hitTestElements(local)) {
+      if (element is! LeafElement || element.removed) continue;
+      final source = runtime.nodeOfElement(element);
+      if (source == null) continue;
+      final node = _target(source, root);
+      if (best != null && best.depth >= node.depth) continue;
+      final selected = identical(source, node) ? element : runtime.element(node);
+      if (selected == null || selected.removed || !view.isRenderNode(node)) continue;
+      best = node;
+      target = selected;
+      if (strategy == TreeHitStrategy.topmost) break;
+    }
+    if (best == null || target == null) return null;
+    return TreeNodeHitResult(
+      view: view,
+      runtime: runtime,
+      globalPosition: position,
+      localPosition: local,
+      interactionVersion: view.interactionVersion,
+      node: best,
+      element: target,
+    );
+  }
 
   /// 框选沿用 Brush 的包围盒策略，默认仅筛选当前显示的末端节点
   List<TreeNodeHitResult<D>> hitTestRect(
@@ -106,15 +151,8 @@ class TreeHitTester<D> {
 
       final tree = runtime.data;
       final activeNodes = view.activeRenderNodes(runtime);
-      final onlyLeaf = view.onlyDrawLeaves;
-      final checkLeaf = leavesOnly || onlyLeaf;
-      final depthLimit = checkLeaf ? view.maxVisibleDepth : null;
-      final root = (depthLimit != null || this.strategy == TreeHitStrategy.directChild)
-          ? (view.effectiveStartRenderNode(runtime) ?? tree.root)
-          : null;
-      final rootDepth = root?.depth ?? 0;
-      final expansion = view.mark.expansionController;
-      final checkExpand = checkLeaf && view.mark.transformLayout.supportExpandCollapse && !expansion.isAllExpanded;
+      final checkLeaf = leavesOnly && !view.onlyDrawLeaves;
+      final root = view.effectiveStartRenderNode(runtime) ?? tree.root;
       final interactionVersion = view.interactionVersion;
       final globalCenter = globalRect.center;
       final localCenter = rect.center;
@@ -126,15 +164,8 @@ class TreeHitTester<D> {
         final element = candidates[i];
         if (element is! LeafElement || element.removed) continue;
         var node = runtime.nodeOfElement(element);
-        if (node == null || !identical(node.tree, tree) || !activeNodes.contains(node)) {
-          continue;
-        }
-        if (checkLeaf &&
-            !node.isLeaf &&
-            !(checkExpand && !expansion.isExpanded(node)) &&
-            !(depthLimit != null && root != null && node.depth - rootDepth >= depthLimit)) {
-          continue;
-        }
+        if (node == null || !view.isDrawableNode(node, activeNodes: activeNodes)) continue;
+        if (checkLeaf && !runtime.isDisplayLeaf(node)) continue;
         final bounds = element.boundary.asRect;
         if (bounds.isEmpty) continue;
         final matches = switch (strategy) {
@@ -143,11 +174,7 @@ class TreeHitTester<D> {
           BrushHitStrategy.contain => rect.contains(bounds.topLeft) && rect.contains(bounds.bottomRight),
         };
         if (!matches) continue;
-        if (this.strategy == TreeHitStrategy.directChild) {
-          while (node!.parent != null && !identical(node.parent, root) && !identical(node, root)) {
-            node = node.parent;
-          }
-        }
+        node = _target(node, root);
         if (!seen.add(node)) continue;
         final target = identical(node, element.datum.origin) ? element : runtime.element(node);
         if (target == null || target.removed || !activeNodes.contains(node)) continue;
@@ -197,7 +224,9 @@ class TreeHitTester<D> {
       final edges = <TreeEdgeHitResult<D>>[];
       final seen = HashSet<TreeNode<D>>.identity();
       final activeNodes = view.activeRenderNodes(runtime);
-      final root = strategy == TreeHitStrategy.directChild ? (view.effectiveStartRenderNode(runtime) ?? runtime.data.root) : null;
+      final root = strategy == TreeHitStrategy.directChild
+          ? (view.effectiveStartRenderNode(runtime) ?? runtime.data.root)
+          : null;
       final interactionVersion = view.interactionVersion;
 
       for (var i = 0; i < hitElements.length; i++) {
@@ -205,11 +234,7 @@ class TreeHitTester<D> {
         if (element is LeafElement && !element.removed) {
           var node = runtime.nodeOfElement(element);
           if (node == null) continue;
-          if (strategy == TreeHitStrategy.directChild) {
-            while (node!.parent != null && !identical(node.parent, root) && !identical(node, root)) {
-              node = node.parent;
-            }
-          }
+          node = _target(node, root);
           if (!seen.add(node)) continue;
           final target = identical(node, element.datum.origin) ? element : runtime.element(node);
           if (target == null || target.removed || !activeNodes.contains(node)) continue;

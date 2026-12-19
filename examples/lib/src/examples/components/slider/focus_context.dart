@@ -53,21 +53,13 @@ ChartOption _buildChart() {
         dataProvider: data,
         animation: AnimationSpec.none,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'date',
-            accessor: (row, _) => row['date'],
-            scale: const ScaleSpec(timeUnit: TimeUnit.day),
-          ),
+          xOf((row) => row['date'], fieldName: 'date', scale: const ScaleSpec(timeUnit: TimeUnit.day)),
           yField('close', scale: const ScaleSpec(start0: true, nice: false, splitCount: 6)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0xFF3D91F7)),
-          ),
+          colorValue(Color(0xFF3D91F7)),
         ],
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 

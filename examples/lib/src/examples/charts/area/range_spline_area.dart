@@ -42,14 +42,11 @@ ChartOption _buildSmoothRangeArea() {
         encoders: [
           x,
           yFields(['low', 'high'], scale: const ScaleSpec(nice: false)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle(
+          styleValue(const PaintStyle(
               fillColor: Color(0xA664B5F6),
               strokeColor: Color(0xFF64B5F6),
               strokeWidth: 1,
-            ),
-          ),
+            )),
         ],
         dataProvider: dp,
         lineStyle: sm,
@@ -58,8 +55,7 @@ ChartOption _buildSmoothRangeArea() {
         encoders: [
           x,
           yField('v2'),
-          Encoder.valueOf(value: 2, dim: Dim.width),
-          Encoder.valueOf(value: 2, dim: Dim.height),
+          ...sizeValue(2),
         ],
         dataProvider: dp,
       ),
@@ -67,10 +63,7 @@ ChartOption _buildSmoothRangeArea() {
         encoders: [
           x,
           yField('v3'),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFFFF6B3B)),
-          ),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFFFF6B3B))),
         ],
         lineStyle: sm,
         dataProvider: dp,

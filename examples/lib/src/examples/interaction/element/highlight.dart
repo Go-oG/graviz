@@ -23,7 +23,7 @@ final highlightExample = ExampleItem(
         encoders: [
           xField('letter'),
           yField('frequency', scale: const ScaleSpec(nice: false, splitCount: 13)),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF6391F3)),
+          styleValue(const Color(0xFF6391F3)),
         ],
       ),
     ],
@@ -67,7 +67,7 @@ class _BandHighlight extends AxisIndicatorInteraction {
           Indicator(
             axisDim: AxisDim.x,
             style: PaintStyle.fill(fillColor: Color(0x184D83BA)),
-            label: LabelStyle(show: false),
+            label: LabelStyle.hidden,
             snapMode: SnapMode.nearestX,
           ),
         ],

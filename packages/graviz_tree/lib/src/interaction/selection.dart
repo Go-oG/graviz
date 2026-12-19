@@ -7,6 +7,8 @@ import 'models.dart';
 /// 按稳定标识保存选择，分支入口与实际选中节点分别提供只读快照
 class TreeSelectionModel<D> extends ChangeNotifier {
   Tree<D> _tree;
+  Object? _revision;
+  TreeNode<D>? _root;
   final String Function(TreeNode<D>) nodeIdGetter;
   Map<String, TreeNode<D>> _index = {};
   Map<String, TreeSelectionScope> _anchors = {};
@@ -18,6 +20,7 @@ class TreeSelectionModel<D> extends ChangeNotifier {
 
   TreeSelectionModel(Tree<D> tree, {required this.nodeIdGetter}) : _tree = tree {
     _index = _buildIndex(tree);
+    _root = tree.root;
   }
 
   Tree<D> get tree => _tree;
@@ -26,7 +29,8 @@ class TreeSelectionModel<D> extends ChangeNotifier {
 
   Set<TreeNode<D>> get selectedNodes => _selectedNodesCache ??= Set.unmodifiable(_nodes.values);
 
-  Set<TreeNode<D>> get selectedRoots => _selectedRootsCache ??= Set.unmodifiable(_anchors.keys.map((id) => _index[id]!));
+  Set<TreeNode<D>> get selectedRoots =>
+      _selectedRootsCache ??= Set.unmodifiable(_anchors.keys.map((id) => _index[id]!));
 
   bool get isEmpty => _nodes.isEmpty;
 
@@ -77,9 +81,18 @@ class TreeSelectionModel<D> extends ChangeNotifier {
   bool clear() => _update({});
 
   /// 数据替换后保留仍然存在的标识，并重新解析分支选择
-  bool bindTree(Tree<D> tree) {
+  /// For same-size in-place edits, supply a new revision or call synchronize().
+  bool bindTree(Tree<D> tree, {Object? revision}) {
+    if (identical(tree, _tree) &&
+        identical(_root, tree.root) &&
+        tree.childrenCount == _index.length &&
+        revision == _revision) {
+      return false;
+    }
     final index = _buildIndex(tree);
     _tree = tree;
+    _root = tree.root;
+    _revision = revision;
     _index = index;
     _selectedRootsCache = null;
     return _synchronizeSelection();
@@ -87,6 +100,7 @@ class TreeSelectionModel<D> extends ChangeNotifier {
 
   bool synchronize() {
     _index = _buildIndex(tree);
+    _root = tree.root;
     _selectedRootsCache = null;
     return _synchronizeSelection();
   }

@@ -11,7 +11,7 @@ final radialGradientExample = ExampleItem(
   sourceCode: exampleSources['style/graphic/radial_gradient.dart']!,
   option: ChartOption(
     padding: const EdgeInsets.fromLTRB(34, 14, 26, 14),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -42,11 +42,11 @@ final radialGradientExample = ExampleItem(
         encoders: [
           xField('genre'),
           yField('sold', scale: const ScaleSpec(domains: [0, 350], nice: false, splitCount: 7)),
-          Encoder.valueOf(dim: Dim.style, value: _barStyle),
+          styleValue(_barStyle),
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction()],
+    interactions: Interactions.basic(shared: false),
   ),
 );
 

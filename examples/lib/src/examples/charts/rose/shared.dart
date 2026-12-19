@@ -33,7 +33,7 @@ const roseSpokeAxis = AxisSpec.ofX(
   splitLine: SplitLine(s1: _gridStroke, s2: _gridStroke),
 );
 
-const roseHiddenAxes = [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)];
+const roseHiddenAxes = noneAxes;
 final roseTheme = ChartTheme.light.copyWith(legendTextStyle: const LabelStyle(textStyle: roseText));
 
 PaintStyle roseBorderedFill(Color color) =>

@@ -11,7 +11,7 @@ final axisMultiExample = ExampleItem(
   sourceCode: exampleSources['components/axis/axis_multi.dart']!,
   option: ChartOption(
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -37,7 +37,7 @@ final axisMultiExample = ExampleItem(
             'frequency',
             scale: const ScaleSpec(domains: [0, .12702], interval: .02, nice: false),
           ),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xff3285f9)),
+          styleValue(const Color(0xff3285f9)),
         ],
       ),
       // 透明锚点为右轴绑定独立比例尺。
@@ -53,11 +53,11 @@ final axisMultiExample = ExampleItem(
             independent: true,
             scale: const ScaleSpec(domains: [0, 10], interval: 2, nice: false),
           ),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0x00000000)),
+          styleValue(const Color(0x00000000)),
         ],
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   ),
 );
 

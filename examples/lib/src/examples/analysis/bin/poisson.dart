@@ -20,17 +20,9 @@ ChartOption _poisson() {
     marks: [
       IntervalMark<int>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'value',
-            accessor: (value, _) => value,
-            scale: const ScaleSpec(domains: [310, 475], interval: 50, nice: false, start0: false),
-          ),
+          xOf((value) => value, fieldName: 'value', scale: const ScaleSpec(domains: [310, 475], interval: 50, nice: false, start0: false)),
           countEncoder(Dim.y, scale: const ScaleSpec(interval: 100, nice: false)),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: binBlue),
-          ),
+          colorValue(binBlue),
         ],
         dataProvider: ConstDataProvider(_poissonSamples()),
         shapeBuilder: binColumn,

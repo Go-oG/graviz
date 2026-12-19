@@ -118,15 +118,21 @@ class HttpTreeDataProvider extends TreeDataProvider<TreeDataMap> {
       return Tree();
     }
 
-    final shouldUseJson = useJson ?? isJsonString(data);
+    final shouldUseJson = useJson ?? looksLikeJsonString(data);
     if (shouldUseJson) {
-      return treeFromJson<TreeDataMap>(
+      final source = JsonTreeDataProvider.map(
         data,
-        builder: mapTreeDataBuilder,
+        isolateManager: isolateManager,
+        isolateThreshold: isolateThreshold,
         idKey: idKey,
         parentIdKey: parentIdKey,
         childrenKey: childrenKey,
       );
+      try {
+        return await source.buildTree();
+      } finally {
+        source.dispose();
+      }
     }
 
     return treeFromCsv<TreeDataMap>(
@@ -143,15 +149,12 @@ class HttpTreeDataProvider extends TreeDataProvider<TreeDataMap> {
   }
 
   Future<String> _fetchText(String url, {required Map<String, String> headers}) async {
-    try {
-      final response = await http.get(Uri.parse(url.trim()), headers: headers);
-      if (response.statusCode == 200) {
-        return response.body;
-      }
-    } catch (e, s) {
-      logE(e, s);
+    final uri = Uri.parse(url.trim());
+    final response = await http.get(uri, headers: headers);
+    if (response.statusCode != 200) {
+      throw http.ClientException('Tree request failed with HTTP ${response.statusCode}', uri);
     }
-    return '';
+    return response.body;
   }
 }
 

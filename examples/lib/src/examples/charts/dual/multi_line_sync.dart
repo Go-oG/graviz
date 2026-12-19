@@ -31,7 +31,7 @@ ChartOption _build() {
   );
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(45, 48, 64, 76),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         syncAxisTicks: true,
@@ -90,8 +90,8 @@ ChartOption _build() {
             scaleId: 'temperature',
             scale: const ScaleSpec(domains: [0, 25], splitCount: 5),
           ),
-          Encoder.valueOf(dim: Dim.style, value: temperature),
-          Encoder.valueOf(dim: Dim.width, value: 1.5),
+          styleValue(temperature),
+          widthValue(1.5),
         ],
         dataProvider: data,
       ),
@@ -99,7 +99,7 @@ ChartOption _build() {
         encoders: [
           month,
           yField('Evaporation', scaleId: 'evaporation', scale: volumeScale),
-          Encoder.valueOf(dim: Dim.style, value: Color(0xCC5470C6)),
+          styleValue(Color(0xCC5470C6)),
           Encoder.valueOf(dim: Dim.series, value: 'Evaporation'),
         ],
         transforms: const [DodgeTransform()],
@@ -109,13 +109,13 @@ ChartOption _build() {
         encoders: [
           month,
           yField('Precipitation', scaleId: 'precipitation', scale: volumeScale),
-          Encoder.valueOf(dim: Dim.style, value: precipitation),
+          styleValue(precipitation),
           Encoder.valueOf(dim: Dim.series, value: 'Precipitation'),
         ],
         transforms: const [DodgeTransform()],
         dataProvider: data,
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }

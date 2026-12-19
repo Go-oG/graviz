@@ -393,6 +393,25 @@ class SplitLine extends Equatable {
 
   const SplitLine({this.dash = const [], this.interval = -1, this.s1, this.s2, this.styleFun});
 
+  factory SplitLine.dashed({
+    List<double> dash = const [3, 3],
+    int interval = -1,
+    Color color = const Color(0xFFE8EBEF),
+    double width = 1,
+  }) {
+    final style = PaintStyle.stroke(strokeColor: color, strokeWidth: width);
+    return SplitLine(dash: dash, interval: interval, s1: style, s2: style);
+  }
+
+  factory SplitLine.solid({
+    int interval = -1,
+    Color color = const Color(0xFFE8EBEF),
+    double width = 1,
+  }) {
+    final style = PaintStyle.stroke(strokeColor: color, strokeWidth: width);
+    return SplitLine(interval: interval, s1: style, s2: style);
+  }
+
   PaintStyle getStyle(ChartTheme theme, ScaleData tick) {
     if (styleFun != null) {
       return styleFun!.call(tick);

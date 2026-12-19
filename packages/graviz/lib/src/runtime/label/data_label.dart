@@ -71,6 +71,49 @@ class DataLabel {
     );
   }
 
+  static DataLabel fixed<D>({
+    LabelPosition? position,
+    LabelStyle? style,
+    Offset offset = Offset.zero,
+    PaintStyle? labelLine,
+    LabelTransform? transform,
+    LabelSelector selector = const LabelSelector(requiresFullSet: false),
+    String? Function(D datum)? formatter,
+    Dim? dim,
+    bool ignoreViewportClip = false,
+    int? maxVisibleCount,
+    double minVisibleScale = 0,
+    bool labelEmit = true,
+  }) {
+    LabelFormater? textResolver;
+    if (formatter != null) {
+      textResolver = (element) {
+        if (element is! LeafElement) return null;
+        final origin = element.datum.origin;
+        if (origin is! D) return null;
+        final value = formatter(origin);
+        if (value == null || value.isEmpty) return null;
+        return LabelData([LabelItem(value)]);
+      };
+    } else if (dim != null) {
+      textResolver = (element) => LabelFormatters.ofDim(element, dim);
+    }
+
+    return DataLabel(
+      text: textResolver,
+      ignoreViewportClip: ignoreViewportClip,
+      maxVisibleCount: maxVisibleCount,
+      minVisibleScale: minVisibleScale,
+      style: style == null ? null : (_) => style,
+      labelLine: labelLine,
+      labelEmit: labelEmit,
+      transform: transform,
+      selector: selector,
+      offset: offset == Offset.zero ? _DataLabelConstant.zeroOffset : (_) => offset,
+      position: position == null ? null : (_) => position,
+    );
+  }
+
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||

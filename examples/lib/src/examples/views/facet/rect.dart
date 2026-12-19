@@ -70,8 +70,7 @@ ChartOption _options(double unit) {
   final positions = <Encoder<Map<String, Object?>>>[
     xField('culmen_depth_mm', scale: xScale),
     yField('culmen_length_mm', scale: yScale),
-    Encoder.valueOf(dim: Dim.width, value: 5),
-    Encoder.valueOf(dim: Dim.height, value: 5),
+    ...sizeValue(5),
   ];
   return ChartOption(
     padding: EdgeInsets.fromLTRB(90 * unit, 93 * unit, 133 * unit, 138 * unit),
@@ -98,14 +97,14 @@ ChartOption _options(double unit) {
         dataProvider: panels,
         xFun: (_, _) => const Num.percent(.5),
         yFun: (_, _) => const Num.percent(.5),
-        encoders: [Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty)],
+        encoders: [styleValue(PaintStyle.empty)],
       ),
       PointMark<Map<String, Object?>>(
         coordId: panel.id,
         dataProvider: background,
         encoders: [
           ...positions,
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xffdddddd)),
+          styleValue(const Color(0xffdddddd)),
         ],
       ),
       PointMark<Map<String, Object?>>(

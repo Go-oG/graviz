@@ -1,5 +1,3 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart' hide Align, Animation;
 import 'package:graviz/graviz.dart';
 
@@ -20,10 +18,7 @@ ChartOption _chart() {
     encoders: [
       xField('letter'),
       yField('frequency', scale: const ScaleSpec(domains: [0, .12702], nice: false, interval: .02)),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.fill(fillColor: Color(0xff3285f9)),
-      ),
+      colorValue(Color(0xff3285f9)),
     ],
   );
   return ChartOption(
@@ -46,55 +41,24 @@ ChartOption _chart() {
     ],
     marks: [mark],
     toolTip: _customTooltip(),
-    interactions: [_PreviewTooltip(mark)],
+    interactions: [
+      TooltipInteraction(
+        events: const [TriggerEvent.tap],
+        showOnTap: true,
+        crosshair: Crosshair.x,
+        initialTarget: TooltipTarget.where((datum) => datum.rowDimData(Dim.x) == 'O'),
+        anchor: (view, position, target) => target == null
+            ? position
+            : view.localToGlobal(
+                target.boundary.asRect.topCenter.translate(0, 1),
+                includeScroll: true,
+              ),
+      ),
+    ],
   );
 }
 
 String _percent(Object? value) => '${((value as num) * 100).round()}%';
-
-class _PreviewTooltip extends TooltipInteraction {
-  _PreviewTooltip(this.mark)
-    : super(shared: false, crosshairsX: true, events: const [TriggerEvent.tap]);
-
-  final Mark mark;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        final element = view
-            ?.getAllElements()
-            .expand((element) => element is ElementGroup ? element.elementList : [element])
-            .whereType<LeafElement>()
-            .where((element) => element.datum.rowDimData(Dim.x) == 'O')
-            .firstOrNull;
-        if (view == null || element == null) return;
-        shown = true;
-        final position = view.localToGlobal(
-          element.boundary.asRect.topCenter.translate(0, 1),
-          includeScroll: true,
-        );
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-
-  @override
-  void onTap(Context context, GestureEvent event) => onHoverUpdate(context, event);
-}
 
 Tooltip _customTooltip() => Tooltip(
   title: '',

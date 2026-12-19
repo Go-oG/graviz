@@ -37,12 +37,9 @@ ExampleItem _quadrantScatter() {
           encoders: [
             xField('x', scale: const ScaleSpec(domains: [-25, 5], nice: false)),
             yField('y', scale: const ScaleSpec(domains: [-30, 20], nice: false)),
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (e, _) => PaintStyle.fill(
+            styleOf((e) => PaintStyle.fill(
                 fillColor: e['region'] == 1 ? const Color(0x33d8d0c0) : const Color(0x33a3dda1),
-              ),
-            ),
+              )),
           ],
           dataProvider: ConstDataProvider(_quadrants),
           animation: const AnimationSpec(enter: AnimData(animation: FadeInAnimation())),
@@ -65,11 +62,7 @@ ExampleItem _quadrantScatter() {
               accessor: (e, _) => e['pop'],
               scale: const ScaleSpec(type: ScaleType.power, base: 0.5, ranges: [8, 60]),
             ),
-            Encoder.of(
-              dim: Dim.style,
-              fieldName: 'continent',
-              accessor: (e, _) => e['continent'],
-              scale: const ScaleSpec(
+            styleOf((e) => e['continent'], fieldName: 'continent', scale: const ScaleSpec(
                 type: ScaleType.ordinal,
                 ranges: [
                   PaintStyle(fillColor: Color(0xccffd500), strokeColor: Color(0xffbbbbbb)),
@@ -78,8 +71,7 @@ ExampleItem _quadrantScatter() {
                   PaintStyle(fillColor: Color(0xccd18768), strokeColor: Color(0xffbbbbbb)),
                   PaintStyle(fillColor: Color(0xcc7e827a), strokeColor: Color(0xffbbbbbb)),
                 ],
-              ),
-            ),
+              )),
           ],
           dataProvider: data,
           tooltip: Tooltip(
@@ -103,7 +95,7 @@ ExampleItem _quadrantScatter() {
           ),
         ),
       ],
-      interactions: [ElementHighlight(), TooltipInteraction()],
+      interactions: Interactions.basic(shared: false),
     ),
   );
 }

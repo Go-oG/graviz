@@ -1,4 +1,4 @@
-import 'package:d_util/d_util.dart' hide asNum;
+import 'package:d_util/d_util.dart' show checkArgs;
 import 'package:graviz_scale/graviz_scale.dart';
 
 /// 以中点为分界的发散型连续尺度
@@ -14,39 +14,26 @@ class DivergingScale extends LinearScale {
     num Function(num)? interpolator,
     super.tickCount = 5,
     super.tickMethod = TickMethods.d3Ticks,
-    super.niceTickMethod = TickMethods.d3Ticks,
-  }) : interpolator = interpolator ?? ((t) => t) {
-    _rescaleDiverging();
-  }
+    super.niceTickMethod = TickMethods.d3LinearNice,
+  }) : interpolator = interpolator ?? ((t) => t);
 
   /// 重建发散尺度的三段输出映射
-  void _rescaleDiverging() {
+  @override
+  void rebuild() {
+    if (breaks?.isNotEmpty == true) throw ArgumentError('Axis breaks are unsupported by $runtimeType');
+    prepareDomainAndRange();
     checkArgs(domain.length >= 3, 'domain length must >= 3');
-    range = [interpolator(0), interpolator(0.5), interpolator(1)];
-    final transform = chooseTransforms()[0];
-    final clampFn = chooseClamp(transform);
-    final d = domain.map((value) => transform(value)).map(asNum).toList(growable: false);
-    final normalizeLeftValue = ScaleUtils.createNormalize(d[0], d[1]);
-    final normalizeRightValue = ScaleUtils.createNormalize(d[1], d[2]);
-    final interpolateLeft = ScaleUtils.createInterpolateNumber(0, 0.5);
-    final interpolateRight = ScaleUtils.createInterpolateNumber(0.5, 1);
-    num normalizeLeft(Object? value) => interpolateLeft(normalizeLeftValue(asNum(value)));
-    num normalizeRight(Object? value) => interpolateRight(normalizeRightValue(asNum(value)));
-    num normalizeDomain(Object? value) {
-      final xv = asNum(value);
-      if (d[0] > d[2]) {
-        return xv < d[1] ? normalizeRight(xv) : normalizeLeft(xv);
-      }
-      return xv < d[1] ? normalizeLeft(xv) : normalizeRight(xv);
-    }
-
-    final interp = round
-        ? (Object? t) {
-            final res = interpolator(asNum(t));
-            return res.round();
-          }
-        : (Object? t) => interpolator(asNum(t));
-    output = ScaleUtils.compose(interp, normalizeDomain, clampFn, transform);
+    setRange([interpolator(0), interpolator(0.5), interpolator(1)]);
+    final left = ScaleUtils.createNormalize(domain[0], domain[1]);
+    final right = ScaleUtils.createNormalize(domain[1], domain[2]);
+    final mid = domain[1];
+    final descending = domain[0] > domain[2];
+    output = (value) {
+      final x = value as num;
+      final t = (x < mid) != descending ? left(x) * 0.5 : (1 + right(x)) * 0.5;
+      final result = interpolator(clamp ? t.clamp(0.0, 1.0) : t);
+      return round && result.isFinite ? result.round() : result;
+    };
   }
 
   /// 更新发散尺度配置并保持发散插值语义
@@ -65,6 +52,7 @@ class DivergingScale extends LinearScale {
     List<BreakOptions>? breaks,
     num Function(num)? interpolator,
   }) {
+    if (breaks?.isNotEmpty == true) throw ArgumentError('Axis breaks are unsupported by $runtimeType');
     if (interpolator != null) this.interpolator = interpolator;
     super.update(
       domain: domain,
@@ -79,7 +67,6 @@ class DivergingScale extends LinearScale {
       niceTickMethod: niceTickMethod,
       breaks: breaks,
     );
-    _rescaleDiverging();
   }
 
   @override

@@ -1,5 +1,3 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
@@ -17,12 +15,7 @@ final tooltipCrosshairsExample = ExampleItem(
 ChartOption _chart() {
   final prices = AssetDataProvider(asset: 'assets/data/antv/indices.json');
   final axes = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'Date',
-      accessor: (row, _) => DateTime.parse(row['Date'].toString()),
-      scale: const ScaleSpec(timeUnit: TimeUnit.day),
-    ),
+    xOf((row) => DateTime.parse(row['Date'].toString()), fieldName: 'Date', scale: const ScaleSpec(timeUnit: TimeUnit.day)),
     yField(
       'Close',
       scale: const ScaleSpec(domains: [.5, 6.15], start0: false, nice: false, interval: 1),
@@ -42,17 +35,6 @@ ChartOption _chart() {
         'Symbol',
         scale: const ScaleSpec(domains: _symbols, ranges: _colors),
       ),
-    ],
-    transforms: const [normalize],
-    clip: false,
-  );
-  // 为每个交易日提供提示锚点，折线路径只负责展示走势。
-  final anchors = PointMark<Map<String, Object?>>(
-    dataProvider: prices,
-    encoders: [
-      ...axes,
-      seriesField('Symbol'),
-      Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
     ],
     transforms: const [normalize],
     label: DataLabel(
@@ -88,7 +70,7 @@ ChartOption _chart() {
         ],
       ),
     ],
-    marks: [line, anchors],
+    marks: [line],
     toolTip: Tooltip(
       minWidth: 155,
       transitionDuration: Duration.zero,
@@ -110,7 +92,30 @@ ChartOption _chart() {
         );
       }),
     ),
-    interactions: [_PreviewTooltip(anchors)],
+    interactions: [
+      TooltipInteraction(
+        shared: true,
+        crosshair: Crosshair.all,
+        clickLock: true,
+        initialTarget: TooltipTarget.where(
+          (datum) =>
+              datum.rowDimData(Dim.x) == DateTime.utc(2017, 7, 17) &&
+              datum.rowDimData(Dim.series) == 'AMZN',
+        ),
+        indicators: const [
+          Indicator(
+            axisDim: AxisDim.x,
+            label: LabelStyle.hidden,
+            style: PaintStyle.stroke(strokeColor: Color(0xff778bff)),
+          ),
+          Indicator(
+            axisDim: AxisDim.y,
+            label: LabelStyle.hidden,
+            style: PaintStyle.stroke(strokeColor: Color(0xffff7272)),
+          ),
+        ],
+      ),
+    ],
   );
 }
 
@@ -125,67 +130,6 @@ const _colors = [
 
 String _year(Object? value) =>
     value is DateTime && value.month == 1 && value.day == 1 ? '${value.year}' : '';
-
-class _PreviewTooltip extends TooltipInteraction {
-  _PreviewTooltip(this.mark)
-    : super(
-        shared: true,
-        crosshairs: true,
-        clickLock: true,
-        indicators: const [
-          Indicator(
-            axisDim: AxisDim.x,
-            label: LabelStyle(show: false),
-            style: PaintStyle.stroke(strokeColor: Color(0xff778bff)),
-          ),
-          Indicator(
-            axisDim: AxisDim.y,
-            label: LabelStyle(show: false),
-            style: PaintStyle.stroke(strokeColor: Color(0xffff7272)),
-          ),
-        ],
-      );
-
-  final Mark mark;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) =>
-      super.markViewsOfCoord(coord).where((view) => identical(view.mark, mark));
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var shown = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (shown || event.type != LifecycleType.afterRender) return;
-        final view = context.viewManager.markViewMap[mark];
-        final element = view
-            ?.getAllElements()
-            .whereType<LeafElement>()
-            .where(
-              (element) =>
-                  element.datum.rowDimData(Dim.x) == DateTime.utc(2017, 7, 17) &&
-                  element.datum.rowDimData(Dim.series) == 'AMZN',
-            )
-            .firstOrNull;
-        if (view == null || element == null) return;
-        shown = true;
-        final position = view.localToGlobal(element.boundary.boxCenter, includeScroll: true);
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (isDisposed) return;
-          onHoverUpdate(
-            context,
-            GestureEvent(
-              type: GestureType.hoverMove,
-              rawEvent: PointerHoverEvent(position: position),
-            ),
-          );
-        });
-      }),
-    );
-  }
-}
 
 PaintStyle _dateGrid(ScaleData tick) => _year(tick.value).isEmpty
     ? PaintStyle.empty

@@ -2,18 +2,18 @@
 class HueInterpolator {
   const HueInterpolator();
 
-  double lerp(double startHue, double endHue, double t) {
+  double lerp(double startHue, double endHue, double t, {bool useLong = false}) {
     var d = endHue - startHue;
     if (d == 0 || d.isNaN) {
-      return _normalizeHue(startHue.isNaN ? endHue : startHue);
+      return normalize(startHue.isNaN ? endHue : startHue);
     }
-    if (d > 180 || d < -180) {
+    if (!useLong && (d > 180 || d < -180)) {
       d -= 360 * (d / 360).round();
     }
-    return _normalizeHue(startHue + d * t);
+    return normalize(startHue + d * t);
   }
 
-  double _normalizeHue(double hue) {
+  double normalize(double hue) {
     final normalized = hue % 360;
     if (normalized == 0) {
       return 0;

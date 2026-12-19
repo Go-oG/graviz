@@ -3,7 +3,11 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:graviz/graviz.dart';
 import 'package:graviz_graph/graviz_graph.dart';
-import 'package:graviz_word_cloud/graviz_word_cloud.dart';
+
+import 'engine/font_scalar.dart';
+import 'engine/image/angle_generator.dart';
+import 'engine/model.dart';
+import 'engine/word_cloud.dart';
 
 class WordCloudLayout extends StaticGraphLayout<WeightedWord, Object, WordLayoutAttr, NoneLayoutAttr> {
   final CollisionMode collisionMode;
@@ -61,17 +65,7 @@ class WordCloudLayout extends StaticGraphLayout<WeightedWord, Object, WordLayout
       if (version != _layoutVersion || view.isDisposed) return;
       for (var item in result.success) {
         final vertex = vertices[item.sourceIndex];
-        final attr = dr.attrOf(vertex.id);
-        attr.placed = true;
-        attr.style = attr.style.copyWith(
-          textStyle: attr.style.textStyle.copyWith(fontSize: item.fontSize),
-          rotate: Angle.radians(item.angle),
-          textScale: 1,
-        );
-        attr.left = item.x.toDouble();
-        attr.top = item.y.toDouble();
-        attr.right = item.right.toDouble();
-        attr.bottom = item.bottom.toDouble();
+        dr.attrOf(vertex.id).place(item);
       }
     } finally {
       if (identical(_pendingLayout, completion.future)) {
@@ -93,6 +87,19 @@ final class WordLayoutAttr extends LayoutAttr {
   double bottom = 0;
 
   WordLayoutAttr(this.word);
+
+  void place(WordLayoutItem item) {
+    placed = true;
+    style = style.copyWith(
+      textStyle: style.textStyle.copyWith(fontSize: item.fontSize),
+      rotate: Angle.radians(item.angle),
+      textScale: 1,
+    );
+    left = item.x.toDouble();
+    top = item.y.toDouble();
+    right = item.right.toDouble();
+    bottom = item.bottom.toDouble();
+  }
 
   @override
   FutureOr<Shape> toShape(view, element, shapeType, LineStyle lineStyle, List<double> dash) {

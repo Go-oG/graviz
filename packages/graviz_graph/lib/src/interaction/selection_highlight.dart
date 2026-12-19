@@ -8,12 +8,13 @@ import '../graph_view.dart';
 import 'graph_interaction.dart';
 import 'selection.dart';
 
-/// 以选择模型驱动节点和边的高亮状态
-abstract class GSelectHighlightInteraction<V, E> extends GraphInteraction<V, E> {
+/// 选择模型 驱动节点和边的高亮状态
+abstract class GSelectHighlightInteraction<V, E>
+    extends GraphInteraction<V, E> {
   final NodeState activeState;
   final NodeState inactiveState;
   final _owned = HashMap<MarkElement, NodeState>.identity();
-  final _syncedRuntimes = HashMap<GraphView<V, E>, GraphLayoutRuntime<V, E, LayoutAttr, LayoutAttr>?>.identity();
+  final _syncedRuntimes = HashMap<GraphView<V, E>, GRuntime<V, E>?>.identity();
   static final _owners = Expando<Map<NodeState, _StateOwners>>();
 
   GSelectHighlightInteraction({
@@ -33,7 +34,8 @@ abstract class GSelectHighlightInteraction<V, E> extends GraphInteraction<V, E> 
 
   @protected
   bool isViewRuntimeSynced(GraphView<V, E> view) =>
-      _syncedRuntimes.containsKey(view) && identical(_syncedRuntimes[view], view.renderData);
+      _syncedRuntimes.containsKey(view) &&
+      identical(_syncedRuntimes[view], view.renderData);
 
   @override
   void onInit(Context context) {
@@ -45,13 +47,18 @@ abstract class GSelectHighlightInteraction<V, E> extends GraphInteraction<V, E> 
   }
 
   @override
+  void onEnableChanged(bool enabled) {
+    refreshHighlight();
+  }
+
+  @override
   void onGraphLayoutChanged(GraphView<V, E> view) {
     if (isViewRuntimeSynced(view)) return;
     refreshHighlight();
   }
 
   void refreshHighlight() {
-    final c = interactionContext;
+    final c = contextOrNull;
     if (!enable || highlighted.isEmpty || c == null || c.isDisposed) {
       if (_owned.isNotEmpty) {
         _owned.forEach(_release);
@@ -73,10 +80,14 @@ abstract class GSelectHighlightInteraction<V, E> extends GraphInteraction<V, E> 
       _syncedRuntimes[view] = runtime;
       if (runtime == null) continue;
       for (final entry in runtime.vertexNodeMap.entries) {
-        desired[entry.value] = highlighted.containsNode(entry.key) ? activeState : inactiveState;
+        desired[entry.value] = highlighted.containsNode(entry.key)
+            ? activeState
+            : inactiveState;
       }
       for (final entry in runtime.edgeMap.entries) {
-        desired[entry.value] = highlighted.containsEdge(entry.key) ? activeState : inactiveState;
+        desired[entry.value] = highlighted.containsEdge(entry.key)
+            ? activeState
+            : inactiveState;
       }
     }
 
@@ -111,10 +122,15 @@ abstract class GSelectHighlightInteraction<V, E> extends GraphInteraction<V, E> 
   void _release(MarkElement element, NodeState state) {
     final states = _owners[element];
     final owners = states?[state];
-    if (owners == null) return;
+    if (owners == null) {
+      return;
+    }
+
     owners.owners.remove(this);
     if (owners.owners.isEmpty) {
-      if (!owners.preexisting && element.removeState(state)) element.invalidate();
+      if (!owners.preexisting && element.removeState(state)) {
+        element.invalidate();
+      }
       states!.remove(state);
     }
   }

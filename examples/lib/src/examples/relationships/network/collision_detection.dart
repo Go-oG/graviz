@@ -89,19 +89,16 @@ class _CollisionCanvasState extends State<_CollisionCanvas> {
           dataProvider: _provider,
           animation: AnimationSpec.none,
           encoders: [
-            Encoder.of(
-              dim: Dim.style,
-              accessor: (vertex, _) {
+            styleOf((vertex) {
                 final circle = vertex.data!;
                 return circle.group == 0
                     ? PaintStyle.empty
                     : PaintStyle.fill(fillColor: Palette.schemeTableau10[(circle.group + 2) % 4]);
-              },
-            ),
+              }),
           ],
         ),
       ],
-      legend: const Legend(show: false),
+      legend: Legend.none,
       toolTip: null,
       interactions: [GNodeFollowPointerInteraction(nodeId: '0', pinOnEnd: true)],
     );

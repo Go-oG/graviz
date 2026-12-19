@@ -67,12 +67,7 @@ ChartOption _buildChart() {
       ];
     },
   );
-  final caratRange = Encoder<_DiamondBin>.of(
-    dim: Dim.x,
-    fieldName: 'carat',
-    accessor: (bin, _) => [bin.x0, bin.x1],
-    scale: _xScale,
-  );
+  final caratRange = xOf<_DiamondBin>((bin) => [bin.x0, bin.x1], fieldName: 'carat', scale: _xScale);
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(10, 20, 20, 10),
     marks: [
@@ -80,22 +75,9 @@ ChartOption _buildChart() {
         dataProvider: bins,
         animation: AnimationSpec.none,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'carat',
-            accessor: (bin, _) => (bin.x0 + bin.x1) / 2,
-            scale: _xScale,
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'price',
-            accessor: (bin, _) => [bin.lowerWhisker, bin.upperWhisker],
-            scale: _yScale,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF000000)),
-          ),
+          xOf((bin) => (bin.x0 + bin.x1) / 2, fieldName: 'carat', scale: _xScale),
+          yOf((bin) => [bin.lowerWhisker, bin.upperWhisker], fieldName: 'price', scale: _yScale),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF000000))),
         ],
       ),
       RectMark<_DiamondBin>(
@@ -103,16 +85,8 @@ ChartOption _buildChart() {
         animation: AnimationSpec.none,
         encoders: [
           caratRange,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'price',
-            accessor: (bin, _) => [bin.lowerQuartile, bin.upperQuartile],
-            scale: _yScale,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0xFFDDDDDD)),
-          ),
+          yOf((bin) => [bin.lowerQuartile, bin.upperQuartile], fieldName: 'price', scale: _yScale),
+          colorValue(Color(0xFFDDDDDD)),
         ],
         shapeBuilder: (_, _, desc) {
           final rect = desc.boundary.asRect;
@@ -127,16 +101,8 @@ ChartOption _buildChart() {
         expectedStyleType: StyleType.side,
         encoders: [
           caratRange,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'price',
-            accessor: (bin, _) => [bin.median, bin.median],
-            scale: _yScale,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF000000), strokeWidth: 2),
-          ),
+          yOf((bin) => [bin.median, bin.median], fieldName: 'price', scale: _yScale),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF000000), strokeWidth: 2)),
         ],
         shapeBuilder: (_, _, desc) {
           final rect = desc.boundary.asRect;
@@ -147,24 +113,10 @@ ChartOption _buildChart() {
         dataProvider: outliers,
         animation: AnimationSpec.none,
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: 'carat',
-            accessor: (point, _) => point.carat,
-            scale: _xScale,
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'price',
-            accessor: (point, _) => point.price,
-            scale: _yScale,
-          ),
-          Encoder.valueOf(dim: Dim.width, value: 4),
-          Encoder.valueOf(dim: Dim.height, value: 4),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x33000000)),
-          ),
+          xOf((point) => point.carat, fieldName: 'carat', scale: _xScale),
+          yOf((point) => point.price, fieldName: 'price', scale: _yScale),
+          ...sizeValue(4),
+          colorValue(Color(0x33000000)),
         ],
         shapeBuilder: (view, spec, desc) {
           final point = desc.datum!.origin as _Outlier;
@@ -202,9 +154,9 @@ ChartOption _buildChart() {
         ],
       ),
     ],
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: null,
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 

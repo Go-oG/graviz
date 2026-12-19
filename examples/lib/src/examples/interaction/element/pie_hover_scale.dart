@@ -42,10 +42,9 @@ ChartOption _buildChart() {
         stateResolver: (_) => null,
         dataProvider: data,
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
+          yOf(
+            (row) => row['percent'],
             fieldName: 'percent',
-            accessor: (row, _) => row['visible'] == false ? 0 : row['percent'],
             scale: const ScaleSpec(domains: [0, 1], nice: false),
           ),
           styleField(
@@ -61,7 +60,7 @@ ChartOption _buildChart() {
               ],
             ),
           ),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => "${row['item']}: ${row['percent']}%"),
+          labelOf((row) => "${row['item']}: ${row['percent']}%"),
         ],
         transforms: const [
           StackMarkTransform(groupBy: []),
@@ -80,7 +79,7 @@ ChartOption _buildChart() {
         outerRadius: const Num.percent(0.83),
         innerRadius: const Num.percent(0),
         padding: const EdgeInsets.symmetric(horizontal: 78, vertical: 8),
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
     toolTip: Tooltip(
@@ -101,52 +100,10 @@ ChartOption _buildChart() {
         );
       }),
     ),
-    interactions: [_PieLegendFilter(data), _SectorScale(), TooltipInteraction()],
+    interactions: [
+      LegendFilter(mode: LegendFilterMode.relayout, allowEmptySelection: false),
+      ElementHoverScale(hoverScaleRatio: 1.16),
+      TooltipInteraction(),
+    ],
   );
-}
-
-class _SectorScale extends ElementHoverScale {
-  _SectorScale() : super(hoverScaleRatio: 1.16);
-
-  @override
-  void repaintDirty(MarkView view, List<Rect> dirty) {
-    for (final element in view.getAllElements().whereType<MarkElement>()) {
-      final sector = element.boundary;
-      if (sector is! PolarBoundary) continue;
-      final active = element.containsState(NodeState.active);
-      final scale = active ? hoverScaleRatio : 1.0;
-      if (element.shape.scaleX == scale) continue;
-      dirty.add(element.paintBounds);
-      element.shape
-        ..transformOrigin = sector.center
-        ..scale = scale;
-      element.style = element.style.copyWith(
-        strokeColor: active ? const Color(0xFF252525) : const Color(0xFFFFFFFF),
-      );
-      dirty.add(element.paintBounds);
-    }
-    super.repaintDirty(view, dirty);
-  }
-}
-
-class _PieLegendFilter extends LegendFilter {
-  _PieLegendFilter(this.data) : super(allowEmptySelection: false);
-
-  final ConstDataProvider<Map<String, Object?>> data;
-
-  @override
-  void onSelectionChanged({
-    required LegendItem item,
-    required bool selected,
-    required Map<String, bool> selectedMap,
-  }) {
-    _applySelection(selectedMap);
-  }
-
-  void _applySelection(Map<String, bool> selected) {
-    // 在堆叠前把隐藏项的角度设为零，剩余扇区重新填满整圆。
-    data.setData([
-      for (final row in data.value) {...row, 'visible': selected[row['item']] ?? true},
-    ]);
-  }
 }

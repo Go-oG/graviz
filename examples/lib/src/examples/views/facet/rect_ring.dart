@@ -88,7 +88,7 @@ ChartOption _options(ConstDataProvider<_Metric> data, double width) {
   return ChartOption(
     animation: AnimationSpec.none,
     padding: EdgeInsets.symmetric(horizontal: width * .016),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [track, gauge],
     composition: FacetRect(
       fieldX: CompositionField('name', accessor: (data, _) => (data as _Metric).name),
@@ -100,7 +100,7 @@ ChartOption _options(ConstDataProvider<_Metric> data, double width) {
         dataProvider: data,
         encoders: [
           Encoder.valueOf(dim: Dim.y, value: 100, scale: measure),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xffe8e8e8)),
+          styleValue(const Color(0xffe8e8e8)),
         ],
       ),
       IntervalMark<_Metric>(
@@ -109,15 +109,8 @@ ChartOption _options(ConstDataProvider<_Metric> data, double width) {
         dataProvider: data,
         corner: const Corner.all(13),
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: '已使用',
-            accessor: (row, _) => row.percent,
-            scale: measure,
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => PaintStyle.fill(
+          yOf((row) => row.percent, fieldName: '已使用', scale: measure),
+          styleOf((row) => PaintStyle.fill(
               fillColor: row.color,
               shadow: [
                 BoxShadow(
@@ -127,8 +120,7 @@ ChartOption _options(ConstDataProvider<_Metric> data, double width) {
                   offset: const Offset(-1, -1),
                 ),
               ],
-            ),
-          ),
+            )),
         ],
         tooltip: const Tooltip(
           item: FieldTooltipItemSpec(titleDim: Dim.y, valueDim: Dim.y),
@@ -137,7 +129,7 @@ ChartOption _options(ConstDataProvider<_Metric> data, double width) {
       TextMark<_Metric>(
         coordId: gauge.id,
         dataProvider: data,
-        encoders: [Encoder.of(dim: Dim.label, accessor: (row, _) => '${row.name} ${row.percent}%')],
+        encoders: [labelOf((row) => '${row.name} ${row.percent}%')],
         xFun: (_, _) => const Num.percent(.5),
         yFun: (_, _) => const Num.percent(.5),
         align: (_, _) => Alignment.center,

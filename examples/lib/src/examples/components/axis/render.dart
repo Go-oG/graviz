@@ -9,7 +9,7 @@ final renderExample = ExampleItem(
   'assets/previews/components/axis/render.png',
   sourceCode: exampleSources['components/axis/render.dart']!,
   option: ChartOption(
-    legend: const Legend(show: false),
+    legend: Legend.none,
     animation: AnimationSpec.none,
     coord: [
       Cartesian(
@@ -60,6 +60,6 @@ final renderExample = ExampleItem(
         ],
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   ),
 );

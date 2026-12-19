@@ -51,19 +51,14 @@ ChartOption _buildRankTrendArea() {
       AreaMark<Map<String, Object?>>(
         encoders: [
           xField<Map<String, Object?>>('month'),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'rank',
-            accessor: (datum, _) => 200 - (datum['rank'] as int),
-            scale: const ScaleSpec(domains: [0, 199], nice: false, tickMethod: _RankTicks()),
-          ),
-          Encoder.of(dim: Dim.style, accessor: (_, _) => style),
+          yOf((datum) => 200 - (datum['rank'] as int), fieldName: 'rank', scale: const ScaleSpec(domains: [0, 199], nice: false, tickMethod: _RankTicks())),
+          styleOf((_) => style),
         ],
         dataProvider: ConstDataProvider(data),
         lineStyle: MonotoneXCurve(smooth: 0.35),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true, crosshairsX: true)],
+    interactions: Interactions.basic(crosshair: Crosshair.x),
   );
 }
 

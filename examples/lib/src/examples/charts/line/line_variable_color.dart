@@ -29,12 +29,7 @@ final _firstSunday = DateTime.utc(2019, 11, 10);
 ChartOption _buildMultiColorLine() {
   final provider = AssetDataProvider(asset: 'assets/data/antv/temperatures1.json');
   final positions = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'date',
-      accessor: (row, _) => DateTime.parse(row['date'] as String).difference(_firstSunday).inMinutes / (24 * 60),
-      scale: const ScaleSpec(nice: false, tickMethod: LineIntervalTicks(7)),
-    ),
+    xOf((row) => DateTime.parse(row['date'] as String).difference(_firstSunday).inMinutes / (24 * 60), fieldName: 'date', scale: const ScaleSpec(nice: false, tickMethod: LineIntervalTicks(7))),
     yField('value', scale: const ScaleSpec(domains: [-10, 50], interval: 10)),
   ];
   final condition = Encoder<Map<String, Object?>>.of(
@@ -62,21 +57,17 @@ ChartOption _buildMultiColorLine() {
         encoders: [
           ...positions,
           condition,
-          Encoder.valueOf(dim: Dim.width, value: 1.5),
+          widthValue(1.5),
           Encoder.valueOf(dim: Dim.series, value: lineBlue),
         ],
         dataProvider: provider,
       ),
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (row, _) => 1,
-            scale: const ScaleSpec(nice: false, tickMethod: LineIntervalTicks(7)),
-          ),
+          xOf((row) => 1, scale: const ScaleSpec(nice: false, tickMethod: LineIntervalTicks(7))),
           positions.last,
           seriesField('condition'),
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
+          styleValue(PaintStyle.empty),
         ],
         dataProvider: ConstDataProvider([
           for (final condition in _conditions) {'condition': condition, 'value': 0},

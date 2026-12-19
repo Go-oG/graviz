@@ -101,6 +101,70 @@ class TextMark<D> extends BasePointMark<D> {
     );
   }
 
+  /// 坐标系正中文本（常用于环形图/仪表盘中心指标）
+  static TextMark<String> center(
+    String text, {
+    double fontSize = 16,
+    Color color = const Color(0xFF1D212A),
+    FontWeight fontWeight = FontWeight.normal,
+    String? fontFamily,
+    Offset offset = Offset.zero,
+    String? coordId,
+    String? id,
+    AnimationSpec? animation,
+  }) {
+    return TextMark.of(
+      id: id,
+      coordId: coordId,
+      text: text,
+      x: const Num.percent(0.5),
+      y: const Num.percent(0.5),
+      align: Alignment.center,
+      offset: offset,
+      animation: animation,
+      encoders: [Encoder<String>.valueOf(dim: Dim.style, value: color)],
+      style: LabelStyle.text(
+        color: color,
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        fontFamily: fontFamily,
+      ),
+    );
+  }
+
+  /// 在数据坐标 (x, y) 处标注文本
+  static TextMark<String> at({
+    Object? x,
+    Object? y,
+    required String text,
+    LabelStyle? style,
+    Alignment align = Alignment.center,
+    Offset offset = Offset.zero,
+    String? coordId,
+    String? id,
+    AnimationSpec? animation,
+    bool clip = false,
+  }) {
+    final resolvedStyle = style ?? const LabelStyle();
+    return TextMark<String>(
+      id: id,
+      coordId: coordId,
+      animation: animation,
+      clip: clip,
+      dataProvider: ConstDataProvider<String>([text]),
+      xFun: x == null ? (_, _) => const Num.percent(0.5) : null,
+      yFun: y == null ? (_, _) => const Num.percent(0.5) : null,
+      align: (_, _) => align,
+      offset: (_, _) => offset,
+      style: (_, _) => resolvedStyle,
+      encoders: [
+        if (x != null) Encoder<String>.valueOf(dim: Dim.x, value: x),
+        if (y != null) Encoder<String>.valueOf(dim: Dim.y, value: y),
+        Encoder<String>.valueOf(dim: Dim.label, value: text),
+      ],
+    );
+  }
+
   @override
   MarkView asView(Context context) => NormalMarkView<TextMark<D>>(context, this);
 

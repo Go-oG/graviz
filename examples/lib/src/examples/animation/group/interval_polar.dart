@@ -16,13 +16,9 @@ ExampleItem _intervalPolar() {
       marks: [
         IntervalMark<Map<String, Object?>>(
           encoders: [
-            Encoder.of(dim: Dim.x, accessor: (e, _) => e['Month']),
-            Encoder.of(
-              dim: Dim.y,
-              accessor: (e, _) => e['Death'],
-              scale: const ScaleSpec(type: ScaleType.power, base: 0.5),
-            ),
-            Encoder.of(dim: Dim.style, accessor: (e, _) => e['Type']),
+            xOf((e) => e['Month']),
+            yOf((e) => e['Death'], scale: const ScaleSpec(type: ScaleType.power, base: 0.5)),
+            styleOf((e) => e['Type']),
           ],
           dataProvider: AssetDataProvider(
             asset: 'assets/data/antv/deaths.json',

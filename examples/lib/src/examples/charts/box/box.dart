@@ -16,8 +16,8 @@ ChartOption _box() {
     marks: [shared.boxMark(ConstDataProvider(shared.regionBoxData), colors: shared.regionColors)],
     coord: [shared.boxAxes(categoryTitle: 'x', valueTitle: 'y')],
     padding: shared.boxPadding,
-    legend: const Legend(show: false),
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    legend: Legend.none,
+    interactions: Interactions.basic(shared: false),
     toolTip: Tooltip(confine: true),
   );
 }

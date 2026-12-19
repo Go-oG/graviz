@@ -1,23 +1,28 @@
-import '../../../model/base.dart';
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-import '../shared.dart';
 import '../../source_code.g.dart';
+import 'shared.dart';
 
-final d3TreeExample = ExampleItem(
-  "D3 树",
+final d3TreeExample = TreeExample<String>(
+  'D3 整齐树',
   'assets/previews/relationships/tree/d3_tree.png',
   sourceCode: exampleSources['relationships/tree/d3_tree.dart']!,
-  option: ChartOption(
+  option: ChartOption.custom(
     animation: AnimationSpec.none,
+    legend: Legend.none,
     marks: [
-      TreeMark<TreeItem>(
-        layout: TreeD3Layout(),
-        dataProvider: flareTreeProvider(),
-        encoders: [depthStyleEncoder()],
+      TreeMark<String>(
+        layout: TidyTreeLayout<String>.uniform(
+          fitMode: TreeFitMode.stretch,
+          sizeFun: treeDotSize,
+          padding: 48,
+        ),
+        dataProvider: treeData(libraryTree),
+        encoders: [treeDots()],
+        edgeStyle: treeStroke,
+        label: treeNames(leavesOnly: true),
       ),
     ],
-    coord: [CustomCoord()],
   ),
 );

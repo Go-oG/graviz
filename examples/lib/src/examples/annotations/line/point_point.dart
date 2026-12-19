@@ -20,8 +20,8 @@ ExampleItem _pointPoint() {
   );
 
   List<Encoder<Map<String, Object?>>> encoders() => [
-    Encoder.of(dim: Dim.x, accessor: (e, _) => e['body_mass_g']),
-    Encoder.of(dim: Dim.y, accessor: (e, _) => e['species']),
+    xOf((e) => e['body_mass_g']),
+    yOf((e) => e['species']),
   ];
 
   return ExampleItem(
@@ -33,10 +33,7 @@ ExampleItem _pointPoint() {
         LinkMark<Map<String, Object?>>(
           encoders: [
             ...encoders(),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(strokeColor: Colors.black),
-            ),
+            styleValue(const PaintStyle.stroke(strokeColor: Colors.black)),
           ],
           dataProvider: data,
           transforms: [
@@ -51,21 +48,17 @@ ExampleItem _pointPoint() {
         PointMark<Map<String, Object?>>(
           encoders: [
             ...encoders(),
-            Encoder.valueOf(dim: Dim.width, value: 5),
-            Encoder.valueOf(dim: Dim.height, value: 5),
+            ...sizeValue(5),
           ],
           dataProvider: data,
         ),
         PointMark<Map<String, Object?>>(
           encoders: [
             ...encoders(),
-            Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.rect),
-            Encoder.valueOf(dim: Dim.width, value: 3),
-            Encoder.valueOf(dim: Dim.height, value: 12),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Colors.red),
-            ),
+            shapeValue(ShapeSpec.rect),
+            widthValue(3),
+            heightValue(12),
+            colorValue(Colors.red),
           ],
           dataProvider: data,
           transforms: [

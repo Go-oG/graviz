@@ -40,7 +40,7 @@ ChartOption _build() {
   );
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(24, 60, 24, 56),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -88,10 +88,7 @@ ChartOption _build() {
             fieldName: 'Avg. Temperature (°C)',
             scale: const ScaleSpec(domains: [2, 28], start0: false, nice: false, splitCount: 13),
           ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x5585C5A6)),
-          ),
+          colorValue(Color(0x5585C5A6)),
         ],
         dataProvider: data,
       ),
@@ -104,8 +101,8 @@ ChartOption _build() {
             scaleId: 'precipitation',
             scale: const ScaleSpec(start0: false, nice: false, splitCount: 10),
           ),
-          Encoder.valueOf(dim: Dim.style, value: precipitationColor),
-          Encoder.valueOf(dim: Dim.width, value: 1.5),
+          styleValue(precipitationColor),
+          widthValue(1.5),
         ],
         dataProvider: data,
       ),

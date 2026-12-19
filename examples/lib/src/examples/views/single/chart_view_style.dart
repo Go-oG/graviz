@@ -61,27 +61,13 @@ ChartOption _chart() {
   final coord = _StyleCoord();
   final data = _StockDataProvider();
   final position = <Encoder<Map<String, Object?>>>[
-    Encoder.of(
-      dim: Dim.x,
-      fieldName: 'date',
-      accessor: (row, _) => _calendarYear(DateTime.parse(row['date'] as String)),
-      scale: const ScaleSpec(start0: false, nice: false, interval: 1),
-    ),
+    xOf((row) => _calendarYear(DateTime.parse(row['date'] as String)), fieldName: 'date', scale: const ScaleSpec(start0: false, nice: false, interval: 1)),
     yField('close', scale: const ScaleSpec(domains: [0, 636.23], nice: false, interval: 100)),
   ];
-  // 面积图由一整块图形绘制，透明散点提供按交易日定位的交互锚点。
-  final anchors = PointMark<Map<String, Object?>>(
-    coordId: coord.id,
-    dataProvider: data,
-    encoders: [
-      ...position,
-      Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-    ],
-  );
   return ChartOption(
     animation: AnimationSpec.none,
     theme: ChartTheme.light.copyWith(background: const Color(0x00000000)),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     toolTip: const Tooltip(title: 'AAPL', item: CallbackTooltipItemSpec(_stockTooltip)),
     composition: CoordComposition(coord.id),
     coord: [coord],
@@ -92,15 +78,11 @@ ChartOption _chart() {
         dataProvider: data,
         encoders: [
           ...position,
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillGradient: _blueGradient),
-          ),
+          styleValue(const PaintStyle.fill(fillGradient: _blueGradient)),
         ],
       ),
-      anchors,
     ],
-    interactions: [_TradingDayTooltip(anchors)],
+    interactions: Interactions.tooltip(clickLock: true),
   );
 }
 
@@ -108,16 +90,6 @@ double _calendarYear(DateTime date) {
   final start = DateTime.utc(date.year);
   final end = DateTime.utc(date.year + 1);
   return date.year + date.difference(start).inDays / end.difference(start).inDays;
-}
-
-class _TradingDayTooltip extends TooltipInteraction {
-  _TradingDayTooltip(this.anchors) : super(shared: true, clickLock: true);
-
-  final Mark anchors;
-
-  @override
-  Iterable<MarkView> markViewsOfCoord(CoordView coord) =>
-      super.markViewsOfCoord(coord).where((view) => identical(view.mark, anchors));
 }
 
 TooltipItem? _stockTooltip(Context context, MarkView view, MarkElement element, Tooltip tooltip) {

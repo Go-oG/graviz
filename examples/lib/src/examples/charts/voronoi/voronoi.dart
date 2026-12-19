@@ -15,7 +15,7 @@ final voronoiExample = ExampleItem(
   sourceCode: exampleSources['charts/voronoi/voronoi.dart']!,
   option: ChartOption(
     padding: const EdgeInsets.fromLTRB(19, 17, 17, 14),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     marks: [
       AggregateMark<Map<String, Object?>>(
         datas: AssetDataProvider(asset: 'assets/data/alipay/voronoi.json'),
@@ -28,9 +28,7 @@ final voronoiExample = ExampleItem(
         idFun: (sites) => '${sites.first['x']},${sites.first['y']}',
         expectedStyleType: StyleType.both,
         encoders: [
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (cell, _) => PaintStyle(
+          styleOf((cell) => PaintStyle(
               fillColor: Color.lerp(
                 const Color(0xFF95B6FA),
                 const Color(0xFFFFEBF4),
@@ -38,15 +36,14 @@ final voronoiExample = ExampleItem(
               ),
               strokeColor: const Color(0xFFFFFFFF),
               strokeWidth: 1.5,
-            ),
-          ),
-          Encoder.of(dim: Dim.label, fieldName: '数值', accessor: (cell, _) => cell.values.first.value['value']),
+            )),
+          labelOf((cell) => cell.values.first.value['value'], fieldName: '数值'),
         ],
         tooltip: const Tooltip(
           item: FieldTooltipItemSpec(titleDim: Dim.label, valueDim: Dim.label),
         ),
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   ),
 );

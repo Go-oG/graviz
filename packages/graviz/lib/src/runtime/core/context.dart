@@ -78,22 +78,14 @@ class Context extends ContextProvider with EventMixin, EncodeMixin implements Di
     if (_init || _disposed) {
       return;
     }
-    final token = captureLifecycleToken();
     _init = true;
     try {
       await dataManager.fullCompute();
     } catch (e, s) {
       logE(e, s);
     }
-    if (!isLifecycleTokenActive(token)) {
-      return;
-    }
     viewManager.buildViewTree(this, option);
-    if (!isLifecycleTokenActive(token)) {
-      return;
-    }
     for (final interaction in option.interactions) {
-      if (!isLifecycleTokenActive(token)) return;
       _initializedInteractions.add(interaction);
       interaction.init(this);
     }

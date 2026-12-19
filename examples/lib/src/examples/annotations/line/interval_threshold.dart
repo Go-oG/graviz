@@ -26,10 +26,7 @@ ExampleItem _intervalThreshold() {
               ),
             ),
             yField('value'),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: Color(0xff5b8ff9)),
-            ),
+            colorValue(Color(0xff5b8ff9)),
           ],
           dataProvider: ConstDataProvider(_thresholdData),
         ),
@@ -38,10 +35,7 @@ ExampleItem _intervalThreshold() {
           encoders: [
             xField('x'),
             yField('y'),
-            Encoder.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.fill(fillColor: shared.annotationColor),
-            ),
+            colorValue(shared.annotationColor),
           ],
           dataProvider: ConstDataProvider([
             for (final row in _thresholdData)
@@ -55,8 +49,8 @@ ExampleItem _intervalThreshold() {
         LineYMark<num>(
           id: 'hazard-threshold',
           encoders: [
-            Encoder.of(dim: Dim.y, accessor: (e, _) => e),
-            Encoder.valueOf(dim: Dim.style, value: shared.annotationStyle),
+            yOf((e) => e),
+            styleValue(shared.annotationStyle),
           ],
           dataProvider: ConstDataProvider([threshold]),
           dash: const [3, 3],

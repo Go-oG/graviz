@@ -16,14 +16,10 @@ ChartOption _buildJitterScatter() {
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['Cylinders']!.toString()),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['Cylinders']!.toString(),
-            scale: ScaleSpec(type: ScaleType.ordinal),
-          ),
+          xOf((e) => e['Cylinders']!.toString()),
+          styleOf((e) => e['Cylinders']!.toString(), scale: ScaleSpec(type: ScaleType.ordinal)),
           yField('Horsepower'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          shapeValue(ShapeSpec.circle),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/2c813e2d-2276-40b9-a9af-cf0a0fb7e942.csv',

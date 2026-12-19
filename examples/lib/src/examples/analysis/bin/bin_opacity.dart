@@ -37,6 +37,6 @@ ChartOption _binOpacity() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: false)],
+    interactions: Interactions.basic(shared: false),
   );
 }

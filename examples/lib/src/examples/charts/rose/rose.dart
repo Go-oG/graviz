@@ -13,13 +13,9 @@ ChartOption _build() {
     marks: [
       IntervalMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['year'].toString(), scale: const ScaleSpec(outerPadding: 0.05)),
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['people'],
-            scale: const ScaleSpec(type: ScaleType.power, base: 0.5, nice: false),
-          ),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xFF3284F8)),
+          xOf((e) => e['year'].toString(), scale: const ScaleSpec(outerPadding: 0.05)),
+          yOf((e) => e['people'], scale: const ScaleSpec(type: ScaleType.power, base: 0.5, nice: false)),
+          styleValue(const Color(0xFF3284F8)),
         ],
         transforms: [
           GroupXTransform(

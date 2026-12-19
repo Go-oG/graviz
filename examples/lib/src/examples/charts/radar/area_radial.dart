@@ -35,43 +35,24 @@ ChartOption _build() {
       AreaMark<Map<String, Object?>>(
         encoders: [
           date,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'temperature',
-            accessor: (e, _) => [e['minmin'], e['maxmax']],
-            scale: temperature,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x227B95B5)),
-          ),
+          yOf((e) => [e['minmin'], e['maxmax']], fieldName: 'temperature', scale: temperature),
+          colorValue(Color(0x227B95B5)),
         ],
         dataProvider: dp,
       ),
       AreaMark<Map<String, Object?>>(
         encoders: [
           date,
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: 'temperature',
-            accessor: (e, _) => [e['min'], e['max']],
-            scale: temperature,
-          ),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x557D98BC)),
-          ),
+          yOf((e) => [e['min'], e['max']], fieldName: 'temperature', scale: temperature),
+          colorValue(Color(0x557D98BC)),
         ],
         dataProvider: dp,
       ),
       LineMark<Map<String, Object?>>(
         encoders: [
           date,
-          Encoder.of(dim: Dim.y, fieldName: 'avg', accessor: (e, _) => e['avg'], scale: temperature),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.stroke(strokeColor: Color(0xFF4D7FAD), strokeWidth: 1),
-          ),
+          yOf((e) => e['avg'], fieldName: 'avg', scale: temperature),
+          styleValue(const PaintStyle.stroke(strokeColor: Color(0xFF4D7FAD), strokeWidth: 1)),
         ],
         dataProvider: dp,
       ),

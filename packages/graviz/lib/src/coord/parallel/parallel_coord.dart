@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
+import 'package:graviz/src/coord/window_zoom.dart';
 
 ///平行坐标系
-class ParallelCoordView extends CoordView<Parallel> {
+class ParallelCoordView extends CoordView<Parallel> with WindowZoom<Parallel> {
   ParallelCoordView(super.context, super.props) {
     if (coord.valueReverse) {
       defaultActionList.add(isHorizontal ? const FlipYTransform() : const FlipXTransform());

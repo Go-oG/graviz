@@ -68,7 +68,7 @@ ChartOption gaugeOption({
         },
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   );
 }
 

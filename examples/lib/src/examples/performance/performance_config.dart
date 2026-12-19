@@ -39,7 +39,7 @@ enum SpatialDistribution {
 }
 
 enum TreeLayoutKind {
-  d3Tree('层级树 (TreeD3)'),
+  d3Tree('整齐树 (TidyTreeLayout.uniform)'),
   rectTreeMap('矩形树图 (TreeMap)');
 
   final String label;

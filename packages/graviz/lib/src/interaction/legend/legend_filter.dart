@@ -1,18 +1,32 @@
 import 'package:graviz/graviz.dart';
 
-enum LegendFilterMode { none, single, multiple }
+enum LegendFilterMode {
+  none,
+  single,
+  multiple,
+
+  /// 多选，过滤后重新执行堆叠、归一化和位置比例尺推断。
+  relayout;
+
+  /// 多选，仅改变渲染可见性，保留原布局。
+  static const visibility = multiple;
+}
 
 class LegendFilter extends Interaction {
   final LegendFilterMode mode;
 
   /// 在 single / multiple 模式下是否允许没有任何选中项
   final bool allowEmptySelection;
+
+  /// 按图例显示名称指定初始选中状态，未指定的项目默认选中。
+  final Map<String, bool>? initialSelection;
   final bool enableHover;
   final bool enableClick;
 
   LegendFilter({
     this.mode = LegendFilterMode.multiple,
     this.allowEmptySelection = true,
+    this.initialSelection,
     this.enableHover = true,
     this.enableClick = true,
     super.enable = true,
@@ -26,9 +40,13 @@ class LegendFilter extends Interaction {
   void onInit(Context context) {
     super.onInit(context);
     _initialized = true;
-    addDispose(context.eventDispatcher.listener<LegendHoverEvent>(_handleHoverEvent));
-    addDispose(context.eventDispatcher.listener<LegendItemClickEvent>(_handleClickEvent));
-    _dispatchFilterAction();
+    listenEvent<LegendHoverEvent>(context, _handleHoverEvent);
+    listenEvent<LegendItemClickEvent>(context, _handleClickEvent);
+    if (initialSelection != null && mode != LegendFilterMode.none) {
+      reset(nextSelectedMap: initialSelection);
+    } else {
+      _dispatchFilterAction();
+    }
   }
 
   @override
@@ -42,7 +60,7 @@ class LegendFilter extends Interaction {
 
   @override
   void onDetach(Context context) {
-    if (_initialized && hasContext && !context.actionDispatcher.isDisposed) {
+    if (_initialized) {
       dispatchAction(ClearFilterAction(filterId: this));
     }
     _hoveredName = null;
@@ -51,7 +69,7 @@ class LegendFilter extends Interaction {
   }
 
   void _handleHoverEvent(LegendHoverEvent e) {
-    if (!enable || !enableHover || isDisposed) return;
+    if (!enableHover) return;
 
     if (e.enter) {
       if (_hoveredName == e.item) return;
@@ -65,8 +83,7 @@ class LegendFilter extends Interaction {
   }
 
   void _handleClickEvent(LegendItemClickEvent e) {
-    if (!enable || !enableClick || isDisposed) return;
-    if (mode == LegendFilterMode.none) return;
+    if (!enableClick || mode == LegendFilterMode.none) return;
 
     final item = e.item;
     final changed = _toggleItem(item);
@@ -94,20 +111,16 @@ class LegendFilter extends Interaction {
       case LegendFilterMode.single:
         return _applySingleMode(target);
 
+      case LegendFilterMode.relayout:
       case LegendFilterMode.multiple:
         return _applyMultipleMode(target);
     }
   }
 
   bool _applySingleMode(LegendItem target) {
-    final legends = context.legendManager.legends.toList(growable: false);
+    final legends = allLegends;
     final targetSelected = !target.disabled;
-    var selectedCount = 0;
-    for (final item in legends) {
-      if (!item.disabled) {
-        selectedCount++;
-      }
-    }
+    final selectedCount = legends.where((item) => !item.disabled).length;
 
     // 仅当目标项是当前唯一选中项时，再次点击才按取消选中处理
     if (targetSelected && selectedCount == 1) {
@@ -118,10 +131,23 @@ class LegendFilter extends Interaction {
       return true;
     }
 
+    return _applySingleSelection(legends, target);
+  }
+
+  bool _applyMultipleMode(LegendItem target) {
+    final nextSelected = target.disabled;
+    if (!_canUnselectInMultipleMode(target, nextSelected)) {
+      return false;
+    }
+    target.setDisabled(!nextSelected);
+    return true;
+  }
+
+  /// 在单选模式下仅选中 [selectedTarget]（传 null 时全部取消选中），返回是否有状态变更。
+  bool _applySingleSelection(List<LegendItem> legends, LegendItem? selectedTarget) {
     var changed = false;
     for (final item in legends) {
-      final shouldSelected = identical(item, target);
-      final nextDisabled = !shouldSelected;
+      final nextDisabled = selectedTarget == null || !identical(item, selectedTarget);
       if (item.disabled != nextDisabled) {
         item.setDisabled(nextDisabled);
         changed = true;
@@ -130,19 +156,15 @@ class LegendFilter extends Interaction {
     return changed;
   }
 
-  bool _applyMultipleMode(LegendItem target) {
-    final currentlySelected = !target.disabled;
-    final nextSelected = !currentlySelected;
+  bool _canUnselectInMultipleMode(LegendItem target, bool nextSelected) {
+    if (nextSelected || allowEmptySelection) return true;
+    return target.disabled || selectedLegends.length > 1;
+  }
 
-    if (!nextSelected && !allowEmptySelection) {
-      final selectedCount = selectedLegends.length;
-      if (currentlySelected && selectedCount <= 1) {
-        return false;
-      }
+  void _ensureNonEmptySelection(List<LegendItem> legends) {
+    if (!allowEmptySelection && legends.isNotEmpty && selectedLegends.isEmpty) {
+      legends.first.setDisabled(false);
     }
-
-    target.setDisabled(!nextSelected);
-    return true;
   }
 
   List<LegendItem> get allLegends => context.legendManager.legends.toList(growable: false);
@@ -208,6 +230,7 @@ class LegendFilter extends Interaction {
       SetFilterAction(
         filterId: this,
         marks: marks,
+        relayout: mode == LegendFilterMode.relayout,
         filter: (_, mark, datum) {
           final dimMap = disabledByMark[mark];
           if (dimMap == null || dimMap.isEmpty) {
@@ -259,35 +282,21 @@ class LegendFilter extends Interaction {
           if (!allowEmptySelection) {
             return;
           }
-          for (final item in legends) {
-            item.setDisabled(true);
-          }
+          _applySingleSelection(legends, null);
         } else {
-          for (final item in legends) {
-            item.setDisabled(item.displayName != selectedName);
-          }
+          final target = InteractionUtil.findLegendByName(context, selectedName!);
+          _applySingleSelection(legends, target);
         }
       } else {
         for (final item in legends) {
           final selected = nextSelectedMap[item.displayName] ?? true;
           item.setDisabled(!selected);
         }
-
-        if (!allowEmptySelection && legends.isNotEmpty && selectedLegends.isEmpty) {
-          legends.first.setDisabled(false);
-        }
+        _ensureNonEmptySelection(legends);
       }
       _notifySelectionStateChanged();
     }
-    LegendItem? nextHovered;
-    if (nextHoveredName != null) {
-      for (final item in allLegends) {
-        if (item.displayName == nextHoveredName) {
-          nextHovered = item;
-          break;
-        }
-      }
-    }
+    final nextHovered = nextHoveredName == null ? null : InteractionUtil.findLegendByName(context, nextHoveredName);
     final prevHovered = _hoveredName;
     if (prevHovered != nextHovered) {
       _hoveredName = nextHovered;
@@ -321,32 +330,17 @@ class LegendFilter extends Interaction {
 
       case LegendFilterMode.single:
         final current = selectedLegends;
-        if (current.isEmpty) {
-          legends.first.setDisabled(false);
-          for (var i = 1; i < legends.length; i++) {
-            legends[i].setDisabled(true);
-          }
-          _notifySelectionStateChanged();
-          return;
-        }
-
-        final currentIndex = legends.indexOf(current.first);
-        final nextIndex = (currentIndex + 1) % legends.length;
-
-        for (var i = 0; i < legends.length; i++) {
-          legends[i].setDisabled(i != nextIndex);
-        }
+        final nextIndex = current.isEmpty ? 0 : (legends.indexOf(current.first) + 1) % legends.length;
+        _applySingleSelection(legends, legends[nextIndex]);
         _notifySelectionStateChanged();
         return;
 
+      case LegendFilterMode.relayout:
       case LegendFilterMode.multiple:
         for (final item in legends) {
           item.setDisabled(!item.disabled);
         }
-
-        if (!allowEmptySelection && selectedLegends.isEmpty) {
-          legends.first.setDisabled(false);
-        }
+        _ensureNonEmptySelection(legends);
         _notifySelectionStateChanged();
         return;
     }
@@ -360,27 +354,14 @@ class LegendFilter extends Interaction {
         return;
 
       case LegendFilterMode.single:
-        if (!selected) {
-          if (item.disabled || !allowEmptySelection) return;
-          for (final current in allLegends) {
-            current.setDisabled(true);
-          }
-        } else {
-          for (final current in allLegends) {
-            current.setDisabled(!identical(current, item));
-          }
-        }
+        if (!selected && (item.disabled || !allowEmptySelection)) return;
+        _applySingleSelection(allLegends, selected ? item : null);
         _notifySelectionStateChanged();
         return;
 
+      case LegendFilterMode.relayout:
       case LegendFilterMode.multiple:
-        if (!selected) {
-          final selectedCount = selectedLegends.length;
-          final oldSelected = !item.disabled;
-          if (!allowEmptySelection && oldSelected && selectedCount <= 1) {
-            return;
-          }
-        }
+        if (!_canUnselectInMultipleMode(item, selected)) return;
         item.setDisabled(!selected);
         _notifySelectionStateChanged();
         return;

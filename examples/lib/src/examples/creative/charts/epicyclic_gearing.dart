@@ -76,9 +76,9 @@ class _EpicyclicGearingState extends State<_EpicyclicGearing> with SingleTickerP
         coord: [CustomCoord()],
         animation: AnimationSpec.none,
         advanceConfig: const EngineConfig(enableMarkTiling: false),
-        legend: const Legend(show: false),
+        legend: Legend.none,
         toolTip: null,
-        interactions: const [],
+        interactions: Interactions.none,
       ),
       controller: _controller,
     );

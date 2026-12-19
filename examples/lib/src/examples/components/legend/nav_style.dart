@@ -1,4 +1,3 @@
-import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart' hide Align, Tooltip, Animation;
 import 'package:graviz/graviz.dart';
 
@@ -13,6 +12,7 @@ final navStyleExample = ExampleItem(
     padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
     animation: AnimationSpec.none,
     legend: const Legend(
+      initialPage: 2,
       layout: LegendLayout.paged,
       pageSize: 1,
       maxWidth: 300,
@@ -57,7 +57,7 @@ final navStyleExample = ExampleItem(
         ],
       ),
     ],
-    interactions: [LegendFilter(enableHover: false), _StartOnThirdPage()],
+    interactions: [LegendFilter(enableHover: false)],
   ),
 );
 
@@ -117,26 +117,4 @@ class _ChinesePager implements LegendPager {
       padding: EdgeInsets.zero,
     ),
   );
-}
-
-class _StartOnThirdPage extends Interaction {
-  _StartOnThirdPage() : super(events: const []);
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    var initialized = false;
-    addDispose(
-      context.listenerEvent<LifecycleEvent>((event) {
-        if (initialized || event.type != LifecycleType.afterRender) return;
-        final items = context.legendManager.legends;
-        if (items.isEmpty) return;
-        initialized = true;
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (!identical(contextOrNull, context) || context.isDisposed) return;
-          dispatchAction(LegendAction(result: items.toList(), pageIndex: 2));
-        });
-      }),
-    );
-  }
 }

@@ -26,7 +26,13 @@ class DataBucket<T> with VersionMixin implements Disposable {
   final bool syncEvent;
 
   final List<T> _data = <T>[];
+  List<T>? _rowSnapshot;
   int _dataRevision = 0;
+  int _lastCommitVersion = 0;
+
+  /// 实际发布到 commits 的版本。单独调用 updateVersion 不会生成提交。
+  @internal
+  int get lastCommitVersion => _lastCommitVersion;
 
   /// 与提交版本独立，数据每次变更时更新，包括同批次和静默变更。
   @internal
@@ -36,7 +42,7 @@ class DataBucket<T> with VersionMixin implements Disposable {
   late final StreamController<DataCommit<T>> _commitController;
 
   final List<DataEvent<T>> _pendingEvents = <DataEvent<T>>[];
-  final List<String?> _batchStack = <String>[];
+  final List<String?> _batchStack = <String?>[];
 
   bool _mute = false;
   bool _disposed = false;
@@ -51,6 +57,10 @@ class DataBucket<T> with VersionMixin implements Disposable {
 
   /// 当前数据的只读视图
   UnmodifiableListView<T> get value => UnmodifiableListView(_data);
+
+  /// 提交和各 Mark 共用同一份只读浅快照。替换、增删或静默写入后按需重建。
+  @internal
+  List<T> get rowSnapshot => _rowSnapshot ??= List<T>.unmodifiable(_data);
 
   int get length => _data.length;
   bool get isEmpty => _data.isEmpty;
@@ -223,8 +233,24 @@ class DataBucket<T> with VersionMixin implements Disposable {
     }
   }
 
-  void _sendEvent(DataEvent<T> event) {
+  /// 子类在通知监听器前同步与原始行关联的状态，包括静默修改。
+  @protected
+  void onDataChanged(DataEvent<T> event) {}
+
+  /// 行对象未替换，但该行的内容需要重新计算。
+  @protected
+  void notifyItemChanged(int index) {
+    _assertNotDisposed();
+    final items = [this[index]];
+    _sendEvent(DataReplaceEvent<T>(start: index, end: index + 1, oldItems: items, newItems: items), dataChanged: false);
+  }
+
+  void _sendEvent(DataEvent<T> event, {bool dataChanged = true}) {
     _dataRevision++;
+    if (dataChanged) {
+      _rowSnapshot = null;
+      onDataChanged(event);
+    }
     if (_disposed || _mute || _eventController.isClosed) return;
     _eventController.add(event);
     _pendingEvents.add(event);
@@ -258,6 +284,7 @@ class DataBucket<T> with VersionMixin implements Disposable {
     final commit = _buildCommit(version: version, events: _pendingEvents);
     _pendingEvents.clear();
     if (!commit.isEmpty) {
+      _lastCommitVersion = commit.version;
       _commitController.add(commit);
     }
   }
@@ -306,7 +333,7 @@ class DataBucket<T> with VersionMixin implements Disposable {
       addedItems: addedItems,
       removedItems: removedItems,
       fullRebuild: fullRebuild,
-      snapshot: List.unmodifiable(_data),
+      snapshot: rowSnapshot,
     );
   }
 
@@ -320,6 +347,7 @@ class DataBucket<T> with VersionMixin implements Disposable {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    _rowSnapshot = null;
 
     _flushTimer?.cancel();
     _flushTimer = null;

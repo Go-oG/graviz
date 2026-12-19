@@ -39,6 +39,7 @@ class EdgeLineAttr<V, E> extends LineLayoutAttr {
     return type == _typeOf<GCircularLayout<V, E>>() ||
         type == _typeOf<GConcentricLayout<V, E>>() ||
         type == _typeOf<GraphGridLayout<V, E>>() ||
+        type == _typeOf<GSnakeLayout<V, E>>() ||
         type == _typeOf<GraphMDSLayout<V, E>>() ||
         type == _typeOf<GRandomLayout<V, E>>() ||
         type == _typeOf<GraphForceDirectedLayout<V, E>>() ||

@@ -51,16 +51,8 @@ ChartOption parallelChart({required bool verticalAxes}) {
   ]);
   const positionScale = ScaleSpec(domains: [0, 1], nice: false);
   final axisPositions = [
-    Encoder<_AxisLabel>.of(
-      dim: Dim.x,
-      accessor: (label, _) => label.position.x,
-      scale: positionScale,
-    ),
-    Encoder<_AxisLabel>.of(
-      dim: Dim.y,
-      accessor: (label, _) => label.position.y,
-      scale: positionScale,
-    ),
+    xOf<_AxisLabel>((label) => label.position.x, scale: positionScale),
+    yOf<_AxisLabel>((label) => label.position.y, scale: positionScale),
   ];
   const text = TextStyle(color: Color(0xFF1D2129), fontFamily: 'NotoSansSC', fontSize: 10);
   const halo = BoxDecoration(
@@ -86,7 +78,7 @@ ChartOption parallelChart({required bool verticalAxes}) {
     coord: [
       Cartesian(
         padding: EdgeInsets.zero,
-        axisStyles: const [AxisSpec.ofX(enable: false), AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
         transform: [axisInsets],
       ),
     ],
@@ -106,21 +98,16 @@ ChartOption parallelChart({required bool verticalAxes}) {
       PathMark<_CarPoint>(
         dataProvider: cars,
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (point, _) => point.position.x, scale: positionScale),
-          Encoder.of(dim: Dim.y, accessor: (point, _) => point.position.y, scale: positionScale),
-          Encoder.of(dim: Dim.series, accessor: (point, _) => point.series),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: _weight,
-            accessor: (point, _) => point.car[_weight],
-            scale: ScaleSpec(
+          xOf((point) => point.position.x, scale: positionScale),
+          yOf((point) => point.position.y, scale: positionScale),
+          seriesOf((point) => point.series),
+          styleOf((point) => point.car[_weight], fieldName: _weight, scale: ScaleSpec(
               ranges: Palette.schemeBrBG[11]!,
               colorInterpolator: Palette.brBg(),
               paletteOffset: (t) => 1 - t,
-            ),
-          ),
-          Encoder.valueOf(dim: Dim.opacity, value: 0.4),
-          Encoder.valueOf(dim: Dim.width, value: 1.5),
+            )),
+          opacityValue(0.4),
+          widthValue(1.5),
         ],
       ),
       ShapeMark<_AxisLabel>(
@@ -128,7 +115,7 @@ ChartOption parallelChart({required bool verticalAxes}) {
         expectedStyleType: StyleType.side,
         encoders: [
           ...axisPositions,
-          Encoder.valueOf(dim: Dim.style, value: const PaintStyle.stroke()),
+          styleValue(const PaintStyle.stroke()),
         ],
         shapeBuilder: (view, _, desc) {
           final label = (desc.element as LeafElement).datum.origin as _AxisLabel;
@@ -151,7 +138,7 @@ ChartOption parallelChart({required bool verticalAxes}) {
         style: (label, _) => label.isTitle ? axisTitle : tickLabel,
         encoders: [
           ...axisPositions,
-          Encoder.of(dim: Dim.label, accessor: (label, _) => label.text),
+          labelOf((label) => label.text),
         ],
       ),
     ],
@@ -208,7 +195,7 @@ String _formatNumber(Object? value) {
   return value.toString();
 }
 
-class _CarTooltipInteraction extends Interaction {
+class _CarTooltipInteraction extends TooltipInteraction {
   _CarTooltipInteraction() : super(events: const [TriggerEvent.hover]);
 
   @override

@@ -165,11 +165,11 @@ ChartOption _buildWaveOption(
   return ChartOption(
     theme: ChartTheme.dark.copyWith(background: _backgroundColor, plotBackground: _backgroundColor),
     padding: const EdgeInsets.fromLTRB(12, 16, 16, 8),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         background: _backgroundColor,
-        axisStyles: [const AxisSpec.ofX(enable: false), const AxisSpec.ofY(enable: false)],
+        axisStyles: noneAxes,
       ),
     ],
     marks: [
@@ -190,12 +190,7 @@ ChartOption _buildWaveOption(
         animation: _pointAnimation,
         encoders: [
           ..._pointEncoders(),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (row, _) => row['waveKey'],
-            scale: _pointStyleScale,
-            scaleId: 'wave-point-style',
-          ),
+          styleOf((row) => row['waveKey'], scaleId: 'wave-point-style', scale: _pointStyleScale),
         ],
       ),
     ],
@@ -215,7 +210,7 @@ ChartOption _buildWaveOption(
         );
       },
     ),
-    interactions: [SceneMarkTooltipInteraction(_pointMarkId)],
+    interactions: [TooltipInteraction(markFilter: (mark) => mark.id == _pointMarkId)],
   );
 }
 
@@ -224,25 +219,15 @@ List<Encoder<Map<String, Object?>>> _waveEncoders(
   required bool rangedY,
   required String styleScaleId,
 }) => [
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+  keyOf((row) => row['key']),
   xField('x', fieldName: '位置', scale: _xScale),
-  Encoder.of(
-    dim: Dim.y,
-    fieldName: '能量',
-    scale: _yScale,
-    accessor: (row, _) => rangedY ? [0.0, row['y'] as double] : row['y'],
-  ),
-  Encoder.of(dim: Dim.series, accessor: (row, _) => row['waveKey']),
-  Encoder.of(
-    dim: Dim.style,
-    accessor: (row, _) => row['waveKey'],
-    scale: styleScale,
-    scaleId: styleScaleId,
-  ),
+  yOf((row) => rangedY ? [0.0, row['y'] as double] : row['y'], fieldName: '能量', scale: _yScale),
+  seriesOf((row) => row['waveKey']),
+  styleOf((row) => row['waveKey'], scaleId: styleScaleId, scale: styleScale),
 ];
 
 List<Encoder<Map<String, Object?>>> _pointEncoders() => [
-  Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+  keyOf((row) => row['key']),
   xField('x', scale: _xScale),
   yField('y', scale: _yScale),
   Encoder.of(dim: Dim.width, accessor: (row, _) => row['energy'], scale: _sizeScale),

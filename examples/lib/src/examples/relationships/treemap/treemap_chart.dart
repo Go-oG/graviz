@@ -26,7 +26,7 @@ final treemapExample = ExampleItem(
   sourceCode: exampleSources['relationships/treemap/treemap_chart.dart']!,
   option: ChartOption.custom(
     padding: const EdgeInsets.fromLTRB(22, 27, 33, 29),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     marks: [
       TreeMapMark<TreeDataMap>(
         dataProvider: _FlarePathData(),
@@ -37,10 +37,7 @@ final treemapExample = ExampleItem(
           round: false,
         ),
         encoders: [
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: 'package',
-            accessor: (node, _) {
+          styleOf((node) {
               final path = (node.data['name'] as String).split('.');
               final color = path.length > 1 ? _colors[path[1]] : null;
               return PaintStyle(
@@ -48,9 +45,8 @@ final treemapExample = ExampleItem(
                 strokeColor: const Color(0xFFFFFFFF),
                 strokeWidth: 1,
               );
-            },
-          ),
-          Encoder.of(dim: Dim.label, fieldName: 'name', accessor: (node, _) => node.data['name']),
+            }, fieldName: 'package'),
+          labelOf((node) => node.data['name'], fieldName: 'name'),
           Encoder.of(dim: Dim.of('size', isNumType: true), fieldName: 'size', accessor: (node, _) => node.data['size']),
         ],
         label: DataLabel(
@@ -83,7 +79,7 @@ final treemapExample = ExampleItem(
         tooltip: Tooltip(item: TooltipItemSpec.field(valueDim: Dim.of('size', isNumType: true))),
       ),
     ],
-    interactions: [TooltipInteraction(shared: false)],
+    interactions: Interactions.tooltip(shared: false),
   ),
 );
 

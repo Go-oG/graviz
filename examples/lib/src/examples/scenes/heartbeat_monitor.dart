@@ -140,7 +140,7 @@ class _HeartbeatMonitorExampleState extends SceneExampleState<_HeartbeatMonitorE
 ChartOption _buildHeartbeatOption(DataProvider<Map<String, Object?>> provider) {
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(16, 56, 16, 12),
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: [
@@ -157,7 +157,7 @@ ChartOption _buildHeartbeatOption(DataProvider<Map<String, Object?>> provider) {
       LinkMark<Map<String, Object?>>(
         dataProvider: provider,
         encoders: [
-          Encoder.of(dim: Dim.animationKey, accessor: (row, _) => row['key']),
+          keyOf((row) => row['key']),
           // 按相邻采样点连接线段，确保状态颜色在形变动画中也能正确保留
           xFields(
             ['time', 'nextTime'],
@@ -215,7 +215,7 @@ ChartOption _buildHeartbeatOption(DataProvider<Map<String, Object?>> provider) {
         );
       },
     ),
-    interactions: [TooltipInteraction(crosshairsX: true)],
+    interactions: Interactions.tooltip(shared: false, crosshair: Crosshair.x),
   );
 }
 

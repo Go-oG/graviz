@@ -12,16 +12,8 @@ final lineCandleStickExample = ExampleItem(
     marks: [
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: "Date",
-            accessor: (datum, _) => datum["Date"],
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: "value",
-            accessor: (datum, _) => datum["value"],
-          ),
+          xOf((datum) => datum["Date"], fieldName: "Date"),
+          yOf((datum) => datum["value"], fieldName: "value"),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/antv/aapl2.json',
@@ -29,6 +21,6 @@ final lineCandleStickExample = ExampleItem(
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );

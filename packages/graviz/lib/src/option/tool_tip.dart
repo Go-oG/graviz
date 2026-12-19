@@ -4,7 +4,7 @@ import 'package:graviz/graviz.dart' hide Curve;
 
 class Tooltip extends Equatable {
   final String? title;
-  final TooltipItemSpec item;
+  final TooltipItemSpec? item;
 
   /// 是否将 tooltip 限制在图表区域内 默认为true
   final bool confine;
@@ -39,7 +39,7 @@ class Tooltip extends Equatable {
 
   const Tooltip({
     this.title,
-    this.item = const FieldTooltipItemSpec(),
+    this.item,
     this.confine = true,
     this.transitionDuration = const Duration(milliseconds: 400),
     this.curve = Curves.fastEaseInToSlowEaseOut,
@@ -123,6 +123,131 @@ sealed class TooltipItemSpec {
 
   factory TooltipItemSpec.mapper(Fun5<Context, MarkView, MarkElement, Tooltip, TooltipItem> mapper) =
       CallbackTooltipItemSpec;
+
+  /// 强类型格式化：直接基于业务对象 D 生成标题与值文本，自动补全样式与元信息
+  static TooltipItemSpec format<D>({
+    String Function(D datum)? title,
+    String Function(D datum)? desc,
+    Object? Function(D datum)? value,
+    ShapeSpec? shape,
+    PaintStyle? Function(D datum, LeafElement element)? style,
+    int? markOrder,
+  }) {
+    return _FormatTooltipItemSpec<D>(
+      title: title,
+      desc: desc,
+      value: value,
+      shape: shape,
+      style: style,
+      markOrder: markOrder,
+    );
+  }
+
+  /// 按维度取值 + 值格式化器
+  static TooltipItemSpec dim(
+    Dim valueDim, {
+    Dim? titleDim,
+    String? title,
+    String Function(Object? value)? formatter,
+    ShapeSpec? shape,
+    PaintStyle? style,
+    int? markOrder,
+  }) {
+    return _DimFormatTooltipItemSpec(
+      valueDim: valueDim,
+      titleDim: titleDim,
+      title: title,
+      formatter: formatter,
+      shape: shape,
+      style: style,
+      markOrder: markOrder,
+    );
+  }
+}
+
+final class _FormatTooltipItemSpec<D> extends TooltipItemSpec {
+  final String Function(D datum)? title;
+  final String Function(D datum)? desc;
+  final Object? Function(D datum)? value;
+  final ShapeSpec? shape;
+  final PaintStyle? Function(D datum, LeafElement element)? style;
+  final int? markOrder;
+
+  const _FormatTooltipItemSpec({
+    this.title,
+    this.desc,
+    this.value,
+    this.shape,
+    this.style,
+    this.markOrder,
+  });
+
+  @override
+  TooltipItem? resolve(Context context, MarkView view, MarkElement ele, Tooltip tooltip) {
+    if (ele is! LeafElement) return null;
+    final origin = ele.datum.origin;
+    if (origin is! D) return null;
+    final resolvedValue = value != null ? value!(origin) : ele.datum.rowDimData(Dim.y);
+    final resolvedTitle = title != null
+        ? title!(origin)
+        : FieldTooltipItemSpec._stringify(ele.datum.rowDimData(Dim.series) ?? ele.datum.rowDimData(Dim.x));
+    final resolvedDesc = desc != null ? desc!(origin) : FieldTooltipItemSpec._stringify(resolvedValue);
+    if (resolvedTitle.isEmpty && resolvedDesc.isEmpty) return null;
+    return TooltipItem(
+      title: resolvedTitle,
+      desc: resolvedDesc,
+      value: resolvedValue,
+      shape: shape ?? ele.generateShapeType(),
+      style: style?.call(origin, ele) ?? ele.style,
+      markIndex: markOrder ?? ele.datum.markIndex,
+      element: ele,
+      titleStyle: tooltip.getItemTitleStyle(context),
+      descStyle: tooltip.getItemDescStyle(context),
+    );
+  }
+}
+
+final class _DimFormatTooltipItemSpec extends TooltipItemSpec {
+  final Dim valueDim;
+  final Dim? titleDim;
+  final String? title;
+  final String Function(Object? value)? formatter;
+  final ShapeSpec? shape;
+  final PaintStyle? style;
+  final int? markOrder;
+
+  const _DimFormatTooltipItemSpec({
+    required this.valueDim,
+    this.titleDim,
+    this.title,
+    this.formatter,
+    this.shape,
+    this.style,
+    this.markOrder,
+  });
+
+  @override
+  TooltipItem? resolve(Context context, MarkView view, MarkElement ele, Tooltip tooltip) {
+    if (ele is! LeafElement) return null;
+    final valueRaw = ele.datum.rowDimData(valueDim);
+    final resolvedTitle = title ??
+        (titleDim != null
+            ? FieldTooltipItemSpec._stringify(ele.datum.rowDimData(titleDim))
+            : view.mark.encoders.where((e) => e.dim == valueDim).firstOrNull?.fieldName ?? valueDim.name);
+    final resolvedDesc = formatter != null ? formatter!(valueRaw) : FieldTooltipItemSpec._stringify(valueRaw);
+    if (resolvedTitle.isEmpty && resolvedDesc.isEmpty) return null;
+    return TooltipItem(
+      title: resolvedTitle,
+      desc: resolvedDesc,
+      value: valueRaw,
+      shape: shape ?? ele.generateShapeType(),
+      style: style ?? ele.style,
+      markIndex: markOrder ?? ele.datum.markIndex,
+      element: ele,
+      titleStyle: tooltip.getItemTitleStyle(context),
+      descStyle: tooltip.getItemDescStyle(context),
+    );
+  }
 }
 
 final class FieldTooltipItemSpec extends TooltipItemSpec {
@@ -171,7 +296,7 @@ final class FieldTooltipItemSpec extends TooltipItemSpec {
       style: style ?? ele.style,
       markIndex: markOrder ?? ele.datum.markIndex,
       element: ele,
-      titleStyle: tooltip.getTitleStyle(context),
+      titleStyle: tooltip.getItemTitleStyle(context),
       descStyle: tooltip.getItemDescStyle(context),
     );
   }

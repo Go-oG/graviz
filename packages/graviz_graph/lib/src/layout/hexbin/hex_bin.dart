@@ -12,7 +12,8 @@ import 'hex.dart';
 /// https://www.redblobgames.com/grids/hexagons/implementation.html#rounding
 typedef HexbinRuntime<D> = GraphLayoutRuntime<D, D, HexBinAttr, NoneLayoutAttr>;
 
-abstract class HexBinLayout<D> extends StaticGraphLayout<D, D, HexBinAttr, NoneLayoutAttr> {
+abstract class HexBinLayout<D>
+    extends StaticGraphLayout<D, D, HexBinAttr, NoneLayoutAttr> {
   static const double _sqrt3 = 1.7320508;
   static const _pointy = _Orientation(
     _sqrt3,
@@ -63,7 +64,10 @@ abstract class HexBinLayout<D> extends StaticGraphLayout<D, D, HexBinAttr, NoneL
 
   Hex pixelToHex(Offset zeroCenter, Offset offset, bool flat) {
     _Orientation M = flat ? _flat : _pointy;
-    Point pt = Point((offset.dx - zeroCenter.dx) / radius, (offset.dy - zeroCenter.dy) / radius);
+    Point pt = Point(
+      (offset.dx - zeroCenter.dx) / radius,
+      (offset.dy - zeroCenter.dy) / radius,
+    );
     double qt = M.b0 * pt.x + M.b1 * pt.y;
     double rt = M.b2 * pt.x + M.b3 * pt.y;
     double st = -qt - rt;
@@ -92,7 +96,6 @@ abstract class HexBinLayout<D> extends StaticGraphLayout<D, D, HexBinAttr, NoneL
     final layoutCenter = zeroPosition(params);
     _zeroCenter = layoutCenter;
 
-
     final cellSize = Size.square(radius);
     dr.data.vertexIterator.each((data, i) {
       final hex = hexMap[data];
@@ -100,7 +103,9 @@ abstract class HexBinLayout<D> extends StaticGraphLayout<D, D, HexBinAttr, NoneL
         if (ignoreNull) {
           return;
         }
-        throw StateError('Can not find hex layout result for vertex(${data.id}).');
+        throw StateError(
+          'Can not find hex layout result for vertex(${data.id}).',
+        );
       }
       final result = dr[data];
       final center = hexToPixel(layoutCenter, hex, cellSize, params.flat);
@@ -112,7 +117,11 @@ abstract class HexBinLayout<D> extends StaticGraphLayout<D, D, HexBinAttr, NoneL
     });
   }
 
-  Map<Vertex<D>, Hex> onLayoutPosition(HexbinRuntime<D> runtime, AnimationType type, HexbinParams params);
+  Map<Vertex<D>, Hex> onLayoutPosition(
+    HexbinRuntime<D> runtime,
+    AnimationType type,
+    HexbinParams params,
+  );
 
   ///计算Hex(0，0，0)节点的中心位置(其它节点需要根据该节点位置来计算当前位置)
   ///子类可以复写该方法实现不同的位置中心
@@ -120,7 +129,6 @@ abstract class HexBinLayout<D> extends StaticGraphLayout<D, D, HexBinAttr, NoneL
     var center = params.center;
     return Offset(center.dx * params.width, center.dy * params.height);
   }
-
 }
 
 class _Orientation {
@@ -134,7 +142,17 @@ class _Orientation {
   final double b3;
   final Angle angle;
 
-  const _Orientation(this.f0, this.f1, this.f2, this.f3, this.b0, this.b1, this.b2, this.b3, this.angle);
+  const _Orientation(
+    this.f0,
+    this.f1,
+    this.f2,
+    this.f3,
+    this.b0,
+    this.b1,
+    this.b2,
+    this.b3,
+    this.angle,
+  );
 }
 
 class HexBinAttr extends LayoutAttr {
@@ -148,7 +166,12 @@ class HexBinAttr extends LayoutAttr {
 
   @override
   Shape toShape(view, ele, shapeType, lineStyle, List<double> dash) =>
-      PositiveShape(center: Offset(x, y), radius: r, sideCount: 6, rotate: angleOffset);
+      PositiveShape(
+        center: Offset(x, y),
+        radius: r,
+        sideCount: 6,
+        rotate: angleOffset,
+      );
 }
 
 class HexbinParams {

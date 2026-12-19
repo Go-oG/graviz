@@ -32,16 +32,32 @@ ChartOption _chart() {
     encoders: [
       xField('date', scale: position),
       yField('profit', scaleId: 'profit', independent: true),
-      Encoder.valueOf(
-        dim: Dim.style,
-        value: const PaintStyle.stroke(strokeColor: Color(0xfff14f54), strokeWidth: 2),
-      ),
+      styleValue(const PaintStyle.stroke(strokeColor: Color(0xfff14f54), strokeWidth: 2)),
     ],
   );
+  final marks = <Mark>[
+    IntervalMark<Map<String, Object?>>(
+      dataProvider: data,
+      encoders: [
+        xField('date', scale: position),
+        yField('sales'),
+        styleValue(const Color(0xa61890ff)),
+      ],
+    ),
+    profit,
+    AreaMark<Map<String, Object?>>(
+      dataProvider: data,
+      encoders: [
+        xField('date', scale: position),
+        yField('revenue', scaleId: 'revenue', independent: true),
+        styleValue(const Color(0x6652c41a)),
+      ],
+    ),
+  ];
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(10, 14, 14, 8),
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -72,60 +88,13 @@ ChartOption _chart() {
         ],
       ),
     ],
-    marks: [
-      IntervalMark<Map<String, Object?>>(
-        dataProvider: data,
-        encoders: [
-          xField('date', scale: position),
-          yField('sales'),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xa61890ff)),
-        ],
-      ),
-      profit,
-      AreaMark<Map<String, Object?>>(
-        dataProvider: data,
-        encoders: [
-          xField('date', scale: position),
-          yField('revenue', scaleId: 'revenue', independent: true),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0x6652c41a)),
-        ],
-      ),
-    ],
+    marks: marks,
     interactions: [
-      _AdaptFromProfit(profit, data, points),
-      TooltipInteraction(shared: true, crosshairsX: true),
+      // 只调整共享日期轴的这三个图层，分别计算销量、利润和收入的可见范围。
+      ViewportAutoFitInteraction(marks: marks, filterOutside: true),
+      TooltipInteraction(shared: true, crosshair: Crosshair.x),
     ],
   );
-}
-
-class _AdaptFromProfit extends Interaction {
-  _AdaptFromProfit(this.profit, this.data, this.points) : super(events: const []);
-
-  final LineMark<Map<String, Object?>> profit;
-  final ConstDataProvider<Map<String, Object?>> data;
-  final List<Map<String, Object?>> points;
-
-  @override
-  void onInit(Context context) {
-    super.onInit(context);
-    if (data.isNotEmpty && data.length != points.length) data.setData(points);
-    var first = 0;
-    var last = points.length;
-    addDispose(
-      context.listenerEvent<SliderFilterEvent>((event) {
-        if (event.initValue) return;
-        // 从折线的横轴比例尺读取选区，所有使用同一日期域的图形同步更新。
-        final view = context.viewManager.markViewMap[profit];
-        if (view == null || view.coord.coord.id != event.coord.id) return;
-        final start = (event.range.start.value * points.length).floor().clamp(0, points.length - 1);
-        final end = (event.range.end.value * points.length).ceil().clamp(start + 1, points.length);
-        if (start == first && end == last) return;
-        first = start;
-        last = end;
-        data.setData(points.getRange(first, last));
-      }),
-    );
-  }
 }
 
 class _DayHandle extends DefaultSliderHandle {

@@ -12,21 +12,9 @@ final poissonExample = ExampleItem(
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: "x",
-            accessor: (datum, _) => datum["x"],
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: "y",
-            accessor: (datum, _) => datum["y"],
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: "black",
-            accessor: (datum, _) => datum["black"],
-          ),
+          xOf((datum) => datum["x"], fieldName: "x"),
+          yOf((datum) => datum["y"], fieldName: "y"),
+          styleOf((datum) => datum["black"], fieldName: "black"),
         ],
         dataProvider: AssetDataProvider(
           asset:
@@ -35,6 +23,6 @@ final poissonExample = ExampleItem(
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );

@@ -111,8 +111,8 @@ Future<LocalGeoScene> _loadWorldChoropleth() async {
           style: (_, _) => const PaintStyle.stroke(strokeColor: Color(0xffffffff), strokeWidth: 1),
         ),
       ],
-      legend: const Legend(show: false),
-      interactions: [ElementHighlight(), TooltipInteraction()],
+      legend: Legend.none,
+      interactions: Interactions.basic(shared: false),
     ),
     overlays: [
       Positioned(

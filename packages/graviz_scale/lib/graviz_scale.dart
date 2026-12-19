@@ -28,13 +28,22 @@ export 'src/scales/quantile_scale.dart';
 export 'src/scales/quantize_scale.dart';
 export 'src/scales/sequential_scale.dart';
 export 'src/scales/threshold_scale.dart';
-export 'src/scales/time/constant.dart';
+export 'src/scales/time/constant.dart'
+    show
+        durationSecond,
+        durationMinute,
+        durationHour,
+        durationDay,
+        durationWeek,
+        durationMonth,
+        durationYear,
+        durationOfTimeUnit;
 export 'src/scales/time/interval.dart';
-export 'src/scales/time/interval_map.dart';
+export 'src/scales/time/interval_map.dart' show IntervalMap, localIntervalMap, utcIntervalMap;
 export 'src/scales/time/time_format.dart';
 export 'src/scales/time/time_scale.dart';
 export 'src/ticks/time_ticks.dart';
-export 'src/ticks/d3_linear.dart';
+export 'src/ticks/d3_linear.dart' show D3LinearTickMethod, D3LinearNiceTickMethod, D3LinearTickOptions;
 export 'src/ticks/d3_log.dart';
 export 'src/ticks/nice_tick.dart';
 export 'src/ticks/r_pretty.dart';
@@ -42,4 +51,4 @@ export 'src/ticks/tick_method.dart';
 export 'src/ticks/tick_steps.dart';
 export 'src/ticks/wilkinson_extended.dart';
 export 'src/types.dart';
-export 'src/utils.dart';
+export 'src/utils.dart' show ScaleUtils, asNum, clampT;

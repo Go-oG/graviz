@@ -43,20 +43,9 @@ ChartOption _build() {
         corner: Corner.all(24),
         clip: false,
         encoders: [
-          Encoder.of(
-            dim: Dim.y,
-            accessor: (e, _) => e['name'],
-            scale: const ScaleSpec(innerPadding: 0.6, outerPadding: 0.3),
-          ),
-          Encoder.of(
-            dim: Dim.x,
-            accessor: (e, _) => e['star'],
-            scale: const ScaleSpec(type: ScaleType.power, base: 0.5, nice: false),
-          ),
-          Encoder.of(
-            dim: Dim.style,
-            accessor: (e, _) => e['name'],
-            scale: const ScaleSpec(
+          yOf((e) => e['name'], scale: const ScaleSpec(innerPadding: 0.6, outerPadding: 0.3)),
+          xOf((e) => e['star'], scale: const ScaleSpec(type: ScaleType.power, base: 0.5, nice: false)),
+          styleOf((e) => e['name'], scale: const ScaleSpec(
               ranges: [
                 Color(0xFF298AFC),
                 Color(0xFF28CBCD),
@@ -68,8 +57,7 @@ ChartOption _build() {
                 Color(0xFFFF84D0),
                 Color(0xFF3196AE),
               ],
-            ),
-          ),
+            )),
         ],
         dataProvider: dp,
         label: DataLabel(

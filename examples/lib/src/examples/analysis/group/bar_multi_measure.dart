@@ -24,7 +24,7 @@ ChartOption _barMultiMeasure() {
       _measureBar(dataProvider, 'Worldwide Gross', const Color(0xff1677ff)),
       _measureBar(dataProvider, 'US Gross', const Color(0xffff7f0e)),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }
 
@@ -35,23 +35,14 @@ IntervalMark<Map<String, Object?>> _measureBar(
 ) {
   return IntervalMark<Map<String, Object?>>(
     encoders: [
-      Encoder.of(
-        dim: Dim.x,
-        fieldName: 'Major Genre',
-        accessor: (e, _) => e['Major Genre'] ?? 'null',
-      ),
-      Encoder.of(dim: Dim.y, fieldName: field, accessor: (e, _) => e[field]),
-      Encoder.of(dim: Dim.series, accessor: (e, _) => field),
-      Encoder.of(
-        dim: Dim.style,
-        accessor: (e, _) => PaintStyle.fill(fillColor: color.withValues(alpha: 0.72)),
-      ),
+      xOf((e) => e['Major Genre'] ?? 'null', fieldName: 'Major Genre'),
+      yOf((e) => e[field], fieldName: field),
+      seriesOf((e) => field),
+      styleOf((e) => PaintStyle.fill(fillColor: color.withValues(alpha: 0.72))),
     ],
     dataProvider: dataProvider,
     transforms: [
-      GroupXTransform(
-        reducers: [ReducerItem.of(dim: Dim.y, reducer: Reducers.sum)],
-      ),
+      GroupXTransform.sum(Dim.y),
       DodgeTransform(),
     ],
   );

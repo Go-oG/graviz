@@ -299,7 +299,7 @@ class GraphSearchView extends StatelessWidget {
           animation: algoUpdateAnimation,
           encoders: [
             ...algoXY(),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            styleOf((row) => row['style']),
           ],
         ),
         PointMark<AlgoRow>(
@@ -311,7 +311,7 @@ class GraphSearchView extends StatelessWidget {
             ...algoXY(),
             Encoder.of(dim: Dim.width, accessor: (row, _) => row['size'], scale: algoPixelScale),
             Encoder.of(dim: Dim.height, accessor: (row, _) => row['size'], scale: algoPixelScale),
-            Encoder.of(dim: Dim.style, accessor: (row, _) => row['style']),
+            styleOf((row) => row['style']),
           ],
         ),
         TextMark<AlgoRow>(
@@ -320,7 +320,7 @@ class GraphSearchView extends StatelessWidget {
           animation: algoUpdateAnimation,
           encoders: [
             ...algoXY(),
-            Encoder.of(dim: Dim.label, accessor: (row, _) => row['text']),
+            labelOf((row) => row['text']),
           ],
           align: (_, _) => Alignment.center,
           offset: (row, _) => row['offset'] as Offset,

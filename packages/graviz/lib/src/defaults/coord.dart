@@ -27,3 +27,9 @@ Parallel parallel({List<AxisSpec>? axisStyles}) {
 Calendar calendar({required Pair<DateTime, DateTime> range, List<AxisSpec>? axisStyles}) {
   return Calendar(range: range, axisStyles: axisStyles ?? axes(CoordType.calendar));
 }
+
+ScaleSpec radarScale(List<Object> categories) =>
+    ScaleSpec(domains: categories, bandAxisMode: BandMode.bb, innerPadding: 0);
+
+ScaleSpec fixedScale(num min, num max, {double? interval, int splitCount = 5}) =>
+    ScaleSpec(domains: [min, max], interval: interval, splitCount: splitCount, nice: false, start0: false);

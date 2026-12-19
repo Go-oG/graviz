@@ -19,7 +19,7 @@ ChartOption _buildBubbleChart() {
     marks: [
       PointMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(dim: Dim.x, accessor: (e, _) => e['Year'].toString()),
+          xOf((e) => e['Year'].toString()),
           yField('Entity', scale: ScaleSpec(sortDomain: true, reverseDomain: true)),
           Encoder.of(
             dim: Dim.width,
@@ -32,7 +32,7 @@ ChartOption _buildBubbleChart() {
             scale: ScaleSpec(ranges: [2, 60]),
           ),
           styleField('Entity'),
-          Encoder.valueOf(dim: Dim.shape, value: ShapeSpec.circle),
+          shapeValue(ShapeSpec.circle),
         ],
         dataProvider: AssetDataProvider(
           asset: 'assets/data/alipay/2b48887c-56fb-437e-a91c-6f48e80e5a91.csv',

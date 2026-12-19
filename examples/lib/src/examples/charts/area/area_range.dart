@@ -45,10 +45,7 @@ ChartOption _buildRangeArea() {
         encoders: [
           xField<Map<String, Object?>>('time'),
           yFields(['low', 'high'], scale: yScale),
-          Encoder.valueOf(
-            dim: Dim.style,
-            value: const PaintStyle.fill(fillColor: Color(0x4464A9E8)),
-          ),
+          colorValue(Color(0x4464A9E8)),
         ],
         dataProvider: dp,
       ),
@@ -60,8 +57,7 @@ ChartOption _buildRangeArea() {
       PointMark<Map<String, Object?>>(
         encoders: [
           ...center,
-          Encoder.valueOf(value: 4, dim: Dim.width),
-          Encoder.valueOf(value: 4, dim: Dim.height),
+          ...sizeValue(4),
         ],
         dataProvider: ConstDataProvider(CommonDatas.data14),
       ),

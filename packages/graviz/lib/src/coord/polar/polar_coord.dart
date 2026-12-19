@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
 
 class Polar extends BasicPolar {
@@ -25,6 +26,29 @@ class Polar extends BasicPolar {
     super.transform,
     super.flingBehavior,
   });
+
+  factory Polar.noAxes({
+    String? id,
+    Num innerRadius = Num.zero,
+    Num outerRadius = const Num.percent(0.85),
+    Num centerX = const Num.percent(0.5),
+    Num centerY = const Num.percent(0.5),
+    EdgeInsets padding = EdgeInsets.zero,
+    bool transposed = false,
+    Color? background,
+  }) {
+    return Polar(
+      id: id,
+      innerRadius: innerRadius,
+      outerRadius: outerRadius,
+      centerX: centerX,
+      centerY: centerY,
+      padding: padding,
+      transposed: transposed,
+      background: background,
+      axisStyles: noneAxes,
+    );
+  }
 
   @override
   CoordType get type => CoordType.polar;

@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:d_util/d_util.dart';
 
 import '../utils.dart';
+import 'interpolator/hue.dart';
 
 abstract interface class ColorInterpolator {
   Color lerp(List<Color> colors, double t);
@@ -19,9 +20,6 @@ abstract interface class ColorInterpolator {
 
 /// 颜色插值器共享的插值和反查工具
 mixin ColorInterpolatorMixin {
-  static const int _invertSamples = 256;
-  static const int _invertRefineIterations = 24;
-
   /// 计算 t 所在的颜色分段和局部 t
   ({int index, double localT}) segmentOf(List<Color> colors, double t) {
     final normalizedT = clampT(t);
@@ -65,74 +63,18 @@ mixin ColorInterpolatorMixin {
   }
 
   /// 将色相规整到 0 到 360 度之间
-  double normalizeHue(double hue) {
-    final normalized = hue % 360;
-    if (normalized == 0) {
-      return 0;
-    }
-    return normalized < 0 ? normalized + 360 : normalized;
-  }
+  double normalizeHue(double hue) => const HueInterpolator().normalize(hue);
 
-  /// 按最短路径插值色相
-  double lerpHueShort(double a, double b, double t) {
-    final d = b - a;
-    if (d == 0 || d.isNaN) {
-      return normalizeHue(a.isNaN ? b : a);
-    }
-    final dh = d > 180 || d < -180 ? d - 360 * (d / 360).round() : d;
-    return normalizeHue(a + dh * t);
-  }
+  double lerpHueShort(double a, double b, double t) => const HueInterpolator().lerp(a, b, t);
 
-  /// 按长路径插值色相
-  double lerpHueLong(double a, double b, double t) {
-    return normalizeHue(lerpOptionalNumber(a, b, t));
-  }
+  double lerpHueLong(double a, double b, double t) => const HueInterpolator().lerp(a, b, t, useLong: true);
 
-  /// 计算两个颜色的平方距离
-  double colorDistanceSquared(Color a, Color b) {
-    final da = a.a - b.a;
-    final dr = a.r - b.r;
-    final dg = a.g - b.g;
-    final db = a.b - b.b;
-    return da * da + dr * dr + dg * dg + db * db;
-  }
+  double colorDistanceSquared(Color a, Color b) => _distanceSquared(a, b);
 
   /// 通过采样和局部搜索近似反查插值位置
   double invertBySearch(List<Color> colors, Color curColor, Color Function(double t) colorAt) {
     normalizeColors(colors);
-    if (colors.length == 1) {
-      return 0.0;
-    }
-
-    // 先粗采样
-    var bestT = 0.0;
-    var bestD = double.infinity;
-    for (var i = 0; i <= _invertSamples; i++) {
-      final t = i / _invertSamples;
-      final d = colorDistanceSquared(colorAt(t), curColor);
-      if (d < bestD) {
-        bestD = d;
-        bestT = t;
-      }
-    }
-
-    // 再局部细化
-    var left = max(0.0, bestT - 1 / _invertSamples);
-    var right = min(1.0, bestT + 1 / _invertSamples);
-
-    for (var i = 0; i < _invertRefineIterations; i++) {
-      final m1 = left + (right - left) / 3;
-      final m2 = right - (right - left) / 3;
-      final d1 = colorDistanceSquared(colorAt(m1), curColor);
-      final d2 = colorDistanceSquared(colorAt(m2), curColor);
-      if (d1 <= d2) {
-        right = m2;
-      } else {
-        left = m1;
-      }
-    }
-
-    return (left + right) / 2;
+    return colors.length == 1 ? 0 : _search(curColor, colorAt);
   }
 
   /// 插值 alpha 通道
@@ -149,15 +91,141 @@ mixin ColorInterpolatorMixin {
 class PaletteInterpolator implements ColorInterpolator {
   final Fun2<double, Color> palette;
 
-  PaletteInterpolator(this.palette);
+  const PaletteInterpolator(this.palette);
 
   @override
   double invert(List<Color> colors, Color curColor) {
-    throw UnimplementedError();
+    return _search(curColor, palette);
   }
 
   @override
   Color lerp(List<Color> colors, double t) {
     return palette(t);
   }
+}
+
+double _distanceSquared(Color a, Color b) {
+  final da = a.a - b.a, dr = a.r - b.r, dg = a.g - b.g, db = a.b - b.b;
+  return da * da + dr * dr + dg * dg + db * db;
+}
+
+/// 先全局采样，再用黄金分割复用每轮的一个采样点。保留已找到的最佳结果
+double _search(Color target, Color Function(double) sample) {
+  const count = 256;
+  var bestT = 0.0;
+  var bestDistance = double.infinity;
+  double evaluate(double t) {
+    final distance = _distanceSquared(sample(t), target);
+    if (distance < bestDistance) {
+      bestT = t;
+      bestDistance = distance;
+    }
+    return distance;
+  }
+
+  for (var i = 0; i <= count; i++) {
+    if (evaluate(i / count) == 0) return bestT;
+  }
+  var left = max(0.0, bestT - 1 / count);
+  var right = min(1.0, bestT + 1 / count);
+  const ratio = 0.6180339887498949;
+  var a = right - ratio * (right - left);
+  var b = left + ratio * (right - left);
+  var da = evaluate(a);
+  var db = evaluate(b);
+  for (var i = 0; i < 23; i++) {
+    if (da <= db) {
+      right = b;
+      b = a;
+      db = da;
+      a = right - ratio * (right - left);
+      da = evaluate(a);
+    } else {
+      left = a;
+      a = b;
+      da = db;
+      b = left + ratio * (right - left);
+      db = evaluate(b);
+    }
+  }
+  return bestT;
+}
+
+/// 固定色标的采样和反查。可选查找表用相邻样本做 RGB 近似插值
+final class CompiledColorRamp {
+  final Color Function(double) _sample;
+  final double Function(Color)? _invert;
+
+  const CompiledColorRamp(this._sample, {double Function(Color)? invert}) : _invert = invert;
+
+  Color call(double t) => _sample(t);
+  double invert(Color color) {
+    final inverse = _invert;
+    if (inverse != null) {
+      try {
+        return inverse(color);
+      } on UnsupportedError {
+        // 第三方插值器可能只提供正向映射。
+      }
+    }
+    return _search(color, _sample);
+  }
+
+  CompiledColorRamp withLookupTable(int size) {
+    if (size < 2) throw ArgumentError.value(size, 'size', 'Expected at least two samples');
+    final samples = List<Color>.generate(size, (i) => _sample(i / (size - 1)), growable: false);
+    return CompiledColorRamp((t) {
+      final index = clampT(t) * (size - 1);
+      final i = index.floor();
+      if (i == size - 1 || index == i) return samples[i];
+      return Color.lerp(samples[i], samples[i + 1], index - i)!;
+    });
+  }
+}
+
+/// 扩展方法保留第三方 ColorInterpolator 的原有接口
+extension ColorRampCompilation on ColorInterpolator {
+  CompiledColorRamp compile(List<Color> colors, {int? lutSize}) {
+    final source = List<Color>.unmodifiable(colors);
+    final ramp = switch (this) {
+      ColorSpaceInterpolator space => space.prepare(source),
+      PaletteInterpolator p => CompiledColorRamp(p.palette),
+      _ => CompiledColorRamp((t) => lerp(source, t), invert: (color) => invert(source, color)),
+    };
+    return lutSize == null ? ramp : ramp.withLookupTable(lutSize);
+  }
+}
+
+/// 颜色空间插值器 直接调用只读取当前两个端点，编译后复用所有端点的转换结果
+abstract class ColorSpaceInterpolator<T> with ColorInterpolatorMixin implements ColorInterpolator {
+  const ColorSpaceInterpolator();
+
+  T convert(Color color);
+
+  Color mix(T a, T b, double alpha, double t);
+
+  @override
+  Color lerp(List<Color> colors, double t) {
+    normalizeColors(colors);
+    if (colors.length == 1) return colors.first;
+    final seg = segmentOf(colors, t);
+    final a = colors[seg.index], b = colors[seg.index + 1];
+    return mix(convert(a), convert(b), interpolateAlpha(a, b, seg.localT), seg.localT);
+  }
+
+  CompiledColorRamp prepare(List<Color> colors) {
+    normalizeColors(colors);
+    if (colors.length == 1) return CompiledColorRamp((_) => colors.first, invert: (_) => 0);
+    final points = colors.map(convert).toList(growable: false);
+    final last = colors.length - 1;
+    return CompiledColorRamp((t) {
+      final value = clampT(t) * last;
+      final i = min(value.floor(), last - 1);
+      final u = value - i;
+      return mix(points[i], points[i + 1], interpolateAlpha(colors[i], colors[i + 1], u), u);
+    });
+  }
+
+  @override
+  double invert(List<Color> colors, Color curColor) => prepare(colors).invert(curColor);
 }

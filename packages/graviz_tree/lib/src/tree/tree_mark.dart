@@ -58,6 +58,8 @@ class TreeMark<D> extends BaseTreeMark<D> {
       encoders: encoders,
       dataProvider: dataProvider as TreeDataProvider<D>,
       layout: transformLayout,
+      drawEdge: drawEdge,
+      onlyDrawLeaf: onlyDrawLeaf,
       edgeStyle: edgeStyle,
       style: style,
       expectedStyleType: expectedStyleType,

@@ -211,23 +211,12 @@ class _PolarClockState extends State<_PolarClock> {
         IntervalMark<_PolarRing>(
           dataProvider: _ringProvider,
           encoders: [
-            Encoder<_PolarRing>.of(
-              dim: Dim.x,
-              accessor: (_, _) => [0, 1],
-              scale: positionScale,
-            ),
-            Encoder<_PolarRing>.of(
-              dim: Dim.y,
-              accessor: (ring, _) => [ring.radius, ring.radius],
-              scale: positionScale,
-            ),
-            Encoder<_PolarRing>.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(
+            xOf<_PolarRing>((_) => [0, 1], scale: positionScale),
+            yOf<_PolarRing>((ring) => [ring.radius, ring.radius], scale: positionScale),
+            styleValue<_PolarRing>(const PaintStyle.stroke(
                 strokeColor: Colors.black,
                 strokeWidth: 1.5,
-              ),
-            ),
+              )),
           ],
           animation: AnimationSpec.none,
           clip: false,
@@ -235,22 +224,10 @@ class _PolarClockState extends State<_PolarClock> {
         PointMark<_PolarDot>(
           dataProvider: _dotProvider,
           encoders: [
-            Encoder<_PolarDot>.of(
-              dim: Dim.x,
-              accessor: (dot, _) => dot.angle,
-              scale: positionScale,
-            ),
-            Encoder<_PolarDot>.of(
-              dim: Dim.y,
-              accessor: (dot, _) => dot.radius,
-              scale: positionScale,
-            ),
-            Encoder<_PolarDot>.of(
-              dim: Dim.style,
-              accessor: (dot, _) => dot.style,
-            ),
-            Encoder<_PolarDot>.valueOf(dim: Dim.width, value: 11.0),
-            Encoder<_PolarDot>.valueOf(dim: Dim.height, value: 11.0),
+            xOf<_PolarDot>((dot) => dot.angle, scale: positionScale),
+            yOf<_PolarDot>((dot) => dot.radius, scale: positionScale),
+            styleOf<_PolarDot>((dot) => dot.style),
+            ...sizeValue<_PolarDot>(11.0),
           ],
           animation: updateAnimation,
           clip: false,
@@ -258,20 +235,9 @@ class _PolarClockState extends State<_PolarClock> {
         TextMark<_PolarLabel>(
           dataProvider: _labelProvider,
           encoders: [
-            Encoder<_PolarLabel>.of(
-              dim: Dim.x,
-              accessor: (label, _) => label.angle,
-              scale: positionScale,
-            ),
-            Encoder<_PolarLabel>.of(
-              dim: Dim.y,
-              accessor: (label, _) => label.radius,
-              scale: positionScale,
-            ),
-            Encoder<_PolarLabel>.of(
-              dim: Dim.label,
-              accessor: (label, _) => label.text,
-            ),
+            xOf<_PolarLabel>((label) => label.angle, scale: positionScale),
+            yOf<_PolarLabel>((label) => label.radius, scale: positionScale),
+            labelOf<_PolarLabel>((label) => label.text),
           ],
           align: (_, _) => Alignment.center,
           style: (_, _) => const LabelStyle(
@@ -288,25 +254,13 @@ class _PolarClockState extends State<_PolarClock> {
         PointMark<_PolarFocus>(
           dataProvider: _focusProvider,
           encoders: [
-            Encoder<_PolarFocus>.of(
-              dim: Dim.x,
-              accessor: (focus, _) => focus.angle,
-              scale: positionScale,
-            ),
-            Encoder<_PolarFocus>.of(
-              dim: Dim.y,
-              accessor: (focus, _) => focus.radius,
-              scale: positionScale,
-            ),
-            Encoder<_PolarFocus>.valueOf(
-              dim: Dim.style,
-              value: const PaintStyle.stroke(
+            xOf<_PolarFocus>((focus) => focus.angle, scale: positionScale),
+            yOf<_PolarFocus>((focus) => focus.radius, scale: positionScale),
+            styleValue<_PolarFocus>(const PaintStyle.stroke(
                 strokeColor: Colors.black,
                 strokeWidth: 2.5,
-              ),
-            ),
-            Encoder<_PolarFocus>.valueOf(dim: Dim.width, value: 17.0),
-            Encoder<_PolarFocus>.valueOf(dim: Dim.height, value: 17.0),
+              )),
+            ...sizeValue<_PolarFocus>(17.0),
           ],
           animation: updateAnimation,
           clip: false,
@@ -316,15 +270,12 @@ class _PolarClockState extends State<_PolarClock> {
         Polar(
           padding: EdgeInsets.zero,
           outerRadius: const Num.percent(1.2),
-          axisStyles: const [
-            AxisSpec.ofX(enable: false),
-            AxisSpec.ofY(enable: false),
-          ],
+          axisStyles: noneAxes,
         ),
       ],
-      legend: const Legend(show: false),
+      legend: Legend.none,
       toolTip: null,
-      interactions: const [],
+      interactions: Interactions.none,
     );
   }
 

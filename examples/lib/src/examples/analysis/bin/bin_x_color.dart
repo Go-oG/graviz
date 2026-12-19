@@ -34,6 +34,6 @@ ChartOption _binXColor() {
         ],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   );
 }

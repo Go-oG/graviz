@@ -13,7 +13,7 @@ final columnMaxwidthExample = ExampleItem(
         encoders: [
           xField<Map<String, Object>>('letter', fieldName: 'letter'),
           yField<Map<String, Object>>('value', fieldName: 'value'),
-          Encoder.valueOf(dim: Dim.width, value: 90),
+          widthValue(90),
         ],
         dataProvider: ConstDataProvider([
           {'letter': 'A', 'value': 120},

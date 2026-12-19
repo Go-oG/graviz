@@ -11,7 +11,7 @@ final overflowHideExample = ExampleItem(
   sourceCode: exampleSources['components/label/overflow_hide.dart']!,
   option: ChartOption(
     animation: AnimationSpec.none,
-    legend: const Legend(show: false),
+    legend: Legend.none,
     coord: [
       Cartesian(
         axisStyles: const [
@@ -36,7 +36,7 @@ final overflowHideExample = ExampleItem(
             'frequency',
             scale: const ScaleSpec(domains: [0, .12702], interval: .02, nice: false),
           ),
-          Encoder.valueOf(dim: Dim.style, value: const Color(0xff4682b4)),
+          styleValue(const Color(0xff4682b4)),
         ],
         label: DataLabel(
           text: (element) => LabelFormatters.ofDim(element, Dim.y, formatter: _percent),
@@ -47,7 +47,7 @@ final overflowHideExample = ExampleItem(
         ),
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   ),
 );
 

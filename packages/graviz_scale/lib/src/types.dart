@@ -33,10 +33,10 @@ enum ScaleType {
   power(isContinuous: true, isCategory: false),
   ordinal(isContinuous: false, isCategory: true),
   point(isContinuous: false, isCategory: true),
-  quantile(isContinuous: false, isCategory: true),
-  quantize(isContinuous: false, isCategory: true),
+  quantile(isContinuous: true, isCategory: false),
+  quantize(isContinuous: true, isCategory: false),
   sequential(isContinuous: true, isCategory: false),
-  threshold(isContinuous: false, isCategory: true),
+  threshold(isContinuous: true, isCategory: false),
   time(isContinuous: true, isCategory: false);
 
   final bool isContinuous;

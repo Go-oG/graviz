@@ -36,7 +36,7 @@ final gaugeExample = ExampleItem(
         },
       ),
     ],
-    interactions: const [],
+    interactions: Interactions.none,
   ),
 );
 

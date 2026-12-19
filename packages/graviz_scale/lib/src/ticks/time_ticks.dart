@@ -61,7 +61,12 @@ List<DateTime> d3Time(DateTime min, DateTime max, [int? count = 5, num? interval
   final lo = reverse ? max : min;
   final hi = reverse ? min : max;
   final found = findTickInterval(lo, hi, count, interval, utc == true);
-  final ticks = found.interval.range(lo, DateTime.fromMillisecondsSinceEpoch(hi.millisecondsSinceEpoch + 1, isUtc: hi.isUtc), found.step, true);
+  final ticks = found.interval.range(
+    lo,
+    DateTime.fromMillisecondsSinceEpoch(hi.millisecondsSinceEpoch + 1, isUtc: hi.isUtc),
+    found.step,
+    true,
+  );
   return reverse ? ticks.reversed.toList() : ticks;
 }
 
@@ -75,29 +80,34 @@ List<DateTime> d3TimeNice(DateTime min, DateTime max, [int? count = 5, num? inte
   return reverse ? domain.reversed.toList() : domain;
 }
 
+final _utcChoices = _choices(utcIntervalMap);
+final _localChoices = _choices(localIntervalMap);
+
+List<TickIntervalChoice> _choices(IntervalMap intervalMap) => <TickIntervalChoice>[
+  TickIntervalChoice(intervalMap.second, 1),
+  TickIntervalChoice(intervalMap.second, 5),
+  TickIntervalChoice(intervalMap.second, 15),
+  TickIntervalChoice(intervalMap.second, 30),
+  TickIntervalChoice(intervalMap.minute, 1),
+  TickIntervalChoice(intervalMap.minute, 5),
+  TickIntervalChoice(intervalMap.minute, 15),
+  TickIntervalChoice(intervalMap.minute, 30),
+  TickIntervalChoice(intervalMap.hour, 1),
+  TickIntervalChoice(intervalMap.hour, 3),
+  TickIntervalChoice(intervalMap.hour, 6),
+  TickIntervalChoice(intervalMap.hour, 12),
+  TickIntervalChoice(intervalMap.day, 1),
+  TickIntervalChoice(intervalMap.day, 2),
+  TickIntervalChoice(intervalMap.week, 1),
+  TickIntervalChoice(intervalMap.month, 1),
+  TickIntervalChoice(intervalMap.month, 3),
+  TickIntervalChoice(intervalMap.year, 1),
+];
+
 /// 根据时间跨度和期望数量选择合适的时间间隔
 TickIntervalChoice findTickInterval(DateTime start, DateTime stop, int? count, num? interval, bool? utc) {
   final intervalMap = utc == true ? utcIntervalMap : localIntervalMap;
-  final tickIntervals = <TickIntervalChoice>[
-    TickIntervalChoice(intervalMap.second, 1),
-    TickIntervalChoice(intervalMap.second, 5),
-    TickIntervalChoice(intervalMap.second, 15),
-    TickIntervalChoice(intervalMap.second, 30),
-    TickIntervalChoice(intervalMap.minute, 1),
-    TickIntervalChoice(intervalMap.minute, 5),
-    TickIntervalChoice(intervalMap.minute, 15),
-    TickIntervalChoice(intervalMap.minute, 30),
-    TickIntervalChoice(intervalMap.hour, 1),
-    TickIntervalChoice(intervalMap.hour, 3),
-    TickIntervalChoice(intervalMap.hour, 6),
-    TickIntervalChoice(intervalMap.hour, 12),
-    TickIntervalChoice(intervalMap.day, 1),
-    TickIntervalChoice(intervalMap.day, 2),
-    TickIntervalChoice(intervalMap.week, 1),
-    TickIntervalChoice(intervalMap.month, 1),
-    TickIntervalChoice(intervalMap.month, 3),
-    TickIntervalChoice(intervalMap.year, 1),
-  ];
+  final tickIntervals = utc == true ? _utcChoices : _localChoices;
   final lo = start.millisecondsSinceEpoch;
   final hi = stop.millisecondsSinceEpoch;
   num getter(Object entry) {
@@ -105,20 +115,25 @@ TickIntervalChoice findTickInterval(DateTime start, DateTime stop, int? count, n
     return item.interval.duration * item.step;
   }
 
-  final targetCount = interval != null ? (hi - lo) / interval : count ?? 5;
-  final targetInterval = interval ?? (hi - lo) / targetCount;
+  if (interval != null && (!interval.isFinite || interval <= 0)) throw ArgumentError.value(interval, 'interval');
+  final span = (hi - lo).abs();
+  final targetCount = interval == null ? math.max(1, count ?? 5) : math.max(1, (span / interval).round());
+  final targetInterval = interval ?? span / targetCount;
   final i = ScaleUtils.bisect(tickIntervals, targetInterval, 0, tickIntervals.length, getter);
   if (i == tickIntervals.length) {
-    final step = TickSteps.tickStep(lo / intervalMap.year.duration, hi / intervalMap.year.duration, targetCount.round());
-    return TickIntervalChoice(intervalMap.year, step);
+    if (targetInterval == intervalMap.year.duration) return tickIntervals.last;
+    final step = interval == null
+        ? TickSteps.tickStep(0, span / intervalMap.year.duration, targetCount)
+        : (interval / intervalMap.year.duration).ceil();
+    return TickIntervalChoice(intervalMap.year, math.max(1, step));
   }
   if (i != 0) {
     final closeToLow = targetInterval / getter(tickIntervals[i - 1]) < getter(tickIntervals[i]) / targetInterval;
     final match = closeToLow ? tickIntervals[i - 1] : tickIntervals[i];
     final step = interval != null ? (interval / match.interval.duration).ceil() : match.step;
-    return TickIntervalChoice(match.interval, step);
+    return step == match.step ? match : TickIntervalChoice(match.interval, step);
   }
-  final step = math.max(TickSteps.tickStep(lo, hi, targetCount.round()), 1);
+  final step = math.max(interval ?? TickSteps.tickStep(0, span, targetCount), 1);
   return TickIntervalChoice(intervalMap.millisecond, step);
 }
 

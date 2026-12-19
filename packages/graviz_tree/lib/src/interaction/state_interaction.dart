@@ -277,35 +277,18 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
   }) {
     final result = HashSet<MarkElement>.identity();
     if (activeNodes.isEmpty) return result;
-    final tree = runtime.data;
     final visible = renderNodes ?? view.activeRenderNodes(runtime);
-    final onlyLeaf = view.onlyDrawLeaves;
-    final depthLimit = onlyLeaf ? view.maxVisibleDepth : null;
-    final root = depthLimit != null ? (view.effectiveStartRenderNode(runtime) ?? tree.root) : null;
-    final rootDepth = root?.depth ?? 0;
-    final expansion = view.mark.expansionController;
-    final checkExpand = onlyLeaf && view.mark.transformLayout.supportExpandCollapse && !expansion.isAllExpanded;
-
     for (final node in activeNodes) {
-      if (!identical(node.tree, tree) || !visible.contains(node)) continue;
-      if (onlyLeaf &&
-          !node.isLeaf &&
-          !(checkExpand && !expansion.isExpanded(node)) &&
-          !(depthLimit != null && root != null && node.depth - rootDepth >= depthLimit)) {
-        continue;
-      }
+      if (!view.isDrawableNode(node, activeNodes: visible)) continue;
       final element = runtime.element(node);
       if (element != null && !element.removed) {
         result.add(element);
       }
     }
 
+    if (!view.mark.drawEdge) return result;
     for (final edge in runtime.edgesWithin(activeNodes)) {
-      if (!edge.removed &&
-          identical(edge.from.tree, tree) &&
-          identical(edge.to.tree, tree) &&
-          visible.contains(edge.from) &&
-          visible.contains(edge.to)) {
+      if (!edge.removed && view.isRenderElement(edge, activeNodes: visible)) {
         result.add(edge);
       }
     }

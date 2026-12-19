@@ -64,10 +64,7 @@ ChartOption _buildDiffArea() {
         encoders: [
           xEncoder,
           yField('San Francisco', scale: yScale),
-          Encoder.valueOf(
-            value: PaintStyle.stroke(strokeColor: Colors.black87),
-            dim: Dim.style,
-          ),
+          styleValue(PaintStyle.stroke(strokeColor: Colors.black87)),
         ],
         dataProvider: dp2,
       ),

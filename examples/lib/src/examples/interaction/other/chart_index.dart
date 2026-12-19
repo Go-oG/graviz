@@ -32,23 +32,13 @@ class _ExampleState extends State<_Example> {
 
 ChartOption _build() {
   final prices = _IndexData();
-  final x = Encoder<_Row>.of(
-    dim: Dim.x,
-    fieldName: 'Date',
-    accessor: (row, _) => row.date,
-    scale: const ScaleSpec(timeUnit: TimeUnit.day),
-  );
-  final y = Encoder<_Row>.of(
-    dim: Dim.y,
-    fieldName: 'Change in price (%)',
-    accessor: (row, _) => row.ratio,
-    scale: const ScaleSpec(
+  final x = xOf<_Row>((row) => row.date, fieldName: 'Date', scale: const ScaleSpec(timeUnit: TimeUnit.day));
+  final y = yOf<_Row>((row) => row.ratio, fieldName: 'Change in price (%)', scale: const ScaleSpec(
       type: ScaleType.log,
       domains: [0.18, 6.5],
       nice: false,
       tickMethod: _PriceTicks(),
-    ),
-  );
+    ));
   return ChartOption(
     padding: const EdgeInsets.fromLTRB(18, 18, 38, 20),
     legend: const Legend(icon: ShapeSpec.rect, margin: EdgeInsets.only(bottom: 14)),
@@ -73,11 +63,7 @@ ChartOption _build() {
         encoders: [
           x,
           y,
-          Encoder.of(
-            dim: Dim.style,
-            fieldName: 'Symbol',
-            accessor: (row, _) => row.symbol,
-            scale: const ScaleSpec(
+          styleOf((row) => row.symbol, fieldName: 'Symbol', scale: const ScaleSpec(
               ranges: [
                 Color(0xFF368AFF),
                 Color(0xFF44CCCD),
@@ -85,8 +71,7 @@ ChartOption _build() {
                 Color(0xFFD687FE),
                 Color(0xFF7E6CFC),
               ],
-            ),
-          ),
+            )),
         ],
       ),
       PointMark<_Row>(
@@ -101,8 +86,8 @@ ChartOption _build() {
         encoders: [
           x,
           y,
-          Encoder.valueOf(dim: Dim.style, value: PaintStyle.empty),
-          Encoder.of(dim: Dim.label, accessor: (row, _) => row.symbol),
+          styleValue(PaintStyle.empty),
+          labelOf((row) => row.symbol),
         ],
         label: DataLabel.of(
           dim: Dim.label,

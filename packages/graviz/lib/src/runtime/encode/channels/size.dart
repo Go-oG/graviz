@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:graviz/graviz.dart';
 
-final class SizeChannel extends VisualChannel<double> {
+final class SizeChannel extends VisualChannel<double> implements RangeFillChannel {
   SizeChannel(super.encoder);
 
   @override

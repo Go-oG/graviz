@@ -11,16 +11,8 @@ final basisExample = ExampleItem(
     marks: [
       LineMark<Map<String, Object?>>(
         encoders: [
-          Encoder.of(
-            dim: Dim.x,
-            fieldName: "time",
-            accessor: (datum, _) => datum["time"],
-          ),
-          Encoder.of(
-            dim: Dim.y,
-            fieldName: "value",
-            accessor: (datum, _) => datum["value"],
-          ),
+          xOf((datum) => datum["time"], fieldName: "time"),
+          yOf((datum) => datum["value"], fieldName: "value"),
         ],
         dataProvider: ConstDataProvider<Map<String, Object?>>([
           {
@@ -216,6 +208,6 @@ final basisExample = ExampleItem(
         transforms: [],
       ),
     ],
-    interactions: [ElementHighlight(), TooltipInteraction(shared: true)],
+    interactions: Interactions.basic(),
   ),
 );

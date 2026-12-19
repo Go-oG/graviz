@@ -9,15 +9,10 @@ const areaAxisLabel = AxisLabel(
   ),
 );
 
-Encoder<Map<String, Object?>> industryDate({double interval = 2}) => Encoder.of(
-  dim: Dim.x,
-  fieldName: 'date',
-  accessor: (row, _) {
+Encoder<Map<String, Object?>> industryDate({double interval = 2}) => xOf((row) {
     final date = DateTime.parse(row['date'] as String);
     return date.year + (date.month - 1) / 12;
-  },
-  scale: ScaleSpec(start0: false, nice: false, interval: interval),
-);
+  }, fieldName: 'date', scale: ScaleSpec(start0: false, nice: false, interval: interval));
 
 Cartesian industryAxes({String? xTitle}) => Cartesian(
   axisStyles: [

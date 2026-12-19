@@ -17,7 +17,7 @@ final pieHoverScaleExample = ExampleItem(
     ],
     legend: pieLegend(bottom: 40),
     toolTip: piePercentageTooltip,
-    interactions: [_PieHoverScale(), TooltipInteraction(shared: false)],
+    interactions: [ElementHoverScale(hoverScaleRatio: 1.16), TooltipInteraction(shared: false)],
   ),
 );
 
@@ -32,29 +32,3 @@ final _hoverStyles = [
   ])
     PaintStyle(fillColor: color, strokeColor: _sliceBorder, strokeWidth: 1.5),
 ];
-
-/// 沿用框架的悬停命中和状态切换，以饼图圆心为缩放原点。
-class _PieHoverScale extends ElementHoverScale {
-  _PieHoverScale() : super(hoverScaleRatio: 1.16);
-
-  @override
-  void repaintDirty(MarkView view, List<Rect> dirty) {
-    if (view.parent == null) return;
-    for (final element in view.getAllElements().whereType<MarkElement>()) {
-      final sector = element.boundary;
-      if (sector is! PolarBoundary) continue;
-      final active = element.containsState(NodeState.active);
-      final scale = active ? hoverScaleRatio : 1.0;
-      if (element.shape.scaleX == scale) continue;
-      dirty.add(element.paintBounds);
-      element.shape
-        ..transformOrigin = sector.center
-        ..scale = scale;
-      element.style = element.style.copyWith(
-        strokeColor: active ? const Color(0xff252525) : _sliceBorder,
-      );
-      dirty.add(element.paintBounds);
-    }
-    super.repaintDirty(view, dirty);
-  }
-}

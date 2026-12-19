@@ -3,13 +3,15 @@ resolution: workspace
 description: "Constraint-based layouts for Graviz charts and graphs, with alignment, sizing, chains, and guides."
 version: 0.0.1
 homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_constraint
+repository: https://github.com/Go-oG/graviz/tree/master/packages/graviz_constraint
+issue_tracker: https://github.com/Go-oG/graviz/issues
 
 topics:
   - flutter
   - layout
-  - constraints
+  - constraint-layout
+  - motion-layout
   - graph
-  - visualization
 
 environment:
   sdk: ">=3.11.0 <4.0.0"

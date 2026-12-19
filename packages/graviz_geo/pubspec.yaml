@@ -3,13 +3,15 @@ resolution: workspace
 description: "GeoJSON and TopoJSON map rendering and geographic projections for Flutter, integrated with Graviz charts and interactions."
 version: 0.0.1
 homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_geo
+repository: https://github.com/Go-oG/graviz/tree/master/packages/graviz_geo
+issue_tracker: https://github.com/Go-oG/graviz/issues
 
 topics:
   - flutter
   - maps
   - geojson
-  - projection
-  - visualization
+  - topojson
+  - map-projection
 
 environment:
   sdk: ">=3.11.0 <4.0.0"

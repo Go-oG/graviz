@@ -1,14 +1,16 @@
 name: graviz_svg
 resolution: workspace
-description: "SVG shape rendering for Graviz charts in Flutter, with configurable sizing, fitting, opacity, and themes."
+description: "SVG shape rendering for Graviz charts in Flutter, with configurable sizing, fitting, color mapping, and themes."
 version: 0.0.1
 homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_svg
+repository: https://github.com/Go-oG/graviz/tree/master/packages/graviz_svg
+issue_tracker: https://github.com/Go-oG/graviz/issues
 
 topics:
   - flutter
   - svg
   - vector-graphics
-  - charts
+  - chart
   - visualization
 
 environment:

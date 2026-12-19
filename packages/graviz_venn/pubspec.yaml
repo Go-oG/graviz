@@ -3,12 +3,14 @@ resolution: workspace
 description: "Area-proportional Venn and Euler diagram layouts for Graviz, with region shapes and label placement for Flutter."
 version: 0.0.1
 homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_venn
+repository: https://github.com/Go-oG/graviz/tree/master/packages/graviz_venn
+issue_tracker: https://github.com/Go-oG/graviz/issues
 
 topics:
   - flutter
   - venn-diagram
   - euler-diagram
-  - charts
+  - chart
   - visualization
 
 environment:

@@ -3,13 +3,15 @@ resolution: workspace
 description: "Numeric, categorical, time, and color scales for Flutter data visualization, with tick generation and interpolation."
 version: 0.0.1
 homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_scale
+repository: https://github.com/Go-oG/graviz/tree/master/packages/graviz_scale
+issue_tracker: https://github.com/Go-oG/graviz/issues
 
 topics:
   - flutter
   - scales
-  - charts
-  - colors
-  - visualization
+  - chart
+  - color
+  - interpolation
 
 environment:
   sdk: ">=3.11.0 <4.0.0"

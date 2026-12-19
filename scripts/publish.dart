@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:pub_semver/pub_semver.dart';
@@ -45,12 +46,38 @@ Future<void> main(List<String> args) async {
       );
     }
 
+    final client = dryRun ? null : HttpClient();
+    final notUploaded = {
+      for (final package in packages)
+        package.name: package.publishable ? '未执行' : 'publish_to: none',
+    };
+
+    Future<bool> skipIfPublished(String name) async {
+      if (client == null) return false;
+      try {
+        final published = await _isPublished(
+          client,
+          name,
+          version,
+        ).timeout(const Duration(seconds: 10));
+        if (!published) return false;
+      } on Exception catch (error) {
+        stderr.writeln('$name 查询 pub.dev 失败，按发布命令的结果处理: $error');
+        return false;
+      }
+      notUploaded[name] = 'pub.dev 已存在该版本';
+      stdout.writeln('\n$name $version -> pub.dev 已存在该版本，跳过');
+      return true;
+    }
+
     try {
       for (final package in packages) {
         package.pubspec.writeAsStringSync(package.yaml.toString());
       }
 
       for (final package in ordered) {
+        if (await skipIfPublished(package.name)) continue;
+
         stdout.writeln('\n${package.name} $version -> ${dryRun ? '检查' : '发布'}');
         final process = await Process.start(
           'flutter',
@@ -61,27 +88,63 @@ Future<void> main(List<String> args) async {
         );
         final code = await process.exitCode;
         if (code != 0) {
+          // 首次查询后，其他发布任务可能已上传同一版本
+          if (await skipIfPublished(package.name)) continue;
+
+          notUploaded[package.name] = '发布失败，退出码 $code';
           stderr.writeln(
             '${package.name} ${dryRun ? '检查' : '发布'}失败，退出码: $code，停止后续模块',
           );
           exitCode = code;
           return;
         }
+        notUploaded.remove(package.name);
       }
     } finally {
+      client?.close(force: true);
       if (dryRun) {
         for (final package in packages) {
           package.pubspec.writeAsStringSync(package.original);
         }
         stdout.writeln('已还原所有模块的 pubspec.yaml');
+      } else {
+        final uploaded = packages.length - notUploaded.length;
+        stdout.writeln(
+          '\n版本 $version 本次成功上传 $uploaded 个模块，未上传 ${notUploaded.length} 个',
+        );
+        for (final entry in notUploaded.entries) {
+          stdout.writeln('  ${entry.key} -> ${entry.value}');
+        }
       }
     }
 
-    stdout.writeln(dryRun ? '\n所有模块检查通过，未上传任何代码' : '\n所有模块发布完成: $version');
+    if (dryRun) stdout.writeln('\n所有模块检查通过，未上传任何代码');
   } on Exception catch (error) {
     stderr.writeln('发布流程失败: $error');
     exitCode = 1;
   }
+}
+
+Future<bool> _isPublished(
+  HttpClient client,
+  String name,
+  String version,
+) async {
+  final uri = Uri.https('pub.dev', '/api/packages/$name');
+  final request = await client.getUrl(uri);
+  request.headers.set(HttpHeaders.acceptHeader, 'application/vnd.pub.v2+json');
+  final response = await request.close();
+  if (response.statusCode != HttpStatus.ok) {
+    await response.drain<void>();
+    if (response.statusCode == HttpStatus.notFound) return false;
+    throw HttpException('HTTP ${response.statusCode}', uri: uri);
+  }
+
+  final data = jsonDecode(await utf8.decoder.bind(response).join());
+  if (data case {'versions': final List versions}) {
+    return versions.any((v) => v is Map && v['version'] == version);
+  }
+  throw const FormatException('缺少版本列表');
 }
 
 List<_Package> _findPackages() {
@@ -181,7 +244,8 @@ List<_Package> _publishOrder(List<_Package> packages) {
 void _printUsage() {
   stdout.writeln('用法: dart run scripts/publish.dart <版本号> [--dry-run]');
   stdout.writeln('示例: dart run scripts/publish.dart 0.0.2 --dry-run');
-  stdout.writeln('默认更新版本并逐个发布；--dry-run 仅检查并在结束后还原 pubspec.yaml');
+  stdout.writeln('默认更新版本并逐个发布，跳过 pub.dev 已有版本，最后列出未上传的模块');
+  stdout.writeln('--dry-run 仅检查并在结束后还原 pubspec.yaml');
 }
 
 class _Package {

@@ -3,6 +3,8 @@ resolution: workspace
 description: "Graph visualization and layout algorithms for Graviz, including force-directed, Sankey, chord, and layered layouts."
 version: 0.0.1
 homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_graph
+repository: https://github.com/Go-oG/graviz/tree/master/packages/graviz_graph
+issue_tracker: https://github.com/Go-oG/graviz/issues
 
 topics:
   - flutter

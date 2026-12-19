@@ -1,8 +1,17 @@
 name: graviz_op
 resolution: workspace
-description: "A new Flutter project."
+description: "Optimize chart layouts and label placement with isotonic regression, simulated annealing, and genetic algorithms."
 version: 0.0.1
-homepage:
+homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_op
+repository: https://github.com/Go-oG/graviz/tree/master/packages/graviz_op
+issue_tracker: https://github.com/Go-oG/graviz/issues
+
+topics:
+  - flutter
+  - optimization
+  - isotonic-regression
+  - simulated-annealing
+  - genetic-algorithm
 
 environment:
   sdk: ">=3.11.0 <4.0.0"

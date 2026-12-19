@@ -3,12 +3,14 @@ resolution: workspace
 description: "Lottie animation shapes for Graviz charts, with asset, file, network, and memory sources for Flutter."
 version: 0.0.1
 homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_lottie
+repository: https://github.com/Go-oG/graviz/tree/master/packages/graviz_lottie
+issue_tracker: https://github.com/Go-oG/graviz/issues
 
 topics:
   - flutter
   - lottie
   - animation
-  - charts
+  - chart
   - visualization
 
 environment:

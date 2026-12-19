@@ -26,7 +26,7 @@ final class ColorMatrix {
     0,
     0,
     1,
-    0
+    0,
   ];
 
   static const List<double> invert = [-1, 0, 0, 0, 255, 0, -1, 0, 0, 255, 0, 0, -1, 0, 255, 0, 0, 0, 1, 0];
@@ -88,7 +88,7 @@ final class ColorMatrix {
       0,
       0,
       1,
-      0
+      0,
     ];
   }
 
@@ -106,7 +106,8 @@ final class ColorMatrix {
     List<double> out = List.filled(20, 0.0);
     for (int row = 0; row < 4; row++) {
       for (int col = 0; col < 5; col++) {
-        out[row * 5 + col] = a[row * 5 + 0] * b[0 + col] +
+        out[row * 5 + col] =
+            a[row * 5 + 0] * b[0 + col] +
             a[row * 5 + 1] * b[5 + col] +
             a[row * 5 + 2] * b[10 + col] +
             a[row * 5 + 3] * b[15 + col] +

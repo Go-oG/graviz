@@ -6,8 +6,6 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:graviz/graviz.dart' hide Align, Stack;
 import 'package:material_ui/material_ui.dart';
 
-import 'legend_label.dart';
-
 class ContinuousLegendView extends StatelessWidget {
   final ContinuousLegendItem item;
   final ContinuousLegendSpec spec;

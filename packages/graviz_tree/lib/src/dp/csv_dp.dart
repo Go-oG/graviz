@@ -85,7 +85,12 @@ Future<Tree<RD>> treeFromCsv<RD>(
   );
   try {
     await provider.init();
-    return treeFromRows(provider.value, builder: builder, idKey: idKey, parentIdKey: parentIdKey);
+    return treeFromRows(
+      provider.value,
+      builder: builder,
+      idKey: idKey,
+      parentIdKey: parentIdKey,
+    );
   } finally {
     provider.dispose();
   }

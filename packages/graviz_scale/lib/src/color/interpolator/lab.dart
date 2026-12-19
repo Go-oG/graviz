@@ -10,7 +10,8 @@ class LabInterpolator extends ColorSpaceInterpolator<LABColor> {
   static final _converted = Expando<LABColor>();
 
   @override
-  LABColor convert(Color color) => _converted[color] ??= LABColor.fromColor(color);
+  LABColor convert(Color color) =>
+      _converted[color] ??= LABColor.fromColor(color);
 
   @override
   Color mix(LABColor a, LABColor b, double alpha, double t) {

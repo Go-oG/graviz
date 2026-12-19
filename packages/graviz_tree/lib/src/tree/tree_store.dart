@@ -14,7 +14,10 @@ class TreeElementStore extends ElementStore {
   final _bounds = <Rect>[];
   final _levels = <List<Rect>>[];
 
-  TreeElementStore() : super(boxFun: (e) => e is MarkElement ? e.paintBounds : e.boundary.asRect);
+  TreeElementStore()
+    : super(
+        boxFun: (e) => e is MarkElement ? e.paintBounds : e.boundary.asRect,
+      );
 
   @override
   int get elementAllCount => _items.length;
@@ -47,7 +50,9 @@ class TreeElementStore extends ElementStore {
     _levels.add(_bounds);
     while (_levels.last.length > _fanout) {
       final children = _levels.last;
-      _levels.add([for (var i = 0; i < children.length; i += _fanout) _union(children, i)]);
+      _levels.add([
+        for (var i = 0; i < children.length; i += _fanout) _union(children, i),
+      ]);
     }
   }
 
@@ -126,12 +131,23 @@ class TreeElementStore extends ElementStore {
   }
 
   // At most log16(N) levels even for a chain. Inclusive bounds match RTree.
-  Element? _find(int depth, int start, Rect rect, List<Element>? hits, bool Function(Element)? test) {
+  Element? _find(
+    int depth,
+    int start,
+    Rect rect,
+    List<Element>? hits,
+    bool Function(Element)? test,
+  ) {
     final level = _levels[depth];
     final end = math.min(level.length, start + _fanout);
     for (var i = start; i < end; i++) {
       final b = level[i];
-      if (b.left > rect.right || b.right < rect.left || b.top > rect.bottom || b.bottom < rect.top) continue;
+      if (b.left > rect.right ||
+          b.right < rect.left ||
+          b.top > rect.bottom ||
+          b.bottom < rect.top) {
+        continue;
+      }
       if (depth == 0) {
         final item = _items[i];
         if (hits != null) {

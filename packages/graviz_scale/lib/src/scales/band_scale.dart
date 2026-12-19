@@ -119,16 +119,18 @@ class BandScale<D> extends OrdinalScale<D, num> implements ScaleIndexQuery {
     var total = 0.0;
     for (var i = 0; i < n; i++) {
       final weight = i < flex.length ? flex[i] : 1;
-      if (!weight.isFinite || weight < 0)
+      if (!weight.isFinite || weight < 0) {
         throw ArgumentError.value(weight, 'flex');
+      }
       total += weight;
     }
-    if (total == 0)
+    if (total == 0) {
       throw ArgumentError.value(
         flex,
         'flex',
         'At least one weight must be positive',
       );
+    }
     final perWeight = unit * n * (1 - inner) / total;
     final gap = unit * inner;
     final steps = _steps = Float64List(n);

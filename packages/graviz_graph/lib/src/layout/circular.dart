@@ -38,7 +38,10 @@ class GCircularLayout<V, E> extends RectStaticGraphLayout<V, E> {
   void onLayout(CoreMarkView view, layout, _) {
     final width = view.width;
     final height = view.height;
-    final Offset centerOffset = Offset(center[0].resolve(width).toDouble(), center[1].resolve(height).toDouble());
+    final Offset centerOffset = Offset(
+      center[0].resolve(width).toDouble(),
+      center[1].resolve(height).toDouble(),
+    );
 
     var layoutNodes = layout.vertexList;
     int nodeCount = layoutNodes.length;
@@ -71,7 +74,9 @@ class GCircularLayout<V, E> extends RectStaticGraphLayout<V, E> {
     }
 
     final bool isFullCircle = sweepAngle.radians.abs() >= 2 * m.pi - 0.01;
-    final double stepDivisor = (isFullCircle || nodeCount <= 1) ? nodeCount.toDouble() : (nodeCount - 1).toDouble();
+    final double stepDivisor = (isFullCircle || nodeCount <= 1)
+        ? nodeCount.toDouble()
+        : (nodeCount - 1).toDouble();
     final double startRad = startAngle.radians;
     final double stepRad = sweepAngle.radians / stepDivisor;
     final double cx = centerOffset.dx;
@@ -90,7 +95,10 @@ class GCircularLayout<V, E> extends RectStaticGraphLayout<V, E> {
   }
 
   /// 拓扑排序：使用 BFS 遍历，使相连的节点在列表中尽可能相邻
-  List<Vertex<V>> _bfsTopologySort(Graph<V, E> graph, List<Vertex<V>> originalNodes) {
+  List<Vertex<V>> _bfsTopologySort(
+    Graph<V, E> graph,
+    List<Vertex<V>> originalNodes,
+  ) {
     if (originalNodes.isEmpty) return [];
 
     // 预缓存节点度数避免排序比较器内 O(N log N) 次重复查询，且不原地修改 vertexList

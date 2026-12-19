@@ -9,7 +9,7 @@ final class FlexTransform extends MarkTransform {
   /// 权重计算结果应用的通道
   final Dim channel;
 
-  /// 聚合每个 X 域内度量值的方式，支持内置名称或自定义 [FlexReducer]
+  /// 将每个 X 域内的度量值聚合为权重的 [Reducer]
   final Reducer<Object?, num> reducer;
 
   const FlexTransform({this.channel = Dim.x, this.by = Dim.y, this.reducer = Reducers.max});

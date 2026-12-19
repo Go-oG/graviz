@@ -16,8 +16,17 @@ import 'geo_tile.dart';
 import 'geo_view.dart';
 
 /// 在地图投影后生成每个 Feature 的布局属性
-class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLayoutRuntime<GeoFeature>> {
-  static final _sharedFitCache = Expando<Map<String, _SharedFitEntry>>('geoSharedFitCache');
+class GeoLayout
+    extends
+        MarkLayout<
+          List<GeoFeature>,
+          GeoFeature,
+          Object?,
+          MarkLayoutRuntime<GeoFeature>
+        > {
+  static final _sharedFitCache = Expando<Map<String, _SharedFitEntry>>(
+    'geoSharedFitCache',
+  );
 
   const GeoLayout();
 
@@ -45,7 +54,11 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
   );
 
   @override
-  void doLayout(CoreMarkView view, MarkLayoutRuntime<GeoFeature> dr, LayoutCallback refresher) async {
+  void doLayout(
+    CoreMarkView view,
+    MarkLayoutRuntime<GeoFeature> dr,
+    LayoutCallback refresher,
+  ) async {
     try {
       await _layout(view as GeoView, dr, refresher);
       if (!refresher.active) return;
@@ -56,17 +69,29 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
     }
   }
 
-  Future<void> _layout(GeoView view, MarkLayoutRuntime<GeoFeature> dr, LayoutCallback refresher) async {
+  Future<void> _layout(
+    GeoView view,
+    MarkLayoutRuntime<GeoFeature> dr,
+    LayoutCallback refresher,
+  ) async {
     final mark = view.mark;
     final context = dr.context;
     final coordKey = context.coordKeyOfMark(mark);
-    final peers = context.marks.whereType<GeoMark>().where((m) => context.coordKeyOfMark(m) == coordKey).toList();
+    final peers = context.marks
+        .whereType<GeoMark>()
+        .where((m) => context.coordKeyOfMark(m) == coordKey)
+        .toList();
     // 隐式适配的叠加层共享首个隐式图层的投影和画布内边距
-    final reference = mark.fitFeatures == null ? peers.firstWhere((m) => m.fitFeatures == null) : mark;
+    final reference = mark.fitFeatures == null
+        ? peers.firstWhere((m) => m.fitFeatures == null)
+        : mark;
     final refView = context.viewManager.markViewMap[reference];
-    final activeProjection = refView is GeoView ? refView.effectiveProjection : reference.projection;
+    final activeProjection = refView is GeoView
+        ? refView.effectiveProjection
+        : reference.projection;
     final bounds = view.selfBox;
-    if (reference.padding.horizontal >= bounds.width || reference.padding.vertical >= bounds.height) {
+    if (reference.padding.horizontal >= bounds.width ||
+        reference.padding.vertical >= bounds.height) {
       for (final node in dr.sourceElementList) {
         node.attr = NoneLayoutAttr.none;
       }
@@ -76,8 +101,12 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
     }
 
     final needsAutoFit =
-        activeProjection.fit != GeoFit.none && !(activeProjection.scale != null && activeProjection.translate != null);
-    final canShareFit = needsAutoFit && mark.fitFeatures == null && activeProjection.factory == null;
+        activeProjection.fit != GeoFit.none &&
+        !(activeProjection.scale != null && activeProjection.translate != null);
+    final canShareFit =
+        needsAutoFit &&
+        mark.fitFeatures == null &&
+        activeProjection.factory == null;
 
     GeoProjection effectiveProj = activeProjection;
     Completer<(double, Offset)>? ownFitCompleter;
@@ -86,7 +115,14 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
 
     if (canShareFit) {
       coordFitMap = _sharedFitCache[context] ??= <String, _SharedFitEntry>{};
-      sharedFitKey = _buildFitKey(coordKey, bounds, activeProjection, reference.padding, reference.normalizeWinding, peers);
+      sharedFitKey = _buildFitKey(
+        coordKey,
+        bounds,
+        activeProjection,
+        reference.padding,
+        reference.normalizeWinding,
+        peers,
+      );
       final existing = coordFitMap[coordKey];
       if (existing != null && existing.key == sharedFitKey) {
         final (cachedScale, cachedTranslate) = await existing.future;
@@ -98,12 +134,16 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
         );
       } else {
         ownFitCompleter = Completer<(double, Offset)>();
-        coordFitMap[coordKey] = _SharedFitEntry(sharedFitKey, ownFitCompleter.future);
+        coordFitMap[coordKey] = _SharedFitEntry(
+          sharedFitKey,
+          ownFitCompleter.future,
+        );
       }
     }
 
     final willFitNow =
-        effectiveProj.fit != GeoFit.none && !(effectiveProj.scale != null && effectiveProj.translate != null);
+        effectiveProj.fit != GeoFit.none &&
+        !(effectiveProj.scale != null && effectiveProj.translate != null);
 
     // 仅在需要拟合时收集 outline 与 margins，复用缓存的叠加层彻底跳过底图遍历与样式回调
     final List<GeoFeature> outline;
@@ -112,7 +152,9 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
     final styles = Map<GeoFeature, List<_LayerSpec>>.identity();
 
     if (willFitNow) {
-      outline = mark.fitFeatures ?? [for (final peer in peers) ...peer.dataProvider.value];
+      outline =
+          mark.fitFeatures ??
+          [for (final peer in peers) ...peer.dataProvider.value];
       fitGeometries = Set<gt.GeometryObject?>.identity();
       for (final f in outline) {
         fitGeometries.addAll(_parts(f));
@@ -127,11 +169,18 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
         }
         for (final (index, feature) in peer.dataProvider.value.indexed) {
           final row = rowMap[feature];
-          final specs = _specs(peer, feature, row?.datum.rowData.index ?? index, row);
+          final specs = _specs(
+            peer,
+            feature,
+            row?.datum.rowData.index ?? index,
+            row,
+          );
           if (identical(peer, mark)) styles[feature] = specs;
           for (final spec in specs) {
             if (!fitGeometries.contains(spec.geometry)) continue;
-            final extent = spec.radius + (spec.style.canDrawStroke ? spec.style.strokeWidth / 2 : 0);
+            final extent =
+                spec.radius +
+                (spec.style.canDrawStroke ? spec.style.strokeWidth / 2 : 0);
             if (extent > (margins[spec.geometry] ?? 0)) {
               margins[spec.geometry] = extent;
             }
@@ -173,7 +222,10 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
         mark.labelAnchor,
       );
       reusableCache = view.layerCacheFor(cacheKey);
-      toProject = [for (final g in uniqueGeometries) if (!reusableCache.containsKey(g)) g];
+      toProject = [
+        for (final g in uniqueGeometries)
+          if (!reusableCache.containsKey(g)) g,
+      ];
     } else {
       reusableCache = null;
       toProject = uniqueGeometries;
@@ -216,12 +268,17 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
       );
       final useWorker =
           effectiveProj.factory == null &&
-          (_largeEnough(toProject, mark.workerVertexThreshold) || _largeEnough(fitGeometries, mark.workerVertexThreshold));
+          (_largeEnough(toProject, mark.workerVertexThreshold) ||
+              _largeEnough(fitGeometries, mark.workerVertexThreshold));
 
       final (List<GeoTileLayer>, List<Offset?>, double, Offset) result;
       try {
         result = useWorker
-            ? await compute(GeoProjectionJob.runWithTransform, job, debugLabel: 'Geo projection')
+            ? await compute(
+                GeoProjectionJob.runWithTransform,
+                job,
+                debugLabel: 'Geo projection',
+              )
             : GeoProjectionJob.runWithTransform(job);
       } catch (error, stack) {
         if (ownFitCompleter != null && !ownFitCompleter.isCompleted) {
@@ -244,7 +301,11 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
         projectedMap[toProject[i]] = result.$1[i];
       }
       if (effectiveProj.factory == null) {
-        final resolved = effectiveProj.copyWith(fit: GeoFit.none, scale: fittedScale, translate: fittedTranslate);
+        final resolved = effectiveProj.copyWith(
+          fit: GeoFit.none,
+          scale: fittedScale,
+          translate: fittedTranslate,
+        );
         final cacheKey = _buildLayerCacheKey(
           resolved,
           bounds,
@@ -280,13 +341,20 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
         final geometry = projectedMap[spec.geometry]!;
         final partBounds = geometry.bounds;
         if (partBounds != null) {
-          parts.add((geometry: geometry, style: spec.style, radius: spec.radius));
-          layerContentBounds = layerContentBounds?.expandToInclude(partBounds) ?? partBounds;
+          parts.add((
+            geometry: geometry,
+            style: spec.style,
+            radius: spec.radius,
+          ));
+          layerContentBounds =
+              layerContentBounds?.expandToInclude(partBounds) ?? partBounds;
         }
         if (needLabels) {
           final stats = geometry.centroidStats;
           if (stats != null) {
-            mergedStats = mergedStats == null ? stats : mergedStats.merge(stats);
+            mergedStats = mergedStats == null
+                ? stats
+                : mergedStats.merge(stats);
           }
           if (mark.labelAnchor == GeoLabelAnchor.visualCenter) {
             final vc = geometry.visualCenter ?? geometry.resolveVisualCenter();
@@ -303,7 +371,8 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
       final Offset? anchor;
       if (!needLabels) {
         anchor = null;
-      } else if (mark.labelAnchor == GeoLabelAnchor.visualCenter && bestVisualCenter != null) {
+      } else if (mark.labelAnchor == GeoLabelAnchor.visualCenter &&
+          bestVisualCenter != null) {
         anchor = bestVisualCenter;
       } else {
         anchor = mergedStats?.centroid;
@@ -331,8 +400,10 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
         identityHashCode(p),
         identityHashCode(p.dataProvider.value),
         p.dataProvider.value.length,
-        if (p.dataProvider.value.isNotEmpty) identityHashCode(p.dataProvider.value.first),
-        if (p.dataProvider.value.length > 1) identityHashCode(p.dataProvider.value.last),
+        if (p.dataProvider.value.isNotEmpty)
+          identityHashCode(p.dataProvider.value.first),
+        if (p.dataProvider.value.length > 1)
+          identityHashCode(p.dataProvider.value.last),
       ],
     ]);
     return '$coordKey|$bounds|$padding|$rewind|${_projectionSignature(projection)}|$peerHash';
@@ -350,8 +421,9 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
   ) =>
       '$bounds|$padding|$rewind|$simplify|$interactive|$hasLabel|${anchor.index}|${_projectionSignature(projection)}';
 
-  static GeoFeature _onlyGeometry(GeoFeature feature) =>
-      feature is GeoSphere ? GeoSphere() : GeoFeature(geometry: feature.geometry);
+  static GeoFeature _onlyGeometry(GeoFeature feature) => feature is GeoSphere
+      ? GeoSphere()
+      : GeoFeature(geometry: feature.geometry);
 
   static Iterable<gt.GeometryObject?> _parts(GeoFeature f) sync* {
     if (f is GeoSphere) {
@@ -361,7 +433,9 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
     yield* _flatten(f.geometry);
   }
 
-  static Iterable<gt.GeometryObject> _flatten(gt.GeometryObject? geometry) sync* {
+  static Iterable<gt.GeometryObject> _flatten(
+    gt.GeometryObject? geometry,
+  ) sync* {
     if (geometry is gt.GeometryCollection) {
       for (final child in geometry.geometries) {
         yield* _flatten(child);
@@ -371,7 +445,12 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
     }
   }
 
-  static List<_LayerSpec> _specs(GeoMark mark, GeoFeature f, int index, LeafElement? row) {
+  static List<_LayerSpec> _specs(
+    GeoMark mark,
+    GeoFeature f,
+    int index,
+    LeafElement? row,
+  ) {
     final result = <_LayerSpec>[];
     final encoded = row?.datum.style;
     double? radius;
@@ -386,26 +465,39 @@ class GeoLayout extends MarkLayout<List<GeoFeature>, GeoFeature, Object?, MarkLa
             : row!.datum.width! / 2;
         if (!radius.isFinite || radius <= 0) continue;
       } else if (line) {
-        style = GeoPathShape.lineStyle(encoded ?? mark.layerStyle.line(f, index));
+        style = GeoPathShape.lineStyle(
+          encoded ?? mark.layerStyle.line(f, index),
+        );
       } else {
         style = encoded ?? mark.layerStyle.polygon(f, index);
       }
       if (style.canDraw) {
-        result.add((geometry: geometry, style: style, radius: point ? radius! : 0));
+        result.add((
+          geometry: geometry,
+          style: style,
+          radius: point ? radius! : 0,
+        ));
       }
     }
     return result;
   }
 
-  static bool _largeEnough(Iterable<gt.GeometryObject?> geometries, int threshold) {
+  static bool _largeEnough(
+    Iterable<gt.GeometryObject?> geometries,
+    int threshold,
+  ) {
     var count = 0;
     for (final geometry in geometries) {
       count += switch (geometry) {
         gt.MultiPoint g => g.coordinates.length,
         gt.LineString g => g.coordinates.length,
-        gt.MultiLineString g => g.coordinates.fold<int>(0, (n, p) => n + p.length),
+        gt.MultiLineString g => g.coordinates.fold<int>(
+          0,
+          (n, p) => n + p.length,
+        ),
         gt.Polygon g => g.coordinates.fold<int>(0, (n, p) => n + p.length),
-        gt.MultiPolygon g => g.coordinates.expand((p) => p).fold<int>(0, (n, p) => n + p.length),
+        gt.MultiPolygon g =>
+          g.coordinates.expand((p) => p).fold<int>(0, (n, p) => n + p.length),
         _ => 1,
       };
       if (count >= threshold) return true;
@@ -433,14 +525,25 @@ final class _GeoLayoutAttr extends LayoutAttr {
     return offsetBoundary(
       RectBoundary.fromRect(
         layers
-            .map((l) => l.geometry.bounds!.inflate(l.radius + (l.style.canDrawStroke ? l.style.strokeWidth / 2 : 0)))
+            .map(
+              (l) => l.geometry.bounds!.inflate(
+                l.radius +
+                    (l.style.canDrawStroke ? l.style.strokeWidth / 2 : 0),
+              ),
+            )
             .reduce((a, b) => a.expandToInclude(b)),
       ),
     );
   }
 
   @override
-  Shape toShape(MarkView view, MarkElement element, ShapeSpec shapeType, LineStyle lineStyle, List<double> dash) {
+  Shape toShape(
+    MarkView view,
+    MarkElement element,
+    ShapeSpec shapeType,
+    LineStyle lineStyle,
+    List<double> dash,
+  ) {
     if (layers.isEmpty) return EmptyShape();
     final offset = layoutOffset ?? Offset.zero;
     final geoView = view as GeoView;
@@ -454,7 +557,8 @@ final class _GeoLayoutAttr extends LayoutAttr {
               radius: l.radius,
               simplifyPixels: geoView.mark.simplifyTolerance,
               scale: () => geoView.cameraScale,
-              hitAsArea: l.geometry.kind != GeoPartKind.line && l.style.canDrawArea,
+              hitAsArea:
+                  l.geometry.kind != GeoPartKind.line && l.style.canDrawArea,
               hitStroke: l.style.canDrawStroke,
               strokeWidth: l.style.strokeWidth,
               strokeScaleMode: geoView.mark.strokeScaleMode,
@@ -473,4 +577,8 @@ final class _GeoLayoutAttr extends LayoutAttr {
 
 typedef _GeoLayer = ({GeoTileLayer geometry, PaintStyle style, double radius});
 
-typedef _LayerSpec = ({gt.GeometryObject? geometry, PaintStyle style, double radius});
+typedef _LayerSpec = ({
+  gt.GeometryObject? geometry,
+  PaintStyle style,
+  double radius,
+});

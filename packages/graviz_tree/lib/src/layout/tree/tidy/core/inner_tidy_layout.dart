@@ -77,11 +77,17 @@ final class InnerTidyLayout {
     }
   }
 
-  void _setLeftThread(TidyNode node, int currentIndex, TidyNode target, double modifier) {
+  void _setLeftThread(
+    TidyNode node,
+    int currentIndex,
+    TidyNode target,
+    double modifier,
+  ) {
     final children = node.children;
     final firstTidy = children[0];
     final currentTidy = children[currentIndex];
-    final diff = modifier - firstTidy.modifierExtremeLeft - firstTidy.modifierToSubtree;
+    final diff =
+        modifier - firstTidy.modifierExtremeLeft - firstTidy.modifierToSubtree;
 
     firstTidy.extremeLeft!
       ..threadLeft = target
@@ -89,13 +95,23 @@ final class InnerTidyLayout {
     firstTidy
       ..extremeLeft = currentTidy.extremeLeft
       ..modifierExtremeLeft =
-          currentTidy.modifierExtremeLeft + currentTidy.modifierToSubtree - firstTidy.modifierToSubtree;
+          currentTidy.modifierExtremeLeft +
+          currentTidy.modifierToSubtree -
+          firstTidy.modifierToSubtree;
   }
 
-  void _setRightThread(TidyNode node, int currentIndex, TidyNode target, double modifier) {
+  void _setRightThread(
+    TidyNode node,
+    int currentIndex,
+    TidyNode target,
+    double modifier,
+  ) {
     final children = node.children;
     final currentTidy = children[currentIndex];
-    final diff = modifier - currentTidy.modifierExtremeRight - currentTidy.modifierToSubtree;
+    final diff =
+        modifier -
+        currentTidy.modifierExtremeRight -
+        currentTidy.modifierToSubtree;
 
     currentTidy.extremeRight!
       ..threadRight = target
@@ -104,10 +120,17 @@ final class InnerTidyLayout {
     currentTidy
       ..extremeRight = previousTidy.extremeRight
       ..modifierExtremeRight =
-          previousTidy.modifierExtremeRight + previousTidy.modifierToSubtree - currentTidy.modifierToSubtree;
+          previousTidy.modifierExtremeRight +
+          previousTidy.modifierToSubtree -
+          currentTidy.modifierToSubtree;
   }
 
-  void _moveSubtree(TidyNode node, int currentIndex, int fromIndex, double distance) {
+  void _moveSubtree(
+    TidyNode node,
+    int currentIndex,
+    int fromIndex,
+    double distance,
+  ) {
     final children = node.children;
     final childTidy = children[currentIndex];
     childTidy.modifierToSubtree += distance;
@@ -148,7 +171,8 @@ final class InnerTidyLayout {
 
   void _secondWalk(TidyNode node) {
     final parent = node.parent;
-    final nextModSum = (parent?.modifierToSubtree ?? 0.0) + node.modifierToSubtree;
+    final nextModSum =
+        (parent?.modifierToSubtree ?? 0.0) + node.modifierToSubtree;
     node.modifierToSubtree = nextModSum;
     node.x = node.relativeX + nextModSum;
     final children = node.children;
@@ -183,9 +207,11 @@ extension _TidyNodeAlgorithm on TidyNode {
     final last = children.last;
     this
       ..extremeLeft = first.extremeLeft
-      ..modifierExtremeLeft = first.modifierToSubtree + first.modifierExtremeLeft
+      ..modifierExtremeLeft =
+          first.modifierToSubtree + first.modifierExtremeLeft
       ..extremeRight = last.extremeRight
-      ..modifierExtremeRight = last.modifierToSubtree + last.modifierExtremeRight;
+      ..modifierExtremeRight =
+          last.modifierToSubtree + last.modifierExtremeRight;
   }
 
   void _positionRoot() {

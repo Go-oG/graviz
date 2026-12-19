@@ -6,7 +6,8 @@ import 'package:graviz_graph/graviz_graph.dart';
 
 typedef ChordSortFun<D> = int Function(Vertex<D>, Vertex<D>);
 
-class ChordLayout<V, E> extends StaticGraphLayout<V, E, ChordVertexAttr<V>, ChordEdgeAttr<V, E>> {
+class ChordLayout<V, E>
+    extends StaticGraphLayout<V, E, ChordVertexAttr<V>, ChordEdgeAttr<V, E>> {
   final bool circle;
   final Num radius;
   final List<Num> center;
@@ -64,7 +65,10 @@ class ChordLayout<V, E> extends StaticGraphLayout<V, E, ChordVertexAttr<V>, Chor
 
   void _computeAttr(double width, double height) {
     double minSize = min(width, height);
-    _attr.center = Offset(center.first.resolve(width), center.last.resolve(height));
+    _attr.center = Offset(
+      center.first.resolve(width),
+      center.last.resolve(height),
+    );
     _attr.radius = radius.resolve(minSize / 2);
     _attr.chordWidth = chordWidth.resolve(minSize / 2);
 
@@ -80,7 +84,8 @@ class ChordLayout<V, E> extends StaticGraphLayout<V, E, ChordVertexAttr<V>, Chor
   }
 
   @override
-  ChordVertexAttr<V> buildVertexAttr(ele, Vertex<V> vertex) => ChordVertexAttr(circle, vertex);
+  ChordVertexAttr<V> buildVertexAttr(ele, Vertex<V> vertex) =>
+      ChordVertexAttr(circle, vertex);
 
   @override
   ChordEdgeAttr<V, E> buildEdgeAttr(Edge<E> edge) => ChordEdgeAttr(
@@ -96,18 +101,30 @@ class ChordLayout<V, E> extends StaticGraphLayout<V, E, ChordVertexAttr<V>, Chor
   );
 
   @override
-  void onLayout(view, GraphLayoutRuntime<V, E, ChordVertexAttr<V>, ChordEdgeAttr<V, E>> layout, _) {
+  void onLayout(
+    view,
+    GraphLayoutRuntime<V, E, ChordVertexAttr<V>, ChordEdgeAttr<V, E>> layout,
+    _,
+  ) {
     final viewSize = view.size;
     final graph = layout.data;
     _computeAttr(viewSize.width, viewSize.height);
 
     if (circle &&
-        (directed || sourceWeight != null || targetWeight != null || subgroupSort != null)) {
+        (directed ||
+            sourceWeight != null ||
+            targetWeight != null ||
+            subgroupSort != null)) {
       _layoutEndpoints(layout);
       return;
     }
 
-    final helper = ChordHelper<V, E>(graph, false, sortFun: nodeSort, edgeSort: edgeSort);
+    final helper = ChordHelper<V, E>(
+      graph,
+      false,
+      sortFun: nodeSort,
+      edgeSort: edgeSort,
+    );
     final edgeList = layout.edgeList;
     helper.handle(layout, edgeList);
     List<Vertex<V>> sortedNodes = helper.dataList;
@@ -116,7 +133,10 @@ class ChordLayout<V, E> extends StaticGraphLayout<V, E, ChordVertexAttr<V>, Chor
     }
 
     final double totalSpace = circle ? 2 * pi : viewSize.width;
-    double totalWeight = sortedNodes.fold(0.0, (acc, e) => acc + layout[e].value);
+    double totalWeight = sortedNodes.fold(
+      0.0,
+      (acc, e) => acc + layout[e].value,
+    );
     double available = totalSpace;
     if (circle) {
       available -= _attr.gap * sortedNodes.length;
@@ -197,7 +217,9 @@ class ChordLayout<V, E> extends StaticGraphLayout<V, E, ChordVertexAttr<V>, Chor
     }
   }
 
-  void _layoutEndpoints(GraphLayoutRuntime<V, E, ChordVertexAttr<V>, ChordEdgeAttr<V, E>> layout) {
+  void _layoutEndpoints(
+    GraphLayoutRuntime<V, E, ChordVertexAttr<V>, ChordEdgeAttr<V, E>> layout,
+  ) {
     final nodes = layout.vertexList.toList();
     if (nodeSort != null) nodes.sort(nodeSort!);
     if (nodes.isEmpty) return;
@@ -212,9 +234,19 @@ class ChordLayout<V, E> extends StaticGraphLayout<V, E, ChordVertexAttr<V>, Chor
     for (final edge in edges) {
       final sw = safe(sourceWeight?.call(edge) ?? edge.weight);
       final tw = safe(targetWeight?.call(edge) ?? edge.weight);
-      ends[edge.from]!.add((edge: edge, source: true, weight: sw, other: indices[edge.to]!));
+      ends[edge.from]!.add((
+        edge: edge,
+        source: true,
+        weight: sw,
+        other: indices[edge.to]!,
+      ));
       if (directed || edge.from != edge.to) {
-        ends[edge.to]!.add((edge: edge, source: false, weight: tw, other: indices[edge.from]!));
+        ends[edge.to]!.add((
+          edge: edge,
+          source: false,
+          weight: tw,
+          other: indices[edge.from]!,
+        ));
       }
     }
     var total = 0.0;
@@ -236,7 +268,9 @@ class ChordLayout<V, E> extends StaticGraphLayout<V, E, ChordVertexAttr<V>, Chor
         });
       }
     }
-    final k = total == 0 ? 0.0 : max(0.0, 2 * pi - _attr.gap * nodes.length) / total;
+    final k = total == 0
+        ? 0.0
+        : max(0.0, 2 * pi - _attr.gap * nodes.length) / total;
     var angle = _attr.startAngle;
     for (final node in nodes) {
       final attr = layout[node]
@@ -287,7 +321,8 @@ class ChordHelper<V, E> {
   ChordHelper(Graph graph, this.direction, {this.sortFun, this.edgeSort});
 
   void handle(
-    GraphLayoutRuntime<V, E, ChordVertexAttr<V>, ChordEdgeAttr<V, E>> layoutResult,
+    GraphLayoutRuntime<V, E, ChordVertexAttr<V>, ChordEdgeAttr<V, E>>
+    layoutResult,
     List<Edge<E>> edgeList,
   ) {
     Map<Vertex<V>, List<Edge<E>>> tempOutMap = {};
@@ -466,9 +501,21 @@ class ChordEdgeAttr<V, E> extends LayoutAttr {
       ..arcTo(Rect.fromCircle(center: center, radius: sr), s0, s1 - s0, false);
     if (directed) {
       final headRadius = max(0.0, tr - arrowRadius);
-      final a = CoordUtil.circlePoint(headRadius, Angle.radians(t0), center: center);
-      final tip = CoordUtil.circlePoint(tr, Angle.radians((t0 + t1) / 2), center: center);
-      final b = CoordUtil.circlePoint(headRadius, Angle.radians(t1), center: center);
+      final a = CoordUtil.circlePoint(
+        headRadius,
+        Angle.radians(t0),
+        center: center,
+      );
+      final tip = CoordUtil.circlePoint(
+        tr,
+        Angle.radians((t0 + t1) / 2),
+        center: center,
+      );
+      final b = CoordUtil.circlePoint(
+        headRadius,
+        Angle.radians(t1),
+        center: center,
+      );
       final cp = _calculateControlPoint(se, a, center);
       path
         ..quadraticBezierTo(cp.dx, cp.dy, a.dx, a.dy)
@@ -493,7 +540,11 @@ class ChordEdgeAttr<V, E> extends LayoutAttr {
   Shape _buildSelfLoop(Context c, double selfTheta) {
     final r = max(0.0, source.inRadius - ribbonRadiusGap);
     final (startAngle, endAngle) = _angles(sourceStart, sourceEnd);
-    final start = CoordUtil.circlePoint(r, Angle.radians(startAngle), center: center);
+    final start = CoordUtil.circlePoint(
+      r,
+      Angle.radians(startAngle),
+      center: center,
+    );
     final cp = CoordUtil.circlePoint(
       r * selfTheta,
       Angle.radians((startAngle + endAngle) / 2),
@@ -501,7 +552,12 @@ class ChordEdgeAttr<V, E> extends LayoutAttr {
     );
     final path = Path()
       ..moveTo(start.dx, start.dy)
-      ..arcTo(Rect.fromCircle(center: center, radius: r), startAngle, endAngle - startAngle, false)
+      ..arcTo(
+        Rect.fromCircle(center: center, radius: r),
+        startAngle,
+        endAngle - startAngle,
+        false,
+      )
       ..quadraticBezierTo(cp.dx, cp.dy, start.dx, start.dy)
       ..close();
     return PathShape(path, true);
@@ -510,7 +566,8 @@ class ChordEdgeAttr<V, E> extends LayoutAttr {
   Shape _buildLinearShape(Context c) {
     final double sy = source.y - source.height / 2;
     final double ty = target.y - target.height / 2;
-    final double dxMid = ((targetStart + targetEnd) / 2) - ((sourceStart + sourceEnd) / 2);
+    final double dxMid =
+        ((targetStart + targetEnd) / 2) - ((sourceStart + sourceEnd) / 2);
     final double distX = dxMid.abs();
     final double controlH = max(source.height, distX * tension);
     final double cy = min(sy, ty) - controlH;

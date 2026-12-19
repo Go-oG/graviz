@@ -10,8 +10,7 @@ enum CoordType {
   radar,
   parallel,
   calendar,
-  custom
-  ;
+  custom;
 
   bool get isGrid => this == grid;
 
@@ -149,7 +148,7 @@ abstract class CoordApi<T extends Coord> extends ViewGroupNode with EncodeMixin,
   Rect windowBox = const Rect.fromLTRB(0, 0, 0, 0);
 
   /// 坐标系内容区域的总尺寸（含滚动/缩放后的完整逻辑尺寸）
-  /// 在可滚动的图表中，[contentSize] 可能远大于 [viewSize]
+  /// 在可滚动的图表中，[contentSize] 可能远大于 视口的可见尺寸
   Size get contentSize;
 
   /// 不允许修改坐标系的滚动量

@@ -46,20 +46,34 @@ class PixelPadder implements Padder {
       if (y - padding >= 0) {
         final line = y - padding;
         int set = -1;
-        while ((set = originalRaster.nextNotTransparentPixel(set + 1, width, line)) != -1) {
+        while ((set = originalRaster.nextNotTransparentPixel(
+              set + 1,
+              width,
+              line,
+            )) !=
+            -1) {
           pixelsSetInPaddingPerColumn[set]--;
         }
       }
       if (y > 0 && y + padding < height) {
         final line = y + padding;
         int set = -1;
-        while ((set = originalRaster.nextNotTransparentPixel(set + 1, width, line)) != -1) {
+        while ((set = originalRaster.nextNotTransparentPixel(
+              set + 1,
+              width,
+              line,
+            )) !=
+            -1) {
           pixelsSetInPaddingPerColumn[set]++;
         }
       }
 
       int pixelsSetInPaddingArea = 0;
-      for (int x = 0, n = (padding < (width - 1)) ? padding : (width - 1); x < n; x++) {
+      for (
+        int x = 0, n = (padding < (width - 1)) ? padding : (width - 1);
+        x < n;
+        x++
+      ) {
         pixelsSetInPaddingArea += pixelsSetInPaddingPerColumn[x];
       }
 
@@ -77,7 +91,12 @@ class PixelPadder implements Padder {
     }
   }
 
-  int _countNotTransparentPixels(CollisionRaster originalRaster, int minY, int maxY, int x) {
+  int _countNotTransparentPixels(
+    CollisionRaster originalRaster,
+    int minY,
+    int maxY,
+    int x,
+  ) {
     int n = 0;
     for (int y = minY; y <= maxY; y++) {
       if (!originalRaster.isTransparent(x, y)) n++;

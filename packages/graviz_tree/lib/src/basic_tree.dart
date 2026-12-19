@@ -8,14 +8,20 @@ import '../graviz_tree.dart';
 
 abstract class BaseTreeMark<RD>
     extends
-        TransformMark<Tree<RD>, TreeNode<RD>, TreeEdge<RD, LayoutAttr>, TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>> {
+        TransformMark<
+          Tree<RD>,
+          TreeNode<RD>,
+          TreeEdge<RD, LayoutAttr>,
+          TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>
+        > {
   final int? maxVisibleDepth;
   final bool onlyDrawLeaf;
   final Fun2<MarkElement, PaintStyle>? style;
   final TreeDrillController<RD> drillController;
   final TreeExpansionController<RD> expansionController;
 
-  TreeDataProvider<RD> get _treeDataProvider => dataProvider as TreeDataProvider<RD>;
+  TreeDataProvider<RD> get _treeDataProvider =>
+      dataProvider as TreeDataProvider<RD>;
 
   BaseTreeMark({
     required HierarchicalLayout<RD, LayoutAttr, LayoutAttr> layout,
@@ -45,22 +51,36 @@ abstract class BaseTreeMark<RD>
     super.tileCache,
   }) : drillController = drillController ?? TreeDrillController<RD>(),
        maxVisibleDepth =
-           maxVisibleDepth ?? (dataProvider is VisibleTreeDataProvider<RD> ? dataProvider.maxVisibleDepth : null),
+           maxVisibleDepth ??
+           (dataProvider is VisibleTreeDataProvider<RD>
+               ? dataProvider.maxVisibleDepth
+               : null),
        expansionController =
            expansionController ??
            (dataProvider is VisibleTreeDataProvider<RD>
                ? dataProvider.expansionController
-               : TreeExpansionController<RD>(nodeIdGetter: dataProvider.nodeIdGetter)),
+               : TreeExpansionController<RD>(
+                   nodeIdGetter: dataProvider.nodeIdGetter,
+                 )),
        super(
          dataProvider: dataProvider,
          transformLayout: layout,
-         lineStyle: lineStyle ?? (layout is TreeLayout ? (layout as TreeLayout).lineStyle : const NormalLineStyle()),
+         lineStyle:
+             lineStyle ??
+             (layout is TreeLayout
+                 ? (layout as TreeLayout).lineStyle
+                 : const NormalLineStyle()),
        ) {
     if (dataProvider is VisibleTreeDataProvider<RD> &&
         (!layout.supportExpandCollapse ||
-            !identical(this.expansionController, dataProvider.expansionController) ||
+            !identical(
+              this.expansionController,
+              dataProvider.expansionController,
+            ) ||
             this.maxVisibleDepth != dataProvider.maxVisibleDepth)) {
-      throw ArgumentError('VisibleTreeDataProvider requires an expandable layout with matching controller and depth.');
+      throw ArgumentError(
+        'VisibleTreeDataProvider requires an expandable layout with matching controller and depth.',
+      );
     }
   }
 
@@ -90,14 +110,21 @@ abstract class BaseTreeMark<RD>
 }
 
 abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
-    extends CoreMarkView<Tree<RD>, TreeNode<RD>, TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>, G> {
+    extends
+        CoreMarkView<
+          Tree<RD>,
+          TreeNode<RD>,
+          TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>,
+          G
+        > {
   late final VoidCallback _controllerListener = _onControllerChanged;
   final _layoutChanges = ValueNotifier<int>(0);
   TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>? _notifiedRuntime;
 
   final Map<Object, List<MarkElement>> _highlightLayers = Map.identity();
 
-  final Map<Object, void Function(Canvas2, Boundary)> _pathLayers = Map.identity();
+  final Map<Object, void Function(Canvas2, Boundary)> _pathLayers =
+      Map.identity();
 
   void requestPathRepaint() {
     if (!isDisposed) repaintParent(null);
@@ -135,7 +162,9 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
       return;
     }
     final dim = _highlightLayers.isNotEmpty;
-    if (dim) canvas.saveLayer(selfScrollBox, Paint()..color = const Color(0x55ffffff));
+    if (dim) {
+      canvas.saveLayer(selfScrollBox, Paint()..color = const Color(0x55ffffff));
+    }
     try {
       super.onDraw(canvas);
     } finally {
@@ -168,7 +197,9 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
   Set<TreeNode<RD>> get visibleRenderNodes => renderData?.topology ?? const {};
 
   /// 当前绘制/命中生效的可见节点集合，子类可覆盖以提供 LOD 集合
-  Set<TreeNode<RD>> activeRenderNodes(TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr> data) => visibleRenderNodes;
+  Set<TreeNode<RD>> activeRenderNodes(
+    TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr> data,
+  ) => visibleRenderNodes;
 
   /// 布局与动画完成后通知交互重新绑定元素
   Listenable get layoutChanges => _layoutChanges;
@@ -246,14 +277,19 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
   void notifyKeyframeChanged() {
     super.notifyKeyframeChanged();
     final runtime = renderData;
-    if (!isDisposed && isKeyframeReady && runtime != null && !identical(runtime, _notifiedRuntime)) {
+    if (!isDisposed &&
+        isKeyframeReady &&
+        runtime != null &&
+        !identical(runtime, _notifiedRuntime)) {
       _notifiedRuntime = runtime;
       _storeReady = true;
       final rendered = runtime.renderNodes;
       if (rendered.length < runtime.vertexNodeMap.length) {
         for (final entry in runtime.vertexNodeMap.entries) {
           if (!rendered.contains(entry.key)) {
-            if (entry.value.shape is! EmptyShape) entry.value.shape = EmptyShape();
+            if (entry.value.shape is! EmptyShape) {
+              entry.value.shape = EmptyShape();
+            }
             if (entry.value.labels.isNotEmpty) entry.value.disposeLabel();
           }
         }
@@ -263,12 +299,19 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
   }
 
   @override
-  void onLayoutData(TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr> data, LayoutReason reason) {
+  void onLayoutData(
+    TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr> data,
+    LayoutReason reason,
+  ) {
     _layoutGeneration++;
     _storeReady = false;
     _notifiedRuntime = null;
     final generation = _layoutGeneration;
-    if (mark.drillController.synchronize(data.data, data.nodeIdGetter, notify: false)) {
+    if (mark.drillController.synchronize(
+      data.data,
+      data.nodeIdGetter,
+      notify: false,
+    )) {
       incrementInteractionVersion();
     }
     final node = effectiveStartRenderNode(data);
@@ -290,12 +333,25 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
     final callback = createLayoutCallback(reason);
     unawaited(() async {
       try {
-        mark.transformLayout.onLayoutChildren(this, data, callback, node, false);
+        mark.transformLayout.onLayoutChildren(
+          this,
+          data,
+          callback,
+          node,
+          false,
+        );
         await callback.rebuildShapes();
-        if (isDisposed || generation != _layoutGeneration || !identical(renderData, data) || !callback.active) return;
+        if (isDisposed ||
+            generation != _layoutGeneration ||
+            !identical(renderData, data) ||
+            !callback.active) {
+          return;
+        }
         callback.layoutEnd();
       } catch (e, s) {
-        if (generation == _layoutGeneration && !isDisposed && callback.active) callback.layoutError(e, s);
+        if (generation == _layoutGeneration && !isDisposed && callback.active) {
+          callback.layoutError(e, s);
+        }
       }
     }());
   }
@@ -303,10 +359,20 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
   /// Without transitions the core diff snapshots and temporary animation sets
   /// serve no purpose. Keep the core completion callback as the sole commit of
   /// the spatial index, pending disposals and keyframe notification.
-  void _layoutStaticTree(TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr> data, LayoutReason reason, int generation) {
+  void _layoutStaticTree(
+    TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr> data,
+    LayoutReason reason,
+    int generation,
+  ) {
     final callback = createLayoutCallback(reason);
-    bool active() => !isDisposed && generation == _layoutGeneration && callback.active && identical(renderData, data);
-    final layout = mark.transformLayout as StaticHierarchicalLayout<RD, LayoutAttr, LayoutAttr>;
+    bool active() =>
+        !isDisposed &&
+        generation == _layoutGeneration &&
+        callback.active &&
+        identical(renderData, data);
+    final layout =
+        mark.transformLayout
+            as StaticHierarchicalLayout<RD, LayoutAttr, LayoutAttr>;
     // Keep synchronous layouts in the current paint frame. Only yield for real
     // futures so the next draw never presents a partially updated tree.
     unawaited(() async {
@@ -317,9 +383,13 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
         if (!active()) return;
         final nodes = List<MarkElement>.of(data.vertexElementList);
         final reuseGeometry =
-            reason == LayoutReason.childMounted && mark.shapeBuilder == null && context.option.shapeBuilders.isEmpty;
+            reason == LayoutReason.childMounted &&
+            mark.shapeBuilder == null &&
+            context.option.shapeBuilders.isEmpty;
         for (final node in nodes) {
-          final shape = reuseGeometry ? updateNodePosition(node) : updateNodeShape(node);
+          final shape = reuseGeometry
+              ? updateNodePosition(node)
+              : updateNodeShape(node);
           if (shape is Future<void>) {
             await shape;
             if (!active()) return;
@@ -351,7 +421,9 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
     }());
   }
 
-  TreeNode<RD>? effectiveStartRenderNode([TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>? data]) {
+  TreeNode<RD>? effectiveStartRenderNode([
+    TreeLayoutRuntime<RD, LayoutAttr, LayoutAttr>? data,
+  ]) {
     final node = mark.drillController.currentRoot;
     if (node == null) {
       return null;
@@ -363,25 +435,36 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
     return node;
   }
 
-  bool isRenderNode(TreeNode<RD> node) => identical(node.tree, renderData?.data) && visibleRenderNodes.contains(node);
+  bool isRenderNode(TreeNode<RD> node) =>
+      identical(node.tree, renderData?.data) &&
+      visibleRenderNodes.contains(node);
 
-  bool isDisplayLeaf(TreeNode<RD> node) => renderData?.isDisplayLeaf(node) ?? false;
+  bool isDisplayLeaf(TreeNode<RD> node) =>
+      renderData?.isDisplayLeaf(node) ?? false;
 
   bool isDrawableNode(TreeNode<RD> node, {Set<TreeNode<RD>>? activeNodes}) =>
-      (activeNodes?.contains(node) ?? isRenderNode(node)) && (!onlyDrawLeaves || isDisplayLeaf(node));
+      (activeNodes?.contains(node) ?? isRenderNode(node)) &&
+      (!onlyDrawLeaves || isDisplayLeaf(node));
 
   bool isRenderElement(Element element, {Set<TreeNode<RD>>? activeNodes}) {
     if (element is LeafElement) {
       final node = element.datum.origin;
-      return node is TreeNode<RD> && isDrawableNode(node, activeNodes: activeNodes);
+      return node is TreeNode<RD> &&
+          isDrawableNode(node, activeNodes: activeNodes);
     }
     if (!mark.drawEdge || element is! TreeEdge<RD, LayoutAttr>) return false;
     return activeNodes == null
         ? isRenderNode(element.from) && isRenderNode(element.to)
-        : activeNodes.contains(element.from) && activeNodes.contains(element.to);
+        : activeNodes.contains(element.from) &&
+              activeNodes.contains(element.to);
   }
 
-  ({Boundary viewport, List<LeafElement> nodes, List<TreeEdge<RD, LayoutAttr>> edges})? _drawQuery;
+  ({
+    Boundary viewport,
+    List<LeafElement> nodes,
+    List<TreeEdge<RD, LayoutAttr>> edges,
+  })?
+  _drawQuery;
   PrimitiveBatchPainter? _batchPainter;
 
   @protected
@@ -410,9 +493,16 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
     }
   }
 
-  List<LeafElement> visibleNodeElements(Boundary viewPort, {bool onlyDrawLeaf = false}) {
+  List<LeafElement> visibleNodeElements(
+    Boundary viewPort, {
+    bool onlyDrawLeaf = false,
+  }) {
     final query = _drawQuery;
-    if (query != null && identical(query.viewport, viewPort) && onlyDrawLeaf == onlyDrawLeaves) return query.nodes;
+    if (query != null &&
+        identical(query.viewport, viewPort) &&
+        onlyDrawLeaf == onlyDrawLeaves) {
+      return query.nodes;
+    }
     final data = renderData;
     if (data == null) return const [];
     final visible = activeRenderNodes(data);
@@ -420,7 +510,9 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
     for (final element in queryDrawElements(viewPort)) {
       if (element is! LeafElement) continue;
       final node = element.datum.origin;
-      if (node is TreeNode<RD> && visible.contains(node) && (!onlyDrawLeaf || data.isDisplayLeaf(node))) {
+      if (node is TreeNode<RD> &&
+          visible.contains(node) &&
+          (!onlyDrawLeaf || data.isDisplayLeaf(node))) {
         result.add(element);
       }
     }
@@ -429,15 +521,23 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
 
   List<TreeEdge<RD, LayoutAttr>> visibleEdgeElements(Boundary viewPort) {
     final query = _drawQuery;
-    if (query != null && identical(query.viewport, viewPort)) return query.edges;
+    if (query != null && identical(query.viewport, viewPort)) {
+      return query.edges;
+    }
     if (!mark.drawEdge || renderData == null) return const [];
     return [
       for (final element in queryDrawElements(viewPort))
-        if (element is TreeEdge<RD, LayoutAttr> && isRenderElement(element)) element,
+        if (element is TreeEdge<RD, LayoutAttr> && isRenderElement(element))
+          element,
     ];
   }
 
-  PaintResult _drawBatch(Canvas2 canvas, Boundary viewport, List<MarkElement> elements, bool labels) {
+  PaintResult _drawBatch(
+    Canvas2 canvas,
+    Boundary viewport,
+    List<MarkElement> elements,
+    bool labels,
+  ) {
     if (elements.isEmpty) return PaintResult.none;
     final batch = _batchPainter ?? PrimitiveBatchPainter(canvas, viewport);
     _batchPainter = null;
@@ -454,15 +554,33 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
     }
   }
 
-  PaintResult drawVisibleNodes(Canvas2 canvas, Boundary viewPort, {bool onlyDrawLeaf = false, bool drawLabel = true}) =>
-      _drawBatch(canvas, viewPort, visibleNodeElements(viewPort, onlyDrawLeaf: onlyDrawLeaf), drawLabel);
+  PaintResult drawVisibleNodes(
+    Canvas2 canvas,
+    Boundary viewPort, {
+    bool onlyDrawLeaf = false,
+    bool drawLabel = true,
+  }) => _drawBatch(
+    canvas,
+    viewPort,
+    visibleNodeElements(viewPort, onlyDrawLeaf: onlyDrawLeaf),
+    drawLabel,
+  );
 
-  PaintResult drawVisibleEdges(Canvas2 canvas, Boundary viewPort) =>
-      _drawBatch(canvas, viewPort, visibleEdgeElements(viewPort), drawsEdgeLabels);
+  PaintResult drawVisibleEdges(Canvas2 canvas, Boundary viewPort) => _drawBatch(
+    canvas,
+    viewPort,
+    visibleEdgeElements(viewPort),
+    drawsEdgeLabels,
+  );
 
   @override
   PaintResult onDrawNodes(Canvas2 canvas, Boundary viewPort) =>
-      drawVisibleNodes(canvas, viewPort, onlyDrawLeaf: onlyDrawLeaves, drawLabel: drawsNodeLabels);
+      drawVisibleNodes(
+        canvas,
+        viewPort,
+        onlyDrawLeaf: onlyDrawLeaves,
+        drawLabel: drawsNodeLabels,
+      );
 
   @override
   PaintResult onDrawEdges(Canvas2 canvas, Boundary viewPort) =>
@@ -486,7 +604,8 @@ abstract class BaseTreeView<RD, G extends BaseTreeMark<RD>>
   }
 
   @override
-  Iterable<MarkElement> getAllElements() => _filterRenderElements(super.getAllElements());
+  Iterable<MarkElement> getAllElements() =>
+      _filterRenderElements(super.getAllElements());
 
   List<T> _filterRenderElements<T extends Element>(Iterable<T> candidates) {
     final data = renderData;
@@ -516,10 +635,13 @@ class TreeDrillController<RD> extends ChangeNotifier {
   /// 真实祖先路径与下钻访问历史分别维护
   List<TreeNode<RD>> get breadcrumb {
     final root = currentRoot ?? _initialRoot;
-    return root == null ? const [] : List.unmodifiable([...root.ancestors.reversed, root]);
+    return root == null
+        ? const []
+        : List.unmodifiable([...root.ancestors.reversed, root]);
   }
 
-  List<TreeNode<RD>?> get drillStack => List<TreeNode<RD>?>.unmodifiable(_stack);
+  List<TreeNode<RD>?> get drillStack =>
+      List<TreeNode<RD>?>.unmodifiable(_stack);
 
   bool get canDrillUp => _stack.length > 1;
 
@@ -580,7 +702,9 @@ class TreeDrillController<RD> extends ChangeNotifier {
       reset();
       return true;
     }
-    while (_stack.length > 1 && _stack.last != null && _stack.last!.depth >= node.depth) {
+    while (_stack.length > 1 &&
+        _stack.last != null &&
+        _stack.last!.depth >= node.depth) {
       _stack.removeLast();
     }
     _stack.add(node);
@@ -589,7 +713,11 @@ class TreeDrillController<RD> extends ChangeNotifier {
   }
 
   /// 数据更新后重新解析下钻节点，已删除的分支退回到仍然存在的历史节点
-  bool synchronize(Tree<RD> tree, String Function(TreeNode<RD>) idGetter, {bool notify = true}) {
+  bool synchronize(
+    Tree<RD> tree,
+    String Function(TreeNode<RD>) idGetter, {
+    bool notify = true,
+  }) {
     final treeRoot = tree.root;
     var hasNonNullInStack = false;
     for (final old in _stack) {
@@ -608,7 +736,8 @@ class TreeDrillController<RD> extends ChangeNotifier {
       return true;
     }
 
-    var allInSameTree = _initialRoot != null && identical(_initialRoot!.tree, tree);
+    var allInSameTree =
+        _initialRoot != null && identical(_initialRoot!.tree, tree);
     if (allInSameTree) {
       for (final old in _stack) {
         if (old != null && !identical(old.tree, tree)) {
@@ -666,7 +795,8 @@ class TreeDrillController<RD> extends ChangeNotifier {
       }
     }
     if (stack.isEmpty) stack.add(initial);
-    var same = identical(initial, _initialRoot) && stack.length == _stack.length;
+    var same =
+        identical(initial, _initialRoot) && stack.length == _stack.length;
     if (same) {
       for (var i = 0; i < stack.length; i++) {
         if (!identical(stack[i], _stack[i])) {

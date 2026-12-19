@@ -43,7 +43,8 @@ class TextMark<D> extends BasePointMark<D> {
     MarkLayout? layoutTransform,
   }) : super(
          defaultShape: const EmptyShapeSpec('text'),
-         layoutTransform: layoutTransform ?? const TextLayout(),);
+         layoutTransform: layoutTransform ?? const TextLayout(),
+       );
 
   static TextMark<String> of({
     required String text,

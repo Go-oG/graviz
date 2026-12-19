@@ -1,7 +1,8 @@
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-typedef TreeMapDepthStyleBuilder<D> = PaintStyle Function(TreeNode<D> node, int depth);
+typedef TreeMapDepthStyleBuilder<D> =
+    PaintStyle Function(TreeNode<D> node, int depth);
 
 ///树形视图相关的
 class TreeMapMark<D> extends BaseTreeMark<D> {
@@ -47,11 +48,16 @@ class TreeMapMark<D> extends BaseTreeMark<D> {
     TreeMapDepthStyleBuilder<D> styleBuilder, {
     String fieldName = 'depth',
   }) {
-    return Encoder.of(fieldName: fieldName, accessor: (node, _) => styleBuilder(node, node.depth), dim: Dim.style);
+    return Encoder.of(
+      fieldName: fieldName,
+      accessor: (node, _) => styleBuilder(node, node.depth),
+      dim: Dim.style,
+    );
   }
 
   @override
-  MarkView<Mark<dynamic>> asView(Context context) => TreeMapView<D>(context, this);
+  MarkView<Mark<dynamic>> asView(Context context) =>
+      TreeMapView<D>(context, this);
 
   @override
   Mark<TreeNode<D>> copyWith({
@@ -90,7 +96,9 @@ class TreeMapMark<D> extends BaseTreeMark<D> {
   }
 }
 
-abstract class TreeMapLayout<RD, VL extends LayoutAttr> extends StaticHierarchicalLayout<RD, VL, NoneLayoutAttr> {
+abstract class TreeMapLayout<RD, VL extends LayoutAttr>
+    extends StaticHierarchicalLayout<RD, VL, NoneLayoutAttr> {
   @override
-  NoneLayoutAttr generateEdgeAttr(TreeNode<RD> from, TreeNode<RD> to) => NoneLayoutAttr.none;
+  NoneLayoutAttr generateEdgeAttr(TreeNode<RD> from, TreeNode<RD> to) =>
+      NoneLayoutAttr.none;
 }

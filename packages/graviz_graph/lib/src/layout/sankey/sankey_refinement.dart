@@ -12,7 +12,9 @@ final class SankeyRefinement<V, E> implements SankeyNodeRefinement<V> {
     List<List<Vertex<V>>> order, {
     int maxOverlapPairBudget = _SankeyPlacedScore.defaultMaxOverlapPairBudget,
   }) : _maxOverlapPairBudget = maxOverlapPairBudget,
-       columns = List.unmodifiable([for (final column in order) List<Vertex<V>>.unmodifiable(column)]);
+       columns = List.unmodifiable([
+         for (final column in order) List<Vertex<V>>.unmodifiable(column),
+       ]);
 
   final SankeyLayout<V, E> _layout;
   final SankeyRuntime<V, E> _runtime;
@@ -22,7 +24,10 @@ final class SankeyRefinement<V, E> implements SankeyNodeRefinement<V> {
   final List<List<Vertex<V>>> columns;
 
   late final _baseline = _SankeyPlacement(_runtime);
-  late final _scorer = _SankeyPlacedScore(_runtime, maxOverlapPairBudget: _maxOverlapPairBudget);
+  late final _scorer = _SankeyPlacedScore(
+    _runtime,
+    maxOverlapPairBudget: _maxOverlapPairBudget,
+  );
   late final double _baselineScore = _scorer.baselineScore;
 
   late final List<List<SankeyVAttr<V, E>>> _columnAttrs = [
@@ -45,7 +50,8 @@ final class SankeyRefinement<V, E> implements SankeyNodeRefinement<V> {
   double? _bestScore;
 
   Int32List _buildVertexLayer() {
-    final map = Int32List(_baseline.nodes.length)..fillRange(0, _baseline.nodes.length, -1);
+    final map = Int32List(_baseline.nodes.length)
+      ..fillRange(0, _baseline.nodes.length, -1);
     for (var layer = 0; layer < _columnAttrs.length; layer++) {
       for (final node in _columnAttrs[layer]) {
         map[node.index] = layer;
@@ -64,7 +70,9 @@ final class SankeyRefinement<V, E> implements SankeyNodeRefinement<V> {
   double evaluate(List<List<Vertex<V>>> order) {
     _checkActive();
     if (order.length != columns.length) {
-      throw ArgumentError('A refinement must preserve the number of Sankey columns.');
+      throw ArgumentError(
+        'A refinement must preserve the number of Sankey columns.',
+      );
     }
 
     final changedLayers = <int>[];
@@ -77,15 +85,21 @@ final class SankeyRefinement<V, E> implements SankeyNodeRefinement<V> {
       final original = columns[layer];
       if (identical(column, original)) continue;
       if (column.length != original.length) {
-        throw ArgumentError('A refinement must preserve the vertices in Sankey column $layer.');
+        throw ArgumentError(
+          'A refinement must preserve the vertices in Sankey column $layer.',
+        );
       }
       final curStamp = ++_stamp;
       var differs = false;
       for (var i = 0; i < column.length; i++) {
         final v = column[i];
         final attr = vAttrMap[v];
-        if (attr == null || vLayer[attr.index] != layer || seen[attr.index] == curStamp) {
-          throw ArgumentError('A refinement must preserve the vertices in Sankey column $layer.');
+        if (attr == null ||
+            vLayer[attr.index] != layer ||
+            seen[attr.index] == curStamp) {
+          throw ArgumentError(
+            'A refinement must preserve the vertices in Sankey column $layer.',
+          );
         }
         seen[attr.index] = curStamp;
         if (!differs && v != original[i]) {
@@ -190,7 +204,9 @@ final class SankeyRefinement<V, E> implements SankeyNodeRefinement<V> {
   }
 
   void _checkActive() {
-    if (!active) throw StateError('Sankey refinement is only available during refine().');
+    if (!active) {
+      throw StateError('Sankey refinement is only available during refine().');
+    }
   }
 
   void commit() => _best?.restore();
@@ -198,18 +214,45 @@ final class SankeyRefinement<V, E> implements SankeyNodeRefinement<V> {
 
 final class _SankeyPlacement<V, E> {
   _SankeyPlacement(SankeyRuntime<V, E> runtime)
-    : nodes = [for (final vertex in runtime.vertexList) _captureNode(runtime[vertex])],
-      _links = [for (final edge in runtime.edgeList) _captureLink(runtime.edgeAttr(edge))];
+    : nodes = [
+        for (final vertex in runtime.vertexList) _captureNode(runtime[vertex]),
+      ],
+      _links = [
+        for (final edge in runtime.edgeList)
+          _captureLink(runtime.edgeAttr(edge)),
+      ];
 
-  final List<({SankeyVAttr<V, E> node, double top, double bottom, List<SankeyEAttr<V, E>> sources, List<SankeyEAttr<V, E>> targets})> nodes;
+  final List<
+    ({
+      SankeyVAttr<V, E> node,
+      double top,
+      double bottom,
+      List<SankeyEAttr<V, E>> sources,
+      List<SankeyEAttr<V, E>> targets,
+    })
+  >
+  nodes;
   final List<({SankeyEAttr<V, E> link, double source, double target})> _links;
 
   int get linkCount => _links.length;
 
-  static ({SankeyVAttr<V, E> node, double top, double bottom, List<SankeyEAttr<V, E>> sources, List<SankeyEAttr<V, E>> targets}) _captureNode<V, E>(SankeyVAttr<V, E> node) =>
-      (node: node, top: node.y0, bottom: node.y1, sources: node.sourceLinkAttrs.toList(growable: false), targets: node.targetLinkAttrs.toList(growable: false));
+  static ({
+    SankeyVAttr<V, E> node,
+    double top,
+    double bottom,
+    List<SankeyEAttr<V, E>> sources,
+    List<SankeyEAttr<V, E>> targets,
+  })
+  _captureNode<V, E>(SankeyVAttr<V, E> node) => (
+    node: node,
+    top: node.y0,
+    bottom: node.y1,
+    sources: node.sourceLinkAttrs.toList(growable: false),
+    targets: node.targetLinkAttrs.toList(growable: false),
+  );
 
-  static ({SankeyEAttr<V, E> link, double source, double target}) _captureLink<V, E>(SankeyEAttr<V, E> link) =>
+  static ({SankeyEAttr<V, E> link, double source, double target})
+  _captureLink<V, E>(SankeyEAttr<V, E> link) =>
       (link: link, source: link.sourceY, target: link.targetY);
 
   void restorePartial(List<int> nodeIndices, List<int> edgeIndices) {
@@ -250,7 +293,8 @@ final class _SankeyPlacedScore<V, E> {
     int maxOverlapPairBudget = defaultMaxOverlapPairBudget,
   }) {
     final allEdges = runtime.edgeList;
-    final edgeMap = Int32List(allEdges.length)..fillRange(0, allEdges.length, -1);
+    final edgeMap = Int32List(allEdges.length)
+      ..fillRange(0, allEdges.length, -1);
     final links = <SankeyEAttr<V, E>>[];
     double maxW = 0;
     for (var i = 0; i < allEdges.length; i++) {
@@ -294,18 +338,28 @@ final class _SankeyPlacedScore<V, E> {
       final fy = link.sourceY;
       final tx = link.target.x0;
       final ty = link.targetY;
-      if (!fx.isFinite || !fy.isFinite || !tx.isFinite || !ty.isFinite || !link.smooth.isFinite) {
+      if (!fx.isFinite ||
+          !fy.isFinite ||
+          !tx.isFinite ||
+          !ty.isFinite ||
+          !link.smooth.isFinite) {
         finite = false;
       }
       final curve = _SankeyCurve(fx, fy, tx, ty, link.smooth);
       curves[i] = curve;
       final vertical = (ty - fy).abs();
-      final dev = vertical > 0 ? wNorm * vertical / (vertical + (tx - fx).abs()) : 0.0;
+      final dev = vertical > 0
+          ? wNorm * vertical / (vertical + (tx - fx).abs())
+          : 0.0;
       baseDevs[i] = dev;
       totalDev += dev;
     }
     _totalWeight = totalW;
-    _baselineCurves = List<_SankeyCurve>.generate(mCount, (i) => curves[i]!, growable: false);
+    _baselineCurves = List<_SankeyCurve>.generate(
+      mCount,
+      (i) => curves[i]!,
+      growable: false,
+    );
     _baselineDeviations = baseDevs;
     _baselineTotalDeviation = totalDev;
     _baselineFinite = finite;
@@ -317,7 +371,9 @@ final class _SankeyPlacedScore<V, E> {
       _baselineCross = const [];
       _movedStamp = Int32List(0);
       _baselineCrossings = 0;
-      baselineScore = !finite ? double.infinity : (mCount <= 1 ? 0.5 * totalDev / totalW : fullScore());
+      baselineScore = !finite
+          ? double.infinity
+          : (mCount <= 1 ? 0.5 * totalDev / totalW : fullScore());
       return;
     }
 
@@ -358,8 +414,16 @@ final class _SankeyPlacedScore<V, E> {
     }
 
     // 预算内：按精确度直接分配定长 Int32List / Uint8List，消除临时 List<List<int>> 峰值内存
-    final xOverlaps = List<Int32List>.generate(mCount, (i) => Int32List(overlapCounts[i]), growable: false);
-    final baseCross = List<Uint8List>.generate(mCount, (i) => Uint8List(overlapCounts[i]), growable: false);
+    final xOverlaps = List<Int32List>.generate(
+      mCount,
+      (i) => Int32List(overlapCounts[i]),
+      growable: false,
+    );
+    final baseCross = List<Uint8List>.generate(
+      mCount,
+      (i) => Uint8List(overlapCounts[i]),
+      growable: false,
+    );
     final writePos = Int32List(mCount);
     var totalCrossings = 0;
 
@@ -371,7 +435,9 @@ final class _SankeyPlacedScore<V, E> {
         final bIdx = sorted[j];
         final b = baseCurves[bIdx];
         if (b.left > aRight) break;
-        final crosses = (b.top < a.bottom && b.bottom > a.top && a.crosses(b)) ? 1 : 0;
+        final crosses = (b.top < a.bottom && b.bottom > a.top && a.crosses(b))
+            ? 1
+            : 0;
         if (crosses != 0) totalCrossings++;
         final posA = writePos[aIdx]++;
         xOverlaps[aIdx][posA] = bIdx;
@@ -430,7 +496,11 @@ final class _SankeyPlacedScore<V, E> {
       final fy = link.sourceY;
       final tx = link.target.x0;
       final ty = link.targetY;
-      if (!fx.isFinite || !fy.isFinite || !tx.isFinite || !ty.isFinite || !link.smooth.isFinite) {
+      if (!fx.isFinite ||
+          !fy.isFinite ||
+          !tx.isFinite ||
+          !ty.isFinite ||
+          !link.smooth.isFinite) {
         return double.infinity;
       }
       final base = baseCurves[idx];
@@ -439,7 +509,9 @@ final class _SankeyPlacedScore<V, E> {
       actuallyMoved.add(idx);
       scratch[idx] = _SankeyCurve.fromBase(base, fy, ty);
       final vertical = (ty - fy).abs();
-      final dev = vertical > 0 ? (link.width / maxW) * vertical / (vertical + (tx - fx).abs()) : 0.0;
+      final dev = vertical > 0
+          ? (link.width / maxW) * vertical / (vertical + (tx - fx).abs())
+          : 0.0;
       devDelta += dev - baseDevs[idx];
     }
 
@@ -458,12 +530,18 @@ final class _SankeyPlacedScore<V, E> {
         final kMoved = movedStamp[k] == curStamp;
         if (kMoved && k < mIdx) continue;
         final curveK = kMoved ? scratch[k]! : baseCurves[k];
-        final nowCross = (curveK.top < mBottom && curveK.bottom > mTop && curveM.crosses(curveK)) ? 1 : 0;
+        final nowCross =
+            (curveK.top < mBottom &&
+                curveK.bottom > mTop &&
+                curveM.crosses(curveK))
+            ? 1
+            : 0;
         crossDelta += nowCross - baseFlags[p];
       }
     }
 
-    return (_baselineCrossings + crossDelta) + 0.5 * (_baselineTotalDeviation + devDelta) / _totalWeight;
+    return (_baselineCrossings + crossDelta) +
+        0.5 * (_baselineTotalDeviation + devDelta) / _totalWeight;
   }
 
   /// 全量计算当前得分（用于非有限基线回退及回归等价性校验）
@@ -476,12 +554,19 @@ final class _SankeyPlacedScore<V, E> {
       final fy = link.sourceY;
       final tx = link.target.x0;
       final ty = link.targetY;
-      if (!fx.isFinite || !fy.isFinite || !tx.isFinite || !ty.isFinite || !link.smooth.isFinite) {
+      if (!fx.isFinite ||
+          !fy.isFinite ||
+          !tx.isFinite ||
+          !ty.isFinite ||
+          !link.smooth.isFinite) {
         return double.infinity;
       }
       curves.add(_SankeyCurve(fx, fy, tx, ty, link.smooth));
       final vertical = (ty - fy).abs();
-      if (vertical > 0) deviation += (link.width / _maxWidth) * vertical / (vertical + (tx - fx).abs());
+      if (vertical > 0) {
+        deviation +=
+            (link.width / _maxWidth) * vertical / (vertical + (tx - fx).abs());
+      }
     }
     curves.sort((a, b) => a.left.compareTo(b.left));
     var crossings = 0;
@@ -501,7 +586,8 @@ final class _SankeyPlacedScore<V, E> {
 /// 使用与 SankeyEAttr.toPath 相同的控制点，按连接带中心线判断交叉。
 final class _SankeyCurve {
   static final Float64List _smoothSteps = Float64List.fromList([
-    for (var i = 0; i <= 12; i++) (i / 12.0) * (i / 12.0) * (3.0 - 2.0 * (i / 12.0)),
+    for (var i = 0; i <= 12; i++)
+      (i / 12.0) * (i / 12.0) * (3.0 - 2.0 * (i / 12.0)),
   ]);
 
   _SankeyCurve(this.fromX, this.fromY, this.toX, this.toY, this.smooth)
@@ -590,7 +676,10 @@ final class _SankeyCurve {
         } else {
           final t = i / 12.0;
           final u = 1.0 - t;
-          sx[dst] = fromX + _dx * t * t * t + 3.0 * u * t * (_handle * (u - t) + _dx * t);
+          sx[dst] =
+              fromX +
+              _dx * t * t * t +
+              3.0 * u * t * (_handle * (u - t) + _dx * t);
         }
       }
       _sampleX = sx;
@@ -607,7 +696,11 @@ final class _SankeyCurve {
 
   bool crosses(_SankeyCurve other) {
     // 相同跨度和曲率的边可直接比较两端的堆叠顺序。
-    if (_monotonic && _dx != 0 && fromX == other.fromX && toX == other.toX && smooth == other.smooth) {
+    if (_monotonic &&
+        _dx != 0 &&
+        fromX == other.fromX &&
+        toX == other.toX &&
+        smooth == other.smooth) {
       return _oppositeSides(fromY - other.fromY, toY - other.toY);
     }
     _ensureSamples();
@@ -633,7 +726,12 @@ final class _SankeyCurve {
   }
 }
 
-bool _monotonicCurvesCross(Float64List ax, Float64List ay, Float64List bx, Float64List by) {
+bool _monotonicCurvesCross(
+  Float64List ax,
+  Float64List ay,
+  Float64List bx,
+  Float64List by,
+) {
   var x = ax[0] >= bx[0] ? ax[0] : bx[0];
   final aLast = ax.length - 1;
   final bLast = bx.length - 1;
@@ -652,8 +750,20 @@ bool _monotonicCurvesCross(Float64List ax, Float64List ay, Float64List bx, Float
       bIndex++;
     }
     final difference =
-        _interpolateY(ax[aIndex - 1], ay[aIndex - 1], ax[aIndex], ay[aIndex], x) -
-        _interpolateY(bx[bIndex - 1], by[bIndex - 1], bx[bIndex], by[bIndex], x);
+        _interpolateY(
+          ax[aIndex - 1],
+          ay[aIndex - 1],
+          ax[aIndex],
+          ay[aIndex],
+          x,
+        ) -
+        _interpolateY(
+          bx[bIndex - 1],
+          by[bIndex - 1],
+          bx[bIndex],
+          by[bIndex],
+          x,
+        );
     if (_oppositeSides(previous, difference)) return true;
     if (difference != 0) previous = difference;
     if (x == end) return false;
@@ -667,10 +777,23 @@ double _interpolateY(double x0, double y0, double x1, double y1, double x) {
   return span == 0 ? y1 : y0 + (y1 - y0) * ((x - x0) / span);
 }
 
-bool _straddlesSegment(double ax, double ay, double bx, double by, double cx, double cy, double dx, double dy) {
+bool _straddlesSegment(
+  double ax,
+  double ay,
+  double bx,
+  double by,
+  double cx,
+  double cy,
+  double dx,
+  double dy,
+) {
   final abx = bx - ax;
   final aby = by - ay;
-  return _oppositeSides(abx * (cy - ay) - aby * (cx - ax), abx * (dy - ay) - aby * (dx - ax));
+  return _oppositeSides(
+    abx * (cy - ay) - aby * (cx - ax),
+    abx * (dy - ay) - aby * (dx - ax),
+  );
 }
 
-bool _oppositeSides(double first, double second) => (first < 0 && second > 0) || (first > 0 && second < 0);
+bool _oppositeSides(double first, double second) =>
+    (first < 0 && second > 0) || (first > 0 && second < 0);

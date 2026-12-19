@@ -6,7 +6,11 @@ import 'venn_util.dart';
 typedef ObjectiveFun = double Function(List<double>);
 
 abstract class NelderMead {
-  static NelderMeadResult nelderMead(ObjectiveFun fun, List<double> x0, VennConfig config) {
+  static NelderMeadResult nelderMead(
+    ObjectiveFun fun,
+    List<double> x0,
+    VennConfig config,
+  ) {
     final int maxIterations = config.maxIterations;
     final double nonZeroDelta = config.nonZeroDelta;
     final double zeroDelta = config.zeroDelta;
@@ -18,7 +22,10 @@ abstract class NelderMead {
     final double sigma = config.sigma;
 
     final int N = x0.length;
-    final List<_NelderSnap> simplex = List.generate(N + 1, (_) => _NelderSnap([]));
+    final List<_NelderSnap> simplex = List.generate(
+      N + 1,
+      (_) => _NelderSnap([]),
+    );
 
     simplex[0].list = x0;
     simplex[0].fx = fun(x0);
@@ -65,7 +72,8 @@ abstract class NelderMead {
         maxDiff = max(v, maxDiff);
       }
 
-      if ((simplex[0].fx - simplex[N].fx).abs() < minErrorDelta && maxDiff < minTolerance) {
+      if ((simplex[0].fx - simplex[N].fx).abs() < minErrorDelta &&
+          maxDiff < minTolerance) {
         break;
       }
 
@@ -79,11 +87,23 @@ abstract class NelderMead {
 
       final worst = simplex[N];
 
-      VennUtil.weightedSum(reflected.list, 1 + rho, centroid.list, -rho, worst.list);
+      VennUtil.weightedSum(
+        reflected.list,
+        1 + rho,
+        centroid.list,
+        -rho,
+        worst.list,
+      );
       reflected.fx = fun(reflected.list);
 
       if (reflected.fx < simplex[0].fx) {
-        VennUtil.weightedSum(expanded.list, 1 + chi, centroid.list, -chi, worst.list);
+        VennUtil.weightedSum(
+          expanded.list,
+          1 + chi,
+          centroid.list,
+          -chi,
+          worst.list,
+        );
         expanded.fx = fun(expanded.list);
 
         if (expanded.fx < reflected.fx) {
@@ -94,7 +114,13 @@ abstract class NelderMead {
       } else if (reflected.fx >= simplex[N - 1].fx) {
         bool shouldReduce = false;
         if (reflected.fx > worst.fx) {
-          VennUtil.weightedSum(contracted.list, 1 + psi, centroid.list, -psi, worst.list);
+          VennUtil.weightedSum(
+            contracted.list,
+            1 + psi,
+            centroid.list,
+            -psi,
+            worst.list,
+          );
           contracted.fx = fun(contracted.list);
           if (contracted.fx < worst.fx) {
             updateSimplex(contracted);
@@ -102,7 +128,13 @@ abstract class NelderMead {
             shouldReduce = true;
           }
         } else {
-          VennUtil.weightedSum(contracted.list, 1 - psi * rho, centroid.list, psi * rho, worst.list);
+          VennUtil.weightedSum(
+            contracted.list,
+            1 - psi * rho,
+            centroid.list,
+            psi * rho,
+            worst.list,
+          );
           contracted.fx = fun(contracted.list);
           if (contracted.fx < reflected.fx) {
             updateSimplex(contracted);
@@ -114,7 +146,13 @@ abstract class NelderMead {
         if (shouldReduce) {
           if (sigma >= 1) break;
           for (int i = 1; i <= N; i++) {
-            VennUtil.weightedSum(simplex[i].list, 1 - sigma, simplex[0].list, sigma, simplex[i].list);
+            VennUtil.weightedSum(
+              simplex[i].list,
+              1 - sigma,
+              simplex[0].list,
+              sigma,
+              simplex[i].list,
+            );
             simplex[i].fx = fun(simplex[i].list);
           }
         }

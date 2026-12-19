@@ -13,13 +13,19 @@ final class Occupancy {
   final int padding;
   final Int32List _free;
 
-  Occupancy(this.field, this.padding) : _free = Int32List(field.distance.length) {
+  Occupancy(this.field, this.padding)
+    : _free = Int32List(field.distance.length) {
     for (var i = _free.length - 2; i >= 0; i--) {
       if (field.distance[i] > 0) _free[i] = _free[i + 1] + 1;
     }
   }
 
-  WordLayoutItem? place(WordBox box, List<int> centers, List<InkRun>? glyph, {double offset = 0}) {
+  WordLayoutItem? place(
+    WordBox box,
+    List<int> centers,
+    List<InkRun>? glyph, {
+    double offset = 0,
+  }) {
     final w = box.width, h = box.height;
     final s = field.stride;
     final dx = (w - 1) ~/ 2, dy = (h - 1) ~/ 2;
@@ -28,7 +34,9 @@ final class Occupancy {
     for (var i = 0; i < centers.length; i++) {
       final p = centers[(startIndex + i) % centers.length];
       final x = field.xOf(p) - dx, y = field.yOf(p) - dy;
-      if (x < 0 || y < 0 || x + w > field.width || y + h > field.height) continue;
+      if (x < 0 || y < 0 || x + w > field.width || y + h > field.height) {
+        continue;
+      }
       final start = field.index(x, y);
       if (glyph == null) {
         if (_free[start + dy * s] < w) continue;

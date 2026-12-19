@@ -1,10 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:graviz/graviz.dart';
+
+import 'file_image_io.dart' if (dart.library.js_interop) 'file_image_stub.dart';
 
 class ImageShapeSpec extends ShapeSpec {
   final ImageProvider provider;
@@ -41,6 +42,7 @@ class ImageShapeSpec extends ShapeSpec {
          imageConfiguration: imageConfiguration,
        );
 
+  /// 从本地文件读取图片，Web 端请使用 [ImageShapeSpec.memory] 或 [ImageShapeSpec.assets]
   ImageShapeSpec.file(
     File file, {
     double scale = 1.0,
@@ -50,7 +52,7 @@ class ImageShapeSpec extends ShapeSpec {
     FilterQuality filterQuality = FilterQuality.low,
     ImageConfiguration imageConfiguration = ImageConfiguration.empty,
   }) : this.provider(
-         FileImage(file, scale: scale),
+         createFileImage(file, scale),
          sourceRect: sourceRect,
          fit: fit,
          alignment: alignment,

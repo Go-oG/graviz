@@ -49,7 +49,11 @@ final class BarrierBuilder {
 
   BarrierBuilder margin(double value) {
     if (!value.isFinite || value < 0) {
-      throw ArgumentError.value(value, 'value', 'Barrier margin must be finite and nonnegative');
+      throw ArgumentError.value(
+        value,
+        'value',
+        'Barrier margin must be finite and nonnegative',
+      );
     }
     _margin = value;
     return this;
@@ -60,9 +64,11 @@ final class BarrierBuilder {
     return this;
   }
 
-  BarrierBuilder startOf(List<String> nodes) => this.nodes(nodes).direction(Anchor.start);
+  BarrierBuilder startOf(List<String> nodes) =>
+      this.nodes(nodes).direction(Anchor.start);
 
-  BarrierBuilder endOf(List<String> nodes) => this.nodes(nodes).direction(Anchor.end);
+  BarrierBuilder endOf(List<String> nodes) =>
+      this.nodes(nodes).direction(Anchor.end);
 
   BarrierNode build() {
     final direction = _direction;
@@ -72,7 +78,13 @@ final class BarrierBuilder {
     if (_nodes.isEmpty) {
       throw StateError('Barrier nodes are empty');
     }
-    return BarrierNode(id: _id, nodes: _nodes, direction: direction, margin: _margin, allowsGone: _allowsGone);
+    return BarrierNode(
+      id: _id,
+      nodes: _nodes,
+      direction: direction,
+      margin: _margin,
+      allowsGone: _allowsGone,
+    );
   }
 }
 
@@ -89,15 +101,29 @@ final class BarrierNode extends ConstraintNode {
     this.margin = 0,
     this.allowsGone = true,
   }) : nodes = List.unmodifiable(nodes),
-       super(intrinsicSize: Size.zero, widthMode: SizeMode.fixed, heightMode: SizeMode.fixed, isVirtual: true) {
+       super(
+         intrinsicSize: Size.zero,
+         widthMode: SizeMode.fixed,
+         heightMode: SizeMode.fixed,
+         isVirtual: true,
+       ) {
     if (nodes.isEmpty) {
       throw ArgumentError('Barrier nodes must not be empty');
     }
     if (!margin.isFinite || margin < 0) {
-      throw ArgumentError.value(margin, 'margin', 'Barrier margin must be finite and nonnegative');
+      throw ArgumentError.value(
+        margin,
+        'margin',
+        'Barrier margin must be finite and nonnegative',
+      );
     }
     addConstraint(
-      BarrierConstraint(nodes: List.unmodifiable(nodes), direction: direction, margin: margin, allowsGone: allowsGone),
+      BarrierConstraint(
+        nodes: List.unmodifiable(nodes),
+        direction: direction,
+        margin: margin,
+        allowsGone: allowsGone,
+      ),
     );
   }
 }

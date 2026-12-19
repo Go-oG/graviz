@@ -404,7 +404,7 @@ class Delaunay<T> {
   //===============边相关========================
 
   ///遍历所有的三角边
-  ///回调参数分别对应[startPoint,endPoint,index]
+  /// 回调参数分别对应`[startPoint,endPoint,index]`
   void eachEdge(void Function(T, T, int) call) {
     for (var e = 0; e < triangles.length; e++) {
       if (e > halfEdges[e]) {

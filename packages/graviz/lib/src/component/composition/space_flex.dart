@@ -97,9 +97,7 @@ class SpaceFlex extends SpaceComposition {
   }
 
   bool _isHorizontal(Direction direction) {
-    return direction == Direction.ltr ||
-        direction == Direction.rtl ||
-        direction == Direction.h;
+    return direction == Direction.ltr || direction == Direction.rtl || direction == Direction.h;
   }
 }
 

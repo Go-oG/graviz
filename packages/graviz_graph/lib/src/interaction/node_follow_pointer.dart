@@ -69,7 +69,9 @@ class GNodeFollowPointerInteraction<V, E> extends GraphInteraction<V, E> {
   GraphNodeHitResult<V, E>? _target(Context c, Offset position) {
     GraphNodeHitResult<V, E>? target;
     for (final view in graphViews(c)) {
-      if (!view.isInteractive || !view.hasSize || !view.globalBox.contains(position)) {
+      if (!view.isInteractive ||
+          !view.hasSize ||
+          !view.globalBox.contains(position)) {
         continue;
       }
       final runtime = view.renderData;
@@ -131,7 +133,10 @@ class GNodeFollowPointerInteraction<V, E> extends GraphInteraction<V, E> {
     if (active == null) return;
     final layout = active.view.graphLayout;
     layout.endNodeDrag(active.view, active.runtime, active.node);
-    if (!cancelled && pinOnEnd && active.isCurrent && layout.pinNode(active.view, active.runtime, active.node)) {
+    if (!cancelled &&
+        pinOnEnd &&
+        active.isCurrent &&
+        layout.pinNode(active.view, active.runtime, active.node)) {
       layout.onNodePinChanged(active.view, active.runtime);
       active.view.scheduleRefreshNodePositions(node: active.node);
     }

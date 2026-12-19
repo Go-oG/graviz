@@ -4,8 +4,18 @@ import 'package:graviz/graviz.dart';
 
 import '../graviz_tree.dart';
 
-abstract class HierarchicalLayout<RD, VL extends LayoutAttr, EL extends LayoutAttr>
-    extends MarkLayout<Tree<RD>, TreeNode<RD>, TreeEdge<RD, EL>, TreeLayoutRuntime<RD, VL, EL>> {
+abstract class HierarchicalLayout<
+  RD,
+  VL extends LayoutAttr,
+  EL extends LayoutAttr
+>
+    extends
+        MarkLayout<
+          Tree<RD>,
+          TreeNode<RD>,
+          TreeEdge<RD, EL>,
+          TreeLayoutRuntime<RD, VL, EL>
+        > {
   const HierarchicalLayout();
 
   EL generateEdgeAttr(TreeNode<RD> from, TreeNode<RD> to);
@@ -26,7 +36,8 @@ abstract class HierarchicalLayout<RD, VL extends LayoutAttr, EL extends LayoutAt
     List<LeafElement> nodeList,
     TreeLayoutRuntime<RD, VL, EL>? oldDR,
   ) {
-    final Map<TreeNode<RD>, LeafElement> nodeMap = LinkedHashMap<TreeNode<RD>, LeafElement>.identity();
+    final Map<TreeNode<RD>, LeafElement> nodeMap =
+        LinkedHashMap<TreeNode<RD>, LeafElement>.identity();
     for (final ele in nodeList) {
       final treeNode = ele.datum.origin;
       if (treeNode is! TreeNode<RD>) {
@@ -43,7 +54,9 @@ abstract class HierarchicalLayout<RD, VL extends LayoutAttr, EL extends LayoutAt
       vertexBuilder: generateNodeAttr,
       edgeBuilder: generateEdgeAttr,
       nodeIdGetter: (mark.dataProvider as TreeDataProvider<RD>).nodeIdGetter,
-      expansionController: supportExpandCollapse && mark is BaseTreeMark<RD> ? mark.expansionController : null,
+      expansionController: supportExpandCollapse && mark is BaseTreeMark<RD>
+          ? mark.expansionController
+          : null,
     );
   }
 
@@ -57,6 +70,16 @@ abstract class HierarchicalLayout<RD, VL extends LayoutAttr, EL extends LayoutAt
   ) {}
 }
 
-abstract class StaticHierarchicalLayout<RD, VL extends LayoutAttr, EL extends LayoutAttr>
+abstract class StaticHierarchicalLayout<
+  RD,
+  VL extends LayoutAttr,
+  EL extends LayoutAttr
+>
     extends HierarchicalLayout<RD, VL, EL>
-    with StaticLayoutMixin<Tree<RD>, TreeNode<RD>, TreeEdge<RD, EL>, TreeLayoutRuntime<RD, VL, EL>> {}
+    with
+        StaticLayoutMixin<
+          Tree<RD>,
+          TreeNode<RD>,
+          TreeEdge<RD, EL>,
+          TreeLayoutRuntime<RD, VL, EL>
+        > {}

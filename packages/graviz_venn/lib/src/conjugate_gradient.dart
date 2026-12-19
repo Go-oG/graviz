@@ -13,8 +13,16 @@ abstract class CG {
   }) {
     maxIterations ??= initial.length * 20;
 
-    CGResult current = CGResult(x: List.from(initial), fx: 0.0, fxPrime: List.from(initial));
-    CGResult next = CGResult(x: List.from(initial), fx: 0.0, fxPrime: List.from(initial));
+    CGResult current = CGResult(
+      x: List.from(initial),
+      fx: 0.0,
+      fxPrime: List.from(initial),
+    );
+    CGResult next = CGResult(
+      x: List.from(initial),
+      fx: 0.0,
+      fxPrime: List.from(initial),
+    );
 
     final List<double> yk = List.from(initial);
     double a = 1.0;

@@ -102,8 +102,9 @@ class LinearScale extends ContinuousScale<num, num> {
       if (values.isNotEmpty && value < values.last) continue;
       if (!edges.contains(ticks[i]) &&
           values.isNotEmpty &&
-          value == values.last)
+          value == values.last) {
         continue;
+      }
       stops.add(ticks[i]);
       values.add(value);
     }

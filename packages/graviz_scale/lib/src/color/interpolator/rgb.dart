@@ -26,7 +26,10 @@ class RgbInterpolator with ColorInterpolatorMixin implements ColorInterpolator {
     final segmentCount = colors.length - 1;
     for (var i = 0; i < segmentCount; i++) {
       final localT = _invertPair(colors[i], colors[i + 1], curColor);
-      final distance = colorDistanceSquared(Color.lerp(colors[i], colors[i + 1], localT)!, curColor);
+      final distance = colorDistanceSquared(
+        Color.lerp(colors[i], colors[i + 1], localT)!,
+        curColor,
+      );
       if (distance < bestD) {
         bestD = distance;
         bestT = (i + localT) / segmentCount;
@@ -52,7 +55,9 @@ class RgbInterpolator with ColorInterpolatorMixin implements ColorInterpolator {
 }
 
 /// RGB basis 三次 B 样条颜色插值器
-class RgbBasicInterpolator with ColorInterpolatorMixin implements ColorInterpolator {
+class RgbBasicInterpolator
+    with ColorInterpolatorMixin
+    implements ColorInterpolator {
   const RgbBasicInterpolator();
 
   bool get _closed => false;
@@ -94,11 +99,25 @@ class RgbBasicInterpolator with ColorInterpolatorMixin implements ColorInterpola
     );
   }
 
-  static double _basis(double w0, double w1, double w2, double w3, double? v0, double v1, double v2, double? v3) =>
-      (w0 * (v0 ?? 2 * v1 - v2) + w1 * v1 + w2 * v2 + w3 * (v3 ?? 2 * v2 - v1)) / 6;
+  static double _basis(
+    double w0,
+    double w1,
+    double w2,
+    double w3,
+    double? v0,
+    double v1,
+    double v2,
+    double? v3,
+  ) =>
+      (w0 * (v0 ?? 2 * v1 - v2) +
+          w1 * v1 +
+          w2 * v2 +
+          w3 * (v3 ?? 2 * v2 - v1)) /
+      6;
 
   @override
-  double invert(List<Color> colors, Color curColor) => invertBySearch(colors, curColor, (t) => lerp(colors, t));
+  double invert(List<Color> colors, Color curColor) =>
+      invertBySearch(colors, curColor, (t) => lerp(colors, t));
 }
 
 /// 闭合 RGB basis 三次 B 样条颜色插值器

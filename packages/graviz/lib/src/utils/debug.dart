@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:graviz/graviz.dart';
-import 'package:logger/logger.dart';
+
+import 'log_output_io.dart' if (dart.library.js_interop) 'log_output_web.dart';
 
 bool get isDebug => kDebugMode;
 
@@ -78,7 +79,7 @@ extension ViewDebugExt on ViewNode {
 final chartLogger = ChartLogger._();
 
 class ChartLogger {
-  late final Logger _logger;
+  ChartLogger._();
 
   bool _enable = true;
 
@@ -86,22 +87,6 @@ class ChartLogger {
 
   void closeLog() {
     _enable = false;
-  }
-
-  ChartLogger._() {
-    final level = (isDebug || kProfileMode) ? Level.debug : Level.info;
-    _logger = Logger(
-      level: level,
-      printer: PrettyPrinter(
-        stackTraceBeginIndex: 1,
-        methodCount: 6,
-        errorMethodCount: -1,
-        lineLength: 140,
-        colors: true,
-        printEmojis: false,
-        dateTimeFormat: DateTimeFormat.onlyTime,
-      ),
-    );
   }
 
   void v(dynamic content, [StackTrace? stackTrace]) {
@@ -136,7 +121,7 @@ class ChartLogger {
     if (content == null) {
       return;
     }
-    _logger.log(level, content, stackTrace: stackTrace);
+    writeLog(level, content, stackTrace);
   }
 }
 

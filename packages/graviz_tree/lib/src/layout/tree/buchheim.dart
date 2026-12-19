@@ -42,7 +42,13 @@ final class BuchheimEngine<D> {
     RectRuntime<D> runtime,
     TreeNode<D> root, {
     List<TreeNode<D>>? branches,
-    required double Function(TreeNode<D>, TreeNode<D>, Rect2LayoutAttr, Rect2LayoutAttr) separation,
+    required double Function(
+      TreeNode<D>,
+      TreeNode<D>,
+      Rect2LayoutAttr,
+      Rect2LayoutAttr,
+    )
+    separation,
     void Function(TreeNode<D>, Rect2LayoutAttr)? prepare,
   }) {
     final nodes = [root];
@@ -52,7 +58,9 @@ final class BuchheimEngine<D> {
       final attr = runtime[node];
       prepare?.call(node, attr);
       attrs.add(attr);
-      nodes.addAll(i == 0 && branches != null ? branches : runtime.childrenOf(node));
+      nodes.addAll(
+        i == 0 && branches != null ? branches : runtime.childrenOf(node),
+      );
     }
     _reserve(nodes.length);
     var next = 1;
@@ -66,7 +74,8 @@ final class BuchheimEngine<D> {
       _first[i] = _defaultAncestor[i] = next == start ? -1 : start;
       _last[i] = next == start ? -1 : next - 1;
     }
-    double distance(int a, int b) => separation(nodes[a], nodes[b], attrs[a], attrs[b]);
+    double distance(int a, int b) =>
+        separation(nodes[a], nodes[b], attrs[a], attrs[b]);
 
     // Left-to-right postorder. Apportion each child before visiting its right sibling.
     var v = 0;
@@ -134,7 +143,10 @@ final class BuchheimEngine<D> {
       outerLeft = _left(outerLeft);
       outerRight = _right(outerRight);
       _ancestor[outerRight] = v;
-      final shift = (_prelim[innerLeft] + il) - (_prelim[innerRight] + ir) + distance(innerLeft, innerRight);
+      final shift =
+          (_prelim[innerLeft] + il) -
+          (_prelim[innerRight] + ir) +
+          distance(innerLeft, innerRight);
       if (shift > 0) {
         final candidate = _ancestor[innerLeft];
         final a = _parent[candidate] == p ? candidate : _defaultAncestor[p];

@@ -127,8 +127,9 @@ class FruchtermanLayout<V, E>
   @override
   bool unpinNode(FruchtermanRuntime<V, E> runtime, Vertex<V> node) {
     final removed = super.unpinNode(runtime, node);
-    if (_preset(node) != null)
+    if (_preset(node) != null) {
       return runtime.releasedPins.add(node.id) || removed;
+    }
     return removed;
   }
 

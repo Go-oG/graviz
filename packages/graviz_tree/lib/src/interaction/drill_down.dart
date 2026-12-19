@@ -67,8 +67,9 @@ class DrillDownInteraction<D> extends TreeInteraction<D> {
   }
 
   @override
-  Iterable<BaseTreeView<D, BaseTreeMark<D>>> treeViews(Context c) =>
-      super.treeViews(c).where((view) => view.mark.transformLayout.canDrillDown);
+  Iterable<BaseTreeView<D, BaseTreeMark<D>>> treeViews(Context c) => super
+      .treeViews(c)
+      .where((view) => view.mark.transformLayout.canDrillDown);
 
   @override
   void onTap(Context c, GestureEvent event) => _handleTap(c, event);
@@ -81,7 +82,9 @@ class DrillDownInteraction<D> extends TreeInteraction<D> {
 
   @override
   KeyEventResult onKeyDown(Context c, KeyDownEvent event) {
-    if (enable && (event.logicalKey == LogicalKeyboardKey.escape || event.logicalKey == LogicalKeyboardKey.backspace)) {
+    if (enable &&
+        (event.logicalKey == LogicalKeyboardKey.escape ||
+            event.logicalKey == LogicalKeyboardKey.backspace)) {
       final view = findTreeView(c);
       if (view?.mark.drillController.canDrillUp == true) {
         unawaited(drillUp(c));
@@ -95,7 +98,9 @@ class DrillDownInteraction<D> extends TreeInteraction<D> {
     if (!enable || isDisposed) return;
     _operation++;
     final view = findTreeView(c);
-    if (view != null) await applyDrillUp(c, view, view.mark.drillController.currentRoot);
+    if (view != null) {
+      await applyDrillUp(c, view, view.mark.drillController.currentRoot);
+    }
   }
 
   Future<void> reset(Context c) async {
@@ -119,18 +124,27 @@ class DrillDownInteraction<D> extends TreeInteraction<D> {
       onMissTap?.call();
       return;
     }
-    final resetStack = clearStackWhenTargetChanged && _targetView != null && !identical(_targetView, hit.view);
+    final resetStack =
+        clearStackWhenTargetChanged &&
+        _targetView != null &&
+        !identical(_targetView, hit.view);
     _bindTargetView(hit.view);
     var node = hit.node;
     if (!node.hasChildren) {
-      if (leafBehavior == TreeLeafDrillBehavior.ignore || node.parent == null) return;
+      if (leafBehavior == TreeLeafDrillBehavior.ignore || node.parent == null) {
+        return;
+      }
       node = node.parent!;
     }
     if (!hit.view.isRenderNode(node) || !node.hasChildren) return;
-    final visibleRoot = hit.view.effectiveStartRenderNode() ?? hit.runtime.data.root;
+    final visibleRoot =
+        hit.view.effectiveStartRenderNode() ?? hit.runtime.data.root;
     if (identical(visibleRoot, node)) return;
     unawaited(
-      _performDrillDown(c, hit, node, operation, resetStack).catchError((Object e, StackTrace s) {
+      _performDrillDown(c, hit, node, operation, resetStack).catchError((
+        Object e,
+        StackTrace s,
+      ) {
         logE(e, s);
       }),
     );
@@ -145,7 +159,8 @@ class DrillDownInteraction<D> extends TreeInteraction<D> {
   ) async {
     final element = hit.runtime.element(node);
     if (element == null || !replaceRootWhenTapped) return;
-    final before = await onBeforeDrillDown?.call(c, hit.view, element, node) ?? true;
+    final before =
+        await onBeforeDrillDown?.call(c, hit.view, element, node) ?? true;
     if (!before ||
         !enable ||
         isDisposed ||
@@ -157,7 +172,9 @@ class DrillDownInteraction<D> extends TreeInteraction<D> {
     }
     if (resetStack) hit.view.mark.drillController.reset();
     await applyRootNode(c, hit.view, node);
-    if (!isDisposed && operation == _operation) await onAfterDrillDown?.call(c, hit.view, element, node);
+    if (!isDisposed && operation == _operation) {
+      await onAfterDrillDown?.call(c, hit.view, element, node);
+    }
   }
 
   BaseTreeView<D, BaseTreeMark<D>>? findTreeView(Context c) {
@@ -179,11 +196,19 @@ class DrillDownInteraction<D> extends TreeInteraction<D> {
     _controller = view.mark.drillController;
   }
 
-  FutureOr<void> applyRootNode(Context c, BaseTreeView<D, BaseTreeMark<D>> view, TreeNode<D> node) {
+  FutureOr<void> applyRootNode(
+    Context c,
+    BaseTreeView<D, BaseTreeMark<D>> view,
+    TreeNode<D> node,
+  ) {
     view.mark.drillController.drillTo(node);
   }
 
-  FutureOr<void> applyDrillUp(Context c, BaseTreeView<D, BaseTreeMark<D>> view, TreeNode<D>? node) {
+  FutureOr<void> applyDrillUp(
+    Context c,
+    BaseTreeView<D, BaseTreeMark<D>> view,
+    TreeNode<D>? node,
+  ) {
     view.mark.drillController.drillUp();
   }
 
@@ -191,7 +216,10 @@ class DrillDownInteraction<D> extends TreeInteraction<D> {
     view.mark.drillController.reset();
   }
 
-  FutureOr<void> requestRebuild(Context c, BaseTreeView<D, BaseTreeMark<D>> view) {
+  FutureOr<void> requestRebuild(
+    Context c,
+    BaseTreeView<D, BaseTreeMark<D>> view,
+  ) {
     view.requestLayout(LayoutReason.childMounted);
   }
 

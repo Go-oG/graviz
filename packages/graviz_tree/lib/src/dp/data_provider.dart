@@ -9,15 +9,22 @@ typedef TreeNodeBuilder<RD> = RD Function(TreeDataMap row, RD? parent);
 
 TreeDataMap mapTreeDataBuilder(TreeDataMap row, TreeDataMap? parent) => row;
 
-Fun2<TreeNode<TreeDataMap>, String> mapTreeNodeIdGetter([String idKey = 'name']) {
+Fun2<TreeNode<TreeDataMap>, String> mapTreeNodeIdGetter([
+  String idKey = 'name',
+]) {
   return (node) => requiredId(node.data[idKey], idKey);
 }
 
-Fun2<TreeNode<TreeDataMap>, double> mapTreeNodeValueGetter([String valueKey = 'value']) {
+Fun2<TreeNode<TreeDataMap>, double> mapTreeNodeValueGetter([
+  String valueKey = 'value',
+]) {
   return (node) => mapTreeNodeValue(node, valueKey);
 }
 
-double mapTreeNodeValue(TreeNode<TreeDataMap> node, [String valueKey = 'value']) {
+double mapTreeNodeValue(
+  TreeNode<TreeDataMap> node, [
+  String valueKey = 'value',
+]) {
   final value = node.data[valueKey];
   if (value is num) {
     return value.toDouble();
@@ -64,7 +71,8 @@ abstract class TreeDataProvider<RD> extends DataProvider<TreeNode<RD>> {
 }
 
 class ConstTreeDataProvider<RD> extends TreeDataProvider<RD> {
-  ConstTreeDataProvider(Tree<RD> tree, {required super.idGetter}) : super(tree: tree);
+  ConstTreeDataProvider(Tree<RD> tree, {required super.idGetter})
+    : super(tree: tree);
 
   @override
   FutureOr<Tree<RD>> buildTree() => tree;
@@ -77,9 +85,12 @@ class VisibleTreeDataProvider<D> extends ConstTreeDataProvider<D> {
   final int? maxVisibleDepth;
   final _drillUsers = Map<TreeDrillController<D>, int>.identity();
 
-  VisibleTreeDataProvider(super.tree, {required this.expansionController, this.maxVisibleDepth})
-    : assert(maxVisibleDepth == null || maxVisibleDepth >= 0),
-      super(idGetter: expansionController.nodeIdGetter) {
+  VisibleTreeDataProvider(
+    super.tree, {
+    required this.expansionController,
+    this.maxVisibleDepth,
+  }) : assert(maxVisibleDepth == null || maxVisibleDepth >= 0),
+       super(idGetter: expansionController.nodeIdGetter) {
     expansionController.addListener(_refresh);
   }
 
@@ -91,7 +102,9 @@ class VisibleTreeDataProvider<D> extends ConstTreeDataProvider<D> {
     if (users > 0) return;
     drill.addListener(_refresh);
     final root = drill.currentRoot ?? tree.root;
-    if (_drillUsers.length > 1 || (isNotEmpty && !identical(this[0], root))) _refresh();
+    if (_drillUsers.length > 1 || (isNotEmpty && !identical(this[0], root))) {
+      _refresh();
+    }
   }
 
   @internal
@@ -124,12 +137,18 @@ class VisibleTreeDataProvider<D> extends ConstTreeDataProvider<D> {
     if (roots.isEmpty && treeRoot != null) roots.add(treeRoot);
     final seen = roots.length > 1 ? Set<TreeNode<D>>.identity() : null;
     for (final root in roots) {
-      final limit = maxVisibleDepth == null ? null : root.depth + maxVisibleDepth!;
+      final limit = maxVisibleDepth == null
+          ? null
+          : root.depth + maxVisibleDepth!;
       final stack = <TreeNode<D>>[root];
       while (stack.isNotEmpty) {
         final node = stack.removeLast();
         if (seen == null || seen.add(node)) rows.add(node);
-        if (node.isLeaf || (limit != null && node.depth >= limit) || !expanded(node)) continue;
+        if (node.isLeaf ||
+            (limit != null && node.depth >= limit) ||
+            !expanded(node)) {
+          continue;
+        }
         for (var i = node.childCount - 1; i >= 0; i--) {
           stack.add(node.childAt(i));
         }

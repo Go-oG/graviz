@@ -716,12 +716,10 @@ class GridLayoutParams extends LayoutParams {
   }
 
   @override
-  double get hMargin =>
-      (leftMargin.isFinite ? leftMargin : 0.0) + (rightMargin.isFinite ? rightMargin : 0.0);
+  double get hMargin => (leftMargin.isFinite ? leftMargin : 0.0) + (rightMargin.isFinite ? rightMargin : 0.0);
 
   @override
-  double get vMargin =>
-      (topMargin.isFinite ? topMargin : 0.0) + (bottomMargin.isFinite ? bottomMargin : 0.0);
+  double get vMargin => (topMargin.isFinite ? topMargin : 0.0) + (bottomMargin.isFinite ? bottomMargin : 0.0);
 
   static GridSpec _resolveSpec(GridSpec spec, Gravity gravity, double weight, bool horizontal) {
     var result = spec;

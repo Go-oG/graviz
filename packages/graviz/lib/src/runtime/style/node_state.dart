@@ -163,12 +163,10 @@ final class StateResolvers {
     if (states == null || states.isEmpty) {
       return null;
     }
-    if (states.contains(NodeState.selected) ||
-        states.contains(NodeState.active)) {
+    if (states.contains(NodeState.selected) || states.contains(NodeState.active)) {
       return _focusFilter;
     }
-    if (states.contains(NodeState.unselected) ||
-        states.contains(NodeState.inactive)) {
+    if (states.contains(NodeState.unselected) || states.contains(NodeState.inactive)) {
       return _backgroundFilter;
     }
     return null;

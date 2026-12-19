@@ -30,9 +30,7 @@ final class ShapeWidgetState extends ComponentState<ShapeWidget> {
   @override
   void didUpdateWidget(covariant ShapeWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.shape != widget.shape ||
-        oldWidget.size != widget.size ||
-        !identical(oldWidget.mark, widget.mark)) {
+    if (oldWidget.shape != widget.shape || oldWidget.size != widget.size || !identical(oldWidget.mark, widget.mark)) {
       final context = chartContext;
       if (context != null) {
         _rebuildShape(context);

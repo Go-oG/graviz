@@ -6,19 +6,17 @@ final class RuntimeLifecycle extends AbstractDisposable with DisposerMixin {
   LifecycleToken capture() => LifecycleToken._(this, _generation);
 
   bool isActive(Object token) {
-    return token is LifecycleToken &&
-        identical(token._owner, this) && !isDisposed && token._generation == _generation;
+    return token is LifecycleToken && identical(token._owner, this) && !isDisposed && token._generation == _generation;
   }
 
   @override
   void dispose() {
-    if(isDisposed){
+    if (isDisposed) {
       return;
     }
     _generation++;
     super.dispose();
   }
-
 }
 
 final class LifecycleToken {

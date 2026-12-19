@@ -22,12 +22,8 @@ class DefaultScrollbarActionBuilder implements SliderActionBuilder {
     }
     return CoordScrollAction(
       coord: details.coord,
-      scrollX: details.visualDirection.isX
-          ? details.targetRange.start.value * contentLength
-          : null,
-      scrollY: details.visualDirection.isX
-          ? null
-          : details.targetRange.start.value * contentLength,
+      scrollX: details.visualDirection.isX ? details.targetRange.start.value * contentLength : null,
+      scrollY: details.visualDirection.isX ? null : details.targetRange.start.value * contentLength,
       scrollTo: true,
     );
   }

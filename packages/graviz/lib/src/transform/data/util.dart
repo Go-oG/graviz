@@ -77,9 +77,7 @@ final class DTransformUtil {
     if (minValue == null || maxValue == null) {
       throw StateError('No element');
     }
-    return minValue == maxValue
-        ? (start: minValue, end: minValue + 1)
-        : (start: minValue, end: maxValue);
+    return minValue == maxValue ? (start: minValue, end: minValue + 1) : (start: minValue, end: maxValue);
   }
 
   static List<double> sequence(
@@ -244,8 +242,7 @@ final class DTransformUtil {
     if (values.isEmpty) {
       return double.nan;
     }
-    final mean =
-        values.fold<double>(0, (sum, value) => sum + value) / values.length;
+    final mean = values.fold<double>(0, (sum, value) => sum + value) / values.length;
     final total = values.fold<double>(0, (sum, value) {
       final diff = value - mean;
       return sum + diff * diff;

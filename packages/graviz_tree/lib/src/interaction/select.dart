@@ -62,14 +62,19 @@ class TreeSelectInteraction<D> extends TreeStateInteraction<D> {
       return;
     }
     final keyboard = HardwareKeyboard.instance;
-    final additive = multiSelect || (additiveOnModifier && (keyboard.isControlPressed || keyboard.isMetaPressed));
+    final additive =
+        multiSelect ||
+        (additiveOnModifier &&
+            (keyboard.isControlPressed || keyboard.isMetaPressed));
     if (additive) {
       if (toggleOnHit) {
         model.toggle(nodes: [hit.node], scope: scope);
       } else {
         model.add(nodes: [hit.node], scope: scope);
       }
-    } else if (toggleOnHit && model.selectedRoots.length == 1 && model.selectedRoots.contains(hit.node)) {
+    } else if (toggleOnHit &&
+        model.selectedRoots.length == 1 &&
+        model.selectedRoots.contains(hit.node)) {
       model.clear();
     } else {
       model.selectHit(hit, scope: scope);

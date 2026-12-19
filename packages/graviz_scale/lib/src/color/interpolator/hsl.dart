@@ -11,7 +11,8 @@ class HslInterpolator extends ColorSpaceInterpolator<HSLColor> {
   static final _converted = Expando<HSLColor>();
 
   @override
-  HSLColor convert(Color color) => _converted[color] ??= HSLColor.fromColor(color);
+  HSLColor convert(Color color) =>
+      _converted[color] ??= HSLColor.fromColor(color);
 
   @override
   Color mix(HSLColor a, HSLColor b, double alpha, double t) {

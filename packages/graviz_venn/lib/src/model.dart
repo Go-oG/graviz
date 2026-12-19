@@ -17,7 +17,11 @@ class VennCircle extends VennPoint {
 
   VennCircle(super.x, super.y, this.radius);
 
-  static VennCircle of({required double x, required double y, required double radius}) {
+  static VennCircle of({
+    required double x,
+    required double y,
+    required double radius,
+  }) {
     return VennCircle(x, y, radius);
   }
 }

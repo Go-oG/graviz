@@ -4,13 +4,15 @@ import 'src/constraint_data.dart';
 import 'src/constraint_layout.dart';
 import 'src/engine/types.dart';
 
-export 'src/constraint_layout.dart' show ConstraintLayout, ConstraintLayoutRuntime, MotionConstraintLayout;
+export 'src/constraint_layout.dart'
+    show ConstraintLayout, ConstraintLayoutRuntime, MotionConstraintLayout;
 export 'src/engine/measurement.dart' show ConstraintLayoutResult;
 export 'src/constraint_data.dart';
 export 'src/motion.dart' hide MotionSampler;
 export 'src/motion_layout.dart' show MotionLayout;
 export 'src/constraint_panel.dart' show ConstraintPanel, ConstraintChild;
-export 'src/constraint_set.dart' show ConstraintSet, ConstraintHelper, ConfigureConstraint;
+export 'src/constraint_set.dart'
+    show ConstraintSet, ConstraintHelper, ConfigureConstraint;
 export 'src/engine/barrier.dart';
 export 'src/engine/chain.dart';
 export 'src/engine/constraint_node.dart';
@@ -25,18 +27,30 @@ class ConstraintBox<D extends ConstraintData> extends StatelessWidget {
   final List<D> data;
   final ConstraintLayout<D>? _layout;
   ConstraintLayout<D> get layout =>
-      _layout ?? ConstraintLayout<D>(parentWidthMode: SizeMode.wrap, parentHeightMode: SizeMode.wrap);
+      _layout ??
+      ConstraintLayout<D>(
+        parentWidthMode: SizeMode.wrap,
+        parentHeightMode: SizeMode.wrap,
+      );
   final Widget child;
 
-  const ConstraintBox({super.key, required this.data, required this.child, ConstraintLayout<D>? layout})
-    : _layout = layout;
+  const ConstraintBox({
+    super.key,
+    required this.data,
+    required this.child,
+    ConstraintLayout<D>? layout,
+  }) : _layout = layout;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final result = layout.measure(data, constraints: constraints);
-        return SizedBox(width: result.size.width, height: result.size.height, child: child);
+        return SizedBox(
+          width: result.size.width,
+          height: result.size.height,
+          child: child,
+        );
       },
     );
   }

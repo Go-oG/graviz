@@ -10,9 +10,9 @@
 
 <p align="center">
   <a href="#快速开始">快速开始</a> ·
-  <a href="packages/graviz/README.md">使用文档</a> ·
+  <a href="packages/graviz/README_zh.md">使用文档</a> ·
   <a href="examples/README.md#示例分类">示例索引</a> ·
-  <a href="packages/graviz/README.md#chartoption">配置参考</a> ·
+  <a href="packages/graviz/README_zh.md#chartoption">配置参考</a> ·
   <a href="https://github.com/Go-oG/graviz/issues">问题反馈</a>
 </p>
 
@@ -94,7 +94,7 @@ Graviz 的设计受 [AntV G2](https://github.com/antvis/G2) 启发。把数据�
 
 - **声明式配置**　用 `ChartOption` 描述图表，像其他 Flutter Widget 一样把 `Chart` 放进页面。常用图表可根据图形标记自动选择坐标系。
 - **图形组合**　在同一坐标系中叠加[折线和散点](examples/lib/src/examples/charts/line/base.dart)，或用[分面](examples/lib/src/examples/views/facet/rect.dart)将不同类别拆成一组小图。
-- **数据与变换**　从 Dart 集合、CSV、JSON 或 HTTP 加载数据。通过[分箱](examples/lib/src/examples/analysis/bin/bin_x.dart)、聚合和堆叠展示分布与构成，也可以[动态更新数据](packages/graviz/README.md#动态更新)。
+- **数据与变换**　从 Dart 集合、CSV、JSON 或 HTTP 加载数据。通过[分箱](examples/lib/src/examples/analysis/bin/bin_x.dart)、聚合和堆叠展示分布与构成，也可以[动态更新数据](packages/graviz/README_zh.md#动态更新)。
 - **交互与动画**　支持提示框、图例筛选、[框选](examples/lib/src/examples/interaction/brush/brush.dart)、平移和缩放。可为图形设置入场、更新和退场动画，或用[关键帧](examples/lib/src/examples/animation/keyframe/facet_keyframe.dart)串联多个视图。
 - **样式与导出**　切换[深色主题](examples/lib/src/examples/style/themes/dark.dart)，自定义图形、标签和纹理。通过 `ChartController` 将[整张图或指定区域导出为 PNG](examples/lib/src/examples/interaction/other/chart_capture.dart)。
 
@@ -171,24 +171,24 @@ void main() {
 [各包](packages/)声明的最低版本为 Flutter 3.41 和 Dart 3.11，Dart 版本须低于 4.0。示例应用的其他依赖可能要求更高的 SDK 版本。
 
 - **运行仓库源码**　在根目录执行一次 `flutter pub get`。Pub 工作区会解析本地模块，[示例应用](examples/pubspec.yaml)已声明所用的包及资源。
-- **接入已有应用**　按[核心包安装说明](packages/graviz/README.md#安装)添加依赖，再按需选用下表中的包。本文档中的 `^0.0.1` 来自仓库的版本声明，使用托管源时需确认相应版本及其依赖可用。上面的示例还直接导入了 `material_ui`，请同时添加 `material_ui: ^1.11.0`。
+- **接入已有应用**　按[核心包安装说明](packages/graviz/README_zh.md#安装)添加依赖，再按需选用下表中的包。本文档中的 `^0.0.1` 来自仓库的版本声明，使用托管源时需确认相应版本及其依赖可用。上面的示例还直接导入了 `material_ui`，请同时添加 `material_ui: ^1.11.0`。
 - **排查版本冲突**　如果依赖解析提示 `equatable` 2.x 与 3.x 冲突，请对照[示例应用的版本覆盖](examples/pubspec.yaml)。当前工作区使用 `equatable: ^2.0.8` 兼容 `d_util`，在其他项目中覆盖版本前请检查依赖兼容性。
 
 ## 模块指南
 
 | 包 | 用途 |
 | --- | --- |
-| [graviz](packages/graviz/README.md) | 定义图表、数据源、编码、坐标系、交互和动画 |
-| [graviz_geo](packages/graviz_geo/README.md) | 读取 GeoJSON 和 TopoJSON，投影并叠加地图图层 |
-| [graviz_graph](packages/graviz_graph/README.md) | 绘制力导向图、分层网络、桑基图和弦图 |
-| [graviz_tree](packages/graviz_tree/README.md) | 展示树、矩形树图、旭日图、火焰图和圆形打包，支持折叠与下钻 |
-| [graviz_constraint](packages/graviz_constraint/README.md) | 用约束定位图元和 Flutter 组件，在布局之间播放关键帧动画 |
-| [graviz_venn](packages/graviz_venn/README.md) | 根据集合和交集大小计算韦恩图区域与标签位置 |
-| [graviz_word_cloud](packages/graviz_word_cloud/README.md) | 按权重排列词语，用遮罩控制词云轮廓 |
-| [graviz_svg](packages/graviz_svg/README.md) | 将 SVG 字符串、资源或字节绘制为图元 |
-| [graviz_lottie](packages/graviz_lottie/README.md) | 在数据点上播放 Lottie 动画 |
-| [graviz_scale](packages/graviz_scale/README.md) | 把数值、时间和分类映射到位置或颜色，计算可见刻度 |
-| [graviz_op](packages/graviz_op/README.md) | 用保序回归、模拟退火或遗传算法优化布局 |
+| [graviz](packages/graviz/README_zh.md) | 定义图表、数据源、编码、坐标系、交互和动画 |
+| [graviz_geo](packages/graviz_geo/README_zh.md) | 读取 GeoJSON 和 TopoJSON，投影并叠加地图图层 |
+| [graviz_graph](packages/graviz_graph/README_zh.md) | 绘制力导向图、分层网络、桑基图和弦图 |
+| [graviz_tree](packages/graviz_tree/README_zh.md) | 展示树、矩形树图、旭日图、火焰图和圆形打包，支持折叠与下钻 |
+| [graviz_constraint](packages/graviz_constraint/README_zh.md) | 用约束定位图元和 Flutter 组件，在布局之间播放关键帧动画 |
+| [graviz_venn](packages/graviz_venn/README_zh.md) | 根据集合和交集大小计算韦恩图区域与标签位置 |
+| [graviz_word_cloud](packages/graviz_word_cloud/README_zh.md) | 按权重排列词语，用遮罩控制词云轮廓 |
+| [graviz_svg](packages/graviz_svg/README_zh.md) | 将 SVG 字符串、资源或字节绘制为图元 |
+| [graviz_lottie](packages/graviz_lottie/README_zh.md) | 在数据点上播放 Lottie 动画 |
+| [graviz_scale](packages/graviz_scale/README_zh.md) | 把数值、时间和分类映射到位置或颜色，计算可见刻度 |
+| [graviz_op](packages/graviz_op/README_zh.md) | 用保序回归、模拟退火或遗传算法优化布局 |
 
 ## 参与贡献
 

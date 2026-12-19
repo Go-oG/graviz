@@ -46,7 +46,12 @@ abstract class ScaleUtils {
   }
 
   /// 将多个转换函数从右到左组合
-  static ScaleTransform compose(ScaleTransform fn, [ScaleTransform? b, ScaleTransform? c, ScaleTransform? d]) {
+  static ScaleTransform compose(
+    ScaleTransform fn, [
+    ScaleTransform? b,
+    ScaleTransform? c,
+    ScaleTransform? d,
+  ]) {
     if (b == null && c == null && d == null) return fn;
     return (x) {
       if (d != null) x = d(x);
@@ -57,7 +62,13 @@ abstract class ScaleUtils {
   }
 
   /// 在有序数组中查找插入位置
-  static int bisect(List<Object> array, num x, [int? lo, int? hi, num Function(Object)? getter]) {
+  static int bisect(
+    List<Object> array,
+    num x, [
+    int? lo,
+    int? hi,
+    num Function(Object)? getter,
+  ]) {
     var i = lo ?? 0;
     var j = hi ?? array.length;
     final get = getter ?? (Object v) => v as num;
@@ -103,12 +114,17 @@ abstract class ScaleUtils {
     if (exponent == 1) return v;
     if (exponent == 2) return v * v.abs();
     if (exponent == 0.5) return v < 0 ? -math.sqrt(-v) : math.sqrt(v);
-    return v < 0 ? -math.pow(-v, exponent).toDouble() : math.pow(v, exponent).toDouble();
+    return v < 0
+        ? -math.pow(-v, exponent).toDouble()
+        : math.pow(v, exponent).toDouble();
   }
 
   static void checkLogScaleArgs(num domainMin, num domainMax, num base) {
     checkArgs(base > 0 && base != 1, 'log base must > 0 and != 1');
-    checkArgs(domainMin != 0 && domainMax != 0, 'log domain can not contain zero');
+    checkArgs(
+      domainMin != 0 && domainMax != 0,
+      'log domain can not contain zero',
+    );
     checkArgs(
       (domainMin > 0 && domainMax > 0) || (domainMin < 0 && domainMax < 0),
       'log domain values must have the same sign',
@@ -116,8 +132,19 @@ abstract class ScaleUtils {
   }
 
   /// 按尺度类型将数值归一化到 0 到 1
-  static num normalizeValue(num value, num domainMin, num domainMax, ScaleType scaleType, num exponent) {
-    return ValueNormalizer(domainMin, domainMax, scaleType, exponent).normalize(value);
+  static num normalizeValue(
+    num value,
+    num domainMin,
+    num domainMax,
+    ScaleType scaleType,
+    num exponent,
+  ) {
+    return ValueNormalizer(
+      domainMin,
+      domainMax,
+      scaleType,
+      exponent,
+    ).normalize(value);
   }
 }
 
@@ -131,11 +158,18 @@ final class ValueNormalizer {
   ValueNormalizer(this.min, this.max, this.type, this.exponent) {
     if (type == ScaleType.log) ScaleUtils.checkLogScaleArgs(min, max, 10);
     if (type == ScaleType.power && (!exponent.isFinite || exponent == 0)) {
-      throw ArgumentError.value(exponent, 'exponent', 'Expected a finite nonzero exponent');
+      throw ArgumentError.value(
+        exponent,
+        'exponent',
+        'Expected a finite nonzero exponent',
+      );
     }
     _start = _transform(min);
     _span = _transform(max) - _start;
-    checkArgs(_span != 0 && _span.isFinite, 'domain values must normalize to distinct finite values');
+    checkArgs(
+      _span != 0 && _span.isFinite,
+      'domain values must normalize to distinct finite values',
+    );
     _invSpan = 1 / _span;
   }
 
@@ -147,7 +181,10 @@ final class ValueNormalizer {
 
   double normalize(num x) {
     if (type == ScaleType.log) {
-      checkArgs(min > 0 ? x > 0 : x < 0, 'log value must have the same sign as domain');
+      checkArgs(
+        min > 0 ? x > 0 : x < 0,
+        'log value must have the same sign as domain',
+      );
     }
     if (x == min) return 0;
     if (x == max) return 1;

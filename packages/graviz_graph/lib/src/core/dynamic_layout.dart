@@ -1,8 +1,22 @@
 import 'package:graviz/graviz.dart';
 import 'package:graviz_graph/graviz_graph.dart';
 
-abstract class DynamicGraphLayout<D, RV, RE, VL extends LayoutAttr, EL extends LayoutAttr> extends GraphLayout<RV, RE, VL, EL>
-    with IterativeLayoutMixin<D, Graph<RV, RE>, Vertex<RV>, Edge<RE>, GraphLayoutRuntime<RV, RE, VL, EL>> {
+abstract class DynamicGraphLayout<
+  D,
+  RV,
+  RE,
+  VL extends LayoutAttr,
+  EL extends LayoutAttr
+>
+    extends GraphLayout<RV, RE, VL, EL>
+    with
+        IterativeLayoutMixin<
+          D,
+          Graph<RV, RE>,
+          Vertex<RV>,
+          Edge<RE>,
+          GraphLayoutRuntime<RV, RE, VL, EL>
+        > {
   @override
   final int maxIterations;
   @override
@@ -26,7 +40,8 @@ abstract class DynamicGraphLayout<D, RV, RE, VL extends LayoutAttr, EL extends L
   bool get isDynamicLayout => true;
 }
 
-abstract class RectDynamicGraphLayout<D, V, E> extends DynamicGraphLayout<D, V, E, Rect2LayoutAttr, LineLayoutAttr> {
+abstract class RectDynamicGraphLayout<D, V, E>
+    extends DynamicGraphLayout<D, V, E, Rect2LayoutAttr, LineLayoutAttr> {
   RectDynamicGraphLayout({
     super.nodeSpaceFun,
     super.sort,

@@ -355,14 +355,16 @@ final class ColorScaleInfer {
       );
     }
 
-    final stops = _resolveContinuousStops(
-      explicitStops: spec.stops,
-      rangeLength: effectiveRanges.length,
-      domainRange: range,
-      source: source,
-      spec: spec,
-      reverse: reverse,
-    ) ?? InferUtil.adjustStops(null, effectiveRanges.length);
+    final stops =
+        _resolveContinuousStops(
+          explicitStops: spec.stops,
+          rangeLength: effectiveRanges.length,
+          domainRange: range,
+          source: source,
+          spec: spec,
+          reverse: reverse,
+        ) ??
+        InferUtil.adjustStops(null, effectiveRanges.length);
 
     return PiecewiseScale<PaintStyle>(
       domainMin: range.start,

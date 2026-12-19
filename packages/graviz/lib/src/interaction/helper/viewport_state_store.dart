@@ -52,4 +52,3 @@ class ViewportStateStore {
 
   void clear() => _entries.clear();
 }
-

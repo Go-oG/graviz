@@ -276,7 +276,6 @@ abstract class MarkView<G extends Mark> extends ViewNode
     }
     return coord.pixelOf(binding, value);
   }
-
 }
 
 /// 元素绘制顺序策略，通过原地排序确定元素的前后绘制关系

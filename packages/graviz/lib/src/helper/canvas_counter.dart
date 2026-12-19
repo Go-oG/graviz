@@ -39,7 +39,8 @@ final class CanvasDrawSnapshot {
     this.paintDurationMicros = 0,
   });
 
-  int get batchedCallCount => drawRawPointsCount + drawPathCount + drawAtlasCount + drawRawAtlasCount + drawPictureCount;
+  int get batchedCallCount =>
+      drawRawPointsCount + drawPathCount + drawAtlasCount + drawRawAtlasCount + drawPictureCount;
 
   int get individualPrimitiveCount => drawCircleCount + drawRectCount + drawRRectCount + drawLineCount;
 
@@ -262,7 +263,9 @@ final class CanvasCounter {
     buffer.write("drawLine: $drawLineCount drawColor: $drawColorCount  drawPaint: $drawPaintCount \n");
     buffer.write("drawArc: $drawArcCount  drawOval: $drawOvalCount\n");
     buffer.write("drawPath: $drawPathCount drawRSuperellipse: $drawRSuperellipseCount\n");
-    buffer.write("drawImage: $drawImageCount  drawImageRect: $drawImageRectCount  drawImageNine: $drawImageNineCount\n",);
+    buffer.write(
+      "drawImage: $drawImageCount  drawImageRect: $drawImageRectCount  drawImageNine: $drawImageNineCount\n",
+    );
     buffer.write("drawPoints: $drawPointsCount  drawRawPoints: $drawRawPointsCount \n");
     buffer.write("drawVertices: $drawVerticesCount drawAtlas: $drawAtlasCount  drawRawAtlas: $drawRawAtlasCount\n");
     buffer.write("drawShadow :$drawShadowCount drawParagraph: $drawParagraphCount\n");

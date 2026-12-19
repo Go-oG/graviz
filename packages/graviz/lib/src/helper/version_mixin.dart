@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 mixin VersionMixin {
-
   final _version = ValueNotifier<int>(0);
 
   int get version => _version.value;
@@ -12,7 +11,7 @@ mixin VersionMixin {
 
   bool versionIsChanged(int oldVersion) => version > oldVersion;
 
-  void disposeVersion(){
+  void disposeVersion() {
     _version.dispose();
   }
 }

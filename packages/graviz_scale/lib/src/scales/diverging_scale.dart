@@ -20,7 +20,9 @@ class DivergingScale extends LinearScale {
   /// 重建发散尺度的三段输出映射
   @override
   void rebuild() {
-    if (breaks?.isNotEmpty == true) throw ArgumentError('Axis breaks are unsupported by $runtimeType');
+    if (breaks?.isNotEmpty == true) {
+      throw ArgumentError('Axis breaks are unsupported by $runtimeType');
+    }
     prepareDomainAndRange();
     checkArgs(domain.length >= 3, 'domain length must >= 3');
     setRange([interpolator(0), interpolator(0.5), interpolator(1)]);
@@ -52,7 +54,9 @@ class DivergingScale extends LinearScale {
     List<BreakOptions>? breaks,
     num Function(num)? interpolator,
   }) {
-    if (breaks?.isNotEmpty == true) throw ArgumentError('Axis breaks are unsupported by $runtimeType');
+    if (breaks?.isNotEmpty == true) {
+      throw ArgumentError('Axis breaks are unsupported by $runtimeType');
+    }
     if (interpolator != null) this.interpolator = interpolator;
     super.update(
       domain: domain,

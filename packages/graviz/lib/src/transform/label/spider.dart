@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 import 'package:graviz/graviz.dart';
-import 'package:graviz_op/graviz_op.dart' show PavaPoint, PavaSolver;
 
 /// 饼图外侧标签的引导线布局方式
 enum SpiderLabelMode {

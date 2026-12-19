@@ -17,7 +17,12 @@ final class VennLayout {
 
   VennLayout(this.config);
 
-  List<VennResult> layout(List<VennData> dataList, double width, double height, double padding) {
+  List<VennResult> layout(
+    List<VennData> dataList,
+    double width,
+    double height,
+    double padding,
+  ) {
     if (dataList.isEmpty) {
       return [];
     }
@@ -32,8 +37,18 @@ final class VennLayout {
     if (normalize) {
       solution = _normalizeSolution(solution, orientation, orientationOrder);
     }
-    final circles = _scaleSolution(solution, width, height, padding, scaleToFit);
-    final textCentres = computeTextCentres(circles, dataList, symmetricalTextCentre);
+    final circles = _scaleSolution(
+      solution,
+      width,
+      height,
+      padding,
+      scaleToFit,
+    );
+    final textCentres = computeTextCentres(
+      circles,
+      dataList,
+      symmetricalTextCentre,
+    );
     final circleLookup = <String, VennCircle>{};
     for (var e in circles.entries) {
       final v = e.value;
@@ -43,7 +58,12 @@ final class VennLayout {
     return dataList.map((data) {
       final circles = data.sets.map((s) => circleLookup[s]!).toList();
       final arcs = _intersectionAreaArcs(circles);
-      return VennResult(data: data, textCenter: textCentres[data.sets]!, arcs: arcs, circles: circles);
+      return VennResult(
+        data: data,
+        textCenter: textCentres[data.sets]!,
+        arcs: arcs,
+        circles: circles,
+      );
     }).toList();
   }
 
@@ -65,7 +85,11 @@ final class VennLayout {
         Map<String, Venn> current = {};
         for (var i = 0; i < setIds.length; ++i) {
           final setId = setIds[i];
-          current[setId] = Venn.of(x: values[2 * i], y: values[2 * i + 1], radius: circles[setId]!.radius);
+          current[setId] = Venn.of(
+            x: values[2 * i],
+            y: values[2 * i + 1],
+            radius: circles[setId]!.radius,
+          );
         }
         return loss(current, dataList);
       },
@@ -165,13 +189,17 @@ final class VennLayout {
     for (int i = 0; i < distances.length; ++i) {
       var xi = x[2 * i], yi = x[2 * i + 1];
       for (var j = i + 1; j < distances.length; ++j) {
-        var xj = x[2 * j], yj = x[2 * j + 1], dij = distances[i][j], constraint = constraints[i][j];
+        var xj = x[2 * j],
+            yj = x[2 * j + 1],
+            dij = distances[i][j],
+            constraint = constraints[i][j];
 
         var squaredDistance = (xj - xi) * (xj - xi) + (yj - yi) * (yj - yi),
             distance = sqrt(squaredDistance),
             delta = squaredDistance - dij * dij;
 
-        if (((constraint > 0) && (distance <= dij)) || ((constraint < 0) && (distance >= dij))) {
+        if (((constraint > 0) && (distance <= dij)) ||
+            ((constraint < 0) && (distance >= dij))) {
           continue;
         }
 
@@ -217,9 +245,13 @@ final class VennLayout {
     List<List<double>> distances = dis;
     List<List<double>> constraints = cons;
 
-    double norm = VennUtil.norm2(distances.map(VennUtil.norm2).toList()) / (distances.length);
+    double norm =
+        VennUtil.norm2(distances.map(VennUtil.norm2).toList()) /
+        (distances.length);
 
-    distances = distances.map((row) => row.map((v) => v / norm).toList()).toList();
+    distances = distances
+        .map((row) => row.map((v) => v / norm).toList())
+        .toList();
 
     obj(List<double> x, List<double> fxPrime) {
       return _constrainedMDSGradient(x, fxPrime, distances, constraints);
@@ -228,8 +260,16 @@ final class VennLayout {
     CGResult? best;
     final random = Random();
     for (int i = 0; i < restarts; ++i) {
-      List<double> initial = List.generate(distances.length * 2, (_) => random.nextDouble());
-      final current = CG.conjugateGradient(obj, initial, maxIterations: config.maxIterations, history: config.history);
+      List<double> initial = List.generate(
+        distances.length * 2,
+        (_) => random.nextDouble(),
+      );
+      final current = CG.conjugateGradient(
+        obj,
+        initial,
+        maxIterations: config.maxIterations,
+        history: config.history,
+      );
       if (best == null || (current.fx < best.fx)) {
         best = current;
       }
@@ -265,7 +305,13 @@ final class VennLayout {
       var area = dataList[i];
       if (area.sets.length == 1) {
         String set = area.sets[0];
-        circles[set] = Venn.of(x: 1e10, y: 1e10, rowId: circles.length, size: area.size, radius: sqrt(area.size / pi));
+        circles[set] = Venn.of(
+          x: 1e10,
+          y: 1e10,
+          rowId: circles.length,
+          size: area.size,
+          radius: sqrt(area.size / pi),
+        );
         setOverlaps[set] = [];
       }
     }
@@ -276,12 +322,17 @@ final class VennLayout {
       double weight = current.weight ?? 1.0;
       var left = current.sets[0], right = current.sets[1];
 
-      if (current.size + _kSmall >= min(circles[left]!.size, circles[right]!.size)) {
+      if (current.size + _kSmall >=
+          min(circles[left]!.size, circles[right]!.size)) {
         weight = 0;
       }
 
-      setOverlaps[left]!.add(VennOverlap(set: right, size: current.size, weight: weight));
-      setOverlaps[right]!.add(VennOverlap(set: left, size: current.size, weight: weight));
+      setOverlaps[left]!.add(
+        VennOverlap(set: right, size: current.size, weight: weight),
+      );
+      setOverlaps[right]!.add(
+        VennOverlap(set: left, size: current.size, weight: weight),
+      );
     }
     List<VennOverlap> mostOverlapped = [];
     for (var set in setOverlaps.keys) {
@@ -324,20 +375,33 @@ final class VennLayout {
           maxX = max(maxX, c.x.abs() + c.radius);
           maxY = max(maxY, c.y.abs() + c.radius);
         }
-        positionSet(VennPoint(maxX + set.radius + 10, maxY + set.radius + 10), setIndex);
+        positionSet(
+          VennPoint(maxX + set.radius + 10, maxY + set.radius + 10),
+          setIndex,
+        );
         continue;
       }
 
       List<VennPoint> points = [];
       for (var j = 0; j < overlap.length; ++j) {
-        var p1 = circles[overlap[j].set]!, d1 = _distanceFromIntersectArea(set.radius, p1.radius, overlap[j].size);
+        var p1 = circles[overlap[j].set]!,
+            d1 = _distanceFromIntersectArea(
+              set.radius,
+              p1.radius,
+              overlap[j].size,
+            );
         points.add(VennPoint(p1.x + d1, p1.y));
         points.add(VennPoint(p1.x - d1, p1.y));
         points.add(VennPoint(p1.x, p1.y + d1));
         points.add(VennPoint(p1.x, p1.y - d1));
 
         for (var k = j + 1; k < overlap.length; ++k) {
-          var p2 = circles[overlap[k].set]!, d2 = _distanceFromIntersectArea(set.radius, p2.radius, overlap[k].size);
+          var p2 = circles[overlap[k].set]!,
+              d2 = _distanceFromIntersectArea(
+                set.radius,
+                p2.radius,
+                overlap[k].size,
+              );
           List<VennPoint> extraPoints = VennUtil.circleCircleIntersection(
             VennCircle.of(x: p1.x, y: p1.y, radius: d1),
             VennCircle.of(x: p2.x, y: p2.y, radius: d2),
@@ -376,7 +440,11 @@ final class VennLayout {
       }
       if (area.sets.length == 2) {
         var left = sets[area.sets[0]]!, right = sets[area.sets[1]]!;
-        overlap = VennUtil.circleOverlap(left.radius, right.radius, VennUtil.distance(left, right));
+        overlap = VennUtil.circleOverlap(
+          left.radius,
+          right.radius,
+          VennUtil.distance(left, right),
+        );
       } else {
         overlap = VennUtil.intersectionArea(getCircles(area.sets), null);
       }
@@ -408,13 +476,16 @@ final class VennLayout {
     if (circles.length == 2) {
       var dist = VennUtil.distance(circles[0], circles[1]);
       if (dist < (circles[1].radius - circles[0].radius).abs()) {
-        circles[1].x = circles[0].x + circles[0].radius - circles[1].radius - _kSmall;
+        circles[1].x =
+            circles[0].x + circles[0].radius - circles[1].radius - _kSmall;
         circles[1].y = circles[0].y;
       }
     }
 
     if (circles.length > 1) {
-      var rotation = atan2(circles[1].x, circles[1].y) - orientation, c = cos(rotation), s = sin(rotation);
+      var rotation = atan2(circles[1].x, circles[1].y) - orientation,
+          c = cos(rotation),
+          s = sin(rotation);
 
       for (int i = 0; i < circles.length; ++i) {
         double x = circles[i].x;
@@ -506,7 +577,10 @@ final class VennLayout {
     VennCircleList circles = VennCircleList();
     for (var entry in solution.entries) {
       var previous = entry.value;
-      circles.add(VennCircle.of(x: previous.x, y: previous.y, radius: previous.radius)..setId = entry.key);
+      circles.add(
+        VennCircle.of(x: previous.x, y: previous.y, radius: previous.radius)
+          ..setId = entry.key,
+      );
     }
     List<VennCircleList> clusters = _disjointCluster(circles.list);
     for (final c in clusters) {
@@ -683,12 +757,16 @@ final class VennLayout {
       }
     }
 
-    final solution = NelderMead.nelderMead((p) => -1 * _circleMargin(VennPoint(p[0], p[1]), interior, exterior), [
-      initial.x,
-      initial.y,
-    ], VennConfig(maxIterations: 500, minErrorDelta: _kSmall)).x;
+    final solution = NelderMead.nelderMead(
+      (p) => -1 * _circleMargin(VennPoint(p[0], p[1]), interior, exterior),
+      [initial.x, initial.y],
+      VennConfig(maxIterations: 500, minErrorDelta: _kSmall),
+    ).x;
 
-    final VennPoint ret = VennPoint(symmetricalTextCentre ? 0 : solution[0], solution[1]);
+    final VennPoint ret = VennPoint(
+      symmetricalTextCentre ? 0 : solution[0],
+      solution[1],
+    );
 
     bool valid = true;
     for (var i in interior) {
@@ -727,8 +805,13 @@ final class VennLayout {
     return VennUtil.getCenter(areaStats.arcs.map((a) => a.p1).toList());
   }
 
-  static double _circleMargin(VennPoint current, List<VennCircle> interior, List<VennCircle> exterior) {
-    double margin = interior[0].radius - VennUtil.distance(interior[0], current);
+  static double _circleMargin(
+    VennPoint current,
+    List<VennCircle> interior,
+    List<VennCircle> exterior,
+  ) {
+    double margin =
+        interior[0].radius - VennUtil.distance(interior[0], current);
 
     for (int i = 1; i < interior.length; ++i) {
       final m = interior[i].radius - VennUtil.distance(interior[i], current);
@@ -755,7 +838,9 @@ final class VennLayout {
     return stats.arcs;
   }
 
-  static Map<String, List<String>> _getOverlappingCircles(Map<String, VennCircle> circles) {
+  static Map<String, List<String>> _getOverlappingCircles(
+    Map<String, VennCircle> circles,
+  ) {
     final Map<String, List<String>> ret = {};
     List<String> circleIds = circles.keys.toList();
     for (var c in circleIds) {
@@ -780,7 +865,7 @@ final class VennLayout {
 
   /// 给定一组集合，计算并返回所有非空的两两交集（已去重）
   ///
-  /// 例如：groups = [{A,B}, {B,C}, {A,C}] 返回 {{A,B}, {B,C}, {A,C}}
+  /// 例如：groups = `[{A,B}, {B,C}, {A,C}]` 返回 {{A,B}, {B,C}, {A,C}}
   /// 重复的交集（如 {A,B} 和 {B,A}）会被自动去重。
   ///
   /// 时间复杂度 O(N²·M)，其中 N 是 groups 的数量，M 是平均集合大小。
@@ -829,7 +914,13 @@ final class Venn extends VennCircle {
   final int rowId;
   final double size;
 
-  static Venn of({required double x, required double y, required double radius, int rowId = 0, double size = 0}) {
+  static Venn of({
+    required double x,
+    required double y,
+    required double radius,
+    int rowId = 0,
+    double size = 0,
+  }) {
     return Venn(x, y, radius, rowId, size);
   }
 
@@ -842,7 +933,12 @@ final class VennResult {
   final List<VennArc> arcs;
   final List<VennCircle> circles;
 
-  VennResult({required this.data, required this.arcs, required this.textCenter, required this.circles});
+  VennResult({
+    required this.data,
+    required this.arcs,
+    required this.textCenter,
+    required this.circles,
+  });
 
   /// 区域在布局像素坐标中的包围盒
   Rect get bounds => toPath().getBounds();
@@ -857,7 +953,12 @@ final class VennResult {
       // 单圆或完全包含时，边界是一整个圆
       final circle = arcs.single.circle;
       if (circle.radius > 0) {
-        path.addOval(Rect.fromCircle(center: Offset(circle.x, circle.y), radius: circle.radius));
+        path.addOval(
+          Rect.fromCircle(
+            center: Offset(circle.x, circle.y),
+            radius: circle.radius,
+          ),
+        );
       }
       return path;
     }

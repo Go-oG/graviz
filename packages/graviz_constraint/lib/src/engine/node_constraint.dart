@@ -5,22 +5,41 @@ import 'constraint_node.dart';
 import 'engine.dart';
 import 'types.dart';
 
+/// 应用到单个布局节点的约束
 sealed class NodeConstraint {
   const NodeConstraint();
 
+  /// 约束的应用顺序，与求解时的约束强度相互独立
   int get order;
 
+  /// 把当前约束添加到 [engine] 中的 [node] 上
   void apply(ConstraintEngine engine, ConstraintNode node);
 }
 
+/// 将当前节点的一个锚点连接到目标节点或父容器的锚点
+///
+/// 例如将 [Anchor.start] 连接到父容器的 [Anchor.start]，
+/// 即可在切换文字方向时让起始边距随之切换
 final class AnchorLinkConstraint extends NodeConstraint {
+  /// 当前节点上参与连接的锚点
   final Anchor sourceAnchor;
+
+  /// 目标节点标识，使用 [constraintParent] 可连接到父容器
   final String targetId;
+
+  /// 目标锚点，必须与 [sourceAnchor] 位于同一轴且类型兼容
   final Anchor targetAnchor;
+
+  /// 两个锚点之间的边距，单位为逻辑像素
   final double margin;
+
+  /// 目标节点处于 [Visibility.gone] 时使用的边距，未指定时沿用 [margin]
   final double? goneMargin;
+
+  /// 求解器使用的约束强度，留空时由布局引擎决定
   final double? strength;
 
+  /// 创建从 [sourceAnchor] 到 [targetId] 的 [targetAnchor] 的连接
   const AnchorLinkConstraint({
     required this.sourceAnchor,
     required this.targetId,
@@ -30,6 +49,7 @@ final class AnchorLinkConstraint extends NodeConstraint {
     this.strength,
   });
 
+  /// 将连接和边距传递给 [ConstraintEngine.connect]
   @override
   void apply(ConstraintEngine engine, ConstraintNode node) {
     engine.connect(
@@ -55,14 +75,25 @@ final class GuidelineConstraint extends NodeConstraint {
   final double value;
   final bool useRtl;
 
-  const GuidelineConstraint({required this.axis, required this.mode, required this.value, this.useRtl = true});
+  const GuidelineConstraint({
+    required this.axis,
+    required this.mode,
+    required this.value,
+    this.useRtl = true,
+  });
 
   @override
   int get order => 4;
 
   @override
   void apply(ConstraintEngine engine, ConstraintNode node) {
-    engine.applyGuideline(node.id, axis: axis, mode: mode, value: value, useRtl: useRtl);
+    engine.applyGuideline(
+      node.id,
+      axis: axis,
+      mode: mode,
+      value: value,
+      useRtl: useRtl,
+    );
   }
 }
 
@@ -73,14 +104,25 @@ final class BarrierConstraint extends NodeConstraint {
   final double margin;
   final bool allowsGone;
 
-  const BarrierConstraint({required this.nodes, required this.direction, this.margin = 0, this.allowsGone = true});
+  const BarrierConstraint({
+    required this.nodes,
+    required this.direction,
+    this.margin = 0,
+    this.allowsGone = true,
+  });
 
   @override
   int get order => 9;
 
   @override
   void apply(ConstraintEngine engine, ConstraintNode node) {
-    engine.applyBarrier(node.id, nodes: nodes, direction: direction, margin: margin, allowsGone: allowsGone);
+    engine.applyBarrier(
+      node.id,
+      nodes: nodes,
+      direction: direction,
+      margin: margin,
+      allowsGone: allowsGone,
+    );
   }
 }
 
@@ -131,7 +173,11 @@ final class DimensionConstraint extends NodeConstraint {
   final SizeMode mode;
   final double? value;
 
-  const DimensionConstraint({required this.axis, required this.mode, this.value});
+  const DimensionConstraint({
+    required this.axis,
+    required this.mode,
+    this.value,
+  });
 
   @override
   void apply(ConstraintEngine engine, ConstraintNode node) {
@@ -175,7 +221,8 @@ final class ChainStyleConstraint extends NodeConstraint {
   int get order => 15;
 
   @override
-  void apply(ConstraintEngine engine, ConstraintNode node) => engine.setChainStyle(node.id, axis, style);
+  void apply(ConstraintEngine engine, ConstraintNode node) =>
+      engine.setChainStyle(node.id, axis, style);
 }
 
 final class ChainWeightConstraint extends NodeConstraint {
@@ -188,7 +235,8 @@ final class ChainWeightConstraint extends NodeConstraint {
   int get order => 15;
 
   @override
-  void apply(ConstraintEngine engine, ConstraintNode node) => engine.setChainWeight(node.id, axis, weight);
+  void apply(ConstraintEngine engine, ConstraintNode node) =>
+      engine.setChainWeight(node.id, axis, weight);
 }
 
 final class RatioConstraint extends NodeConstraint {
@@ -238,7 +286,11 @@ final class SizeBoundConstraint extends NodeConstraint {
   final bool isMin;
   final double value;
 
-  const SizeBoundConstraint({required this.axis, required this.isMin, required this.value});
+  const SizeBoundConstraint({
+    required this.axis,
+    required this.isMin,
+    required this.value,
+  });
 
   @override
   void apply(ConstraintEngine engine, ConstraintNode node) {
@@ -259,7 +311,8 @@ final class PercentConstraint extends NodeConstraint {
   int get order => 5;
 
   @override
-  void apply(ConstraintEngine engine, ConstraintNode node) => engine.setPercent(node.id, axis, percent);
+  void apply(ConstraintEngine engine, ConstraintNode node) =>
+      engine.setPercent(node.id, axis, percent);
 }
 
 final class CircularConstraint extends NodeConstraint {
@@ -273,7 +326,8 @@ final class CircularConstraint extends NodeConstraint {
   int get order => 10;
 
   @override
-  void apply(ConstraintEngine engine, ConstraintNode node) => engine.applyCircular(node.id, targetId, radius, angle);
+  void apply(ConstraintEngine engine, ConstraintNode node) =>
+      engine.applyCircular(node.id, targetId, radius, angle);
 }
 
 /// 将组节点的可见性应用于成员。多个组按声明顺序覆盖。
@@ -286,7 +340,8 @@ final class GroupConstraint extends NodeConstraint {
   int get order => 2;
 
   @override
-  void apply(ConstraintEngine engine, ConstraintNode node) => engine.applyGroup(node.id, this);
+  void apply(ConstraintEngine engine, ConstraintNode node) =>
+      engine.applyGroup(node.id, this);
 }
 
 /// 将内容移到虚拟占位符。空槽默认不可见，仍可通过固定尺寸预留空间。
@@ -294,13 +349,17 @@ final class PlaceholderConstraint extends NodeConstraint {
   final String? contentId;
   final Visibility emptyVisibility;
 
-  const PlaceholderConstraint({this.contentId, this.emptyVisibility = Visibility.invisible});
+  const PlaceholderConstraint({
+    this.contentId,
+    this.emptyVisibility = Visibility.invisible,
+  });
 
   @override
   int get order => 3;
 
   @override
-  void apply(ConstraintEngine engine, ConstraintNode node) => engine.applyPlaceholder(node.id, this);
+  void apply(ConstraintEngine engine, ConstraintNode node) =>
+      engine.applyPlaceholder(node.id, this);
 }
 
 /// 按给定顺序排列成员，保持扁平布局，外部节点仍可引用成员锚点。
@@ -339,7 +398,8 @@ final class FlowConstraint extends NodeConstraint {
   int get order => 3;
 
   @override
-  void apply(ConstraintEngine engine, ConstraintNode node) => engine.applyFlow(node.id, this);
+  void apply(ConstraintEngine engine, ConstraintNode node) =>
+      engine.applyFlow(node.id, this);
 }
 
 final class WrapBehaviorConstraint extends NodeConstraint {
@@ -351,5 +411,6 @@ final class WrapBehaviorConstraint extends NodeConstraint {
   int get order => 5;
 
   @override
-  void apply(ConstraintEngine engine, ConstraintNode node) => engine.setWrapBehavior(node.id, behavior);
+  void apply(ConstraintEngine engine, ConstraintNode node) =>
+      engine.setWrapBehavior(node.id, behavior);
 }

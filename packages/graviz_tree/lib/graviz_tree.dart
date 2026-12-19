@@ -33,7 +33,8 @@ export 'src/layout/tree/radial.dart';
 export 'src/layout/tree/tidy_tree_layout.dart';
 export 'src/layout/tree/tree_layout.dart';
 export 'src/layout/treemap/flame_layout.dart';
-export 'src/layout/treemap/pack.dart' show PackLayout, PackLayoutAttr, PackRuntime;
+export 'src/layout/treemap/pack.dart'
+    show PackLayout, PackLayoutAttr, PackRuntime;
 export 'src/layout/treemap/partition_layout.dart';
 export 'src/layout/treemap/rect_layout.dart';
 export 'src/layout/treemap/sunburst.dart';

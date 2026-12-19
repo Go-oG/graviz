@@ -5,7 +5,8 @@ import 'dart:ui';
 import 'package:graviz/graviz.dart';
 import 'package:graviz_graph/graviz_graph.dart';
 
-class GraphForceDirectedLayout<V, E> extends RectDynamicGraphLayout<ForceDirectData, V, E> {
+class GraphForceDirectedLayout<V, E>
+    extends RectDynamicGraphLayout<ForceDirectData, V, E> {
   final List<Num> center;
   final Fun2<Vertex<V>, Offset?>? fixedPosFun;
   final double linkDistance;
@@ -60,16 +61,30 @@ class GraphForceDirectedLayout<V, E> extends RectDynamicGraphLayout<ForceDirectD
   }
 
   @override
-  ForceDirectData onBuildTickData(CoreMarkView view, GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> layout) {
-    final Offset centerPt = Offset(center[0].resolve(view.width), center[1].resolve(view.height));
+  ForceDirectData onBuildTickData(
+    CoreMarkView view,
+    GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> layout,
+  ) {
+    final Offset centerPt = Offset(
+      center[0].resolve(view.width),
+      center[1].resolve(view.height),
+    );
     final cx = centerPt.dx;
     final cy = centerPt.dy;
 
     final nodes = layout.unmodifiedVertices;
     final n = nodes.length;
     final Random rand = Random();
-    final attrs = List<Rect2LayoutAttr>.generate(n, (i) => layout[nodes[i]], growable: false);
-    final presetFixed = List<Offset?>.generate(n, (i) => fixedPosFun?.call(nodes[i]), growable: false);
+    final attrs = List<Rect2LayoutAttr>.generate(
+      n,
+      (i) => layout[nodes[i]],
+      growable: false,
+    );
+    final presetFixed = List<Offset?>.generate(
+      n,
+      (i) => fixedPosFun?.call(nodes[i]),
+      growable: false,
+    );
     final fixed = List<Offset?>.filled(n, null);
     final posX = Float64List(n);
     final posY = Float64List(n);
@@ -77,7 +92,9 @@ class GraphForceDirectedLayout<V, E> extends RectDynamicGraphLayout<ForceDirectD
 
     for (var i = 0; i < n; i++) {
       final node = nodes[i];
-      final fix = layout.pinnedPositions[node.id] ?? (layout.releasedPins.contains(node.id) ? null : presetFixed[i]);
+      final fix =
+          layout.pinnedPositions[node.id] ??
+          (layout.releasedPins.contains(node.id) ? null : presetFixed[i]);
       fixed[i] = fix;
       double px, py;
       if (fix != null) {
@@ -151,13 +168,16 @@ class GraphForceDirectedLayout<V, E> extends RectDynamicGraphLayout<ForceDirectD
     final cy = tickData.center.dy;
     final pinnedPositions = layout.pinnedPositions;
     final releasedPins = layout.releasedPins;
-    final hasDynamicPins = pinnedPositions.isNotEmpty || releasedPins.isNotEmpty;
+    final hasDynamicPins =
+        pinnedPositions.isNotEmpty || releasedPins.isNotEmpty;
 
     if (hasDynamicPins || tickData._hadDynamicPins) {
       tickData._hadDynamicPins = hasDynamicPins;
       for (var i = 0; i < n; i++) {
         final id = nodes[i].id;
-        final fix = pinnedPositions[id] ?? (releasedPins.contains(id) ? null : presetFixed[i]);
+        final fix =
+            pinnedPositions[id] ??
+            (releasedPins.contains(id) ? null : presetFixed[i]);
         fixed[i] = fix;
         if (fix != null) {
           posX[i] = fix.dx - cx;
@@ -259,22 +279,37 @@ class GraphForceDirectedLayout<V, E> extends RectDynamicGraphLayout<ForceDirectD
     return HandleResult.continuance;
   }
 
-  Offset? _fixedPosition(GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> runtime, Vertex<V> node) =>
-      runtime.pinnedPositions[node.id] ?? (runtime.releasedPins.contains(node.id) ? null : fixedPosFun?.call(node));
+  Offset? _fixedPosition(
+    GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> runtime,
+    Vertex<V> node,
+  ) =>
+      runtime.pinnedPositions[node.id] ??
+      (runtime.releasedPins.contains(node.id) ? null : fixedPosFun?.call(node));
 
   @override
-  bool isNodePinned(GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> runtime, Vertex<V> node) =>
-      _fixedPosition(runtime, node) != null;
+  bool isNodePinned(
+    GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> runtime,
+    Vertex<V> node,
+  ) => _fixedPosition(runtime, node) != null;
 
   @override
-  bool unpinNode(GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> runtime, Vertex<V> node) {
+  bool unpinNode(
+    GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> runtime,
+    Vertex<V> node,
+  ) {
     final changed = isNodePinned(runtime, node);
     super.unpinNode(runtime, node);
     if (fixedPosFun?.call(node) != null) runtime.releasedPins.add(node.id);
     return changed;
   }
 
-  VisitResult _visitBarnesHut(QuadNode<int> node, double x0, double y0, double x1, double y1) {
+  VisitResult _visitBarnesHut(
+    QuadNode<int> node,
+    double x0,
+    double y0,
+    double x1,
+    double y1,
+  ) {
     final mass = node.value;
     if (mass == 0) return VisitResult.skipChildren;
 
@@ -352,7 +387,11 @@ class ForceDirectData {
       _dispX = Float64List(positions.length),
       _dispY = Float64List(positions.length),
       _flatEdges = Int32List.fromList([for (final e in edgeIndices) ...e]),
-      _nodeIndices = List<int>.generate(positions.length, (i) => i, growable: false);
+      _nodeIndices = List<int>.generate(
+        positions.length,
+        (i) => i,
+        growable: false,
+      );
 
   ForceDirectData._internal(
     this.center,
@@ -371,5 +410,9 @@ class ForceDirectData {
        _dispX = Float64List(posX.length),
        _dispY = Float64List(posX.length),
        _flatEdges = flatEdges,
-       _nodeIndices = List<int>.generate(posX.length, (i) => i, growable: false);
+       _nodeIndices = List<int>.generate(
+         posX.length,
+         (i) => i,
+         growable: false,
+       );
 }

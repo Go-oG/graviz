@@ -34,8 +34,14 @@ class TreePathHighlightInteraction<D> extends TreeStateInteraction<D> {
 
   List<TreeNode<D>> get path => List.unmodifiable(_path);
 
-  bool showPath(BaseTreeView<D, BaseTreeMark<D>> view, TreeNode<D> start, TreeNode<D> end) {
-    if (!enable || !view.isRenderNode(start) || !view.isRenderNode(end)) return false;
+  bool showPath(
+    BaseTreeView<D, BaseTreeMark<D>> view,
+    TreeNode<D> start,
+    TreeNode<D> end,
+  ) {
+    if (!enable || !view.isRenderNode(start) || !view.isRenderNode(end)) {
+      return false;
+    }
     final nodes = treeNodePath(start, end);
     if (nodes.isEmpty) return false;
     _releasePath();
@@ -59,7 +65,12 @@ class TreePathHighlightInteraction<D> extends TreeStateInteraction<D> {
     final runtime = view.renderData;
     if (style == null || runtime == null) return;
     _releasePath();
-    final shape = MergedTreePathShape.fromNodes(runtime, _path, dash: dash, decoration: pathDecoration);
+    final shape = MergedTreePathShape.fromNodes(
+      runtime,
+      _path,
+      dash: dash,
+      decoration: pathDecoration,
+    );
     _merged = shape;
     if (shape.curves.isEmpty) return;
     view.setPathLayer(this, (canvas, viewport) {
@@ -99,7 +110,8 @@ class TreePathHighlightInteraction<D> extends TreeStateInteraction<D> {
       return;
     }
     final startId = _startId;
-    final start = identical(hit.view, _targetView) && startId != null && _endId == null
+    final start =
+        identical(hit.view, _targetView) && startId != null && _endId == null
         ? hit.runtime.nodeOfId(startId)
         : null;
     if (start == null) {
@@ -156,7 +168,9 @@ final class MergedTreePathShape extends TreeEdgeShape {
       final b = nodes[i];
       final up = identical(a.parent, b);
       final shape = runtime.edgeMap[up ? b : a]?[up ? a : b]?.shape;
-      if (shape == null || shape is EmptyShape) return MergedTreePathShape(const []);
+      if (shape == null || shape is EmptyShape) {
+        return MergedTreePathShape(const []);
+      }
       final segments = up ? shape.segments.reversed : shape.segments;
       for (final segment in segments) {
         if (segment == null) continue;

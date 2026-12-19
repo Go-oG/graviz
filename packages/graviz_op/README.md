@@ -1,23 +1,23 @@
 # graviz_op
 
-**简体中文** · [English](README_en.md) · [Graviz](../../README.md) · [公开 API](lib/graviz_op.dart)
+[简体中文](README_zh.md) · **English** · [Graviz](../../README_en.md) · [Public API](lib/graviz_op.dart)
 
-`graviz_op` 提供三个可独立使用的求解器。标签必须保持顺序时用保序回归。需要在多种布局中寻找较低代价的方案时，可以从一个候选出发做模拟退火，或通过遗传算法同时改进一组候选。
+`graviz_op` provides three solvers that work independently of a chart. Use isotonic regression to keep labels in order. For a layout with a custom cost function, simulated annealing searches from one candidate and a genetic algorithm evolves a population.
 
-## 安装
+## Installation
 
-将下列依赖合并到应用的 `pubspec.yaml`，再运行 `flutter pub get`。SDK 要求和本地开发步骤见[工作区说明](../../README.md#依赖配置)。
+Add the packages used below to `pubspec.yaml` and run `flutter pub get`. See the [workspace guide](../../README_en.md#dependencies) for SDK requirements and local development.
 
 ```yaml
 dependencies:
   graviz_op: ^0.0.1
 ```
 
-只使用求解器时，直接导入 `graviz_op.dart`。核心包的 `graviz.dart` 也导出了这些类型。
+Import `graviz_op.dart` to use the solvers directly. The core `graviz.dart` library also exports these types.
 
-## 让标签保持间距
+## Space labels without reordering them
 
-三个标签的理想中心为 20、23、45，高度均为 12。按显示顺序传入目标值，让相邻中心至少相距 12，同时尽量少移动标签。
+Three labels are 12 pixels tall and have ideal centers at 20, 23 and 45. Pass the targets in display order and require a gap of 12 between consecutive centers while minimizing displacement.
 
 ```dart
 import 'package:graviz_op/graviz_op.dart';
@@ -35,15 +35,15 @@ void main() {
 }
 ```
 
-输出为 `[15.5, 27.5, 45.0]`。前两个标签各移动 4.5，第三个留在原位。若间距改为 25，两个间隔至少需要 50，而可用范围只有 48。
+The result is `[15.5, 27.5, 45.0]`. The first two labels move 4.5 pixels each and the third stays put. With a gap of 25, two gaps would require 50 pixels in a span of 48.
 
-- `PavaSolver` 以 O(n) 时间和空间最小化加权平方误差。默认按输入顺序非递减，反向排列用 `PavaOrder.nonincreasing`。结果和输入逐项对应。
-- `weight` 必须为有限正数，越大越不容易偏离目标。上下界相同可固定一个点。除首项外，`minGapFromPrevious` 可覆盖该间隔的 `minGap`。
-- 约束无解时，`solve` 抛出 `StateError`，`trySolve` 返回 `null`。两者都会拒绝非有限目标、负间距等无效参数并抛出 `ArgumentError`。
+- `PavaSolver` minimizes weighted squared error in O(n) time and space. Output follows input order and is nondecreasing by default. Use `PavaOrder.nonincreasing` for descending positions.
+- A larger finite, positive `weight` penalizes displacement more heavily. Equal bounds pin a point. Any point after the first can override `minGap` for the preceding interval with `minGapFromPrevious`.
+- For infeasible constraints, `solve` throws `StateError` and `trySolve` returns `null`. Both throw `ArgumentError` for invalid inputs such as nonfinite targets or negative gaps.
 
-## 比较两种搜索方法
+## Compare search strategies
 
-假设三个标记只能一起水平移动，希望它们到参考线 x = 24 的距离之和最小。两种方法使用同一评分函数。此例的最优偏移为 4，总代价为 24，可用来核对搜索结果。
+Suppose three markers can move only as a group. Minimize the sum of their distances from the line x = 24. Both searches use the same score. The optimum here is a shift of 4 with a cost of 24, which gives you a way to check the results.
 
 ```dart
 import 'package:graviz_op/graviz_op.dart';
@@ -75,21 +75,21 @@ void main() {
 }
 ```
 
-| 求解器 | 搜索方式 | 预算与停止条件 |
+| Solver | Search | Budget and stopping criteria |
 | --- | --- | --- |
-| `SASolver` | 从 `initial` 出发，每步由 `neighbor` 生成新候选。温度越低，越难接受较差结果 | 最多 `iterations` 步。温度满足 `0 < finalTemperature <= initialTemperature`。初始评分后和每步结束时检查 `targetScore` |
-| `GASolver<T>` | 用 `createCandidate` 补齐初始种群，通过锦标赛选择亲本、交叉、可选变异和精英保留产生下一代 | 最多 `generations` 代。初始种群和每代全部评估后检查目标。`populationSize` 至少为 2，`eliteCount` 小于种群大小 |
+| `SASolver` | Start at `initial` and call `neighbor` each step. Lower temperatures make worse candidates less likely to be accepted | Up to `iterations` steps with `0 < finalTemperature <= initialTemperature`. Checks `targetScore` after the initial evaluation and each step |
+| `GASolver<T>` | Fill the initial population with `createCandidate`. Use tournament selection, crossover, optional mutation and elitism | Up to `generations` generations. Checks the target after scoring the initial population and each complete generation. `populationSize` must be at least 2 and `eliteCount` smaller than the population |
 
-两者默认最小化，最大化时传入 `goal: OptimizationGoal.maximize`。`OptimizationResult<T>` 保留评估过的最佳候选与分数，`iterations` 统计完成的步数或代数，`evaluations` 包含初始评分。随机搜索不保证找到全局最优解。
+Both minimize by default. Pass `goal: OptimizationGoal.maximize` to maximize. `OptimizationResult<T>` retains the best candidate and score evaluated. `iterations` counts completed steps or generations and `evaluations` includes initial scores. A stochastic search can miss the global optimum.
 
-回调应将输入视为只读，修改列表时返回副本。相同候选应有相同分数，不能返回 `NaN`。固定 `seed` 并只使用回调传入的随机数生成器可复现搜索过程。
+Treat callback inputs as read-only and copy lists before changing them. The same candidate must always yield the same score. `NaN` is invalid. To reproduce a run, fix `seed` and use only the random generator passed to each callback.
 
-## 仓库中的用法
+## Examples in the repository
 
-- [放射状标签避让](../graviz/lib/src/transform/label/radial.dart)用 `trySolve` 检查可行位置。
-- [桑基图节点排序](../graviz_graph/lib/src/layout/sankey/sorter/annealing_sorter.dart)用退火交换同层节点。
-- [遗传布局](../graviz_graph/lib/src/layout/random_genetic.dart)用种群搜索节点位置。
+- [Radial label placement](../graviz/lib/src/transform/label/radial.dart) checks feasibility with `trySolve`.
+- [Sankey ordering](../graviz_graph/lib/src/layout/sankey/sorter/annealing_sorter.dart) swaps nodes in a column during annealing.
+- [Genetic graph layout](../graviz_graph/lib/src/layout/random_genetic.dart) searches a population of node arrangements.
 
-## 许可证
+## License
 
 [BSD-3-Clause](LICENSE)

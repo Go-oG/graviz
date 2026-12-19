@@ -5,7 +5,8 @@ import 'dart:ui';
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-typedef TreeMapRuntime<D> = TreeLayoutRuntime<D, RectLayoutAttr, NoneLayoutAttr>;
+typedef TreeMapRuntime<D> =
+    TreeLayoutRuntime<D, RectLayoutAttr, NoneLayoutAttr>;
 
 class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
   final RectTreeMapChildLayout<D> layout;
@@ -22,7 +23,8 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
   // resizes of the same mark without leaking it into other marks.
   final Expando<Expando<_TreeMapRowCache<D>>> _rowsByMark = Expando();
 
-  Expando<_TreeMapRowCache<D>> _rowCache(Object mark) => _rowsByMark[mark] ??= Expando();
+  Expando<_TreeMapRowCache<D>> _rowCache(Object mark) =>
+      _rowsByMark[mark] ??= Expando();
 
   RectTreeMapLayout({
     required this.layout,
@@ -56,7 +58,8 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
       final parent = stack.removeLast();
       final lr = attrStack.removeLast();
       final children = parent.children;
-      if (children.isEmpty || (maxAbsDepth != null && parent.depth >= maxAbsDepth)) {
+      if (children.isEmpty ||
+          (maxAbsDepth != null && parent.depth >= maxAbsDepth)) {
         if (doRound) _roundAttr(lr);
         continue;
       }
@@ -69,10 +72,15 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
 
       final double pInner = hasPadInner ? getPaddingInner(parent) : 0.0;
       final halfInner = pInner * 0.5;
-      var x0 = lr.left + (hasPadLeft ? getPaddingLeft(parent) : 0.0) - halfInner;
+      var x0 =
+          lr.left + (hasPadLeft ? getPaddingLeft(parent) : 0.0) - halfInner;
       var y0 = lr.top + (hasPadTop ? getPaddingTop(parent) : 0.0) - halfInner;
-      var x1 = lr.right - (hasPadRight ? getPaddingRight(parent) : 0.0) + halfInner;
-      var y1 = lr.bottom - (hasPadBottom ? getPaddingBottom(parent) : 0.0) + halfInner;
+      var x1 =
+          lr.right - (hasPadRight ? getPaddingRight(parent) : 0.0) + halfInner;
+      var y1 =
+          lr.bottom -
+          (hasPadBottom ? getPaddingBottom(parent) : 0.0) +
+          halfInner;
 
       if (x1 < x0) x0 = x1 = (x0 + x1) * 0.5;
       if (y1 < y0) y0 = y1 = (y0 + y1) * 0.5;
@@ -89,9 +97,14 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
           childLR.right -= halfInner;
           childLR.top += halfInner;
           childLR.bottom -= halfInner;
-          if (childLR.right < childLR.left) childLR.left = childLR.right = (childLR.left + childLR.right) * 0.5;
-          if (childLR.bottom < childLR.top) childLR.top = childLR.bottom = (childLR.top + childLR.bottom) * 0.5;
-          if (child.children.isEmpty || (maxAbsDepth != null && child.depth >= maxAbsDepth)) {
+          if (childLR.right < childLR.left) {
+            childLR.left = childLR.right = (childLR.left + childLR.right) * 0.5;
+          }
+          if (childLR.bottom < childLR.top) {
+            childLR.top = childLR.bottom = (childLR.top + childLR.bottom) * 0.5;
+          }
+          if (child.children.isEmpty ||
+              (maxAbsDepth != null && child.depth >= maxAbsDepth)) {
             if (doRound) _roundAttr(childLR);
           } else {
             stack.add(child);
@@ -101,7 +114,9 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
       } else {
         for (var i = childCount - 1; i >= 0; i--) {
           final child = children[i];
-          final isTerminal = child.children.isEmpty || (maxAbsDepth != null && child.depth >= maxAbsDepth);
+          final isTerminal =
+              child.children.isEmpty ||
+              (maxAbsDepth != null && child.depth >= maxAbsDepth);
           if (isTerminal) {
             if (doRound) _roundAttr(layout[child]);
           } else {
@@ -164,7 +179,8 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
   }
 
   @override
-  NoneLayoutAttr generateEdgeAttr(TreeNode<D> from, TreeNode<D> to) => NoneLayoutAttr.none;
+  NoneLayoutAttr generateEdgeAttr(TreeNode<D> from, TreeNode<D> to) =>
+      NoneLayoutAttr.none;
 
   @override
   RectLayoutAttr generateNodeAttr(TreeNode<D> node) => RectLayoutAttr();
@@ -209,7 +225,11 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
     bool useParentSize,
   ) {
     if (useParentSize) {
-      throw ArgumentError.value(useParentSize, 'useParentSize', 'RectTreeMapLayout does not support parent sizing');
+      throw ArgumentError.value(
+        useParentSize,
+        'useParentSize',
+        'RectTreeMapLayout does not support parent sizing',
+      );
     }
     _initValues(dr, layoutNode);
 
@@ -221,7 +241,9 @@ class RectTreeMapLayout<D> extends TreeMapLayout<D, RectLayoutAttr> {
 
     final mark = dr.mark;
     final depthLimit = mark is BaseTreeMark<D> ? mark.maxVisibleDepth : null;
-    final maxAbsDepth = depthLimit == null ? null : layoutNode.depth + depthLimit;
+    final maxAbsDepth = depthLimit == null
+        ? null
+        : layoutNode.depth + depthLimit;
     _layoutSubtree(view.context, dr, layoutNode, rootLR, maxAbsDepth);
   }
 
@@ -255,7 +277,12 @@ extension _TileOrder<D> on TreeMapRuntime<D> {
 abstract class RectTreeMapChildLayout<D> {
   const RectTreeMapChildLayout();
 
-  void onLayout(Context context, TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect);
+  void onLayout(
+    Context context,
+    TreeMapRuntime<D> layout,
+    TreeNode<D> node,
+    Rect rect,
+  );
 }
 
 class BinaryLayout<D> extends RectTreeMapChildLayout<D> {
@@ -264,7 +291,12 @@ class BinaryLayout<D> extends RectTreeMapChildLayout<D> {
   const BinaryLayout({this.sort = Sort.desc});
 
   @override
-  void onLayout(Context context, TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect) {
+  void onLayout(
+    Context context,
+    TreeMapRuntime<D> layout,
+    TreeNode<D> node,
+    Rect rect,
+  ) {
     final children = layout.orderedChildren(node, mutable: sort != null);
     final count = children.length;
     if (count == 0) return;
@@ -282,7 +314,11 @@ class BinaryLayout<D> extends RectTreeMapChildLayout<D> {
       return;
     }
 
-    final attrs = List<RectLayoutAttr>.generate(count, (i) => layout[children[i]], growable: false);
+    final attrs = List<RectLayoutAttr>.generate(
+      count,
+      (i) => layout[children[i]],
+      growable: false,
+    );
     final values = Float64List(count);
     for (var i = 0; i < count; i++) {
       values[i] = safeValue(attrs[i].value);
@@ -302,9 +338,12 @@ class BinaryLayout<D> extends RectTreeMapChildLayout<D> {
       return;
     }
 
-    final pending = [(0, count, acc, rect.left, rect.top, rect.right, rect.bottom)];
+    final pending = [
+      (0, count, acc, rect.left, rect.top, rect.right, rect.bottom),
+    ];
     while (pending.isNotEmpty) {
-      final (start, end, value, left, top, right, bottom) = pending.removeLast();
+      final (start, end, value, left, top, right, bottom) = pending
+          .removeLast();
       if (value <= 0) {
         _clearNodes(layout, children, start, end);
         continue;
@@ -339,7 +378,12 @@ class BinaryLayout<D> extends RectTreeMapChildLayout<D> {
     }
   }
 
-  static int _findSplitIndex(Float64List sums, int start, int end, double value) {
+  static int _findSplitIndex(
+    Float64List sums,
+    int start,
+    int end,
+    double value,
+  ) {
     final valueOffset = sums[start];
     final targetValue = (value * 0.5) + valueOffset;
     var left = start + 1;
@@ -368,7 +412,11 @@ class BinaryLayout<D> extends RectTreeMapChildLayout<D> {
 class DiceLayout<D> extends RectTreeMapChildLayout<D> {
   const DiceLayout();
 
-  static void layoutChildren<D>(TreeMapRuntime<D> layout, Rect area, List<TreeNode<D>> nodeList) {
+  static void layoutChildren<D>(
+    TreeMapRuntime<D> layout,
+    Rect area,
+    List<TreeNode<D>> nodeList,
+  ) {
     if (nodeList.isEmpty) {
       return;
     }
@@ -439,7 +487,12 @@ class DiceLayout<D> extends RectTreeMapChildLayout<D> {
   }
 
   @override
-  void onLayout(Context context, TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect) {
+  void onLayout(
+    Context context,
+    TreeMapRuntime<D> layout,
+    TreeNode<D> node,
+    Rect rect,
+  ) {
     if (node.isNotChildren) {
       return;
     }
@@ -450,7 +503,11 @@ class DiceLayout<D> extends RectTreeMapChildLayout<D> {
 class SliceLayout<D> extends RectTreeMapChildLayout<D> {
   const SliceLayout();
 
-  static void layoutChildren<D>(TreeMapRuntime<D> layout, Rect rect, List<TreeNode<D>> nodeList) {
+  static void layoutChildren<D>(
+    TreeMapRuntime<D> layout,
+    Rect rect,
+    List<TreeNode<D>> nodeList,
+  ) {
     final allValue = _computeAllRatio(layout, nodeList);
     layoutRange(layout, rect, nodeList, 0, nodeList.length, allValue);
   }
@@ -518,7 +575,12 @@ class SliceLayout<D> extends RectTreeMapChildLayout<D> {
   }
 
   @override
-  void onLayout(Context context, TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect) {
+  void onLayout(
+    Context context,
+    TreeMapRuntime<D> layout,
+    TreeNode<D> node,
+    Rect rect,
+  ) {
     layoutChildren(layout, rect, layout.orderedChildren(node));
   }
 }
@@ -527,7 +589,12 @@ class SliceDiceLayout<D> extends RectTreeMapChildLayout<D> {
   const SliceDiceLayout();
 
   @override
-  void onLayout(Context context, TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect) {
+  void onLayout(
+    Context context,
+    TreeMapRuntime<D> layout,
+    TreeNode<D> node,
+    Rect rect,
+  ) {
     if (node.depth.isOdd) {
       SliceLayout.layoutChildren(layout, rect, layout.orderedChildren(node));
     } else {
@@ -546,7 +613,12 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
   const SquareLayout({this.ratio = phi, this.sort = Sort.desc});
 
   @override
-  void onLayout(Context context, TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect) {
+  void onLayout(
+    Context context,
+    TreeMapRuntime<D> layout,
+    TreeNode<D> node,
+    Rect rect,
+  ) {
     final nodes = layout.orderedChildren(node, mutable: sort != null);
     final count = nodes.length;
     if (count == 0) return;
@@ -571,7 +643,11 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
     }
 
     // 一次提取 attrs 与 values 并行排序，避免 HashMap 与重复 layout[child] 查找
-    final attrs = List<RectLayoutAttr>.generate(count, (i) => layout[nodes[i]], growable: false);
+    final attrs = List<RectLayoutAttr>.generate(
+      count,
+      (i) => layout[nodes[i]],
+      growable: false,
+    );
     final values = Float64List(count);
     for (var i = 0; i < count; i++) {
       values[i] = safeValue(attrs[i].value);
@@ -581,8 +657,22 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
     }
 
     _rows(values, rect, ratio, totalValue, (start, end, sum, dice, bounds) {
-      final draw = dice ? DiceLayout._layoutRangeAttrs<D> : SliceLayout._layoutRangeAttrs<D>;
-      draw(layout, nodes, attrs, values, start, end, sum, bounds.left, bounds.top, bounds.width, bounds.height);
+      final draw = dice
+          ? DiceLayout._layoutRangeAttrs<D>
+          : SliceLayout._layoutRangeAttrs<D>;
+      draw(
+        layout,
+        nodes,
+        attrs,
+        values,
+        start,
+        end,
+        sum,
+        bounds.left,
+        bounds.top,
+        bounds.width,
+        bounds.height,
+      );
     });
   }
 
@@ -602,8 +692,16 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
       values[i] = safeValue(layout[nodes[i]].value);
     }
 
-    _rows(values, rect, targetRatio, totalValue, (start, end, sum, dice, bounds) {
-      resultRows.add(TreeMapRowNode(nodes, sum, dice, bounds, start: start, endIndex: end));
+    _rows(values, rect, targetRatio, totalValue, (
+      start,
+      end,
+      sum,
+      dice,
+      bounds,
+    ) {
+      resultRows.add(
+        TreeMapRowNode(nodes, sum, dice, bounds, start: start, endIndex: end),
+      );
     });
     return resultRows;
   }
@@ -616,7 +714,9 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
     void Function(int, int, double, bool, Rect) emit,
   ) {
     final count = values.length;
-    final safeTargetRatio = targetRatio.isFinite && targetRatio > 1.0 ? targetRatio : 1.0;
+    final safeTargetRatio = targetRatio.isFinite && targetRatio > 1.0
+        ? targetRatio
+        : 1.0;
     var x = rect.left;
     var y = rect.top;
     var width = rect.width;
@@ -648,9 +748,16 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
       var rowMax = rowSum;
       var rowMin = rowSum;
 
-      final aspect = width == 0 || height == 0 ? double.infinity : m.max(height / width, width / height);
+      final aspect = width == 0 || height == 0
+          ? double.infinity
+          : m.max(height / width, width / height);
       final alpha = aspect / (remainingValue * safeTargetRatio);
-      var currentWorstRatio = _calculateWorstRatio(rowSum, rowMax, rowMin, alpha);
+      var currentWorstRatio = _calculateWorstRatio(
+        rowSum,
+        rowMax,
+        rowMin,
+        alpha,
+      );
 
       var endIndex = firstIndex + 1;
       while (endIndex < count) {
@@ -659,7 +766,12 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
         final nextMax = nextValue > rowMax ? nextValue : rowMax;
         final nextMin = nextValue < rowMin ? nextValue : rowMin;
 
-        final nextWorstRatio = _calculateWorstRatio(nextSum, nextMax, nextMin, alpha);
+        final nextWorstRatio = _calculateWorstRatio(
+          nextSum,
+          nextMax,
+          nextMin,
+          alpha,
+        );
 
         // 如果添加下一个节点能改善或保持长宽比，则添加
         if (nextWorstRatio <= currentWorstRatio + _epsilon) {
@@ -678,7 +790,14 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
       if (rowShare < 0.0) rowShare = 0.0;
       if (rowShare > 1.0) rowShare = 1.0;
 
-      final rowRect = _createRowRect(x, y, width, height, rowShare, isVerticalLayout);
+      final rowRect = _createRowRect(
+        x,
+        y,
+        width,
+        height,
+        rowShare,
+        isVerticalLayout,
+      );
 
       emit(startIndex, endIndex, rowSum, dice, rowRect);
 
@@ -699,7 +818,12 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
     }
   }
 
-  static double _calculateWorstRatio(double sum, double maxVal, double minVal, double alpha) {
+  static double _calculateWorstRatio(
+    double sum,
+    double maxVal,
+    double minVal,
+    double alpha,
+  ) {
     if (sum <= 0) return double.infinity;
 
     final beta = sum * sum * alpha;
@@ -710,7 +834,14 @@ class SquareLayout<D> extends RectTreeMapChildLayout<D> {
   }
 
   /// 创建行的矩形区域
-  static Rect _createRowRect(double x, double y, double width, double height, double share, bool isVerticalLayout) {
+  static Rect _createRowRect(
+    double x,
+    double y,
+    double width,
+    double height,
+    double share,
+    bool isVerticalLayout,
+  ) {
     if (isVerticalLayout) {
       return Rect.fromLTWH(x, y, width, height * share);
     } else {
@@ -725,7 +856,12 @@ class ResquareLayout<D> extends RectTreeMapChildLayout<D> {
   const ResquareLayout({this.rowsRatio = SquareLayout.phi});
 
   @override
-  void onLayout(Context context, TreeMapRuntime<D> layout, TreeNode<D> node, Rect rect) {
+  void onLayout(
+    Context context,
+    TreeMapRuntime<D> layout,
+    TreeNode<D> node,
+    Rect rect,
+  ) {
     final children = node.children;
     final totalValue = safeValue(layout[node].value);
     if (totalValue <= 0) {
@@ -737,19 +873,38 @@ class ResquareLayout<D> extends RectTreeMapChildLayout<D> {
     final cache = owner?._rowCache(layout.mark);
     final order = layout.orderedChildren(node);
     var cachedRows = cache?[node];
-    final isCacheValid = cachedRows != null && _validateCache(cachedRows, order, rowsRatio);
+    final isCacheValid =
+        cachedRows != null && _validateCache(cachedRows, order, rowsRatio);
 
     if (!isCacheValid) {
       final sorted = List<TreeNode<D>>.of(order, growable: false);
-      if (owner?.sortFun == null) _sortChildrenByValue(layout, sorted, Sort.desc);
-      final rows = SquareLayout.calculateRows(layout, sorted, rect, rowsRatio, totalValue);
+      if (owner?.sortFun == null) {
+        _sortChildrenByValue(layout, sorted, Sort.desc);
+      }
+      final rows = SquareLayout.calculateRows(
+        layout,
+        sorted,
+        rect,
+        rowsRatio,
+        totalValue,
+      );
       cachedRows = _TreeMapRowCache(List.of(order), sorted, rows, rowsRatio);
       if (cache != null) cache[node] = cachedRows;
     }
-    _layoutRows(layout, cachedRows, rect, totalValue, updateValues: isCacheValid);
+    _layoutRows(
+      layout,
+      cachedRows,
+      rect,
+      totalValue,
+      updateValues: isCacheValid,
+    );
   }
 
-  bool _validateCache(_TreeMapRowCache<D> cache, List<TreeNode<D>> currentChildren, double ratio) {
+  bool _validateCache(
+    _TreeMapRowCache<D> cache,
+    List<TreeNode<D>> currentChildren,
+    double ratio,
+  ) {
     final children = cache.original;
     if (cache.ratio != ratio || children.length != currentChildren.length) {
       return false;
@@ -807,13 +962,27 @@ class ResquareLayout<D> extends RectTreeMapChildLayout<D> {
         final nextY = y + (bottom - y) * rowShare;
         final rowRect = Rect.fromLTRB(x, y, right, nextY);
         row.rect = rowRect;
-        DiceLayout.layoutRange(layout, rowRect, nodes, row.start, row.end, value);
+        DiceLayout.layoutRange(
+          layout,
+          rowRect,
+          nodes,
+          row.start,
+          row.end,
+          value,
+        );
         y = nextY;
       } else {
         final nextX = x + (right - x) * rowShare;
         final rowRect = Rect.fromLTRB(x, y, nextX, bottom);
         row.rect = rowRect;
-        SliceLayout.layoutRange(layout, rowRect, nodes, row.start, row.end, value);
+        SliceLayout.layoutRange(
+          layout,
+          rowRect,
+          nodes,
+          row.start,
+          row.end,
+          value,
+        );
         x = nextX;
       }
       remainingValue -= value;
@@ -829,8 +998,14 @@ class TreeMapRowNode<D> {
   double value;
   Rect rect;
 
-  TreeMapRowNode(this.children, this.value, this.dice, this.rect, {this.start = 0, int? endIndex})
-    : end = endIndex ?? children.length;
+  TreeMapRowNode(
+    this.children,
+    this.value,
+    this.dice,
+    this.rect, {
+    this.start = 0,
+    int? endIndex,
+  }) : end = endIndex ?? children.length;
 }
 
 class _TreeMapRowCache<D> {
@@ -842,7 +1017,12 @@ class _TreeMapRowCache<D> {
   _TreeMapRowCache(this.original, this.children, this.rows, this.ratio);
 }
 
-void _sortParallelByValue<D>(List<TreeNode<D>> children, List<RectLayoutAttr> attrs, Float64List values, Sort sort) {
+void _sortParallelByValue<D>(
+  List<TreeNode<D>> children,
+  List<RectLayoutAttr> attrs,
+  Float64List values,
+  Sort sort,
+) {
   final count = children.length;
   if (count < 2) return;
   final asc = sort == Sort.asc;
@@ -883,7 +1063,11 @@ void _sortParallelByValue<D>(List<TreeNode<D>> children, List<RectLayoutAttr> at
   }
 }
 
-void _sortChildrenByValue<D>(TreeMapRuntime<D> layout, List<TreeNode<D>> children, Sort sort) {
+void _sortChildrenByValue<D>(
+  TreeMapRuntime<D> layout,
+  List<TreeNode<D>> children,
+  Sort sort,
+) {
   final count = children.length;
   if (count < 2) {
     return;
@@ -934,7 +1118,12 @@ void _clearChildren<D>(TreeMapRuntime<D> layout, List<TreeNode<D>> children) {
   }
 }
 
-void _clearNodes<D>(TreeMapRuntime<D> layout, List<TreeNode<D>> nodes, int start, int end) {
+void _clearNodes<D>(
+  TreeMapRuntime<D> layout,
+  List<TreeNode<D>> nodes,
+  int start,
+  int end,
+) {
   final safeEnd = end.clamp(0, nodes.length);
   for (var i = start.clamp(0, nodes.length); i < safeEnd; i++) {
     _clearNode(layout, nodes[i]);

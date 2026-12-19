@@ -57,7 +57,13 @@ class GraphGridLayout<V, E> extends RectStaticGraphLayout<V, E> {
     }
     sortIfNeed(layoutVertices);
 
-    final metrics = _calculateMetrics(nodeCount, width, height, layout, layoutVertices);
+    final metrics = _calculateMetrics(
+      nodeCount,
+      width,
+      height,
+      layout,
+      layoutVertices,
+    );
 
     // 预处理固定位置 index = row * cols + col
     final int totalCells = metrics.rows * metrics.cols;
@@ -102,7 +108,8 @@ class GraphGridLayout<V, E> extends RectStaticGraphLayout<V, E> {
       }
       final nodeAttr = layout[node];
       nodeAttr.x = startX + (col * metrics.cellWidth) + (metrics.cellWidth / 2);
-      nodeAttr.y = startY + (row * metrics.cellHeight) + (metrics.cellHeight / 2);
+      nodeAttr.y =
+          startY + (row * metrics.cellHeight) + (metrics.cellHeight / 2);
     }
   }
 

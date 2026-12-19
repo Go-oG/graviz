@@ -206,7 +206,11 @@ class GForceSimulation<V, E> extends BaseAnimNode {
     return this;
   }
 
-  bool _evaluatingStability(List<GForceVertexAttr> attrs, Float64List prevState, int n) {
+  bool _evaluatingStability(
+    List<GForceVertexAttr> attrs,
+    Float64List prevState,
+    int n,
+  ) {
     int positionCount = 0;
     int velCount = 0;
     final minPixelFactory = 0.9 / context.devicePixelRatio;
@@ -253,20 +257,20 @@ class GForceSimulation<V, E> extends BaseAnimNode {
 
   ///[_temperature]类似于模拟退火中的温度,它会随着时间的推移而减少。
   ///当[_temperature]达到[_minTemp]时，模拟停止。
-  ///[_temperature]范围为 [0,1]
+  /// [_temperature]范围为 `[0,1]`
   GForceSimulation temperature(double value) {
     _temperature = value;
     return this;
   }
 
-  ///设置[_minTemp],其范围为[0,1]
+  /// 设置[_minTemp],其范围为`[0,1]`
   ///若当前的temperature小于[_minTemp]时，模拟器将停止。
   GForceSimulation minTemperature(double value) {
     _minTemp = value;
     return this;
   }
 
-  ///设置[_temperature]衰减速率，其范围为[0,1]
+  /// 设置[_temperature]衰减速率，其范围为`[0,1]`
   ///衰减率决定了 [_temperature] 插值到 [_temperatureTarget] 的速度
   ///由于 [_temperatureTarget]默认为零，因此默认情况下它控制模拟冷却的速度。
   ///较高的衰减率会使模拟更快地稳定下来，但有陷入局部最小值的风险；
@@ -289,7 +293,7 @@ class GForceSimulation<V, E> extends BaseAnimNode {
     return this;
   }
 
-  ///设置速度衰减因子，其范围为 [0,1]，默认为 0.6。
+  /// 设置速度衰减因子，其范围为 `[0,1]`，默认为 0.6
   ///衰减因子类似于大气摩擦；在tick期间施加任何力后，每个节点的速度乘以 1- decay。
   ///与[_temperatureDecay]一样，较小的[_velocityDecay]可能会收敛到更好的解决方案，但存在数值不稳定和振荡的风险。
   GForceSimulation velocityDecay(double value) {
@@ -330,7 +334,9 @@ class GForceSimulation<V, E> extends BaseAnimNode {
     }
 
     Vertex<V>? closest;
-    double limit = radius == null ? double.infinity : (radius * radius).toDouble();
+    double limit = radius == null
+        ? double.infinity
+        : (radius * radius).toDouble();
     final xd = x.toDouble();
     final yd = y.toDouble();
     for (var i = 0; i < attrs.length; i++) {

@@ -28,7 +28,12 @@ final class PointDrag<D> {
     this.guide,
   );
 
-  static PointDrag<T>? begin<T>(PointDragEditInteraction<T> interaction, MarkView view, Datum datum, PointerDownEvent event) {
+  static PointDrag<T>? begin<T>(
+    PointDragEditInteraction<T> interaction,
+    MarkView view,
+    Datum datum,
+    PointerDownEvent event,
+  ) {
     final rows = PointMoveRows.of<T>(view.mark as Mark<T>, datum);
     if (rows == null) return null;
     final start = event.localPosition;

@@ -210,7 +210,10 @@ Encoder<T> keyOf<T>(ValueGetter<T> getter) => Encoder<T>.of(dim: Dim.animationKe
 ///=================常量编码=====================
 Encoder<T> styleValue<T>(Object style) => Encoder<T>.valueOf(dim: Dim.style, value: style);
 
-Encoder<T> colorValue<T>(Color color) => Encoder<T>.valueOf(dim: Dim.style, value: PaintStyle.fill(fillColor: color));
+Encoder<T> colorValue<T>(Color color) => Encoder<T>.valueOf(
+  dim: Dim.style,
+  value: PaintStyle.fill(fillColor: color),
+);
 
 Encoder<T> strokeValue<T>(
   Color color, {

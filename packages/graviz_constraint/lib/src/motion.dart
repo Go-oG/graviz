@@ -50,13 +50,20 @@ class MotionKey {
       scaleY,
       opacity,
     ]) {
-      if (v != null && !v.isFinite) throw ArgumentError('Non-finite motion key for "$id"');
+      if (v != null && !v.isFinite) {
+        throw ArgumentError('Non-finite motion key for "$id"');
+      }
     }
     for (final v in [width, height, scaleX, scaleY, opacity]) {
-      if (v != null && v < 0) throw ArgumentError('Negative size, scale or opacity for "$id"');
+      if (v != null && v < 0) {
+        throw ArgumentError('Negative size, scale or opacity for "$id"');
+      }
     }
-    if ((opacity ?? 1) > 1) throw ArgumentError('Opacity must be in [0, 1] for "$id"');
-    if ((left != null || top != null) && (percentX != null || percentY != null)) {
+    if ((opacity ?? 1) > 1) {
+      throw ArgumentError('Opacity must be in [0, 1] for "$id"');
+    }
+    if ((left != null || top != null) &&
+        (percentX != null || percentY != null)) {
       throw ArgumentError('Choose absolute or relative coordinates for "$id"');
     }
   }
@@ -70,7 +77,12 @@ class MotionKeyframe {
   final Map<String, MotionKey> targets;
   final Curve? curve;
 
-  const MotionKeyframe(this.progress, {this.constraintSet, this.targets = const {}, this.curve});
+  const MotionKeyframe(
+    this.progress, {
+    this.constraintSet,
+    this.targets = const {},
+    this.curve,
+  });
 }
 
 /// 一个可正放、反放或按进度采样的过渡。曲线逐段应用，保证准确经过关键帧。
@@ -91,12 +103,17 @@ class MotionTransition {
 
   List<MotionKeyframe> _ordered() {
     if (duration.isNegative) throw ArgumentError.value(duration, 'duration');
-    final frames = keyframes.toList()..sort((a, b) => a.progress.compareTo(b.progress));
+    final frames = keyframes.toList()
+      ..sort((a, b) => a.progress.compareTo(b.progress));
     var previous = 0.0;
     for (final frame in frames) {
       final p = frame.progress;
       if (!p.isFinite || p <= previous || p >= 1) {
-        throw ArgumentError.value(p, 'progress', 'Use unique keyframes inside (0, 1)');
+        throw ArgumentError.value(
+          p,
+          'progress',
+          'Use unique keyframes inside (0, 1)',
+        );
       }
       previous = p;
       for (final entry in frame.targets.entries) {
@@ -107,17 +124,24 @@ class MotionTransition {
   }
 
   /// 仅在编译时调用 measure，每个独立的约束集最多求解一次。
-  MotionTimeline resolve(ConstraintLayoutResult Function(ConstraintSet) measure, {MotionFrame? from}) {
+  MotionTimeline resolve(
+    ConstraintLayoutResult Function(ConstraintSet) measure, {
+    MotionFrame? from,
+  }) {
     final frames = _ordered();
     final cache = <ConstraintSet, MotionFrame>{};
-    MotionFrame solve(ConstraintSet set) => cache.putIfAbsent(set, () => MotionFrame.fromLayout(measure(set)));
+    MotionFrame solve(ConstraintSet set) =>
+        cache.putIfAbsent(set, () => MotionFrame.fromLayout(measure(set)));
     var first = from ?? solve(start);
     final last = solve(end);
-    if (from != null && !setEquals(first.nodes.keys.toSet(), last.nodes.keys.toSet())) {
+    if (from != null &&
+        !setEquals(first.nodes.keys.toSet(), last.nodes.keys.toSet())) {
       // 切换布局的同时，数据源也可能增删节点。新节点在目标位置淡入。
       first = MotionFrame(first.size, {
         for (final entry in last.nodes.entries)
-          entry.key: first.nodes[entry.key] ?? MotionNodeFrame(rect: entry.value.rect, opacity: 0),
+          entry.key:
+              first.nodes[entry.key] ??
+              MotionNodeFrame(rect: entry.value.rect, opacity: 0),
       });
     }
     final timeline = MotionTimeline._(first, last, curve);
@@ -132,14 +156,21 @@ class MotionTransition {
     for (final frame in frames) {
       for (final entry in frame.targets.entries) {
         final node = timeline._nodes[entry.key];
-        if (node == null) throw ArgumentError('Unknown motion target "${entry.key}"');
+        if (node == null) {
+          throw ArgumentError('Unknown motion target "${entry.key}"');
+        }
         node.addAttributes(frame.progress, entry.value, frame.curve ?? curve);
       }
     }
     for (final frame in frames) {
       for (final entry in frame.targets.entries) {
         final node = timeline._nodes[entry.key]!;
-        node.addPosition(frame.progress, entry.value, frame.curve ?? curve, timeline._sizeAt(frame.progress));
+        node.addPosition(
+          frame.progress,
+          entry.value,
+          frame.curve ?? curve,
+          timeline._sizeAt(frame.progress),
+        );
       }
     }
     return timeline;
@@ -165,7 +196,11 @@ class MotionNodeFrame {
     this.scaleY = 1,
   });
 
-  bool get isVisible => visibility == Visibility.visible && opacity > 0 && scaleX > 0 && scaleY > 0;
+  bool get isVisible =>
+      visibility == Visibility.visible &&
+      opacity > 0 &&
+      scaleX > 0 &&
+      scaleY > 0;
 }
 
 @immutable
@@ -173,15 +208,22 @@ class MotionFrame {
   final Size size;
   final Map<String, MotionNodeFrame> nodes;
 
-  MotionFrame(this.size, Map<String, MotionNodeFrame> nodes) : nodes = Map.unmodifiable(nodes);
+  MotionFrame(this.size, Map<String, MotionNodeFrame> nodes)
+    : nodes = Map.unmodifiable(nodes);
 
-  factory MotionFrame.fromLayout(ConstraintLayoutResult result) => MotionFrame(result.size, {
-    for (final node in result.nodes.values)
-      if (!node.isVirtual)
-        node.id: MotionNodeFrame(rect: node.rect, visibility: node.nodeVisibility, opacity: node.isVisible ? 1 : 0),
-  });
+  factory MotionFrame.fromLayout(ConstraintLayoutResult result) =>
+      MotionFrame(result.size, {
+        for (final node in result.nodes.values)
+          if (!node.isVirtual)
+            node.id: MotionNodeFrame(
+              rect: node.rect,
+              visibility: node.nodeVisibility,
+              opacity: node.isVisible ? 1 : 0,
+            ),
+      });
 
-  MotionNodeFrame operator [](String id) => nodes[id] ?? (throw ArgumentError('Unknown motion target "$id"'));
+  MotionNodeFrame operator [](String id) =>
+      nodes[id] ?? (throw ArgumentError('Unknown motion target "$id"'));
 }
 
 class MotionTimeline {
@@ -194,7 +236,10 @@ class MotionTimeline {
   MotionTimeline._(this._start, this._end, Curve curve)
     : _width = _Track(_start.size.width, _end.size.width, curve),
       _height = _Track(_start.size.height, _end.size.height, curve),
-      _nodes = {for (final id in _end.nodes.keys) id: _NodeTracks(_start.nodes[id] ?? _end[id], _end[id], curve)};
+      _nodes = {
+        for (final id in _end.nodes.keys)
+          id: _NodeTracks(_start.nodes[id] ?? _end[id], _end[id], curve),
+      };
 
   void _addLayout(double p, MotionFrame frame, Curve curve) {
     _width.add(p, frame.size.width, curve);
@@ -204,20 +249,24 @@ class MotionTimeline {
     }
   }
 
-  Size _sizeAt(double p) => Size(math.max(0, _width.at(p)), math.max(0, _height.at(p)));
+  Size _sizeAt(double p) =>
+      Size(math.max(0, _width.at(p)), math.max(0, _height.at(p)));
 
   MotionFrame sample(double progress) {
     _checkProgress(progress);
     if (progress == 0) return _start;
     if (progress == 1) return _end;
     return MotionFrame(_sizeAt(progress), {
-      for (final entry in _nodes.entries) entry.key: entry.value.sample(progress),
+      for (final entry in _nodes.entries)
+        entry.key: entry.value.sample(progress),
     });
   }
 }
 
 void _checkProgress(double p) {
-  if (!p.isFinite || p < 0 || p > 1) throw ArgumentError.value(p, 'progress', 'Expected a value in [0, 1]');
+  if (!p.isFinite || p < 0 || p > 1) {
+    throw ArgumentError.value(p, 'progress', 'Expected a value in [0, 1]');
+  }
 }
 
 typedef _Point = ({double time, double value, Curve curve});
@@ -225,7 +274,10 @@ typedef _Point = ({double time, double value, Curve curve});
 class _Track {
   final List<_Point> points;
   _Track(double a, double b, Curve curve)
-    : points = [(time: 0, value: a, curve: curve), (time: 1, value: b, curve: curve)];
+    : points = [
+        (time: 0, value: a, curve: curve),
+        (time: 1, value: b, curve: curve),
+      ];
 
   void add(double p, double? value, Curve curve) {
     if (value == null) return;
@@ -306,7 +358,10 @@ class _NodeTracks {
         if (px != null) x.add(p, (parent.width - w) * px + w / 2, curve);
         if (py != null) y.add(p, (parent.height - h) * py + h / 2, curve);
       case MotionPosition.pathRelative:
-        final center = origin + delta * (px ?? p) + Offset(-delta.dy, delta.dx) * (py ?? 0);
+        final center =
+            origin +
+            delta * (px ?? p) +
+            Offset(-delta.dy, delta.dx) * (py ?? 0);
         x.add(p, center.dx, curve);
         y.add(p, center.dy, curve);
     }
@@ -320,7 +375,8 @@ class _NodeTracks {
         width: math.max(0, width.at(p)),
         height: math.max(0, height.at(p)),
       ),
-      visibility: states[p] ?? (alpha > 0 ? Visibility.visible : Visibility.invisible),
+      visibility:
+          states[p] ?? (alpha > 0 ? Visibility.visible : Visibility.invisible),
       opacity: alpha,
       rotation: rotation.at(p),
       scaleX: math.max(0, scaleX.at(p)),
@@ -351,14 +407,17 @@ class MotionScene {
     for (final transition in transitions) {
       transition._ordered();
       final route = (transition.start, transition.end);
-      if (!sets.contains(route.$1) || !sets.contains(route.$2) || _routes.containsKey(route)) {
+      if (!sets.contains(route.$1) ||
+          !sets.contains(route.$2) ||
+          _routes.containsKey(route)) {
         throw ArgumentError('Unknown or duplicate MotionScene transition');
       }
       _routes[route] = transition;
     }
   }
 
-  ConstraintSet operator [](String name) => states[name] ?? (throw ArgumentError.value(name, 'state'));
+  ConstraintSet operator [](String name) =>
+      states[name] ?? (throw ArgumentError.value(name, 'state'));
 }
 
 /// 由调用者提供 vsync 并负责 dispose。可以让多个面板和图表共用进度。
@@ -368,17 +427,36 @@ class MotionController implements Listenable {
   MotionTransition _transition;
   ({MotionTransition transition, double progress})? _interrupted;
 
-  factory MotionController({required TickerProvider vsync, required MotionTransition transition, double progress = 0}) {
+  factory MotionController({
+    required TickerProvider vsync,
+    required MotionTransition transition,
+    double progress = 0,
+  }) {
     _checkProgress(progress);
     transition._ordered();
     return MotionController._(vsync, transition, progress, null);
   }
 
-  MotionController._(TickerProvider vsync, this._transition, double progress, this._scene)
-    : _clock = AnimationController(vsync: vsync, duration: _transition.duration, value: progress);
+  MotionController._(
+    TickerProvider vsync,
+    this._transition,
+    double progress,
+    this._scene,
+  ) : _clock = AnimationController(
+        vsync: vsync,
+        duration: _transition.duration,
+        value: progress,
+      );
 
-  MotionController.at({required TickerProvider vsync, required ConstraintSet constraintSet})
-    : this._(vsync, MotionTransition(start: constraintSet, end: constraintSet), 1, null);
+  MotionController.at({
+    required TickerProvider vsync,
+    required ConstraintSet constraintSet,
+  }) : this._(
+         vsync,
+         MotionTransition(start: constraintSet, end: constraintSet),
+         1,
+         null,
+       );
 
   factory MotionController.forScene({
     required TickerProvider vsync,
@@ -386,7 +464,12 @@ class MotionController implements Listenable {
     required String initialState,
   }) {
     final initial = scene[initialState];
-    return MotionController._(vsync, MotionTransition(start: initial, end: initial), 1, scene);
+    return MotionController._(
+      vsync,
+      MotionTransition(start: initial, end: initial),
+      1,
+      scene,
+    );
   }
 
   ConstraintSet? get currentSet {
@@ -402,7 +485,11 @@ class MotionController implements Listenable {
 
   TickerFuture transitionToState(String name) {
     final scene = _scene;
-    if (scene == null) throw StateError('Use MotionController.forScene to address states by name');
+    if (scene == null) {
+      throw StateError(
+        'Use MotionController.forScene to address states by name',
+      );
+    }
     final target = scene[name];
     final from = currentSet;
     if (from == target) {
@@ -447,7 +534,9 @@ class MotionController implements Listenable {
 
   TickerFuture animateTo(double value, {Duration? duration}) {
     _checkProgress(value);
-    if (duration != null && duration.isNegative) throw ArgumentError.value(duration, 'duration');
+    if (duration != null && duration.isNegative) {
+      throw ArgumentError.value(duration, 'duration');
+    }
     return _clock.animateTo(value, duration: duration);
   }
 
@@ -504,17 +593,25 @@ class MotionSampler {
     bool dry = false,
   }) {
     final next = controller.transition;
-    final changed = !identical(_transition, next) || (_from != null && controller._interrupted == null);
+    final changed =
+        !identical(_transition, next) ||
+        (_from != null && controller._interrupted == null);
     var from = _from;
     if (changed) {
       final previous = controller._interrupted;
       from = null;
       if (previous != null) {
-        final old = identical(_transition, previous.transition) ? _timeline : null;
-        from = (old ?? previous.transition.resolve(measure)).sample(previous.progress);
+        final old = identical(_transition, previous.transition)
+            ? _timeline
+            : null;
+        from = (old ?? previous.transition.resolve(measure)).sample(
+          previous.progress,
+        );
       }
     }
-    final timeline = changed || _dirty || dry ? next.resolve(measure, from: from) : _timeline!;
+    final timeline = changed || _dirty || dry
+        ? next.resolve(measure, from: from)
+        : _timeline!;
     if (!dry) {
       _timeline = timeline;
       _from = from;

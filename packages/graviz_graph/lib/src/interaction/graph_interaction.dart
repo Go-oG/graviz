@@ -14,7 +14,12 @@ abstract class GraphInteraction<V, E> extends Interaction {
   final GSelectionModel<V, E>? selection;
   final _viewListeners = <GraphView<V, E>, VoidCallback>{};
 
-  GraphInteraction({this.markId, this.selection, required super.events, super.enable});
+  GraphInteraction({
+    this.markId,
+    this.selection,
+    required super.events,
+    super.enable,
+  });
 
   @protected
   Iterable<GraphView<V, E>> graphViews(Context c) =>
@@ -24,7 +29,8 @@ abstract class GraphInteraction<V, E> extends Interaction {
             (markId == null || view.mark.id == markId) &&
             (selection == null ||
                 identical(
-                  view.renderData?.data ?? (view.mark.dataProvider as GraphDataProvider<V, E>).graph,
+                  view.renderData?.data ??
+                      (view.mark.dataProvider as GraphDataProvider<V, E>).graph,
                   selection!.graph,
                 )),
       );
@@ -37,9 +43,12 @@ abstract class GraphInteraction<V, E> extends Interaction {
   bool hitTest(Context c, Offset globalOffset) =>
       enable &&
       !isDisposed &&
-      graphViews(
-        c,
-      ).any((view) => view.isInteractive && view.hasSize && view.globalBox.contains(globalOffset));
+      graphViews(c).any(
+        (view) =>
+            view.isInteractive &&
+            view.hasSize &&
+            view.globalBox.contains(globalOffset),
+      );
 
   @override
   void onInit(Context context) {

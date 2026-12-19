@@ -8,7 +8,8 @@ import 'selection_highlight.dart';
 import 'traversal.dart';
 
 /// 沿指定方向高亮多跳邻居与遍历到的关联边
-class GNeighborsHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> {
+class GNeighborsHighlightInteraction<V, E>
+    extends GSelectHighlightInteraction<V, E> {
   final GTraversalDir direction;
   final int hops;
   final bool toggleOnTap;
@@ -34,10 +35,12 @@ class GNeighborsHighlightInteraction<V, E> extends GSelectHighlightInteraction<V
   }
 
   bool _isTopologySame(Graph<V, E> graph) {
-    if (graph.vertexCount != _lastVertexCount || graph.edgeCount != _lastEdgeCount) {
+    if (graph.vertexCount != _lastVertexCount ||
+        graph.edgeCount != _lastEdgeCount) {
       return false;
     }
-    if (_rootId != null && !identical(graph.vertexOfNull(_rootId!), _lastRoot)) {
+    if (_rootId != null &&
+        !identical(graph.vertexOfNull(_rootId!), _lastRoot)) {
       return false;
     }
     for (var i = 0; i < _lastEdges.length; i++) {
@@ -68,12 +71,14 @@ class GNeighborsHighlightInteraction<V, E> extends GSelectHighlightInteraction<V
       final edgeList = <Edge<E>>[];
       for (final edge in graph.edgeIterator) {
         var matched = false;
-        if (edge.from == root.id && (!edge.directed || direction != GTraversalDir.incoming)) {
+        if (edge.from == root.id &&
+            (!edge.directed || direction != GTraversalDir.incoming)) {
           final target = graph.vertexOfNull(edge.to);
           if (target != null) nodeMap[target.id] = target;
           matched = true;
         }
-        if (edge.to == root.id && (!edge.directed || direction != GTraversalDir.outgoing)) {
+        if (edge.to == root.id &&
+            (!edge.directed || direction != GTraversalDir.outgoing)) {
           final source = graph.vertexOfNull(edge.from);
           if (source != null) nodeMap[source.id] = source;
           matched = true;
@@ -103,7 +108,9 @@ class GNeighborsHighlightInteraction<V, E> extends GSelectHighlightInteraction<V
       edges = edgeMap.values;
     }
 
-    final List<Edge<E>> edgeListSnapshot = edges is List<Edge<E>> ? edges : edges.toList(growable: false);
+    final List<Edge<E>> edgeListSnapshot = edges is List<Edge<E>>
+        ? edges
+        : edges.toList(growable: false);
     _rootId = root.id;
     _lastRoot = root;
     _lastVertexCount = graph.vertexCount;
@@ -147,16 +154,19 @@ class GNeighborsHighlightInteraction<V, E> extends GSelectHighlightInteraction<V
   }
 
   @override
-  void onHoverStart(Context c, GestureEvent event) => _handle(c, event.position);
+  void onHoverStart(Context c, GestureEvent event) =>
+      _handle(c, event.position);
 
   @override
-  void onHoverUpdate(Context c, GestureEvent event) => _handle(c, event.position);
+  void onHoverUpdate(Context c, GestureEvent event) =>
+      _handle(c, event.position);
 
   @override
   void onHoverEnd(Context c, GestureEvent event) => clear();
 
   @override
-  void onTap(Context c, GestureEvent event) => _handle(c, event.position, toggle: true);
+  void onTap(Context c, GestureEvent event) =>
+      _handle(c, event.position, toggle: true);
 
   @override
   void onGraphLayoutChanged(GraphView<V, E> view) {

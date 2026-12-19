@@ -84,11 +84,9 @@ class DensityLayout extends StaticMarkLayout {
       return null;
     }
 
-    final values = flattenList(raw)
-        .whereType<num>()
-        .map((item) => item.toDouble())
-        .where((item) => item.isFinite)
-        .toList();
+    final values = flattenList(
+      raw,
+    ).whereType<num>().map((item) => item.toDouble()).where((item) => item.isFinite).toList();
     return values.isEmpty ? null : values;
   }
 

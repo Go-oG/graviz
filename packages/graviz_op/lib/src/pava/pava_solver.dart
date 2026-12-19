@@ -11,7 +11,13 @@ enum PavaOrder {
 
 /// 一个待拟合点的目标值及约束
 class PavaPoint {
-  const PavaPoint({required this.target, this.weight = 1, this.lowerBound, this.upperBound, this.minGapFromPrevious});
+  const PavaPoint({
+    required this.target,
+    this.weight = 1,
+    this.lowerBound,
+    this.upperBound,
+    this.minGapFromPrevious,
+  });
 
   /// 希望拟合值尽量接近的有限坐标
   final num target;
@@ -27,37 +33,39 @@ class PavaPoint {
   /// 上下界相等时，该点固定在这个坐标
   final num? upperBound;
 
-  /// 沿 [PavaProblem.order] 指定的方向，本点与前一点之间的最小间距
-  /// 为 `null` 时使用 [PavaProblem.minimumGap]首项没有前一点，须留空
+  /// 沿 [PavaOrder] 指定的方向，本点与前一点之间的最小间距
+  /// 为 `null` 时使用求解器的 `minGap`，首项没有前一点，须留空
   /// 指定的间距必须是有限的非负数
   final num? minGapFromPrevious;
 }
 
 /// 使用加权最小二乘法进行保序回归，时间和空间复杂度均为 O(n)
 ///
-/// 按期望顺序传入目标值例如，按显示顺序传入标签的中心坐标，
+/// 按显示顺序传入标签的中心坐标，
 /// 就能在保持标签顺序的同时调整它们的位置
 ///
 /// ```dart
 /// final labelCenters = const PavaSolver().solve(
-///   const PavaProblem(
-///     points: [
-///       PavaPoint(target: 20, lowerBound: 6, upperBound: 54),
-///       PavaPoint(target: 23, lowerBound: 6, upperBound: 54),
-///       PavaPoint(target: 45, lowerBound: 6, upperBound: 54),
-///     ],
-///     minimumGap: 12,
-///   ),
+///   const [
+///     PavaPoint(target: 20, lowerBound: 6, upperBound: 54),
+///     PavaPoint(target: 23, lowerBound: 6, upperBound: 54),
+///     PavaPoint(target: 45, lowerBound: 6, upperBound: 54),
+///   ],
+///   minGap: 12,
 /// ); // [15.5, 27.5, 45.0]
 /// ```
 ///
 class PavaSolver {
   const PavaSolver();
 
-  /// 在 [problem] 指定的约束下拟合数据点
+  /// 在 [order] 和 [minGap] 指定的约束下拟合 [points]
   ///
   /// 顺序、上下界和间距约束无法同时满足时，抛出 [StateError]
-  List<double> solve(List<PavaPoint> points, {num minGap = 0, PavaOrder order = PavaOrder.nondecreasing}) {
+  List<double> solve(
+    List<PavaPoint> points, {
+    num minGap = 0,
+    PavaOrder order = PavaOrder.nondecreasing,
+  }) {
     final fitted = trySolve(points, minGap: minGap, order: order);
     if (fitted == null) {
       throw StateError('The PAVA bounds, order, and gaps are infeasible.');
@@ -78,7 +86,11 @@ class PavaSolver {
   /// - 上下界、单调方向和间距约束无法同时满足时，返回 `null`
   ///
   /// 参数无效时抛出 [ArgumentError]。拟合坐标超出双精度浮点数的有限范围时，抛出 [StateError]
-  List<double>? trySolve(List<PavaPoint> points, {num minGap = 0, PavaOrder order = PavaOrder.nondecreasing}) {
+  List<double>? trySolve(
+    List<PavaPoint> points, {
+    num minGap = 0,
+    PavaOrder order = PavaOrder.nondecreasing,
+  }) {
     final count = points.length;
     final increasing = order == PavaOrder.nondecreasing;
     final defaultGap = _checkGap(minGap, 'minimumGap');
@@ -95,30 +107,52 @@ class PavaSolver {
       final point = points[i];
       final gapOverride = point.minGapFromPrevious;
       if (i > 0) {
-        offset += gapOverride == null ? defaultGap : _checkGap(gapOverride, 'points[$i].minimumGapFromPrevious');
+        offset += gapOverride == null
+            ? defaultGap
+            : _checkGap(gapOverride, 'points[$i].minimumGapFromPrevious');
         if (!offset.isFinite) {
           throw ArgumentError('The cumulative minimum gap must be finite.');
         }
       } else if (gapOverride != null) {
-        throw ArgumentError.value(gapOverride, 'points[0].minimumGapFromPrevious', 'the first point has no predecessor');
+        throw ArgumentError.value(
+          gapOverride,
+          'points[0].minimumGapFromPrevious',
+          'the first point has no predecessor',
+        );
       }
       fitted[i] = offset;
 
       final target = point.target.toDouble();
       if (!target.isFinite) {
-        throw ArgumentError.value(target, 'points[$i].target', 'must be finite');
+        throw ArgumentError.value(
+          target,
+          'points[$i].target',
+          'must be finite',
+        );
       }
       final weight = point.weight.toDouble();
       if (!weight.isFinite || weight <= 0) {
-        throw ArgumentError.value(weight, 'points[$i].weight', 'must be finite and positive');
+        throw ArgumentError.value(
+          weight,
+          'points[$i].weight',
+          'must be finite and positive',
+        );
       }
       final lower = point.lowerBound?.toDouble() ?? -double.infinity;
       final upper = point.upperBound?.toDouble() ?? double.infinity;
       if (lower.isNaN || lower == double.infinity) {
-        throw ArgumentError.value(lower, 'points[$i].lowerBound', 'invalid bound');
+        throw ArgumentError.value(
+          lower,
+          'points[$i].lowerBound',
+          'invalid bound',
+        );
       }
       if (upper.isNaN || upper == -double.infinity) {
-        throw ArgumentError.value(upper, 'points[$i].upperBound', 'invalid bound');
+        throw ArgumentError.value(
+          upper,
+          'points[$i].upperBound',
+          'invalid bound',
+        );
       }
 
       final blockLower = _removeGap(increasing ? lower : -upper, offset);
@@ -128,7 +162,15 @@ class PavaSolver {
       feasible = feasible && prefixLower <= blockUpper;
       if (!feasible) continue;
 
-      var block = _PavaBlock(start: i, end: i + 1, mean: mean, weightScale: weight, scaledWeight: 1, lower: blockLower, upper: blockUpper);
+      var block = _PavaBlock(
+        start: i,
+        end: i + 1,
+        mean: mean,
+        weightScale: weight,
+        scaledWeight: 1,
+        lower: blockLower,
+        upper: blockUpper,
+      );
       while (blocks.isNotEmpty && blocks.last.value > block.value) {
         block = blocks.removeLast().merge(block);
       }
@@ -160,7 +202,9 @@ double _checkGap(num value, String name) {
 double _removeGap(double coordinate, double offset) {
   final shifted = coordinate - offset;
   if (coordinate.isFinite && !shifted.isFinite) {
-    throw ArgumentError('A coordinate exceeds the finite range after applying gaps.');
+    throw ArgumentError(
+      'A coordinate exceeds the finite range after applying gaps.',
+    );
   }
   return shifted;
 }

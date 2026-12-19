@@ -54,12 +54,15 @@ final class GeoController implements Disposable {
   /// 将经纬度投影到地图内容坐标（不含相机缩放平移）
   Offset? project(gt.Position position) {
     final projected = _geoView?.fittedBuilder?.project(position);
-    if (projected == null || !projected.dx.isFinite || !projected.dy.isFinite) return null;
+    if (projected == null || !projected.dx.isFinite || !projected.dy.isFinite) {
+      return null;
+    }
     return projected;
   }
 
   /// 使用与路径一致的裁剪规则投影经纬度，不可见时返回 null
-  Offset? projectVisible(gt.Position position) => _geoView?.fittedBuilder?.projectVisible(position);
+  Offset? projectVisible(gt.Position position) =>
+      _geoView?.fittedBuilder?.projectVisible(position);
 
   /// 将经纬度投影到当前图表组件本地屏幕坐标（已叠加相机平移与缩放）
   Offset? projectToScreen(gt.Position position) {
@@ -70,7 +73,8 @@ final class GeoController implements Disposable {
   }
 
   /// 将内容坐标反算为经纬度
-  gt.Position? unproject(Offset contentPoint) => _geoView?.fittedBuilder?.unproject(contentPoint);
+  gt.Position? unproject(Offset contentPoint) =>
+      _geoView?.fittedBuilder?.unproject(contentPoint);
 
   /// 将图表组件本地屏幕坐标（如手势 position）反算为经纬度
   gt.Position? screenToGeo(Offset chartPoint) {
@@ -114,7 +118,12 @@ final class GeoController implements Disposable {
       if (lat > maxLat) maxLat = lat;
     }
     if (!minLng.isFinite) return null;
-    return GeoBounds(minLng: minLng, minLat: minLat, maxLng: maxLng, maxLat: maxLat);
+    return GeoBounds(
+      minLng: minLng,
+      minLat: minLat,
+      maxLng: maxLng,
+      maxLat: maxLat,
+    );
   }
 
   /// 将相机平滑飞行并居中到指定经纬度
@@ -152,10 +161,16 @@ final class GeoController implements Disposable {
     final rawZoom = (contentRect.width <= 0 && contentRect.height <= 0)
         ? (maxZoom ?? camera.x.maxZoom)
         : math.min(
-            contentRect.width <= 0 ? double.infinity : availW / contentRect.width,
-            contentRect.height <= 0 ? double.infinity : availH / contentRect.height,
+            contentRect.width <= 0
+                ? double.infinity
+                : availW / contentRect.width,
+            contentRect.height <= 0
+                ? double.infinity
+                : availH / contentRect.height,
           );
-    final upper = maxZoom == null ? camera.x.maxZoom : math.min(maxZoom, camera.x.maxZoom);
+    final upper = maxZoom == null
+        ? camera.x.maxZoom
+        : math.min(maxZoom, camera.x.maxZoom);
     final targetZoom = _resolveTargetZoom(camera, rawZoom, maxOverride: upper);
 
     final viewCenterX = padding.left + availW / 2;
@@ -179,10 +194,16 @@ final class GeoController implements Disposable {
     // 优先直接从已渲染节点复用包围盒，O(1) 避免重复投影
     for (final view in coord.markViews.whereType<GeoView>()) {
       for (final element in view.getAllElements()) {
-        if (element is LeafElement && identical(element.datum.origin, feature)) {
+        if (element is LeafElement &&
+            identical(element.datum.origin, feature)) {
           final rect = element.boundary.asRect;
           if (rect.isFinite && !rect.isEmpty) {
-            return fitBounds(rect, padding: padding, duration: duration, maxZoom: maxZoom);
+            return fitBounds(
+              rect,
+              padding: padding,
+              duration: duration,
+              maxZoom: maxZoom,
+            );
           }
         }
       }
@@ -191,7 +212,12 @@ final class GeoController implements Disposable {
     if (builder == null) return false;
     final rect = builder.buildFeature(feature).getBounds();
     if (!rect.isFinite || rect.isEmpty) return false;
-    return fitBounds(rect, padding: padding, duration: duration, maxZoom: maxZoom);
+    return fitBounds(
+      rect,
+      padding: padding,
+      duration: duration,
+      maxZoom: maxZoom,
+    );
   }
 
   /// 平滑复位相机到初始视角（zoom=1, scroll=0）
@@ -202,7 +228,11 @@ final class GeoController implements Disposable {
     return _animateCamera(coord, camera, 1.0, Offset.zero, duration);
   }
 
-  double _resolveTargetZoom(WorldCamera camera, double desired, {double? maxOverride}) {
+  double _resolveTargetZoom(
+    WorldCamera camera,
+    double desired, {
+    double? maxOverride,
+  }) {
     final upper = maxOverride ?? camera.x.maxZoom;
     final lower = math.min(camera.x.minZoom, upper);
     return desired.clamp(lower, upper).toDouble();
@@ -288,7 +318,9 @@ final class _GeoCameraAnimNode extends BaseAnimNode {
   @override
   AnimFrameResult onFrame(int beginMicros, int nowMicros, int deltaMicros) {
     final total = duration.inMicroseconds;
-    final t = total <= 0 ? 1.0 : ((nowMicros - beginMicros) / total).clamp(0.0, 1.0);
+    final t = total <= 0
+        ? 1.0
+        : ((nowMicros - beginMicros) / total).clamp(0.0, 1.0);
     final keep = onUpdate(t);
     if (!keep || t >= 1.0) {
       return AnimFrameResult.completed;

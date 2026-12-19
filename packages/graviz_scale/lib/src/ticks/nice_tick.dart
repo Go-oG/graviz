@@ -48,7 +48,9 @@ final class LinearNice {
       return _buildResult(min, max, interval);
     }
 
-    if (maxInterval != null && minInterval != null && minInterval > maxInterval) {
+    if (maxInterval != null &&
+        minInterval != null &&
+        minInterval > maxInterval) {
       final tt = minInterval;
       minInterval = maxInterval;
       maxInterval = tt;
@@ -75,7 +77,9 @@ final class LinearNice {
     }
 
     final range = max - min;
-    final targetSplitCount = (splitCount != null && splitCount > 0) ? splitCount : 5;
+    final targetSplitCount = (splitCount != null && splitCount > 0)
+        ? splitCount
+        : 5;
     double rawInterval = range / targetSplitCount;
     if (forceSplitNumber) {
       return _buildResult(min, max, rawInterval);
@@ -118,11 +122,18 @@ final class LinearNice {
     if (rawInterval <= 0) return 1.0;
     double exponent = (log(rawInterval) / ln10).floorToDouble();
     double fraction = rawInterval / pow(10, exponent);
-    double niceFraction = _niceFractions.firstWhere((f) => f >= fraction, orElse: () => _niceFractions.last);
+    double niceFraction = _niceFractions.firstWhere(
+      (f) => f >= fraction,
+      orElse: () => _niceFractions.last,
+    );
     return niceFraction * pow(10, exponent);
   }
 
-  static LinearNiceResult _buildResult(num minValue, num maxValue, double interval) {
+  static LinearNiceResult _buildResult(
+    num minValue,
+    num maxValue,
+    double interval,
+  ) {
     if (interval <= 0 || !interval.isFinite) {
       throw ArgumentError('interval must be positive and finite');
     }
@@ -138,7 +149,11 @@ final class LinearNice {
     if (niceMin == niceMax) {
       niceMax = niceMin + interval;
     }
-    return LinearNiceResult(minValue: niceMin, maxValue: niceMax, interval: interval);
+    return LinearNiceResult(
+      minValue: niceMin,
+      maxValue: niceMax,
+      interval: interval,
+    );
   }
 }
 
@@ -147,13 +162,20 @@ final class LinearNiceResult extends Equatable {
   final double maxValue;
   final double interval;
 
-  const LinearNiceResult({required this.minValue, required this.maxValue, required this.interval});
+  const LinearNiceResult({
+    required this.minValue,
+    required this.maxValue,
+    required this.interval,
+  });
 
   int get step => ((maxValue - minValue) / interval).round();
 
   List<double> asList() {
     final count = step;
-    return List.generate(count + 1, (i) => i == count ? maxValue : minValue + i * interval);
+    return List.generate(
+      count + 1,
+      (i) => i == count ? maxValue : minValue + i * interval,
+    );
   }
 
   @override
@@ -170,11 +192,11 @@ final class LogNice {
   /// [minValue], [maxValue] 必须 > 0
   /// [splitCount] 期望 tick 数量。log 轴里它只是一个“密度参考”不是 linear 那种严格拆分数
   ///
-  /// [dense] 为 true 时每个 decade 使用 [1,2,5]；
+  /// [dense] 为 true 时每个 decade 使用 `[1,2,5]`
   /// 为 false 时优先只生成 major ticks（即 1 * base^k）
   /// [includeMinor] 为 true 时根据密度策略补充 minor ticks
   /// [startAtPower] 为 true 时 domain 吸附到整数幂边界；
-  /// 为 false 时当跨度较小时，优先吸附到 [1,2,5] * base^k。
+  /// 为 false 时当跨度较小时，优先吸附到 `[1,2,5]` * base^k
   static LogNiceResult nice(
     num minValue,
     num maxValue, {
@@ -212,13 +234,24 @@ final class LogNice {
         includeMinor: includeMinor,
         multipliers: multipliers,
       );
-      return LogNiceResult(minValue: niceMin, maxValue: niceMax, base: base, ticks: ticks);
+      return LogNiceResult(
+        minValue: niceMin,
+        maxValue: niceMax,
+        base: base,
+        ticks: ticks,
+      );
     }
 
     final rawMin = minValue.toDouble();
     final rawMax = maxValue.toDouble();
 
-    final niceDomain = _niceDomain(rawMin, rawMax, base: base, startAtPower: startAtPower, multipliers: multipliers);
+    final niceDomain = _niceDomain(
+      rawMin,
+      rawMax,
+      base: base,
+      startAtPower: startAtPower,
+      multipliers: multipliers,
+    );
 
     final ticks = _buildTicks(
       niceDomain.start,
@@ -230,7 +263,12 @@ final class LogNice {
       multipliers: multipliers,
     );
 
-    return LogNiceResult(minValue: niceDomain.start, maxValue: niceDomain.end, base: base, ticks: ticks);
+    return LogNiceResult(
+      minValue: niceDomain.start,
+      maxValue: niceDomain.end,
+      base: base,
+      ticks: ticks,
+    );
   }
 
   static DoubleRange _niceDomain(
@@ -248,11 +286,15 @@ final class LogNice {
     if (startAtPower || span >= 1.0) {
       final minExp = logMin.floor();
       final maxExp = logMax.ceil();
-      return DoubleRange(pow(base, minExp).toDouble(), pow(base, maxExp).toDouble());
+      return DoubleRange(
+        pow(base, minExp).toDouble(),
+        pow(base, maxExp).toDouble(),
+      );
     }
 
     // 跨度较小时，用 1/2/5 × base^k 吸附，避免 [8,11] -> [1,100] 这种过度扩张
-    final niceMultipliers = _normalizeMultipliers(multipliers) ?? _denseMultipliers;
+    final niceMultipliers =
+        _normalizeMultipliers(multipliers) ?? _denseMultipliers;
 
     final minExp = logMin.floor() - 1;
     final maxExp = logMax.ceil() + 1;
@@ -284,7 +326,10 @@ final class LogNice {
     if (niceMin <= 0 || niceMax <= 0 || niceMin >= niceMax) {
       final minExp2 = logMin.floor();
       final maxExp2 = logMax.ceil();
-      return DoubleRange(pow(base, minExp2).toDouble(), pow(base, maxExp2).toDouble());
+      return DoubleRange(
+        pow(base, minExp2).toDouble(),
+        pow(base, maxExp2).toDouble(),
+      );
     }
 
     return DoubleRange(niceMin, niceMax);
@@ -326,7 +371,9 @@ final class LogNice {
     }
 
     if (splitCount != null && splitCount > 0) {
-      final estimated = ((maxExp - minExp + 1) * usedMultipliers.length / majorExponentStep).ceil();
+      final estimated =
+          ((maxExp - minExp + 1) * usedMultipliers.length / majorExponentStep)
+              .ceil();
       if (estimated > splitCount * 1.5) {
         if (splitCount <= majorCount) {
           usedMultipliers = const [1];
@@ -378,7 +425,8 @@ final class LogNice {
 
   static List<double>? _normalizeMultipliers(List<double>? values) {
     if (values == null || values.isEmpty) return null;
-    final list = values.where((e) => e > 0).map((e) => e.toDouble()).toList()..sort();
+    final list = values.where((e) => e > 0).map((e) => e.toDouble()).toList()
+      ..sort();
     if (list.isEmpty) return null;
     return _uniqueSorted(list);
   }
@@ -430,7 +478,12 @@ final class LogNiceResult extends Equatable {
   ///最终可用的 tick 列表
   final List<double> ticks;
 
-  const LogNiceResult({required this.minValue, required this.maxValue, required this.base, required this.ticks});
+  const LogNiceResult({
+    required this.minValue,
+    required this.maxValue,
+    required this.base,
+    required this.ticks,
+  });
 
   /// decade 跨度
   double get logSpan => log(maxValue / minValue) / log(base);
@@ -583,7 +636,15 @@ final class PowNiceResult extends Equatable {
   int get step => ticks.length <= 1 ? 0 : ticks.length - 1;
 
   @override
-  List<Object?> get props => [minValue, maxValue, exponent, linearMinValue, linearMaxValue, linearInterval, ticks];
+  List<Object?> get props => [
+    minValue,
+    maxValue,
+    exponent,
+    linearMinValue,
+    linearMaxValue,
+    linearInterval,
+    ticks,
+  ];
 }
 
 /// 保留负值符号的幂变换
@@ -601,7 +662,12 @@ class LinearNiceTickMethod implements TickMethod {
 
   @override
   List<num> ticks(num start, num stop, [int? count, TickOption? options]) {
-    final values = LinearNice.nice(start, stop, splitCount: count, start0: false).asList();
+    final values = LinearNice.nice(
+      start,
+      stop,
+      splitCount: count,
+      start0: false,
+    ).asList();
     return start > stop ? values.reversed.toList() : values;
   }
 }
@@ -615,7 +681,12 @@ class LogNiceTickMethod implements TickMethod {
     if (start == 0 || stop == 0 || start.isNegative != stop.isNegative) {
       throw ArgumentError('Log domain must have the same nonzero sign');
     }
-    final values = LogNice.nice(start.abs(), stop.abs(), base: base, splitCount: count).ticks;
+    final values = LogNice.nice(
+      start.abs(),
+      stop.abs(),
+      base: base,
+      splitCount: count,
+    ).ticks;
     final signed = start < 0 ? values.reversed.map((e) => -e).toList() : values;
     return start > stop ? signed.reversed.toList() : signed;
   }
@@ -627,7 +698,13 @@ class PowNiceTickMethod implements TickMethod {
 
   @override
   List<num> ticks(num start, num stop, [int? count, TickOption? options]) {
-    final values = PowNice.nice(start, stop, exponent: exponent, splitCount: count, start0: false).ticks;
+    final values = PowNice.nice(
+      start,
+      stop,
+      exponent: exponent,
+      splitCount: count,
+      start0: false,
+    ).ticks;
     return start > stop ? values.reversed.toList() : values;
   }
 }

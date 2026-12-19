@@ -52,7 +52,8 @@ class MotionLayout extends StatefulWidget {
   State<MotionLayout> createState() => _MotionLayoutState();
 }
 
-class _MotionLayoutState extends State<MotionLayout> with TickerProviderStateMixin {
+class _MotionLayoutState extends State<MotionLayout>
+    with TickerProviderStateMixin {
   MotionController? _owned;
 
   @override
@@ -62,7 +63,10 @@ class _MotionLayoutState extends State<MotionLayout> with TickerProviderStateMix
   }
 
   void _createController() {
-    _owned = MotionController.at(vsync: this, constraintSet: widget.constraintSet!);
+    _owned = MotionController.at(
+      vsync: this,
+      constraintSet: widget.constraintSet!,
+    );
   }
 
   @override

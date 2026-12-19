@@ -1,3 +1,7 @@
+## 0.0.2
+
+* Switched to `equatable` 2.x for compatibility with Graviz and added a `LinearScale` example for parallel coordinates.
+
 ## 0.0.1
 
 * Cyclic color ramps wrap tiny negative inputs safely and use the first color for non-finite inputs. Gamma must be positive and finite.

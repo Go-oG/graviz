@@ -31,7 +31,11 @@ class ConstraintHelper extends ConstraintData {
   final NodeConstraint constraint;
   final ConfigureConstraint? _configure;
 
-  const ConstraintHelper(this.id, this.constraint, {ConfigureConstraint? configure}) : _configure = configure;
+  const ConstraintHelper(
+    this.id,
+    this.constraint, {
+    ConfigureConstraint? configure,
+  }) : _configure = configure;
 
   @override
   bool get isVirtual => true;
@@ -44,7 +48,12 @@ class ConstraintHelper extends ConstraintData {
 }
 
 ConstraintNode createConstraintNode(ConstraintData data, ConstraintSet? set) {
-  final node = ConstraintNode(id: data.id, rawNode: data, intrinsicSize: data.intrinsicSize, isVirtual: data.isVirtual);
+  final node = ConstraintNode(
+    id: data.id,
+    rawNode: data,
+    intrinsicSize: data.intrinsicSize,
+    isVirtual: data.isVirtual,
+  );
   data.configure(node);
   set?.applyTo(node);
   return node;

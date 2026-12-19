@@ -9,7 +9,14 @@ import 'engine/image/angle_generator.dart';
 import 'engine/model.dart';
 import 'engine/word_cloud.dart';
 
-class WordCloudLayout extends StaticGraphLayout<WeightedWord, Object, WordLayoutAttr, NoneLayoutAttr> {
+class WordCloudLayout
+    extends
+        StaticGraphLayout<
+          WeightedWord,
+          Object,
+          WordLayoutAttr,
+          NoneLayoutAttr
+        > {
   final CollisionMode collisionMode;
   int _layoutVersion = 0;
   Future<void>? _pendingLayout;
@@ -34,8 +41,10 @@ class WordCloudLayout extends StaticGraphLayout<WeightedWord, Object, WordLayout
   NoneLayoutAttr buildEdgeAttr(Edge<Object> edge) => NoneLayoutAttr.none;
 
   @override
-  WordLayoutAttr buildVertexAttr(LeafElement ele, Vertex<WeightedWord> vertex) =>
-      WordLayoutAttr(vertex.data!)..style = style(vertex.data!);
+  WordLayoutAttr buildVertexAttr(
+    LeafElement ele,
+    Vertex<WeightedWord> vertex,
+  ) => WordLayoutAttr(vertex.data!)..style = style(vertex.data!);
 
   @override
   bool get isDynamicLayout => false;
@@ -56,12 +65,17 @@ class WordCloudLayout extends StaticGraphLayout<WeightedWord, Object, WordLayout
         fontScalar: fontScalar,
         angleGenerator: angleGenerator,
       );
-      final vertices = dr.vertexList.where((vertex) => vertex.data != null).toList();
+      final vertices = dr.vertexList
+          .where((vertex) => vertex.data != null)
+          .toList();
       for (final vertex in vertices) {
         dr.attrOf(vertex.id).placed = false;
       }
       final list = vertices.map((vertex) => vertex.data!).toList();
-      final result = await cloud.layoutAsync(list, textStyle: (index) => dr.attrOf(vertices[index].id).style.textStyle);
+      final result = await cloud.layoutAsync(
+        list,
+        textStyle: (index) => dr.attrOf(vertices[index].id).style.textStyle,
+      );
       if (version != _layoutVersion || view.isDisposed) return;
       for (var item in result.success) {
         final vertex = vertices[item.sourceIndex];
@@ -102,7 +116,13 @@ final class WordLayoutAttr extends LayoutAttr {
   }
 
   @override
-  FutureOr<Shape> toShape(view, element, shapeType, LineStyle lineStyle, List<double> dash) {
+  FutureOr<Shape> toShape(
+    view,
+    element,
+    shapeType,
+    LineStyle lineStyle,
+    List<double> dash,
+  ) {
     if (!placed) return EmptyShape();
     return TextShape(
       text: word.word,

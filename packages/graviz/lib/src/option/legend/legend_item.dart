@@ -1,8 +1,6 @@
 import 'package:graviz/graviz.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../component/legend/legend_label.dart';
-
 abstract interface class LegendItemBuilder {
   const LegendItemBuilder();
 

@@ -70,7 +70,11 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
   bool get horizontalLinks => true;
 
   @override
-  void onLayout(CoreMarkView view, TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> dr, _) {
+  void onLayout(
+    CoreMarkView view,
+    TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> dr,
+    _,
+  ) {
     final root = dr.layoutRoot;
     if (root == null) return syncLineEdges(dr);
 
@@ -82,7 +86,12 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
       _layoutColumn(dr, root, dir, startY: 0.0, allAttrs: allAttrs);
     }
 
-    fitRect2Attrs(attrs: allAttrs, viewSize: view.size, fitMode: fitMode, padding: padding);
+    fitRect2Attrs(
+      attrs: allAttrs,
+      viewSize: view.size,
+      fitMode: fitMode,
+      padding: padding,
+    );
     syncLineEdges(dr);
   }
 
@@ -136,7 +145,15 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
         ..height = size.height;
       allAttrs.add(lr);
 
-      final x = _computeChildX(node.parent!, node, parentX, parentW, lr.width, isLtr, isAbut);
+      final x = _computeChildX(
+        node.parent!,
+        node,
+        parentX,
+        parentW,
+        lr.width,
+        isLtr,
+        isAbut,
+      );
       lr.x = x;
       lr.y = cursorY + lr.height * 0.5;
       cursorY += lr.height + _rowGap(node.depth - root.depth);
@@ -234,7 +251,15 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
           ..height = size.height;
         allAttrs.add(lr);
 
-        final x = _computeChildX(node.parent!, node, parentX, parentW, lr.width, isLtr, isAbut);
+        final x = _computeChildX(
+          node.parent!,
+          node,
+          parentX,
+          parentW,
+          lr.width,
+          isLtr,
+          isAbut,
+        );
         lr.x = x;
         lr.y = cursorY + lr.height * 0.5;
         cursorY += lr.height + _rowGap(node.depth - rootDepth);
@@ -264,7 +289,8 @@ class TreeIndentedLayout<D> extends RectTreeLayout<D> {
       final gap = rawGap > 0.0 ? rawGap : 0.0;
       indent = (parentW + nodeW) * 0.5 + gap;
     } else {
-      final step = alignIndentStep ?? nodeGap ?? m.max(0.0, getNodeGap(parent, node));
+      final step =
+          alignIndentStep ?? nodeGap ?? m.max(0.0, getNodeGap(parent, node));
       indent = step > 0.0 ? step : 0.0;
     }
     return isLtr ? (parentX + indent) : (parentX - indent);

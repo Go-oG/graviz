@@ -20,12 +20,18 @@ class SunburstLayout<D> extends PartitionLayoutBase<D, SunburstAttr> {
     ValueConflictStrategy conflictStrategy = ValueConflictStrategy.max,
     super.align = Align.start,
     super.radiusFun,
-  }) : super(coordUsePolar: true, valueConflictStrategy: _conflictStrategy(conflictStrategy));
+  }) : super(
+         coordUsePolar: true,
+         valueConflictStrategy: _conflictStrategy(conflictStrategy),
+       );
 
   ValueConflictStrategy get conflictStrategy => valueConflictStrategy;
 
-  static ValueConflictStrategy _conflictStrategy(ValueConflictStrategy strategy) {
-    return strategy == ValueConflictStrategy.max || strategy == ValueConflictStrategy.sum
+  static ValueConflictStrategy _conflictStrategy(
+    ValueConflictStrategy strategy,
+  ) {
+    return strategy == ValueConflictStrategy.max ||
+            strategy == ValueConflictStrategy.sum
         ? strategy
         : ValueConflictStrategy.max;
   }
@@ -36,7 +42,8 @@ class SunburstLayout<D> extends PartitionLayoutBase<D, SunburstAttr> {
 
 final class SunburstAttr extends ArcLayoutAttr with PartitionAttrMixin {
   @override
-  ({Angle start, Angle sweep}) get partitionAngles => (start: startAngle, sweep: sweepAngle);
+  ({Angle start, Angle sweep}) get partitionAngles =>
+      (start: startAngle, sweep: sweepAngle);
 
   @override
   double value = 0;

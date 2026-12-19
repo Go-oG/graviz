@@ -1,7 +1,7 @@
 name: graviz_constraint
 resolution: workspace
 description: "Constraint-based layouts for Graviz charts and graphs, with alignment, sizing, chains, and guides."
-version: 0.0.1
+version: 0.0.2
 homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_constraint
 repository: https://github.com/Go-oG/graviz/tree/master/packages/graviz_constraint
 issue_tracker: https://github.com/Go-oG/graviz/issues
@@ -13,6 +13,14 @@ topics:
   - motion-layout
   - graph
 
+platforms:
+  android:
+  ios:
+  linux:
+  macos:
+  web:
+  windows:
+
 environment:
   sdk: ">=3.11.0 <4.0.0"
   flutter: ">=3.41.0"
@@ -21,8 +29,8 @@ dependencies:
   flutter:
     sdk: flutter
   cassowary: ^0.4.3
-  graviz: ^0.0.1
-  graviz_graph: ^0.0.1
+  graviz: ^0.0.2
+  graviz_graph: ^0.0.2
 
 dev_dependencies:
   flutter_test:

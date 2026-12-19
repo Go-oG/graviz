@@ -112,8 +112,7 @@ final class _PackedPathPointList extends ListBase<PathPoint> {
   }
 
   @override
-  void operator []=(int index, PathPoint value) =>
-      throw UnsupportedError('Cannot modify an unmodifiable list');
+  void operator []=(int index, PathPoint value) => throw UnsupportedError('Cannot modify an unmodifiable list');
 }
 
 /// 子路径长度区间元信息（不依赖密集点采样）
@@ -823,7 +822,14 @@ final class PathsMeta {
           break;
         }
         if (sub.endLen > start + kAccuracy) {
-          if (_appendRibbon(path, data, math.max(start, sub.startLen), math.min(end, sub.endLen), sub, widthByPercent)) {
+          if (_appendRibbon(
+            path,
+            data,
+            math.max(start, sub.startLen),
+            math.min(end, sub.endLen),
+            sub,
+            widthByPercent,
+          )) {
             hasPath = true;
           }
         }

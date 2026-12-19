@@ -45,6 +45,28 @@ flutter devices
 flutter run -t lib/app.dart
 ```
 
+### 运行各包的单文件示例
+
+每个包的 `example/main.dart` 都可以作为 Flutter 应用入口。使用本项目的平台配置时，在 `examples/` 目录运行以下命令，替换包名即可切换示例。
+
+```sh
+flutter run -t ../packages/graviz/example/main.dart
+```
+
+| 包内入口 | 演示内容 | 示例应用中的相关代码 |
+| --- | --- | --- |
+| [`graviz`](../packages/graviz/example/main.dart) | 字母频率柱形图 | [`bar_basic.dart`](lib/src/examples/charts/bar/bar_basic.dart) |
+| [`graviz_constraint`](../packages/graviz_constraint/example/main.dart) | 团队环形约束布局 | [`constraint_layout.dart`](lib/src/examples/views/space/constraint_layout.dart) |
+| [`graviz_geo`](../packages/graviz_geo/example/main.dart) | 球面投影与城市航线 | [`world_map.dart`](lib/src/examples/maps/world_map.dart) |
+| [`graviz_graph`](../packages/graviz_graph/example/main.dart) | 蛇形网络布局 | [`snake.dart`](lib/src/examples/relationships/network/snake.dart) |
+| [`graviz_lottie`](../packages/graviz_lottie/example/main.dart) | 柱形图上的 Lottie 动画标记 | [`lottie.dart`](lib/src/examples/animation/lottie/lottie.dart) |
+| [`graviz_op`](../packages/graviz_op/example/main.dart) | 用 PAVA 调整重叠标签 | [`spider_label_overlap.dart`](lib/src/examples/charts/pie/spider_label_overlap.dart) |
+| [`graviz_scale`](../packages/graviz_scale/example/main.dart) | 用线性和带状比例尺展示汽车指标 | [`shared.dart`](lib/src/examples/charts/parallel/shared.dart) |
+| [`graviz_svg`](../packages/graviz_svg/example/main.dart) | 带 SVG 标记的折线图 | [`logo.dart`](lib/src/examples/charts/image/logo.dart) |
+| [`graviz_tree`](../packages/graviz_tree/example/main.dart) | 城市交通层级树 | [`tidy_tree.dart`](lib/src/examples/relationships/tree/tidy_tree.dart) |
+| [`graviz_venn`](../packages/graviz_venn/example/main.dart) | 音乐家共同听众韦恩图 | [`venn.dart`](lib/src/examples/charts/venn/venn.dart) |
+| [`graviz_word_cloud`](../packages/graviz_word_cloud/example/main.dart) | 按字形避让的词云 | [`word_cloud_canvas.dart`](lib/src/examples/charts/text/word_cloud_canvas.dart) |
+
 ### 单独运行 MotionLayout
 
 在「视图与布局 → 容器布局」中选择「MotionLayout 过渡动画」。横排和竖排之间的过渡定义了 50% 关键帧，点击该按钮可以停在中间帧。切换到环形时使用场景的默认过渡。要查看六种布局及 Graviz 图形联动，选择同组的「约束布局与关键帧」。

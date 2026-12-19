@@ -11,14 +11,19 @@ import '../core/static_layout.dart';
 enum SnakeFitMode {
   /// 指定间距的轴保持固定，未指定间距的轴铺满视图
   auto,
+
   /// 分别铺满宽和高
   stretch,
+
   /// 铺满宽度，保持行间距
   fitWidth,
+
   /// 铺满高度，保持列间距
   fitHeight,
+
   /// 按相同比例缩放行、列中心距，使布局尽可能大且完整可见
   contain,
+
   /// 保持行、列间距
   none,
 }

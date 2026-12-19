@@ -39,7 +39,6 @@ FutureOr<Shape?> _funnelShape(MarkView view, ShapeDesc desc, {bool collapseLast 
 }
 
 class FunnelShape extends PolygonShape {
-
   FunnelShape({
     required List<Offset> points,
     List<Offset>? previousPoints,
@@ -49,10 +48,14 @@ class FunnelShape extends PolygonShape {
   }) : super(_pointsOf(points, previousPoints: previousPoints, nextPoints: nextPoints, collapseLast: collapseLast));
 
   FunnelShape.fromRects({required Rect current, Rect? previous, Rect? next, bool collapseLast = true, super.dash})
-      : super(_pointsOf(_rectPoints(current),
+    : super(
+        _pointsOf(
+          _rectPoints(current),
           previousPoints: previous == null ? null : _rectPoints(previous),
           nextPoints: next == null ? null : _rectPoints(next),
-          collapseLast: collapseLast));
+          collapseLast: collapseLast,
+        ),
+      );
 
   static List<Offset> _pointsOf(
     List<Offset> points, {

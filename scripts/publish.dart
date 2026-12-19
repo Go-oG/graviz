@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
@@ -37,7 +38,9 @@ Future<void> main(List<String> args) async {
 
     stdout.writeln('统一版本号: $version');
     stdout.writeln('发布顺序: ${ordered.map((p) => p.name).join(' -> ')}');
+    final skipped = <String, String>{};
     for (final package in packages.where((p) => !p.publishable)) {
+      skipped[package.name] = 'publish_to: none';
       stdout.writeln('${package.name} -> 仅更新版本和内部依赖，跳过 publish_to: none');
     }
     if (dryRun) {
@@ -46,83 +49,163 @@ Future<void> main(List<String> args) async {
       );
     }
 
-    final client = dryRun ? null : HttpClient();
-    final notUploaded = {
-      for (final package in packages)
-        package.name: package.publishable ? '未执行' : 'publish_to: none',
-    };
-
-    Future<bool> skipIfPublished(String name) async {
-      if (client == null) return false;
-      try {
-        final published = await _isPublished(
-          client,
-          name,
-          version,
-        ).timeout(const Duration(seconds: 10));
-        if (!published) return false;
-      } on Exception catch (error) {
-        stderr.writeln('$name 查询 pub.dev 失败，按发布命令的结果处理: $error');
-        return false;
-      }
-      notUploaded[name] = 'pub.dev 已存在该版本';
-      stdout.writeln('\n$name $version -> pub.dev 已存在该版本，跳过');
-      return true;
-    }
-
     try {
       for (final package in packages) {
         package.pubspec.writeAsStringSync(package.yaml.toString());
       }
 
-      for (final package in ordered) {
-        if (await skipIfPublished(package.name)) continue;
+      if (!dryRun) {
+        await _publishAll(ordered, version, skipped);
+        return;
+      }
 
-        stdout.writeln('\n${package.name} $version -> ${dryRun ? '检查' : '发布'}');
-        final process = await Process.start(
-          'flutter',
-          ['pub', 'publish', if (dryRun) '--dry-run' else '--force'],
-          workingDirectory: package.pubspec.parent.path,
-          mode: ProcessStartMode.inheritStdio,
-          runInShell: Platform.isWindows,
-        );
+      for (final package in ordered) {
+        stdout.writeln('\n${package.name} $version -> 检查');
+        final process = await _startPublish(package, dryRun: true);
         final code = await process.exitCode;
         if (code != 0) {
-          // 首次查询后，其他发布任务可能已上传同一版本
-          if (await skipIfPublished(package.name)) continue;
-
-          notUploaded[package.name] = '发布失败，退出码 $code';
-          stderr.writeln(
-            '${package.name} ${dryRun ? '检查' : '发布'}失败，退出码: $code，停止后续模块',
-          );
+          stderr.writeln('${package.name} 检查失败，退出码: $code');
           exitCode = code;
           return;
         }
-        notUploaded.remove(package.name);
       }
     } finally {
-      client?.close(force: true);
       if (dryRun) {
         for (final package in packages) {
           package.pubspec.writeAsStringSync(package.original);
         }
         stdout.writeln('已还原所有模块的 pubspec.yaml');
-      } else {
-        final uploaded = packages.length - notUploaded.length;
-        stdout.writeln(
-          '\n版本 $version 本次成功上传 $uploaded 个模块，未上传 ${notUploaded.length} 个',
-        );
-        for (final entry in notUploaded.entries) {
-          stdout.writeln('  ${entry.key} -> ${entry.value}');
-        }
       }
     }
 
-    if (dryRun) stdout.writeln('\n所有模块检查通过，未上传任何代码');
+    stdout.writeln('\n所有模块检查通过，未上传任何代码');
   } on Exception catch (error) {
     stderr.writeln('发布流程失败: $error');
     exitCode = 1;
   }
+}
+
+typedef _PublishFailure = ({int code, String reason});
+
+Future<void> _publishAll(
+  List<_Package> ordered,
+  String version,
+  Map<String, String> skipped,
+) async {
+  final client = HttpClient();
+  final failures = <String, _PublishFailure>{};
+  var uploaded = 0;
+
+  Future<bool> skipIfPublished(String name) async {
+    try {
+      final published = await _isPublished(
+        client,
+        name,
+        version,
+      ).timeout(const Duration(seconds: 10));
+      if (!published) return false;
+    } on Exception catch (error) {
+      stderr.writeln('$name 查询 pub.dev 失败，按发布命令的结果处理: $error');
+      return false;
+    }
+    skipped[name] = 'pub.dev 已存在该版本';
+    stdout.writeln('\n$name $version -> pub.dev 已存在该版本，跳过');
+    return true;
+  }
+
+  try {
+    for (final package in ordered) {
+      final name = package.name;
+      if (await skipIfPublished(name)) continue;
+
+      stdout.writeln('\n$name $version -> 发布');
+      try {
+        final failure = await _publish(package);
+        if (failure == null) {
+          uploaded++;
+          continue;
+        }
+        // 首次查询后，其他发布任务可能已上传同一版本
+        if (await skipIfPublished(name)) continue;
+        failures[name] = failure;
+      } on Exception catch (error) {
+        failures[name] = (code: 1, reason: error.toString());
+      }
+    }
+  } finally {
+    client.close(force: true);
+  }
+
+  stdout.writeln(
+    '\n版本 $version 发布汇总：成功 $uploaded 个，跳过 ${skipped.length} 个，失败 ${failures.length} 个',
+  );
+  if (skipped.isNotEmpty) {
+    stdout.writeln('跳过上传的模块');
+    skipped.forEach((name, reason) => stdout.writeln('  $name -> $reason'));
+  }
+  if (failures.isNotEmpty) {
+    exitCode = failures.values.first.code;
+    stdout.writeln('上传失败的模块');
+    failures.forEach((name, failure) {
+      stdout.writeln('  $name（退出码 ${failure.code}）');
+      stdout.writeln('    ${failure.reason.replaceAll('\n', '\n    ')}');
+    });
+  }
+}
+
+Future<Process> _startPublish(_Package package, {required bool dryRun}) {
+  return Process.start(
+    'flutter',
+    ['pub', 'publish', if (dryRun) '--dry-run' else '--force'],
+    workingDirectory: package.pubspec.parent.path,
+    mode: dryRun ? ProcessStartMode.inheritStdio : ProcessStartMode.normal,
+    runInShell: Platform.isWindows,
+  );
+}
+
+Future<_PublishFailure?> _publish(_Package package) async {
+  final process = await _startPublish(package, dryRun: false);
+  await process.stdin.close();
+  final [output, errors] = await Future.wait([
+    _forwardOutput(process.stdout, stdout),
+    _forwardOutput(process.stderr, stderr),
+  ]);
+  final code = await process.exitCode;
+  if (code == 0) return null;
+  // Flutter 有时只向标准错误写入通用提示，详细原因在标准输出中
+  final reason =
+      errors.isEmpty ||
+          (errors == 'Failed to update packages.' && output.isNotEmpty)
+      ? output
+      : errors;
+  return (code: code, reason: reason.isEmpty ? '发布命令未输出错误信息' : reason);
+}
+
+Future<String> _forwardOutput(Stream<List<int>> stream, IOSink sink) async {
+  // 实时转发日志，保留开头的报错和末尾的诊断信息，省略过长的文件列表或调用栈
+  final head = <String>[];
+  final tail = Queue<String>();
+  var truncated = false;
+  final lines = stream
+      .map((bytes) {
+        sink.add(bytes);
+        return bytes;
+      })
+      .transform(const Utf8Decoder(allowMalformed: true))
+      .transform(const LineSplitter());
+  await for (final line in lines) {
+    if (line.trim().isEmpty) continue;
+    if (head.length < 4) {
+      head.add(line.trimRight());
+      continue;
+    }
+    if (tail.length == 12) {
+      tail.removeFirst();
+      truncated = true;
+    }
+    tail.add(line.trimRight());
+  }
+  return [...head, if (truncated) '…', ...tail].join('\n');
 }
 
 Future<bool> _isPublished(
@@ -244,7 +327,7 @@ List<_Package> _publishOrder(List<_Package> packages) {
 void _printUsage() {
   stdout.writeln('用法: dart run scripts/publish.dart <版本号> [--dry-run]');
   stdout.writeln('示例: dart run scripts/publish.dart 0.0.2 --dry-run');
-  stdout.writeln('默认更新版本并逐个发布，跳过 pub.dev 已有版本，最后列出未上传的模块');
+  stdout.writeln('默认逐个发布，跳过 pub.dev 已有版本，遇到失败继续发布，最后汇总失败原因');
   stdout.writeln('--dry-run 仅检查并在结束后还原 pubspec.yaml');
 }
 

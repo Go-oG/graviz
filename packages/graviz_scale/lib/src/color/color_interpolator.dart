@@ -33,7 +33,11 @@ mixin ColorInterpolatorMixin {
   }
 
   /// 在多段颜色列表中执行成对插值
-  Color piecewiseLerp(List<Color> colors, double t, Color Function(Color a, Color b, double t) pairLerp) {
+  Color piecewiseLerp(
+    List<Color> colors,
+    double t,
+    Color Function(Color a, Color b, double t) pairLerp,
+  ) {
     normalizeColors(colors);
     if (colors.length == 1) return colors.first;
     final seg = segmentOf(colors, t);
@@ -65,14 +69,20 @@ mixin ColorInterpolatorMixin {
   /// 将色相规整到 0 到 360 度之间
   double normalizeHue(double hue) => const HueInterpolator().normalize(hue);
 
-  double lerpHueShort(double a, double b, double t) => const HueInterpolator().lerp(a, b, t);
+  double lerpHueShort(double a, double b, double t) =>
+      const HueInterpolator().lerp(a, b, t);
 
-  double lerpHueLong(double a, double b, double t) => const HueInterpolator().lerp(a, b, t, useLong: true);
+  double lerpHueLong(double a, double b, double t) =>
+      const HueInterpolator().lerp(a, b, t, useLong: true);
 
   double colorDistanceSquared(Color a, Color b) => _distanceSquared(a, b);
 
   /// 通过采样和局部搜索近似反查插值位置
-  double invertBySearch(List<Color> colors, Color curColor, Color Function(double t) colorAt) {
+  double invertBySearch(
+    List<Color> colors,
+    Color curColor,
+    Color Function(double t) colorAt,
+  ) {
     normalizeColors(colors);
     return colors.length == 1 ? 0 : _search(curColor, colorAt);
   }
@@ -83,8 +93,18 @@ mixin ColorInterpolatorMixin {
   }
 
   /// 从归一化 ARGB 通道创建颜色
-  Color colorFromARGB({required double alpha, required double red, required double green, required double blue}) {
-    return Color.from(alpha: clampUnit(alpha), red: clampUnit(red), green: clampUnit(green), blue: clampUnit(blue));
+  Color colorFromARGB({
+    required double alpha,
+    required double red,
+    required double green,
+    required double blue,
+  }) {
+    return Color.from(
+      alpha: clampUnit(alpha),
+      red: clampUnit(red),
+      green: clampUnit(green),
+      blue: clampUnit(blue),
+    );
   }
 }
 
@@ -156,7 +176,8 @@ final class CompiledColorRamp {
   final Color Function(double) _sample;
   final double Function(Color)? _invert;
 
-  const CompiledColorRamp(this._sample, {double Function(Color)? invert}) : _invert = invert;
+  const CompiledColorRamp(this._sample, {double Function(Color)? invert})
+    : _invert = invert;
 
   Color call(double t) => _sample(t);
   double invert(Color color) {
@@ -172,8 +193,14 @@ final class CompiledColorRamp {
   }
 
   CompiledColorRamp withLookupTable(int size) {
-    if (size < 2) throw ArgumentError.value(size, 'size', 'Expected at least two samples');
-    final samples = List<Color>.generate(size, (i) => _sample(i / (size - 1)), growable: false);
+    if (size < 2) {
+      throw ArgumentError.value(size, 'size', 'Expected at least two samples');
+    }
+    final samples = List<Color>.generate(
+      size,
+      (i) => _sample(i / (size - 1)),
+      growable: false,
+    );
     return CompiledColorRamp((t) {
       final index = clampT(t) * (size - 1);
       final i = index.floor();
@@ -190,14 +217,19 @@ extension ColorRampCompilation on ColorInterpolator {
     final ramp = switch (this) {
       ColorSpaceInterpolator space => space.prepare(source),
       PaletteInterpolator p => CompiledColorRamp(p.palette),
-      _ => CompiledColorRamp((t) => lerp(source, t), invert: (color) => invert(source, color)),
+      _ => CompiledColorRamp(
+        (t) => lerp(source, t),
+        invert: (color) => invert(source, color),
+      ),
     };
     return lutSize == null ? ramp : ramp.withLookupTable(lutSize);
   }
 }
 
 /// 颜色空间插值器 直接调用只读取当前两个端点，编译后复用所有端点的转换结果
-abstract class ColorSpaceInterpolator<T> with ColorInterpolatorMixin implements ColorInterpolator {
+abstract class ColorSpaceInterpolator<T>
+    with ColorInterpolatorMixin
+    implements ColorInterpolator {
   const ColorSpaceInterpolator();
 
   T convert(Color color);
@@ -210,22 +242,35 @@ abstract class ColorSpaceInterpolator<T> with ColorInterpolatorMixin implements 
     if (colors.length == 1) return colors.first;
     final seg = segmentOf(colors, t);
     final a = colors[seg.index], b = colors[seg.index + 1];
-    return mix(convert(a), convert(b), interpolateAlpha(a, b, seg.localT), seg.localT);
+    return mix(
+      convert(a),
+      convert(b),
+      interpolateAlpha(a, b, seg.localT),
+      seg.localT,
+    );
   }
 
   CompiledColorRamp prepare(List<Color> colors) {
     normalizeColors(colors);
-    if (colors.length == 1) return CompiledColorRamp((_) => colors.first, invert: (_) => 0);
+    if (colors.length == 1) {
+      return CompiledColorRamp((_) => colors.first, invert: (_) => 0);
+    }
     final points = colors.map(convert).toList(growable: false);
     final last = colors.length - 1;
     return CompiledColorRamp((t) {
       final value = clampT(t) * last;
       final i = min(value.floor(), last - 1);
       final u = value - i;
-      return mix(points[i], points[i + 1], interpolateAlpha(colors[i], colors[i + 1], u), u);
+      return mix(
+        points[i],
+        points[i + 1],
+        interpolateAlpha(colors[i], colors[i + 1], u),
+        u,
+      );
     });
   }
 
   @override
-  double invert(List<Color> colors, Color curColor) => prepare(colors).invert(curColor);
+  double invert(List<Color> colors, Color curColor) =>
+      prepare(colors).invert(curColor);
 }

@@ -16,7 +16,12 @@ class GRandomLayout<V, E> extends RectStaticGraphLayout<V, E> {
   double _colPadding = 0;
   bool _collisionFound = false;
 
-  GRandomLayout({this.maxIterations = 100, this.useFullCanvas = true, super.nodeSpaceFun, super.sort});
+  GRandomLayout({
+    this.maxIterations = 100,
+    this.useFullCanvas = true,
+    super.nodeSpaceFun,
+    super.sort,
+  });
 
   static double _getX(Rect2LayoutAttr attr) => attr.x;
 
@@ -114,7 +119,10 @@ class GRandomLayout<V, E> extends RectStaticGraphLayout<V, E> {
     }
 
     final pad = _colPadding;
-    if (_colX + pad < x1 || _colX - pad > x2 || _colY + pad < y1 || _colY - pad > y2) {
+    if (_colX + pad < x1 ||
+        _colX - pad > x2 ||
+        _colY + pad < y1 ||
+        _colY - pad > y2) {
       return VisitResult.skipChildren;
     }
 
@@ -129,7 +137,9 @@ class GRandomLayout<V, E> extends RectStaticGraphLayout<V, E> {
         final dy = (existingAttr.y - y).abs();
         final minDist = baseDist + existingAttr.maxSide * 0.5;
 
-        if (dx <= minDist && dy <= minDist && dx * dx + dy * dy < minDist * minDist) {
+        if (dx <= minDist &&
+            dy <= minDist &&
+            dx * dx + dy * dy < minDist * minDist) {
           _collisionFound = true;
           return VisitResult.stop;
         }
@@ -140,4 +150,3 @@ class GRandomLayout<V, E> extends RectStaticGraphLayout<V, E> {
     return VisitResult.continueVisit;
   }
 }
-

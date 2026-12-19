@@ -1,17 +1,17 @@
 # graviz_word_cloud
 
-**简体中文** · [English](README_en.md) · [Graviz](../../README.md) · [公开 API](lib/graviz_word_cloud.dart)
+[简体中文](README_zh.md) · **English** · [Graviz](../../README_en.md) · [Public API](lib/graviz_word_cloud.dart)
 
-将已分词并计算好权重的 `List<WeightedWord>` 排成词云。普通矩形用 `WordCloud`，需要限制轮廓用 `ShapeWordle`，要直接接入 Graviz 图表用 `ShapeWordleLayout`。分词和词频统计由应用完成。
+Lay out a pre-tokenized `List<WeightedWord>`. Choose `WordCloud` for a rectangle, `ShapeWordle` for a custom outline or `ShapeWordleLayout` to render directly in Graviz. Supply the tokens and weights from your application.
 
 <p align="center">
-  <a href="../../examples/lib/src/examples/charts/text/word_cloud.dart"><img src="../../examples/assets/previews/charts/text/word_cloud.png" width="46%" alt="词云图" title="词云图 · 查看源码"></a>
-  <a href="../../examples/lib/src/examples/charts/text/shape_wordle.dart"><img src="../../examples/assets/previews/charts/text/shape_wordle.png" width="46%" alt="形状词云" title="形状词云 · 查看源码"></a>
+  <a href="../../examples/lib/src/examples/charts/text/word_cloud.dart"><img src="../../examples/assets/previews/charts/text/word_cloud.png" width="46%" alt="Word cloud" title="Word cloud · View source"></a>
+  <a href="../../examples/lib/src/examples/charts/text/shape_wordle.dart"><img src="../../examples/assets/previews/charts/text/shape_wordle.png" width="46%" alt="ShapeWordle" title="ShapeWordle · View source"></a>
 </p>
 
-## 安装
+## Installation
 
-将下列依赖合并到应用的 `pubspec.yaml`，再运行 `flutter pub get`。SDK 要求和本地开发步骤见[工作区说明](../../README.md#依赖配置)。
+Add the packages used below to `pubspec.yaml` and run `flutter pub get`. See the [workspace guide](../../README_en.md#dependencies) for SDK requirements and local development.
 
 ```yaml
 dependencies:
@@ -20,9 +20,9 @@ dependencies:
   graviz_word_cloud: ^0.0.1
 ```
 
-只计算位置时，直接依赖 `graviz_word_cloud` 即可。下面的图表示例还使用了 `graviz` 和 `graviz_graph`。
+For standalone layout, only `graviz_word_cloud` is needed directly. The chart example also imports `graviz` and `graviz_graph`.
 
-## 计算矩形词云
+## Lay out a rectangular cloud
 
 ```dart
 import 'package:graviz_word_cloud/graviz_word_cloud.dart';
@@ -43,11 +43,11 @@ Future<WordCloudResult> buildCloud() {
 }
 ```
 
-在 Flutter 异步回调中调用 `final result = await buildCloud()`。遍历 `result.success` 绘制已放置的词，通过 `result.failed` 检查空间不足等原因导致的失败。放置失败较多时，可增大画布或调小字号上限。参见[自定义画布示例](../../examples/lib/src/examples/charts/text/word_cloud_canvas.dart)。
+Call `final result = await buildCloud()` in a Flutter async callback. Draw the items in `result.success` and inspect `result.failed` for words that did not fit. If many words fail, increase the canvas size or reduce the maximum font size. See the [custom canvas example](../../examples/lib/src/examples/charts/text/word_cloud_canvas.dart).
 
-## 在 GraphMark 中使用 ShapeWordle
+## Use ShapeWordle in GraphMark
 
-`ShapeWordleLayout<E>` 继承 `StaticGraphLayout`，其中 `E` 与图的边数据类型一致。每个顶点的 `data` 是一个 `WeightedWord`，用独立的顶点 ID 区分同名词。布局使用当前视图的尺寸，只处理过滤后可见的顶点。
+`ShapeWordleLayout<E>` extends `StaticGraphLayout`. Match `E` to the edge payload type and store a `WeightedWord` in each vertex. Distinct vertex IDs keep repeated words separate. Layout uses the view’s current dimensions and only the vertices visible after filtering.
 
 ```dart
 import 'package:flutter/painting.dart' show Color;
@@ -75,11 +75,11 @@ GraphMark<WeightedWord, Object> wordCloudMark(List<WeightedWord> words) {
 }
 ```
 
-把 `wordCloudMark(words)` 放进 `ChartOption.custom(marks: [...])`。可使用下文相同的 `mask`、`fontScalar`、`angleGenerator` 和 `autoScale` 选项。布局将字号、旋转和位置写入 `WordLayoutAttr`，未放置的词和边显示为 `EmptyShape`。
+Use `wordCloudMark(words)` in `ChartOption.custom(marks: [...])`. The layout accepts the `mask`, `fontScalar`, `angleGenerator` and `autoScale` options below. It writes size, rotation and position to `WordLayoutAttr`. Unplaced words and edges become `EmptyShape`.
 
-## ShapeWordle 形状词云
+## Fit words to a shape
 
-`mask(x, y)` 指定画布内可以放词的像素。可以传入 Flutter 路径、图片像素或几何公式的判断函数。省略 `mask` 时使用整个矩形画布。
+`mask(x, y)` decides which pixels may contain words. Use a Flutter path, image pixels or a geometric predicate. Omitting the mask allows the full rectangle.
 
 ```dart
 import 'package:flutter/painting.dart';
@@ -107,20 +107,20 @@ Future<WordCloudResult> layoutWords(List<WeightedWord> words) {
 }
 ```
 
-对于与画布等大的 RGBA 图片，可以用 `mask: (x, y) => rgba[(y * width + x) * 4 + 3] > 128` 选取不透明区域。黑白图片可改为判断亮度。
+For a canvas-sized RGBA image, use `mask: (x, y) => rgba[(y * width + x) * 4 + 3] > 128` to select opaque pixels. For black-and-white images, test brightness instead.
 
-- `layout` 同步计算，使用旋转后的外接矩形检查边界和碰撞。
-- `layoutAsync` 先在各分区用形状感知螺旋放置核心词，再用普通螺旋和实际字形像素填充边缘词。默认按权重选前 60 个词作为核心词。边缘词的透明空白可以相互重叠。
-- `fontScalar` 映射基础字号。默认 `autoScale: true` 按形状面积的 70% 估算总文字框面积，空间不足时统一缩小重排。指定 `autoScale: false` 可以固定映射得到的字号。
-- 默认水平排版。可传入 `angleGenerator` 控制旋转。绘制时使用与布局相同的样式，将字号设置为 `item.fontSize`，以 `Offset(item.x + item.width / 2, item.y + item.height / 2)` 为中心旋转 `item.angle` 弧度并居中绘制。
-- 空白词、非正权重和非有限权重会被跳过。有效词分别出现在 `result.success` 或 `result.failed` 中，`sourceIndex` 对应原始列表索引，重复词独立参与布局。
+- `layout` runs synchronously and checks bounds and collisions with rotated bounding rectangles.
+- `layoutAsync` places core words on shape-aware spirals in each region, then fills gaps using regular spirals and glyph pixels. The 60 highest-weight words form the core by default. Transparent margins of filler words can overlap.
+- `fontScalar` maps weight to a base size. With `autoScale: true`, the initial target for total text box area is 70% of the mask area. The layout can shrink all words and retry. Use `autoScale: false` to keep the mapped sizes.
+- ShapeWordle starts with horizontal text. Set `angleGenerator` for rotation. Paint with the same style used during layout and `item.fontSize`. Rotate by `item.angle` radians around `Offset(item.x + item.width / 2, item.y + item.height / 2)` and center the text there.
+- Blank words and nonpositive or nonfinite weights are skipped. Valid items appear in `success` or `failed`. `sourceIndex` refers to the original input, even when words repeat.
 
-## 示例与算法来源
+## Examples and algorithm
 
-[形状词云](../../examples/lib/src/examples/charts/text/shape_wordle.dart)演示了遮罩、旋转和字号控制。[普通词云](../../examples/lib/src/examples/charts/text/word_cloud.dart)展示了如何加载词频数据。
+The [shape example](../../examples/lib/src/examples/charts/text/shape_wordle.dart) demonstrates masks, rotation and font controls. The [standard cloud](../../examples/lib/src/examples/charts/text/word_cloud.dart) loads weighted words from an asset.
 
-算法依据为 Wang 等人的 [ShapeWordle: Tailoring Wordles using Shape-aware Archimedean Spirals](https://doi.org/10.1109/TVCG.2019.2934783) 第 4 节和第 5.1 节。实现位于 [lib/src/shape_wordle](lib/src/shape_wordle/)，使用欧氏距离场的局部极大值分区，按面积和权重分配词。默认使用确定性的分区顺序，首选分区空间不足时会尝试其他分区。
+The [implementation](lib/src/shape_wordle/) follows sections 4 and 5.1 of Wang et al., [ShapeWordle: Tailoring Wordles using Shape-aware Archimedean Spirals](https://doi.org/10.1109/TVCG.2019.2934783). It partitions a Euclidean distance field around local maxima and allocates words by area and weight. Region order is deterministic by default. If a word cannot fit its preferred region, the layout tries others.
 
-## 许可证
+## License
 
 [BSD-3-Clause](LICENSE)

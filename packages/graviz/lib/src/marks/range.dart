@@ -49,7 +49,10 @@ class RangeMark<D> extends BaseRangeMark<D> {
       ]),
       encoders: [
         Encoder<List<Object>>.of(dim: Dim.y, scaleId: scaleId, accessor: (range, _) => range),
-        Encoder<List<Object>>.valueOf(dim: Dim.style, value: PaintStyle.fill(fillColor: color)),
+        Encoder<List<Object>>.valueOf(
+          dim: Dim.style,
+          value: PaintStyle.fill(fillColor: color),
+        ),
       ],
     );
   }
@@ -76,7 +79,10 @@ class RangeMark<D> extends BaseRangeMark<D> {
       ]),
       encoders: [
         Encoder<List<Object>>.of(dim: Dim.x, scaleId: scaleId, accessor: (range, _) => range),
-        Encoder<List<Object>>.valueOf(dim: Dim.style, value: PaintStyle.fill(fillColor: color)),
+        Encoder<List<Object>>.valueOf(
+          dim: Dim.style,
+          value: PaintStyle.fill(fillColor: color),
+        ),
       ],
     );
   }

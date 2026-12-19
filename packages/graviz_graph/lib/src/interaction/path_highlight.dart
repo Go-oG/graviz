@@ -20,13 +20,17 @@ final class GraphPathResult<V, E> {
   final List<Edge<E>> edges;
   final double cost;
 
-  GraphPathResult({required Iterable<Vertex<V>> nodes, required Iterable<Edge<E>> edges, required this.cost})
-    : nodes = List.unmodifiable(nodes),
-      edges = List.unmodifiable(edges);
+  GraphPathResult({
+    required Iterable<Vertex<V>> nodes,
+    required Iterable<Edge<E>> edges,
+    required this.cost,
+  }) : nodes = List.unmodifiable(nodes),
+       edges = List.unmodifiable(edges);
 }
 
 /// 两次点击选择起终点，按配置的算法、方向和边权查询路径
-class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> {
+class GPathHighlightInteraction<V, E>
+    extends GSelectHighlightInteraction<V, E> {
   final GraphPathAlg algorithm;
   final GTraversalDir direction;
   final bool useEdgeWeights;
@@ -64,7 +68,9 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
 
   GraphPathResult<V, E>? findPath(Vertex<V> start, Vertex<V> end) {
     final graph = highlighted.graph;
-    if (!graph.hasVertex(start.id) || !graph.hasVertex(end.id)) throw ArgumentError('起点和终点必须属于当前图');
+    if (!graph.hasVertex(start.id) || !graph.hasVertex(end.id)) {
+      throw ArgumentError('起点和终点必须属于当前图');
+    }
 
     // 内部标识与业务标识隔离，单趟校验并构建查询图，避免构造中间 costs/adjacency 表
     final vertices = <String, Vertex<Vertex<V>>>{};
@@ -81,7 +87,8 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
     final allowNegative = algorithm.supportNegativeWeight;
     final customWeight = edgeWeight;
     for (final edge in graph.edgeIterator) {
-      final cost = customWeight?.call(edge) ?? (useEdgeWeights ? edge.weight : 1.0);
+      final cost =
+          customWeight?.call(edge) ?? (useEdgeWeights ? edge.weight : 1.0);
       if (!cost.isFinite || (cost < 0 && !allowNegative)) {
         throw ArgumentError.value(
           cost,
@@ -121,12 +128,16 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
         target,
         heuristic: (current, goal) {
           final estimate = heuristic?.call(current.data!, goal.data!) ?? 0.0;
-          if (!estimate.isFinite) throw ArgumentError.value(estimate, 'heuristic', '启发值必须有限');
+          if (!estimate.isFinite) {
+            throw ArgumentError.value(estimate, 'heuristic', '启发值必须有限');
+          }
           return estimate;
         },
       ),
-      GraphPathAlg.bellmanFord => queryGraph.shortestPathByBellmanFord(source, target)?.path,
-      GraphPathAlg.johnson => queryGraph.shortestPathsByJohnson()[source]?[target],
+      GraphPathAlg.bellmanFord =>
+        queryGraph.shortestPathByBellmanFord(source, target)?.path,
+      GraphPathAlg.johnson =>
+        queryGraph.shortestPathsByJohnson()[source]?[target],
     };
     if (queryPath == null) return null;
     final edges = queryPath.map((edge) => edge.data!).toList(growable: false);
@@ -139,11 +150,7 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
       current = edge.from == current ? edge.to : edge.from;
       nodes.add(graph.vertexOf(current));
     }
-    return GraphPathResult(
-      nodes: nodes,
-      edges: edges,
-      cost: totalCost,
-    );
+    return GraphPathResult(nodes: nodes, edges: edges, cost: totalCost);
   }
 
   GraphPathResult<V, E>? showPath(Vertex<V> start, Vertex<V> end) {
@@ -154,14 +161,25 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
     _path = result;
     _lastVertexCount = graph.vertexCount;
     _lastEdgeCount = graph.edgeCount;
-    _lastPathWeights = result?.edges.map((edge) => edge.weight).toList(growable: false) ?? const [];
-    final changed = highlighted.replace(nodes: result?.nodes ?? [_start!, _end!], edges: result?.edges ?? const []);
+    _lastPathWeights =
+        result?.edges.map((edge) => edge.weight).toList(growable: false) ??
+        const [];
+    final changed = highlighted.replace(
+      nodes: result?.nodes ?? [_start!, _end!],
+      edges: result?.edges ?? const [],
+    );
     if (!changed) refreshHighlight();
     return result;
   }
 
   void clear() {
-    if (_start == null && _end == null && _path == null && highlighted.isEmpty && !hasOwnedStates) return;
+    if (_start == null &&
+        _end == null &&
+        _path == null &&
+        highlighted.isEmpty &&
+        !hasOwnedStates) {
+      return;
+    }
     _start = _end = null;
     _path = null;
     _lastVertexCount = -1;
@@ -188,11 +206,16 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
   }
 
   bool _isTopologySame(Graph<V, E> graph) {
-    if (graph.vertexCount != _lastVertexCount || graph.edgeCount != _lastEdgeCount) {
+    if (graph.vertexCount != _lastVertexCount ||
+        graph.edgeCount != _lastEdgeCount) {
       return false;
     }
-    if (_start != null && !identical(graph.vertexOfNull(_start!.id), _start)) return false;
-    if (_end != null && !identical(graph.vertexOfNull(_end!.id), _end)) return false;
+    if (_start != null && !identical(graph.vertexOfNull(_start!.id), _start)) {
+      return false;
+    }
+    if (_end != null && !identical(graph.vertexOfNull(_end!.id), _end)) {
+      return false;
+    }
     final edges = _path?.edges;
     if (edges != null) {
       for (var i = 0; i < edges.length; i++) {
@@ -213,7 +236,8 @@ class GPathHighlightInteraction<V, E> extends GSelectHighlightInteraction<V, E> 
     final graph = highlighted.graph;
     if (isViewRuntimeSynced(view) && _isTopologySame(graph)) return;
 
-    if ((_start != null && !graph.hasVertex(_start!.id)) || (_end != null && !graph.hasVertex(_end!.id))) {
+    if ((_start != null && !graph.hasVertex(_start!.id)) ||
+        (_end != null && !graph.hasVertex(_end!.id))) {
       clear();
       return;
     }

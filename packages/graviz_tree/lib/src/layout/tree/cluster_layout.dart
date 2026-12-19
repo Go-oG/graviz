@@ -28,7 +28,8 @@ class ClusterLayout<D> extends RectTreeLayout<D> {
     super.center,
   }) : splitFun = splitFun ?? _defaultSplit;
 
-  static double _defaultSplit<T>(TreeNode<T> a, TreeNode<T> b) => identical(a.parent, b.parent) ? 1.0 : 2.0;
+  static double _defaultSplit<T>(TreeNode<T> a, TreeNode<T> b) =>
+      identical(a.parent, b.parent) ? 1.0 : 2.0;
 
   @override
   bool get supportChildLayout => false;
@@ -37,10 +38,17 @@ class ClusterLayout<D> extends RectTreeLayout<D> {
   bool get canDrillDown => false;
 
   @override
-  bool get horizontalLinks => direction == Direction.ltr || direction == Direction.rtl || direction == Direction.h;
+  bool get horizontalLinks =>
+      direction == Direction.ltr ||
+      direction == Direction.rtl ||
+      direction == Direction.h;
 
   @override
-  void onLayout(CoreMarkView view, TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> dr, _) {
+  void onLayout(
+    CoreMarkView view,
+    TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> dr,
+    _,
+  ) {
     layoutNodes(view, dr, dr.data, padding);
     syncLineEdges(dr);
   }
@@ -62,8 +70,12 @@ class ClusterLayout<D> extends RectTreeLayout<D> {
     final canvasDx = vertical ? view.width : view.height;
     final canvasDy = vertical ? view.height : view.width;
 
-    final availDx = useCompactGap ? (nodeGap ?? 8) : (canvasDx - 2 * pad).clamp(0.0, double.infinity).toDouble();
-    final availDy = useCompactGap ? (levelGap ?? 40) : (canvasDy - 2 * pad).clamp(0.0, double.infinity).toDouble();
+    final availDx = useCompactGap
+        ? (nodeGap ?? 8)
+        : (canvasDx - 2 * pad).clamp(0.0, double.infinity).toDouble();
+    final availDy = useCompactGap
+        ? (levelGap ?? 40)
+        : (canvasDy - 2 * pad).clamp(0.0, double.infinity).toDouble();
 
     TreeNode<D>? prevLeaf;
     var xCursor = 0.0;
@@ -78,7 +90,9 @@ class ClusterLayout<D> extends RectTreeLayout<D> {
       final children = layout.childrenOf(node);
       if (!visited && children.isNotEmpty) {
         pending.add((node, true));
-        final ordered = sort == null || children.length < 2 ? children : (List.of(children)..sort(sort));
+        final ordered = sort == null || children.length < 2
+            ? children
+            : (List.of(children)..sort(sort));
         for (var i = ordered.length - 1; i >= 0; i--) {
           pending.add((ordered[i], false));
         }

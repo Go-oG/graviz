@@ -80,7 +80,10 @@ class ViewportAutoFitInteraction extends Interaction {
     for (final layer in layers) {
       final view = layer.coord;
       final range = const BrushSelectionMapper().selectionOf(
-        c, view, InteractionUtil.plotGlobalRect(view), view: layer,
+        c,
+        view,
+        InteractionUtil.plotGlobalRect(view),
+        view: layer,
       );
       windows[layer.mark] = source.isX ? range.domainX : range.domainY;
     }
@@ -89,11 +92,13 @@ class ViewportAutoFitInteraction extends Interaction {
       if (windows.isEmpty) {
         dispatchAction(ClearFilterAction(filterId: this));
       } else {
-        dispatchAction(SetFilterAction(
-          filterId: this,
-          marks: windows.keys,
-          filter: (_, mark, datum) => _overlaps(datum, windows[mark]!),
-        ));
+        dispatchAction(
+          SetFilterAction(
+            filterId: this,
+            marks: windows.keys,
+            filter: (_, mark, datum) => _overlaps(datum, windows[mark]!),
+          ),
+        );
       }
     }
 
@@ -144,7 +149,10 @@ class ViewportAutoFitInteraction extends Interaction {
       final start = (flip ? 1 - math.max(a, b) : math.min(a, b)).clamp(0.0, 1.0).toDouble();
       final end = (flip ? 1 - math.min(a, b) : math.max(a, b)).clamp(0.0, 1.0).toDouble();
       final old = ranges[view];
-      ranges[view] = NormalizedRange.of(math.min(start, old?.start.value ?? start), math.max(end, old?.end.value ?? end));
+      ranges[view] = NormalizedRange.of(
+        math.min(start, old?.start.value ?? start),
+        math.max(end, old?.end.value ?? end),
+      );
     }
     ranges.removeWhere((view, range) => view.dataViewportOf(target).near(range.start.value, range.end.value));
     _restoreViewports(except: ranges.keys.toSet());
@@ -152,9 +160,14 @@ class ViewportAutoFitInteraction extends Interaction {
       final view = entry.key;
       final viewport = view.dataViewportOf(target);
       _previous.recordOnce(view, target, viewport);
-      dispatchAction(CoordZoomToRangeAction(
-        coord: view.coord, direction: view.visualAxisOf(target), range: entry.value, expandMaxZoom: true,
-      ));
+      dispatchAction(
+        CoordZoomToRangeAction(
+          coord: view.coord,
+          direction: view.visualAxisOf(target),
+          range: entry.value,
+          expandMaxZoom: true,
+        ),
+      );
     }
   }
 

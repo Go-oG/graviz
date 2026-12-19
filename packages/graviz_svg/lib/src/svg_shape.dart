@@ -8,7 +8,12 @@ class SvgShape extends Shape with ShapeMixin {
   final BoxFit fit;
   final double opacity;
 
-  SvgShape({required this.picture, required this.position, this.opacity = 1, this.fit = BoxFit.contain});
+  SvgShape({
+    required this.picture,
+    required this.position,
+    this.opacity = 1,
+    this.fit = BoxFit.contain,
+  });
 
   @override
   void dispose() {
@@ -28,7 +33,10 @@ class SvgShape extends Shape with ShapeMixin {
       return;
     }
 
-    final sourceRect = Alignment.center.inscribe(fitted.source, Offset.zero & pictureSize);
+    final sourceRect = Alignment.center.inscribe(
+      fitted.source,
+      Offset.zero & pictureSize,
+    );
     final destRect = Alignment.center.inscribe(fitted.destination, position);
     final scaleX = destRect.width / sourceRect.width;
     final scaleY = destRect.height / sourceRect.height;
@@ -45,7 +53,7 @@ class SvgShape extends Shape with ShapeMixin {
 
   @override
   bool contains(Offset point, {double accuracy = 1e-9}) {
-    return position.contains2(point,epsilon: accuracy);
+    return position.contains2(point, epsilon: accuracy);
   }
 
   @override
@@ -56,5 +64,4 @@ class SvgShape extends Shape with ShapeMixin {
 
   @override
   List<Curve?> onBuildSegments() => [];
-
 }

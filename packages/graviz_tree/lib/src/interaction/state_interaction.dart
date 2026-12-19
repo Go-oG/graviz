@@ -34,7 +34,10 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
     this.dimOthers = true,
   }) : assert(activeState != inactiveState);
 
-  void setHighlightedNodes(BaseTreeView<D, BaseTreeMark<D>> view, Iterable<TreeNode<D>> nodes) {
+  void setHighlightedNodes(
+    BaseTreeView<D, BaseTreeMark<D>> view,
+    Iterable<TreeNode<D>> nodes,
+  ) {
     final runtime = view.renderData;
     if (runtime == null) return;
     _targets[view] = _extractNodeIds(runtime, nodes);
@@ -43,7 +46,10 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
 
   /// 原子替换单视图高亮目标并直接差量刷新，避免先 clear 再 set 引发全量失效抖动
   @protected
-  void replaceHighlightedNodes(BaseTreeView<D, BaseTreeMark<D>> view, Iterable<TreeNode<D>> nodes) {
+  void replaceHighlightedNodes(
+    BaseTreeView<D, BaseTreeMark<D>> view,
+    Iterable<TreeNode<D>> nodes,
+  ) {
     final runtime = view.renderData;
     if (runtime == null) {
       clearHighlight();
@@ -63,13 +69,19 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
 
   /// 批量写入视图高亮目标（由调用方统一调用 refreshHighlight）
   @protected
-  void putHighlightedNodes(BaseTreeView<D, BaseTreeMark<D>> view, Iterable<TreeNode<D>> nodes) {
+  void putHighlightedNodes(
+    BaseTreeView<D, BaseTreeMark<D>> view,
+    Iterable<TreeNode<D>> nodes,
+  ) {
     final runtime = view.renderData;
     if (runtime == null) return;
     _targets[view] = _extractNodeIds(runtime, nodes);
   }
 
-  Set<String> _extractNodeIds(TreeLayoutRuntime<D, LayoutAttr, LayoutAttr> runtime, Iterable<TreeNode<D>> nodes) {
+  Set<String> _extractNodeIds(
+    TreeLayoutRuntime<D, LayoutAttr, LayoutAttr> runtime,
+    Iterable<TreeNode<D>> nodes,
+  ) {
     final data = runtime.data;
     final idGetter = runtime.nodeIdGetter;
     final ids = <String>{};
@@ -113,7 +125,9 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
   void refreshHighlight() {
     _targets.removeWhere((view, _) => view.isDisposed);
     final c = interactionContext;
-    final views = c == null || c.isDisposed ? <BaseTreeView<D, BaseTreeMark<D>>>[] : treeViews(c).toList();
+    final views = c == null || c.isDisposed
+        ? <BaseTreeView<D, BaseTreeMark<D>>>[]
+        : treeViews(c).toList();
 
     // 增量快路径：单视图 dimOthers=true 切换高亮目标时，O(|oldActive| + |newActive|) 差量更新
     if (enable && dimOthers && views.length == 1 && _targets.length == 1) {
@@ -141,7 +155,8 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
     Set<TreeNode<D>>? singleDimRenderNodes;
 
     if (enable) {
-      final canCacheDim = dimOthers && views.length == 1 && _targets.length == 1;
+      final canCacheDim =
+          dimOthers && views.length == 1 && _targets.length == 1;
       for (final view in views) {
         final runtime = view.renderData;
         final ids = _targets[view];
@@ -155,7 +170,11 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
 
         if (!dimOthers) {
           if (activeNodes.isEmpty) continue;
-          final activeElements = _collectActiveElements(view, runtime, activeNodes);
+          final activeElements = _collectActiveElements(
+            view,
+            runtime,
+            activeNodes,
+          );
           for (final element in activeElements) {
             desired[element] = activeState;
           }
@@ -170,9 +189,14 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
           final bool active;
           if (element is LeafElement) {
             final origin = element.datum.origin;
-            active = origin is TreeNode<D> && identical(origin.tree, tree) && activeNodes.contains(origin);
+            active =
+                origin is TreeNode<D> &&
+                identical(origin.tree, tree) &&
+                activeNodes.contains(origin);
           } else if (element is TreeEdge<D, LayoutAttr>) {
-            active = activeNodes.contains(element.from) && activeNodes.contains(element.to);
+            active =
+                activeNodes.contains(element.from) &&
+                activeNodes.contains(element.to);
           } else {
             continue;
           }
@@ -213,13 +237,16 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
     for (final entry in desired.entries) {
       if (_owned[entry.key] == entry.value) continue;
       final added = _acquire(entry.key, entry.value, invalidate: false);
-      if (added || (needsInvalidate != null && needsInvalidate.contains(entry.key))) {
+      if (added ||
+          (needsInvalidate != null && needsInvalidate.contains(entry.key))) {
         entry.key.invalidate();
       }
       _owned[entry.key] = entry.value;
     }
 
-    if (singleDimView != null && singleDimRuntime != null && singleViewActive != null) {
+    if (singleDimView != null &&
+        singleDimRuntime != null &&
+        singleViewActive != null) {
       _dimmedView = singleDimView;
       _dimmedRuntime = singleDimRuntime;
       _dimmedInteractionVersion = singleDimView.interactionVersion;
@@ -239,7 +266,12 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
       final node = runtime.nodeOfId(id);
       if (node != null) activeNodes.add(node);
     }
-    final nextActive = _collectActiveElements(view, runtime, activeNodes, renderNodes: renderNodes);
+    final nextActive = _collectActiveElements(
+      view,
+      runtime,
+      activeNodes,
+      renderNodes: renderNodes,
+    );
     final oldActive = _activeOwned!;
 
     for (final element in oldActive) {
@@ -249,7 +281,8 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
         if (prev != null) _release(element, prev);
         _owned.remove(element);
       } else {
-        final removed = prev != null && _release(element, prev, invalidate: false);
+        final removed =
+            prev != null && _release(element, prev, invalidate: false);
         final added = _acquire(element, inactiveState, invalidate: false);
         if (removed || added) element.invalidate();
         _owned[element] = inactiveState;
@@ -260,7 +293,8 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
       if (oldActive.contains(element)) continue;
       final prev = _owned[element];
       if (prev == activeState) continue;
-      final removed = prev != null && _release(element, prev, invalidate: false);
+      final removed =
+          prev != null && _release(element, prev, invalidate: false);
       final added = _acquire(element, activeState, invalidate: false);
       if (removed || added) element.invalidate();
       _owned[element] = activeState;
@@ -295,16 +329,27 @@ abstract class TreeStateInteraction<D> extends TreeInteraction<D> {
     return result;
   }
 
-  bool _acquire(MarkElement element, NodeState state, {bool invalidate = true}) {
+  bool _acquire(
+    MarkElement element,
+    NodeState state, {
+    bool invalidate = true,
+  }) {
     final states = _owners[element] ??= {};
-    final owners = states.putIfAbsent(state, () => _StateOwners(element.containsState(state)));
+    final owners = states.putIfAbsent(
+      state,
+      () => _StateOwners(element.containsState(state)),
+    );
     owners.owners.add(this);
     final changed = element.addState(state);
     if (changed && invalidate) element.invalidate();
     return changed;
   }
 
-  bool _release(MarkElement element, NodeState state, {bool invalidate = true}) {
+  bool _release(
+    MarkElement element,
+    NodeState state, {
+    bool invalidate = true,
+  }) {
     final states = _owners[element];
     final owners = states?[state];
     if (owners == null) return false;

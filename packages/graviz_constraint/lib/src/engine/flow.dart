@@ -8,7 +8,9 @@ extension _FlowLayout on ConstraintEngine {
     ConstraintEngine._nonNegative(flow.verticalGap, 'verticalGap');
     ConstraintEngine._fraction(flow.horizontalBias, 'horizontalBias');
     ConstraintEngine._fraction(flow.verticalBias, 'verticalBias');
-    if (!flow.padding.isNonNegative || !flow.padding.horizontal.isFinite || !flow.padding.vertical.isFinite) {
+    if (!flow.padding.isNonNegative ||
+        !flow.padding.horizontal.isFinite ||
+        !flow.padding.vertical.isFinite) {
       throw ArgumentError.value(flow.padding, 'padding');
     }
     if (flow.maxElementsWrap != null && flow.maxElementsWrap! < 1) {
@@ -27,7 +29,11 @@ extension _FlowLayout on ConstraintEngine {
   }
 
   // 首轮用父容器上限为包裹的 Flow 分行。固定尺寸和双侧填充直接使用求解结果。
-  ({double limit, bool bounded}) _flowLimit(ConstraintNode node, _Spec spec, AxisDir axis) {
+  ({double limit, bool bounded}) _flowLimit(
+    ConstraintNode node,
+    _Spec spec,
+    AxisDir axis,
+  ) {
     final horizontal = axis == AxisDir.horizontal;
     final mode = spec.mode(axis);
     final links = _links(spec);
@@ -36,8 +42,14 @@ extension _FlowLayout on ConstraintEngine {
     if (mode == SizeMode.fixed ||
         spec.percent.containsKey(axis) ||
         (_parentExtentKnown(axis) &&
-            (mode == SizeMode.matchParent || (mode == SizeMode.matchConstraint && a != null && b != null)))) {
-      return (limit: horizontal ? node.rect.width : node.rect.height, bounded: true);
+            (mode == SizeMode.matchParent ||
+                (mode == SizeMode.matchConstraint &&
+                    a != null &&
+                    b != null)))) {
+      return (
+        limit: horizontal ? node.rect.width : node.rect.height,
+        bounded: true,
+      );
     }
     final double parentLimit = _parentWrap(axis)
         ? _specs[parentId]!.maximum[axis] ?? double.infinity
@@ -45,8 +57,16 @@ extension _FlowLayout on ConstraintEngine {
         ? parentSize.width
         : parentSize.height;
     final from = a != null ? _target(node, a).value : 0.0;
-    final to = b != null && b.targetId != parentId ? _target(node, b).value : parentLimit + _margin(node, b);
-    return (limit: math.max(0.0, math.min(spec.maximum[axis] ?? double.infinity, to - from)), bounded: false);
+    final to = b != null && b.targetId != parentId
+        ? _target(node, b).value
+        : parentLimit + _margin(node, b);
+    return (
+      limit: math.max(
+        0.0,
+        math.min(spec.maximum[axis] ?? double.infinity, to - from),
+      ),
+      bounded: false,
+    );
   }
 
   bool _updateFlows() {
@@ -105,7 +125,15 @@ final class _FlowItem {
   final double min;
   final double max;
 
-  _FlowItem(this.id, this.main, this.cross, this.baseline, {this.weight, required this.min, required this.max}) {
+  _FlowItem(
+    this.id,
+    this.main,
+    this.cross,
+    this.baseline, {
+    this.weight,
+    required this.min,
+    required this.max,
+  }) {
     if (weight != null) main = min;
   }
 }
@@ -125,19 +153,30 @@ final class _FlowPlan {
     }
     for (final entry in offsets.entries) {
       final previous = other.offsets[entry.key];
-      if (previous == null || (previous - entry.value).distance > 1e-7) return false;
+      if (previous == null || (previous - entry.value).distance > 1e-7) {
+        return false;
+      }
     }
     for (final entry in flexSizes.entries) {
       final previous = other.flexSizes[entry.key];
-      if (previous == null || (previous - entry.value).abs() > 1e-7) return false;
+      if (previous == null || (previous - entry.value).abs() > 1e-7) {
+        return false;
+      }
     }
     return true;
   }
 
-  static double _extent(List<double> sizes, double gap) =>
-      sizes.isEmpty ? 0 : sizes.reduce((a, b) => a + b) + (sizes.length - 1) * gap;
+  static double _extent(List<double> sizes, double gap) => sizes.isEmpty
+      ? 0
+      : sizes.reduce((a, b) => a + b) + (sizes.length - 1) * gap;
 
-  static List<double> _positions(List<double> sizes, double available, double gap, ChainStyle style, double bias) {
+  static List<double> _positions(
+    List<double> sizes,
+    double available,
+    double gap,
+    ChainStyle style,
+    double bias,
+  ) {
     final extra = available - _extent(sizes, gap);
     final count = sizes.length;
     var cursor = extra * bias;
@@ -155,11 +194,12 @@ final class _FlowPlan {
     return positions;
   }
 
-  static double _align(double space, FlowAlign alignment) => switch (alignment) {
-    FlowAlign.start => 0,
-    FlowAlign.end => space,
-    _ => space / 2,
-  };
+  static double _align(double space, FlowAlign alignment) =>
+      switch (alignment) {
+        FlowAlign.start => 0,
+        FlowAlign.end => space,
+        _ => space / 2,
+      };
 
   // 对达到上下界的成员重新分配余量，零权重只占最小尺寸。
   static void _distribute(List<_FlowItem> line, double space) {
@@ -181,7 +221,9 @@ final class _FlowPlan {
       if ((total - space).abs() < 1e-7) break;
       final previous = active.length;
       active.removeWhere((item) {
-        final freeze = total > space ? item.main == item.min : item.main == item.max;
+        final freeze = total > space
+            ? item.main == item.min
+            : item.main == item.max;
         if (freeze) space -= item.main;
         return freeze;
       });
@@ -204,7 +246,10 @@ final class _FlowPlan {
     final mainAlign = horizontal ? flow.horizontalAlign : flow.verticalAlign;
     final crossAlign = horizontal ? flow.verticalAlign : flow.horizontalAlign;
     final aligned = flow.wrapMode == FlowWrapMode.aligned;
-    final capacity = math.max(0.0, limit - (horizontal ? padding.horizontal : padding.vertical));
+    final capacity = math.max(
+      0.0,
+      limit - (horizontal ? padding.horizontal : padding.vertical),
+    );
     final lines = <List<_FlowItem>>[];
     final tracks = <double>[];
     final trackBaselines = <double>[];
@@ -213,7 +258,8 @@ final class _FlowPlan {
     for (final item in items) {
       if (lines.isEmpty ||
           (flow.wrapMode != FlowWrapMode.none &&
-              (lines.last.length >= maxCount || used + mainGap + item.main > capacity + 1e-7))) {
+              (lines.last.length >= maxCount ||
+                  used + mainGap + item.main > capacity + 1e-7))) {
         if (aligned && lines.isNotEmpty) break;
         lines.add([]);
         used = 0;
@@ -232,7 +278,9 @@ final class _FlowPlan {
           var before = 0.0, after = 0.0;
           for (var i = col; i < items.length; i += count) {
             final item = items[i];
-            final ascent = mainAlign == FlowAlign.baseline ? item.baseline : 0.0;
+            final ascent = mainAlign == FlowAlign.baseline
+                ? item.baseline
+                : 0.0;
             before = math.max(before, ascent);
             after = math.max(after, item.main - ascent);
           }
@@ -264,7 +312,10 @@ final class _FlowPlan {
       }
       baselines.add(before);
       crossSizes.add(before + after);
-      naturalMain = math.max(naturalMain, _extent([for (final item in line) item.main], mainGap));
+      naturalMain = math.max(
+        naturalMain,
+        _extent([for (final item in line) item.main], mainGap),
+      );
     }
     final naturalCross = _extent(crossSizes, crossGap);
     final intrinsic = Size(
@@ -304,7 +355,10 @@ final class _FlowPlan {
         final x = horizontal ? main : cross;
         final y = horizontal ? cross : main;
         final w = horizontal ? item.main : item.cross;
-        offsets[item.id] = Offset(padding.left + (rtl ? innerWidth - x - w : x), padding.top + y);
+        offsets[item.id] = Offset(
+          padding.left + (rtl ? innerWidth - x - w : x),
+          padding.top + y,
+        );
       }
     }
     return _FlowPlan(intrinsic, offsets, flexSizes);

@@ -99,11 +99,8 @@ class ManyBodyForce<V, E> extends GForce<V, E> {
     final n = attrs.length;
     if (n == 0) return;
 
-    final tree = QuadTree.fromList<GForceVertexAttr>(
-      _getX,
-      _getY,
-      attrs,
-    )..visitAfter(_accumulate);
+    final tree = QuadTree.fromList<GForceVertexAttr>(_getX, _getY, attrs)
+      ..visitAfter(_accumulate);
     _curAlpha = alpha;
     for (int i = 0; i < n; ++i) {
       final attr = attrs[i];
@@ -118,7 +115,13 @@ class ManyBodyForce<V, E> extends GForce<V, E> {
     }
   }
 
-  VisitResult _accumulate(QuadNode<GForceVertexAttr> quad, double x0, double y0, double x1, double y1) {
+  VisitResult _accumulate(
+    QuadNode<GForceVertexAttr> quad,
+    double x0,
+    double y0,
+    double x1,
+    double y1,
+  ) {
     double strength = 0;
     double weight = 0;
     if (quad.isInternal) {

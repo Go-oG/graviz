@@ -270,7 +270,7 @@ abstract class PathHelper {
   }
 
   ///给定线段端点[start] [end],和当前线段开始位置在整个线段的累积位置 [startLenOffset]，
-  ///以及dash 和 dash总长度，以及当前线段终止位置[lenT], [0,1]
+  /// 以及dash 和 dash总长度，以及当前线段终止位置[lenT], `[0,1]`
   ///求返回所有的实线端点
   static List<Offset> dashLine(Offset start, Offset end, double startLenOffset, List<double> dashList, double lenT) {
     final resultList = <Offset>[];

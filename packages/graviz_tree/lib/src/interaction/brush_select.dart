@@ -30,7 +30,11 @@ class TreeBrushSelectInteraction<D> extends AbstractBrushInteraction {
     super.enable,
     super.events,
   }) {
-    _selectionInteraction = TreeSelectInteraction<D>(selection: selection, markId: markId, events: const []);
+    _selectionInteraction = TreeSelectInteraction<D>(
+      selection: selection,
+      markId: markId,
+      events: const [],
+    );
   }
 
   @override
@@ -44,12 +48,19 @@ class TreeBrushSelectInteraction<D> extends AbstractBrushInteraction {
       enable && !isDisposed && _selectionInteraction.hitTest(c, globalOffset);
 
   @override
-  List<CoordView> searchCoords(Context c, Offset globalOffset, {bool useContainerBox = true}) => super
+  List<CoordView> searchCoords(
+    Context c,
+    Offset globalOffset, {
+    bool useContainerBox = true,
+  }) => super
       .searchCoords(c, globalOffset, useContainerBox: useContainerBox)
       .where(
-        (coord) => coord.markViews.whereType<BaseTreeView<D, BaseTreeMark<D>>>().any(
-          (view) => (markId == null || view.mark.id == markId) && identical(view.renderData?.data, selection.tree),
-        ),
+        (coord) =>
+            coord.markViews.whereType<BaseTreeView<D, BaseTreeMark<D>>>().any(
+              (view) =>
+                  (markId == null || view.mark.id == markId) &&
+                  identical(view.renderData?.data, selection.tree),
+            ),
       )
       .toList();
 
@@ -76,14 +87,20 @@ class TreeBrushSelectInteraction<D> extends AbstractBrushInteraction {
   /// 使用全局选区更新模型，可供外部框选组件直接调用
   void selectRect(Context c, CoordView coord, Rect globalRect) {
     if (!enable || isDisposed || c.isDisposed) return;
-    final views = coord.markViews.whereType<BaseTreeView<D, BaseTreeMark<D>>>().where(
-      (view) => identical(view.renderData?.data, selection.tree),
-    );
-    final hits = TreeHitTester<D>(
-      markId: markId,
-      strategy: hitStrategy,
-    ).hitTestRect(views, globalRect, strategy: brush.strategy, leavesOnly: leavesOnly);
-    final nodes = hits.where((hit) => hit.isCurrent).map((hit) => hit.node).toSet();
+    final views = coord.markViews
+        .whereType<BaseTreeView<D, BaseTreeMark<D>>>()
+        .where((view) => identical(view.renderData?.data, selection.tree));
+    final hits = TreeHitTester<D>(markId: markId, strategy: hitStrategy)
+        .hitTestRect(
+          views,
+          globalRect,
+          strategy: brush.strategy,
+          leavesOnly: leavesOnly,
+        );
+    final nodes = hits
+        .where((hit) => hit.isCurrent)
+        .map((hit) => hit.node)
+        .toSet();
     if (mergeBranches && nodes.length > 1) {
       nodes.removeWhere((node) {
         var parent = node.parent;
@@ -103,16 +120,19 @@ class TreeBrushSelectInteraction<D> extends AbstractBrushInteraction {
   }
 
   @override
-  void didEndBrush(Context c, CoordView coord, Rect rect) => selectRect(c, coord, rect);
+  void didEndBrush(Context c, CoordView coord, Rect rect) =>
+      selectRect(c, coord, rect);
 
   @override
-  void didSyncBrush(Context c, CoordView coord, Rect rect) => selectRect(c, coord, rect);
+  void didSyncBrush(Context c, CoordView coord, Rect rect) =>
+      selectRect(c, coord, rect);
 
   @override
   void didCancelBrush(Context c, CoordView coord) => selection.clear();
 
   @override
-  void didRemoveBrush(Context? c, CoordView? coord, bool emit) => selection.clear();
+  void didRemoveBrush(Context? c, CoordView? coord, bool emit) =>
+      selection.clear();
 
   @override
   void onDetach(Context context) {

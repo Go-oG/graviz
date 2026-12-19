@@ -42,10 +42,12 @@ class RectCollisionChecker implements CollisionChecker {
     final p1 = c1.getPosition();
     final p2 = c2.getPosition();
 
-    if ((p1.x + c1.getCanvasSize().width < p2.x) || (p2.x + c2.getCanvasSize().width < p1.x)) {
+    if ((p1.x + c1.getCanvasSize().width < p2.x) ||
+        (p2.x + c2.getCanvasSize().width < p1.x)) {
       return false;
     }
-    if ((p1.y + c1.getCanvasSize().height < p2.y) || (p2.y + c2.getCanvasSize().height < p1.y)) {
+    if ((p1.y + c1.getCanvasSize().height < p2.y) ||
+        (p2.y + c2.getCanvasSize().height < p1.y)) {
       return false;
     }
     return true;
@@ -71,13 +73,13 @@ class PixelCollisionChecker implements CollisionChecker {
     final startX = p1.x > p2.x ? p1.x : p2.x;
     final endX =
         (p1.x + c1.getCanvasSize().width) < (p2.x + c2.getCanvasSize().width)
-            ? (p1.x + c1.getCanvasSize().width)
-            : (p2.x + c2.getCanvasSize().width);
+        ? (p1.x + c1.getCanvasSize().width)
+        : (p2.x + c2.getCanvasSize().width);
     final startY = p1.y > p2.y ? p1.y : p2.y;
     final endY =
         (p1.y + c1.getCanvasSize().height) < (p2.y + c2.getCanvasSize().height)
-            ? (p1.y + c1.getCanvasSize().height)
-            : (p2.y + c2.getCanvasSize().height);
+        ? (p1.y + c1.getCanvasSize().height)
+        : (p2.y + c2.getCanvasSize().height);
 
     final endX1 = endX - p1.x;
     final endX2 = endX - p2.x;
@@ -88,11 +90,13 @@ class PixelCollisionChecker implements CollisionChecker {
     for (int i = stepSize - 1; i >= 0; i--) {
       for (int y = startY + i; y < endY; y += stepSize) {
         final y1 = y - p1.y;
-        int a1 = p1.x + raster1.nextNotTransparentPixel(startX - p1.x, endX1, y1);
+        int a1 =
+            p1.x + raster1.nextNotTransparentPixel(startX - p1.x, endX1, y1);
         if (a1 == stop1) continue;
 
         final y2 = y - p2.y;
-        int a2 = p2.x + raster2.nextNotTransparentPixel(startX - p2.x, endX2, y2);
+        int a2 =
+            p2.x + raster2.nextNotTransparentPixel(startX - p2.x, endX2, y2);
         if (a2 == stop2) continue;
 
         while (true) {

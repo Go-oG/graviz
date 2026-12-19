@@ -23,7 +23,11 @@ enum GeoScaleMode {
 
 /// 计算缩放后的有效世界坐标尺寸
 double resolveGeoScaledSize(double base, double zoom, GeoScaleMode mode) {
-  if (base <= 0 || !base.isFinite || zoom <= 0 || !zoom.isFinite || mode == GeoScaleMode.world) {
+  if (base <= 0 ||
+      !base.isFinite ||
+      zoom <= 0 ||
+      !zoom.isFinite ||
+      mode == GeoScaleMode.world) {
     return base;
   }
   return switch (mode) {
@@ -83,7 +87,14 @@ class GeoRoamInteraction extends Interaction {
   }) : assert(minZoom > 0 && maxZoom >= minZoom),
        assert(wheelSensitivity > 0),
        assert(doubleTapZoomFactor > 1),
-       super(events: const [TriggerEvent.drag, TriggerEvent.zoom, TriggerEvent.doubleTap, TriggerEvent.tap]);
+       super(
+         events: const [
+           TriggerEvent.drag,
+           TriggerEvent.zoom,
+           TriggerEvent.doubleTap,
+           TriggerEvent.tap,
+         ],
+       );
 
   @override
   void onDetach(Context context) {
@@ -95,7 +106,8 @@ class GeoRoamInteraction extends Interaction {
   }
 
   @override
-  bool hitTest(Context c, Offset globalOffset) => _findGeoCoord(c, globalOffset) != null;
+  bool hitTest(Context c, Offset globalOffset) =>
+      _findGeoCoord(c, globalOffset) != null;
 
   @override
   void onScrollStart(Context c, GestureEvent event) {
@@ -183,9 +195,13 @@ class GeoRoamInteraction extends Interaction {
     final camera = coord.worldCamera;
     if (camera == null) return;
     final scale = event.scale;
-    final scaleDelta = (scale.isFinite && scale > 0 && _lastPinchScale > 0) ? scale / _lastPinchScale : 1.0;
+    final scaleDelta = (scale.isFinite && scale > 0 && _lastPinchScale > 0)
+        ? scale / _lastPinchScale
+        : 1.0;
     final prevFocal = _lastPinchFocal;
-    final focalDelta = prevFocal == null ? Offset.zero : event.focalPoint - prevFocal;
+    final focalDelta = prevFocal == null
+        ? Offset.zero
+        : event.focalPoint - prevFocal;
     _lastPinchScale = scale.isFinite && scale > 0 ? scale : _lastPinchScale;
     _lastPinchFocal = event.focalPoint;
 
@@ -196,7 +212,9 @@ class GeoRoamInteraction extends Interaction {
         camera.scrollByView(-focalDelta);
       }
       if (enableZoom && (scaleDelta - 1.0).abs() > 1e-6) {
-        final targetZoom = (camera.x.zoom * scaleDelta).clamp(minZoom, maxZoom).toDouble();
+        final targetZoom = (camera.x.zoom * scaleDelta)
+            .clamp(minZoom, maxZoom)
+            .toDouble();
         camera.zoomAtView(targetZoom, localFocal);
       }
       _clampCameraScroll(coord, camera);
@@ -212,7 +230,11 @@ class GeoRoamInteraction extends Interaction {
 
   @override
   void onTap(Context c, GestureEvent event) {
-    if (!enableDoubleTapZoom || !enableZoom || c.gestureDispatcher.config.enableDoubleTap) return;
+    if (!enableDoubleTapZoom ||
+        !enableZoom ||
+        c.gestureDispatcher.config.enableDoubleTap) {
+      return;
+    }
     final ts = event.rawEvent.timeStamp;
     final lastTs = _lastTapTime;
     final lastPos = _lastTapPos;
@@ -250,11 +272,15 @@ class GeoRoamInteraction extends Interaction {
     final zoomOut = HardwareKeyboard.instance.isShiftPressed;
     final double targetZoom;
     if (zoomOut) {
-      targetZoom = (currentZoom / doubleTapZoomFactor).clamp(minZoom, maxZoom).toDouble();
+      targetZoom = (currentZoom / doubleTapZoomFactor)
+          .clamp(minZoom, maxZoom)
+          .toDouble();
     } else if (currentZoom >= maxZoom - 1e-4) {
       targetZoom = 1.0.clamp(minZoom, maxZoom).toDouble();
     } else {
-      targetZoom = (currentZoom * doubleTapZoomFactor).clamp(minZoom, maxZoom).toDouble();
+      targetZoom = (currentZoom * doubleTapZoomFactor)
+          .clamp(minZoom, maxZoom)
+          .toDouble();
     }
     if ((targetZoom - currentZoom).abs() <= 1e-6) return;
 
@@ -262,7 +288,10 @@ class GeoRoamInteraction extends Interaction {
     final anchorWorld = camera.viewToContent(localPoint);
     final targetScroll = _clampScrollOffset(
       coord,
-      Offset(anchorWorld.dx - localPoint.dx / targetZoom, anchorWorld.dy - localPoint.dy / targetZoom),
+      Offset(
+        anchorWorld.dx - localPoint.dx / targetZoom,
+        anchorWorld.dy - localPoint.dy / targetZoom,
+      ),
       targetZoom,
     );
 
@@ -308,7 +337,9 @@ class GeoRoamInteraction extends Interaction {
     _syncCameraLimits(coord);
 
     final factor = math.exp(-dy * wheelSensitivity).clamp(0.25, 4.0);
-    final targetZoom = (camera.x.zoom * factor).clamp(minZoom, maxZoom).toDouble();
+    final targetZoom = (camera.x.zoom * factor)
+        .clamp(minZoom, maxZoom)
+        .toDouble();
     if ((targetZoom - camera.x.zoom).abs() <= 1e-6) return;
     final localPoint = _toViewPoint(coord, event.position);
     camera.batch(() {
@@ -347,16 +378,28 @@ class GeoRoamInteraction extends Interaction {
     final y = camera.y;
     if (x is! InfiniteViewport || y is! InfiniteViewport) return;
     if (!constrainBounds) {
-      x.setScrollBounds(minScroll: double.negativeInfinity, maxScroll: double.infinity);
-      y.setScrollBounds(minScroll: double.negativeInfinity, maxScroll: double.infinity);
+      x.setScrollBounds(
+        minScroll: double.negativeInfinity,
+        maxScroll: double.infinity,
+      );
+      y.setScrollBounds(
+        minScroll: double.negativeInfinity,
+        maxScroll: double.infinity,
+      );
       return;
     }
     final bounds = _geoBoundsOf(coord);
     if (bounds == null || !bounds.isFinite) return;
     final halfW = x.viewSize / (2 * x.zoom);
     final halfH = y.viewSize / (2 * y.zoom);
-    x.setScrollBounds(minScroll: bounds.left - halfW, maxScroll: bounds.right - halfW);
-    y.setScrollBounds(minScroll: bounds.top - halfH, maxScroll: bounds.bottom - halfH);
+    x.setScrollBounds(
+      minScroll: bounds.left - halfW,
+      maxScroll: bounds.right - halfW,
+    );
+    y.setScrollBounds(
+      minScroll: bounds.top - halfH,
+      maxScroll: bounds.bottom - halfH,
+    );
   }
 
   void _clampCameraScroll(CoordView coord, WorldCamera camera) {
@@ -408,7 +451,7 @@ class GeoRoamInteraction extends Interaction {
   }
 }
 
-/// 面向正射等球面投影的拖拽转球交互，通过动态更新球面旋转角 [lambda, phi, gamma] 实现交互旋转
+/// 面向正射等球面投影的拖拽转球交互，通过动态更新球面旋转角 `[lambda, phi, gamma]` 实现交互旋转
 class GeoGlobeRotateInteraction extends Interaction {
   final double sensitivity;
   final double minPhi;
@@ -429,7 +472,8 @@ class GeoGlobeRotateInteraction extends Interaction {
        super(events: const [TriggerEvent.drag]);
 
   @override
-  bool hitTest(Context c, Offset globalOffset) => _findGlobeCoord(c, globalOffset) != null;
+  bool hitTest(Context c, Offset globalOffset) =>
+      _findGlobeCoord(c, globalOffset) != null;
 
   @override
   void onScrollStart(Context c, GestureEvent event) {
@@ -441,13 +485,22 @@ class GeoGlobeRotateInteraction extends Interaction {
     if (event.rawEvent is PointerScrollEvent) return;
     final coord = _activeCoord;
     if (coord == null || coord.isDisposed || event.delta == Offset.zero) return;
-    final geoViews = coord.markViews.whereType<GeoView>().toList(growable: false);
+    final geoViews = coord.markViews.whereType<GeoView>().toList(
+      growable: false,
+    );
     if (geoViews.isEmpty) return;
 
     final current = geoViews.first.effectiveRotate;
-    final nextLambda = ((current[0] + event.delta.dx * sensitivity + 180) % 360) - 180;
-    final nextPhi = (current[1] - event.delta.dy * sensitivity).clamp(minPhi, maxPhi).toDouble();
-    final next = <double>[nextLambda, nextPhi, current.length > 2 ? current[2] : 0.0];
+    final nextLambda =
+        ((current[0] + event.delta.dx * sensitivity + 180) % 360) - 180;
+    final nextPhi = (current[1] - event.delta.dy * sensitivity)
+        .clamp(minPhi, maxPhi)
+        .toDouble();
+    final next = <double>[
+      nextLambda,
+      nextPhi,
+      current.length > 2 ? current[2] : 0.0,
+    ];
 
     for (final view in geoViews) {
       view.setRuntimeRotate(next);
@@ -466,7 +519,9 @@ class GeoGlobeRotateInteraction extends Interaction {
       final coord = coords[i];
       if (coordId != null && coord.id != coordId) continue;
       final views = coord.markViews.whereType<GeoView>();
-      if (views.any((v) => v.mark.projection.type != GeoProjectionType.identity)) {
+      if (views.any(
+        (v) => v.mark.projection.type != GeoProjectionType.identity,
+      )) {
         return coord;
       }
     }
@@ -483,7 +538,9 @@ final class _CameraTweenNode extends BaseAnimNode {
   @override
   AnimFrameResult onFrame(int beginMicros, int nowMicros, int deltaMicros) {
     final total = duration.inMicroseconds;
-    final t = total <= 0 ? 1.0 : ((nowMicros - beginMicros) / total).clamp(0.0, 1.0);
+    final t = total <= 0
+        ? 1.0
+        : ((nowMicros - beginMicros) / total).clamp(0.0, 1.0);
     final keep = onUpdate(t);
     if (!keep || t >= 1.0) {
       return AnimFrameResult.completed;

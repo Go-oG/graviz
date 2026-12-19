@@ -58,7 +58,12 @@ final class GeoPolylabel {
 
     // 以主外环质心作为初始候选，避免退化情况下落到格点外
     var bestCell = _centroidCell(mainRing, polygon);
-    final bboxCell = _Cell(mainBounds.center.dx, mainBounds.center.dy, 0, polygon);
+    final bboxCell = _Cell(
+      mainBounds.center.dx,
+      mainBounds.center.dy,
+      0,
+      polygon,
+    );
     if (bboxCell.d > bestCell.d) {
       bestCell = bboxCell;
     }
@@ -142,7 +147,11 @@ final class GeoPolylabel {
   }
 
   /// 点到多边形边界的有符号距离（内部为正，外部为负）
-  static double _pointToPolygonDist(double x, double y, List<Float64List> polygon) {
+  static double _pointToPolygonDist(
+    double x,
+    double y,
+    List<Float64List> polygon,
+  ) {
     var inside = false;
     var minDistSq = double.infinity;
     for (final ring in polygon) {
@@ -167,7 +176,14 @@ final class GeoPolylabel {
     return inside ? dist : -dist;
   }
 
-  static double _segDistSq(double px, double py, double ax, double ay, double bx, double by) {
+  static double _segDistSq(
+    double px,
+    double py,
+    double ax,
+    double ay,
+    double bx,
+    double by,
+  ) {
     var x = ax;
     var y = ay;
     var dx = bx - x;
@@ -233,7 +249,9 @@ final class _MaxHeap {
         final right = left + 1;
         var largest = idx;
         if (left < n && _items[left].max > _items[largest].max) largest = left;
-        if (right < n && _items[right].max > _items[largest].max) largest = right;
+        if (right < n && _items[right].max > _items[largest].max) {
+          largest = right;
+        }
         if (largest == idx) break;
         final tmp = _items[idx];
         _items[idx] = _items[largest];

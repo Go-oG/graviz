@@ -11,7 +11,12 @@ abstract final class TickSteps {
   static List<num> ticksFromStep(num start, num step, int count) {
     final end = start + (count - 1) * step;
     final narrow = step <= math.max(start.abs(), end.abs()) * 1e-13;
-    if (!narrow) return List<num>.generate(count, (i) => ScaleUtils.prettyNumber(start + i * step));
+    if (!narrow) {
+      return List<num>.generate(
+        count,
+        (i) => ScaleUtils.prettyNumber(start + i * step),
+      );
+    }
     final ticks = <num>[];
     for (var i = 0; i < count; i++) {
       final tick = start + i * step;

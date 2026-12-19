@@ -214,7 +214,7 @@ class XAxisView extends BaseGridAxis {
     final sx = pixelOf(range.start);
     final ex = pixelOf(range.end);
     final dy = getXAxisLineY(inside: tickIsInside, tickSize: tickLength);
-    return LineShape(Offset(sx, dy), Offset(ex, dy),dash: axisLine.dash);
+    return LineShape(Offset(sx, dy), Offset(ex, dy), dash: axisLine.dash);
   }
 
   @override
@@ -346,7 +346,7 @@ class YAxisView extends BaseGridAxis {
     final sy = pixelOf(range.start);
     final ey = pixelOf(range.end);
     final dx = getYAxisLineX(inside: tickIsInside, tickSize: tickLength);
-    return LineShape(Offset(dx, sy), Offset(dx, ey),dash: axisLine.dash);
+    return LineShape(Offset(dx, sy), Offset(dx, ey), dash: axisLine.dash);
   }
 
   @override

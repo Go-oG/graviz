@@ -21,7 +21,7 @@ extension PaintExtension on Paint {
     strokeMiterLimit = 4.0;
     strokeWidth = 1;
     style = PaintingStyle.stroke;
-    isAntiAlias=true;
+    isAntiAlias = true;
   }
 }
 

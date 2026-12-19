@@ -163,7 +163,7 @@ class PaintStyle extends Style {
 
   /// 返回将填充色和描边色的原有透明度分别乘以 [factor] 后的样式
   ///
-  /// 缺失的颜色保持为空，其余样式属性保持不变，不修改传入的 [style]
+  /// 缺失的颜色保持为空，其余样式属性保持不变，不修改当前样式
   /// 仅在确认允许直接合并透明度后使用，不负责缩放渐变或阴影的透明度
   PaintStyle scaleStyleAlpha(double factor) {
     final strokeColor = this.strokeColor;

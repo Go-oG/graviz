@@ -4,12 +4,18 @@ enum OptimizationGoal {
   maximize;
 
   /// [score] 是否严格优于 [reference]
-  bool isBetter(double score, double reference) => this == minimize ? score < reference : score > reference;
+  bool isBetter(double score, double reference) =>
+      this == minimize ? score < reference : score > reference;
 }
 
 /// 随机求解器一次运行中评估得到的最佳结果
 class OptimizationResult<T> {
-  const OptimizationResult({required this.bestCandidate, required this.bestScore, required this.iterations, required this.evaluations});
+  const OptimizationResult({
+    required this.bestCandidate,
+    required this.bestScore,
+    required this.iterations,
+    required this.evaluations,
+  });
 
   /// 最佳候选本身，遵循回调返回值的所有权约定。
   final T bestCandidate;
@@ -39,4 +45,5 @@ double? validateTargetScore(num? targetScore) {
   return score;
 }
 
-bool reachesTarget(OptimizationGoal goal, double score, double? target) => target != null && (score == target || goal.isBetter(score, target));
+bool reachesTarget(OptimizationGoal goal, double score, double? target) =>
+    target != null && (score == target || goal.isBetter(score, target));

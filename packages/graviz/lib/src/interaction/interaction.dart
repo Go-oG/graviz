@@ -162,7 +162,8 @@ abstract class Interaction extends GestureNode with DisposerMixin {
   FrameCoalescer<T> createFrameCoalescer<T>({
     required void Function(T value) callback,
     T Function(T previous, T next)? merge,
-    bool leading = true,}) {
+    bool leading = true,
+  }) {
     final coalescer = FrameCoalescer<T>(
       leading: leading,
       merge: merge,

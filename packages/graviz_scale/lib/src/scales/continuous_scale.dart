@@ -74,7 +74,12 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
   @override
   List<D> getTicks() {
     return tickMethod
-        .ticks(domainToTickValue(domain.first), domainToTickValue(domain.last), tickCount, getTickOption())
+        .ticks(
+          domainToTickValue(domain.first),
+          domainToTickValue(domain.last),
+          tickCount,
+          getTickOption(),
+        )
         .map(tickValueToDomain)
         .toList();
   }
@@ -83,16 +88,31 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
   AxisShowData computeShowData(AxisComputeOption options) {
     final queryRange = options.queryRange(isCategory: false);
     final values = _axisTickValues(options, queryRange);
-    final domainMin = math.min(domainToTickValue(domain.first), domainToTickValue(domain.last));
-    final domainMax = math.max(domainToTickValue(domain.first), domainToTickValue(domain.last));
+    final domainMin = math.min(
+      domainToTickValue(domain.first),
+      domainToTickValue(domain.last),
+    );
+    final domainMax = math.max(
+      domainToTickValue(domain.first),
+      domainToTickValue(domain.last),
+    );
     final domainEps = (domainMax - domainMin).abs() * 1e-9;
 
     final pairs = <({double value, double pos})>[];
     for (final value in values) {
-      if (value < domainMin - domainEps || value > domainMax + domainEps) continue;
+      if (value < domainMin - domainEps || value > domainMax + domainEps) {
+        continue;
+      }
       final mapped = map(tickValueToDomain(value));
-      if (mapped is! num || !mapped.isFinite || !isNearRange(mapped.toDouble(), queryRange)) continue;
-      pairs.add((value: fixFloatingError(value.toDouble()), pos: mapped.clamp(0.0, 1.0).toDouble()));
+      if (mapped is! num ||
+          !mapped.isFinite ||
+          !isNearRange(mapped.toDouble(), queryRange)) {
+        continue;
+      }
+      pairs.add((
+        value: fixFloatingError(value.toDouble()),
+        pos: mapped.clamp(0.0, 1.0).toDouble(),
+      ));
     }
 
     pairs.sort((a, b) => a.pos.compareTo(b.pos));
@@ -114,7 +134,12 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
         ),
       );
     }
-    return indexedAxisResult(options, queryRange: queryRange, data: ticks, bands: bands);
+    return indexedAxisResult(
+      options,
+      queryRange: queryRange,
+      data: ticks,
+      bands: bands,
+    );
   }
 
   List<num> _axisTickValues(AxisComputeOption options, NormalizedRange query) {
@@ -130,7 +155,8 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
     final start = math.min(a, b);
     final stop = math.max(a, b);
     final count = options.splitCountFor(query);
-    double? positive(double? value) => value != null && value.isFinite && value > 0 ? value : null;
+    double? positive(double? value) =>
+        value != null && value.isFinite && value > 0 ? value : null;
     final interval = positive(options.interval);
     final minInterval = positive(options.minInterval);
     final maxInterval = positive(options.maxInterval);
@@ -150,7 +176,12 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
       }
     }
     if (breaks?.isNotEmpty == true) {
-      return TickMethods.d3Ticks.ticks(start, stop, count, D3LinearTickOptions(breaks: breaks!));
+      return TickMethods.d3Ticks.ticks(
+        start,
+        stop,
+        count,
+        D3LinearTickOptions(breaks: breaks!),
+      );
     }
     return tickMethod.ticks(start, stop, count, getTickOption());
   }
@@ -159,7 +190,9 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
     if (pos == range.first) return domainToTickValue(domain.first).toDouble();
     if (pos == range.last) return domainToTickValue(domain.last).toDouble();
     final value = invert(pos as R);
-    if (value != null) return fixFloatingError(domainToTickValue(value).toDouble());
+    if (value != null) {
+      return fixFloatingError(domainToTickValue(value).toDouble());
+    }
 
     // 单向插值器没有解析逆映射，按单调输出定位视口。
     var a = domainToTickValue(domain.first).toDouble();
@@ -216,13 +249,20 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
       getTickOption(),
     );
     if (ends.length < 2) return;
-    setDomain([tickValueToDomain(ends.first), ...domain.getRange(1, domain.length - 1), tickValueToDomain(ends.last)]);
+    setDomain([
+      tickValueToDomain(ends.first),
+      ...domain.getRange(1, domain.length - 1),
+      tickValueToDomain(ends.last),
+    ]);
   }
 
   ScaleTransform chooseClamp(ScaleTransform transform) {
     if (!clamp) return identity;
     final last = math.min(domain.length, range.length) - 1;
-    final limit = ScaleUtils.createClamp(asNum(transform(domain.first)), asNum(transform(domain[last])));
+    final limit = ScaleUtils.createClamp(
+      asNum(transform(domain.first)),
+      asNum(transform(domain[last])),
+    );
     return (x) => limit(asNum(x));
   }
 
@@ -232,16 +272,22 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
   @override
   void rebuild() {
     if (domain.length < 2 || range.length < 2) {
-      throw ArgumentError('Continuous scales require at least two domain and range values');
+      throw ArgumentError(
+        'Continuous scales require at least two domain and range values',
+      );
     }
     prepareDomainAndRange();
     final count = math.min(domain.length, range.length);
     final transforms = chooseTransforms();
     final transform = transforms.first;
     final untransform = transforms.last;
-    final d = [for (var i = 0; i < count; i++) asNum(transform(domain[i])).toDouble()];
+    final d = [
+      for (var i = 0; i < count; i++) asNum(transform(domain[i])).toDouble(),
+    ];
     final r = [for (var i = 0; i < count; i++) asNum(range[i]).toDouble()];
-    final custom = interpolate == ScaleUtils.createInterpolateValue ? null : interpolate;
+    final custom = interpolate == ScaleUtils.createInterpolateValue
+        ? null
+        : interpolate;
     final forward = _NumberMap.build(
       d,
       r,
@@ -252,12 +298,21 @@ abstract class ContinuousScale<D, R> extends TickScale<D, R, D?> {
           : List.generate(
               count - 1,
               (i) => d.first > d.last
-                  ? custom(range[count - 1 - i] as Object, range[count - 2 - i] as Object)
+                  ? custom(
+                      range[count - 1 - i] as Object,
+                      range[count - 2 - i] as Object,
+                    )
                   : custom(range[i] as Object, range[i + 1] as Object),
             ),
     );
     final directInverse = untransform == identity;
-    final backward = _NumberMap.build(r, d, directInverse && clamp, false, null);
+    final backward = _NumberMap.build(
+      r,
+      d,
+      directInverse && clamp,
+      false,
+      null,
+    );
     final lo = math.min(d.first, d.last);
     final hi = math.max(d.first, d.last);
     final limit = clamp;
@@ -282,7 +337,13 @@ abstract class _NumberMap {
 
   num map(double x);
 
-  static _NumberMap build(List<double> from, List<double> to, bool clamp, bool round, List<_Interpolator>? custom) {
+  static _NumberMap build(
+    List<double> from,
+    List<double> to,
+    bool clamp,
+    bool round,
+    List<_Interpolator>? custom,
+  ) {
     final reverse = from.first > from.last;
     final x = reverse ? from.reversed.toList() : from;
     final y = reverse ? to.reversed.toList() : to;
@@ -319,8 +380,13 @@ final class _SegmentMap extends _NumberMap {
   final Float64List x, y, invSpan, span;
   final List<_Interpolator>? interpolators;
 
-  _SegmentMap(List<double> from, List<double> to, super.clamp, super.round, this.interpolators)
-    : x = Float64List.fromList(from),
+  _SegmentMap(
+    List<double> from,
+    List<double> to,
+    super.clamp,
+    super.round,
+    this.interpolators,
+  ) : x = Float64List.fromList(from),
       y = Float64List.fromList(to),
       invSpan = Float64List(from.length - 1),
       span = Float64List(from.length - 1) {
@@ -349,7 +415,9 @@ final class _SegmentMap extends _NumberMap {
         ? 1.0
         : (value - x[i]) * invSpan[i];
     final custom = interpolators;
-    final result = custom == null ? (t == 1 ? y[i + 1] : y[i] + t * span[i]) : custom[i](t) as num;
+    final result = custom == null
+        ? (t == 1 ? y[i + 1] : y[i] + t * span[i])
+        : custom[i](t) as num;
     return round && result.isFinite ? result.round() : result;
   }
 }

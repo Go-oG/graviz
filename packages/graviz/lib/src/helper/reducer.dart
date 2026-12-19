@@ -50,10 +50,7 @@ class Reducers {
   static num max(Object obj, List<Object?> inputs) {
     if (inputs.isEmpty) return double.nan;
 
-    List<num> values = inputs
-        .map((e) => asNum(e, allowDateTime: true))
-        .nonNulls
-        .toList();
+    List<num> values = inputs.map((e) => asNum(e, allowDateTime: true)).nonNulls.toList();
     if (values.isEmpty) {
       return double.nan;
     }
@@ -64,10 +61,7 @@ class Reducers {
   static num min(Object obj, List<Object?> inputs) {
     if (inputs.isEmpty) return double.nan;
 
-    List<num> values = inputs
-        .map((e) => asNum(e, allowDateTime: true))
-        .nonNulls
-        .toList();
+    List<num> values = inputs.map((e) => asNum(e, allowDateTime: true)).nonNulls.toList();
     if (values.isEmpty) {
       return double.nan;
     }
@@ -76,9 +70,7 @@ class Reducers {
   }
 
   static num median(Object obj, List<Object?> inputs) {
-    final numList =
-        inputs.map((e) => asNum(e, allowDateTime: false)).nonNulls.toList()
-          ..sort();
+    final numList = inputs.map((e) => asNum(e, allowDateTime: false)).nonNulls.toList()..sort();
     if (numList.isEmpty) return double.nan;
     final mid = numList.length ~/ 2;
     if (numList.length.isOdd) return numList[mid].toDouble();

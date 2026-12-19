@@ -40,7 +40,9 @@ ShapeMark<VennData> vennMark({
   final codeList = List<Encoder<VennData>>.from(encoders);
   codeList.removeWhere((e) => e.dim == Dim.shape || e.dim.isPosDim);
   if (!codeList.any((e) => e.dim == Dim.label)) {
-    codeList.add(Encoder.of(dim: Dim.label, accessor: (data, _) => data.sets.join(' ∩ ')));
+    codeList.add(
+      Encoder.of(dim: Dim.label, accessor: (data, _) => data.sets.join(' ∩ ')),
+    );
   }
   return ShapeMark<VennData>(
     dataProvider: ConstDataProvider(List.of(data)),
@@ -61,7 +63,9 @@ ShapeMark<VennData> vennMark({
     tileCache: tileCache,
     shapeBuilder: shapeBuilder,
     stateResolver: stateResolver,
-    layoutTransform: layoutTransform ?? VennMarkLayout(config ?? VennConfig(), padding: padding),
+    layoutTransform:
+        layoutTransform ??
+        VennMarkLayout(config ?? VennConfig(), padding: padding),
   );
 }
 
@@ -74,7 +78,11 @@ class VennShapeSpec extends ShapeSpec {
 
   @override
   Shape build(MarkView view, ShapeDesc desc) {
-    final shape = VennShape(result, center: desc.boundary.boxCenter, dash: desc.dash);
+    final shape = VennShape(
+      result,
+      center: desc.boundary.boxCenter,
+      dash: desc.dash,
+    );
     if (shape.boundary.asRect.isEmpty) {
       return EmptyShape();
     }
@@ -82,7 +90,9 @@ class VennShapeSpec extends ShapeSpec {
   }
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is VennShapeSpec && result == other.result;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VennShapeSpec && result == other.result;
 
   @override
   int get hashCode => Object.hash(name, result);
@@ -99,7 +109,10 @@ class VennShape extends BaseShape {
     final offset = center == null ? Offset.zero : center - bounds.center;
     _path = path.shift(offset);
     _textCenter =
-        (result.textCenter.disjoint ? bounds.center : Offset(result.textCenter.x, result.textCenter.y)) + offset;
+        (result.textCenter.disjoint
+            ? bounds.center
+            : Offset(result.textCenter.x, result.textCenter.y)) +
+        offset;
   }
 
   @override
@@ -109,7 +122,8 @@ class VennShape extends BaseShape {
   bool get isSimpleShape => false;
 
   @override
-  bool contains(Offset point, {double accuracy = 1e-9}) => _path.contains(point);
+  bool contains(Offset point, {double accuracy = 1e-9}) =>
+      _path.contains(point);
 
   @override
   Boundary onBoundary() => RectBoundary.fromRect(_path.getBounds());
@@ -124,14 +138,20 @@ class VennShape extends BaseShape {
   void onDrawArea(Canvas2 canvas, Paint paint) => canvas.drawPath(_path, paint);
 
   @override
-  void onDrawStroke(Canvas2 canvas, Paint paint) => canvas.drawPath(_path, paint);
+  void onDrawStroke(Canvas2 canvas, Paint paint) =>
+      canvas.drawPath(_path, paint);
 
   @override
   LabelResult labelPosition(LabelPosition pos) {
-    if (pos == LabelPosition.center || pos == LabelPosition.inside || pos == LabelPosition.follow) {
+    if (pos == LabelPosition.center ||
+        pos == LabelPosition.inside ||
+        pos == LabelPosition.follow) {
       final origin = transformOrigin ?? boundary.boxCenter;
       return LabelResult(
-        Offset(origin.dx + (_textCenter.dx - origin.dx) * scaleX, origin.dy + (_textCenter.dy - origin.dy) * scaleY),
+        Offset(
+          origin.dx + (_textCenter.dx - origin.dx) * scaleX,
+          origin.dy + (_textCenter.dy - origin.dy) * scaleY,
+        ),
         Alignment.center,
       );
     }
@@ -155,7 +175,9 @@ class VennMarkLayout extends StaticMarkLayout {
       }
       return;
     }
-    final results = VennLayout(config).layout(mark.dataProvider.value, view.width, view.height, padding);
+    final results = VennLayout(
+      config,
+    ).layout(mark.dataProvider.value, view.width, view.height, padding);
     final resultByData = {for (final result in results) result.data: result};
     for (final element in elements) {
       if (element is! LeafElement) {
@@ -169,8 +191,12 @@ class VennMarkLayout extends StaticMarkLayout {
       final bounds = result.bounds;
       final index = element.datum.index;
       element.attr = _VennLayoutAttr(result)
-        ..x = mark.xFun?.call(result.data, index).resolve(view.width) ?? bounds.center.dx
-        ..y = mark.yFun?.call(result.data, index).resolve(view.height) ?? bounds.center.dy
+        ..x =
+            mark.xFun?.call(result.data, index).resolve(view.width) ??
+            bounds.center.dx
+        ..y =
+            mark.yFun?.call(result.data, index).resolve(view.height) ??
+            bounds.center.dy
         ..width = bounds.width
         ..height = bounds.height;
     }

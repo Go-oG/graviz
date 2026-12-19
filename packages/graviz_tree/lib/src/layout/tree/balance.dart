@@ -26,7 +26,9 @@ import 'buchheim.dart';
     final stack = <TreeNode<D>>[];
 
     for (var i = 0; i < count; i++) {
-      if (!leafOnly && layout.layoutDepthLimit == null && (layout.expansionController?.isAllExpanded ?? true)) {
+      if (!leafOnly &&
+          layout.layoutDepthLimit == null &&
+          (layout.expansionController?.isAllExpanded ?? true)) {
         weights[i] = children[i].descendantCount + 1;
         continue;
       }

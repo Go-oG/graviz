@@ -71,12 +71,17 @@ class ThresholdScale<Out> extends TickScale<num, Out?, List<num?>> {
   List<num?> invertInterval(Out? y, {num? lower, num? upper}) {
     final index = range.indexOf(y);
     if (index < 0 || index > n) return [null, null];
-    return [index == 0 ? lower : thresholds[index - 1], index == n ? upper : thresholds[index]];
+    return [
+      index == 0 ? lower : thresholds[index - 1],
+      index == n ? upper : thresholds[index],
+    ];
   }
 
   @override
   ScaleType get scaleType => ScaleType.threshold;
 
   @override
-  List<num> getTicks() => domain.isEmpty ? const [] : tickMethod.ticks(domain.first, domain.last, n);
+  List<num> getTicks() => domain.isEmpty
+      ? const []
+      : tickMethod.ticks(domain.first, domain.last, n);
 }

@@ -121,7 +121,7 @@ class Hex extends Equatable {
   }
 
   ///获取特定对角线方向上的邻居节点
-  ///[direction] [0,5]
+  /// [direction] `[0,5]`
   Hex diagonalNeighbor(int direction) {
     return add(Hex.diagonals[_normalizeDirection(direction)]);
   }
@@ -190,7 +190,11 @@ class Hex extends Equatable {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Hex && runtimeType == other.runtimeType && q == other.q && r == other.r && s == other.s;
+      other is Hex &&
+          runtimeType == other.runtimeType &&
+          q == other.q &&
+          r == other.r &&
+          s == other.s;
 
   @override
   int get hashCode => Object.hash(q, r, s);

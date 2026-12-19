@@ -42,10 +42,7 @@ final class MarkType {
 
   @override
   bool operator ==(Object other) {
-    return identical(this, other) ||
-        other is MarkType &&
-            runtimeType == other.runtimeType &&
-            name == other.name;
+    return identical(this, other) || other is MarkType && runtimeType == other.runtimeType && name == other.name;
   }
 
   @override

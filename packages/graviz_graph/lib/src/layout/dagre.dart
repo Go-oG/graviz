@@ -3,7 +3,8 @@ import 'package:graviz/graviz.dart';
 import 'package:graviz_graph/graviz_graph.dart';
 
 ///层次布局
-class GDagreTransform<V, E> extends StaticGraphLayout<V, E, DagreVertexAttr, DagreEdgeAttr> {
+class GDagreTransform<V, E>
+    extends StaticGraphLayout<V, E, DagreVertexAttr, DagreEdgeAttr> {
   @Deprecated('dart_dagre 当前始终按 multigraph 处理，此参数不会改变布局行为')
   final bool multiGraph;
 
@@ -20,9 +21,12 @@ class GDagreTransform<V, E> extends StaticGraphLayout<V, E, DagreVertexAttr, Dag
   GDagreTransform(
     this.config,
     this.edgeConfigFun, {
-    @Deprecated('dart_dagre 当前始终按 multigraph 处理，此参数不会改变布局行为') this.multiGraph = false,
-    @Deprecated('dart_dagre 当前始终按 compound graph 处理，此参数不会改变布局行为') this.compoundGraph = true,
-    @Deprecated('dart_dagre 当前布局流程按有向图处理，此参数不会改变布局行为') this.directedGraph = true,
+    @Deprecated('dart_dagre 当前始终按 multigraph 处理，此参数不会改变布局行为')
+    this.multiGraph = false,
+    @Deprecated('dart_dagre 当前始终按 compound graph 处理，此参数不会改变布局行为')
+    this.compoundGraph = true,
+    @Deprecated('dart_dagre 当前布局流程按有向图处理，此参数不会改变布局行为')
+    this.directedGraph = true,
     super.nodeSpaceFun,
     super.sort,
   });
@@ -60,14 +64,22 @@ class GDagreTransform<V, E> extends StaticGraphLayout<V, E, DagreVertexAttr, Dag
   }
 
   @override
-  void onLayout(CoreMarkView view, GraphLayoutRuntime<V, E, DagreVertexAttr, DagreEdgeAttr> layout, _) {
+  void onLayout(
+    CoreMarkView view,
+    GraphLayoutRuntime<V, E, DagreVertexAttr, DagreEdgeAttr> layout,
+    _,
+  ) {
     final graph = layout.data;
-    final layoutGraph = dg.LayoutGraph(multigraph: true, compound: true)..setGraph(config.copy());
+    final layoutGraph = dg.LayoutGraph(multigraph: true, compound: true)
+      ..setGraph(config.copy());
     final vertices = graph.vertexIterator.toList();
     sortIfNeed(vertices);
     for (final vertex in vertices) {
       final lr = layout[vertex];
-      layoutGraph.setNode(vertex.id, dg.NodeAttr(width: lr.layoutWidth, height: lr.layoutHeight));
+      layoutGraph.setNode(
+        vertex.id,
+        dg.NodeAttr(width: lr.layoutWidth, height: lr.layoutHeight),
+      );
     }
     for (var e in graph.edgeIterator) {
       final source = graph.vertexOf(e.from);
@@ -150,9 +162,13 @@ class DagreVertexAttr extends OffsetLayoutAttr {
   final double rawHeight;
   final double layoutWidth;
   final double layoutHeight;
-  DagreVertexAttr({required this.rawWidth, required this.rawHeight, double? layoutWidth, double? layoutHeight})
-    : layoutWidth = layoutWidth ?? rawWidth,
-      layoutHeight = layoutHeight ?? rawHeight;
+  DagreVertexAttr({
+    required this.rawWidth,
+    required this.rawHeight,
+    double? layoutWidth,
+    double? layoutHeight,
+  }) : layoutWidth = layoutWidth ?? rawWidth,
+       layoutHeight = layoutHeight ?? rawHeight;
 
   double get left => x - rawWidth / 2;
 
@@ -163,10 +179,21 @@ class DagreVertexAttr extends OffsetLayoutAttr {
   double get bottom => y + rawHeight / 2;
 
   @override
-  Future<Shape> toShape(view, element, shapeType, lineStyle, List<double> dash) async {
+  Future<Shape> toShape(
+    view,
+    element,
+    shapeType,
+    lineStyle,
+    List<double> dash,
+  ) async {
     final desc = ShapeDesc(
       element: element,
-      boundary: RectBoundary(left: left, top: top, right: right, bottom: bottom),
+      boundary: RectBoundary(
+        left: left,
+        top: top,
+        right: right,
+        bottom: bottom,
+      ),
       lineStyle: lineStyle,
       dash: dash,
     );

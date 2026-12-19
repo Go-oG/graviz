@@ -75,7 +75,7 @@ abstract class Composition {
   }
 
   ///根据不同的样式，构建组合树
-  ///参数[用于根据ID查找坐标系View]
+  /// 使用 [coordViewMap] 按 ID 查找坐标系视图
   ViewNode buildCompositionTree(Context context, Map<String, ViewNode> coordViewMap);
 }
 

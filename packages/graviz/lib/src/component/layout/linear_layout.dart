@@ -127,9 +127,7 @@ class LinearLayout extends ViewGroupNode {
         skippedMeasure = true;
         measuredInFirstPass = false;
       } else {
-        final childHeightParam = useExcessSpace
-            ? const SizeParams.wrap()
-            : lp.height;
+        final childHeightParam = useExcessSpace ? const SizeParams.wrap() : lp.height;
         final heightUsed = totalWeight == 0 ? totalLength : 0.0;
         final childHeightSpec = _childMeasureSpec(
           heightSpec,
@@ -160,8 +158,7 @@ class LinearLayout extends ViewGroupNode {
       matchWidth = matchWidth || matchWidthLocally;
 
       final marginWidth = lp.hMargin;
-      final measuredWidth =
-          (measuredInFirstPass ? child.width : 0.0) + marginWidth;
+      final measuredWidth = (measuredInFirstPass ? child.width : 0.0) + marginWidth;
       maxWidth = math.max(maxWidth, measuredWidth);
       allFillParent = allFillParent && lp.width.isMatch;
 
@@ -178,8 +175,7 @@ class LinearLayout extends ViewGroupNode {
       }
     }
 
-    final useLargestChild =
-        _measureWithLargestChild && !heightMode.isExactly && largestChildHeight > 0;
+    final useLargestChild = _measureWithLargestChild && !heightMode.isExactly && largestChildHeight > 0;
     if (useLargestChild) {
       totalLength = 0;
       consumedExcessSpace = 0;
@@ -205,9 +201,7 @@ class LinearLayout extends ViewGroupNode {
         final lp = child.layoutParams;
         final weight = _safeWeight(lp.weight);
         if (weight > 0) {
-          final share = remainingWeightSum > 0
-              ? remainingExcess * weight / remainingWeightSum
-              : 0.0;
+          final share = remainingWeightSum > 0 ? remainingExcess * weight / remainingWeightSum : 0.0;
           remainingExcess -= share;
           remainingWeightSum -= weight;
 
@@ -296,9 +290,7 @@ class LinearLayout extends ViewGroupNode {
         skippedMeasure = true;
         measuredInFirstPass = false;
       } else {
-        final childWidthParam = useExcessSpace
-            ? const SizeParams.wrap()
-            : lp.width;
+        final childWidthParam = useExcessSpace ? const SizeParams.wrap() : lp.width;
         final widthUsed = totalWeight == 0 ? totalLength : 0.0;
         final childWidthSpec = _childMeasureSpec(
           widthSpec,
@@ -333,8 +325,7 @@ class LinearLayout extends ViewGroupNode {
       matchHeight = matchHeight || matchHeightLocally;
 
       final marginHeight = lp.vMargin;
-      final measuredHeight =
-          (measuredInFirstPass ? child.height : 0.0) + marginHeight;
+      final measuredHeight = (measuredInFirstPass ? child.height : 0.0) + marginHeight;
       maxHeight = math.max(maxHeight, measuredHeight);
       allFillParent = allFillParent && lp.height.isMatch;
 
@@ -351,8 +342,7 @@ class LinearLayout extends ViewGroupNode {
       }
     }
 
-    final useLargestChild =
-        _measureWithLargestChild && !widthMode.isExactly && largestChildWidth > 0;
+    final useLargestChild = _measureWithLargestChild && !widthMode.isExactly && largestChildWidth > 0;
     if (useLargestChild) {
       totalLength = 0;
       consumedExcessSpace = 0;
@@ -378,9 +368,7 @@ class LinearLayout extends ViewGroupNode {
         final lp = child.layoutParams;
         final weight = _safeWeight(lp.weight);
         if (weight > 0) {
-          final share = remainingWeightSum > 0
-              ? remainingExcess * weight / remainingWeightSum
-              : 0.0;
+          final share = remainingWeightSum > 0 ? remainingExcess * weight / remainingWeightSum : 0.0;
           remainingExcess -= share;
           remainingWeightSum -= weight;
 
@@ -469,9 +457,7 @@ class LinearLayout extends ViewGroupNode {
 
       childTop += lp.topMargin;
       final childLeft = switch (childGravity.x) {
-        0 =>
-          parentLeft +
-              (childSpace - childWidth + lp.leftMargin - lp.rightMargin) / 2,
+        0 => parentLeft + (childSpace - childWidth + lp.leftMargin - lp.rightMargin) / 2,
         1 => parentRight - childWidth - lp.rightMargin,
         _ => parentLeft + lp.leftMargin,
       };
@@ -507,9 +493,7 @@ class LinearLayout extends ViewGroupNode {
 
       childLeft += lp.leftMargin;
       final childTop = switch (childGravity.y) {
-        0 =>
-          parentTop +
-              (childSpace - childHeight + lp.topMargin - lp.bottomMargin) / 2,
+        0 => parentTop + (childSpace - childHeight + lp.topMargin - lp.bottomMargin) / 2,
         1 => parentBottom - childHeight - lp.bottomMargin,
         _ => parentTop + lp.topMargin,
       };
@@ -588,12 +572,10 @@ class LinearLayout extends ViewGroupNode {
     return math.max(0.0, currentSize + safeShare);
   }
 
-  static double _safeWeight(double weight) =>
-      weight.isFinite && weight > 0 ? weight : 0.0;
+  static double _safeWeight(double weight) => weight.isFinite && weight > 0 ? weight : 0.0;
 
   Gravity _resolveChildGravity(LayoutParams lp) {
-    if (lp is LinearLayoutParams &&
-        lp.gravity == LinearLayoutParams.parentGravity) {
+    if (lp is LinearLayoutParams && lp.gravity == LinearLayoutParams.parentGravity) {
       return _gravity;
     }
     return lp.gravity;

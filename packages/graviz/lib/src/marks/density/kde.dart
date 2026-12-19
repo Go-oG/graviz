@@ -234,9 +234,7 @@ class KdeDensityTransform extends KdeTransform {
         row[fields[1]],
         allowDateTime: true,
       );
-      final weight = weightKey == null
-          ? 1.0
-          : DTransformUtil.toFiniteDouble(row[weightKey]);
+      final weight = weightKey == null ? 1.0 : DTransformUtil.toFiniteDouble(row[weightKey]);
       if (x == null || y == null || weight == null || weight <= 0) continue;
       xs.add(x);
       ys.add(y);
@@ -268,8 +266,7 @@ class KdeDensityTransform extends KdeTransform {
     );
     // 二维核可分离，沿各轴缓存核值，避免为每个网格交点重复求值。
     final yKernels = [
-      for (final y in ySeq)
-        [for (final sample in ys) method((y - sample) / bw)],
+      for (final y in ySeq) [for (final sample in ys) method((y - sample) / bw)],
     ];
     final normalizer = totalWeight * bw * bw;
     final xOutput = DTransformUtil.fieldAt(asFields, 0, 'x');
@@ -278,8 +275,7 @@ class KdeDensityTransform extends KdeTransform {
     final result = <Map<String, Object?>>[];
     for (final x in xSeq) {
       final xKernel = [
-        for (var i = 0; i < xs.length; i++)
-          method((x - xs[i]) / bw) * weights[i],
+        for (var i = 0; i < xs.length; i++) method((x - xs[i]) / bw) * weights[i],
       ];
       for (var j = 0; j < ySeq.length; j++) {
         final yKernel = yKernels[j];
@@ -309,26 +305,19 @@ class KdeDensityTransform extends KdeTransform {
 final class KernelFuns {
   KernelFuns._();
 
-  static double cosine(double u) =>
-      u.abs() <= 1 ? math.pi / 4 * math.cos(math.pi * u / 2) : 0.0;
+  static double cosine(double u) => u.abs() <= 1 ? math.pi / 4 * math.cos(math.pi * u / 2) : 0.0;
 
-  static double epanechnikov(double u) =>
-      u.abs() <= 1 ? 0.75 * (1 - u * u) : 0.0;
+  static double epanechnikov(double u) => u.abs() <= 1 ? 0.75 * (1 - u * u) : 0.0;
 
-  static double quartic(double u) =>
-      u.abs() <= 1 ? 15 / 16 * math.pow(1 - u * u, 2).toDouble() : 0.0;
+  static double quartic(double u) => u.abs() <= 1 ? 15 / 16 * math.pow(1 - u * u, 2).toDouble() : 0.0;
 
   static double triangular(double u) => u.abs() <= 1 ? 1 - u.abs() : 0.0;
 
-  static double tricube(double u) => u.abs() <= 1
-      ? 70 / 81 * math.pow(1 - math.pow(u.abs(), 3), 3).toDouble()
-      : 0.0;
+  static double tricube(double u) => u.abs() <= 1 ? 70 / 81 * math.pow(1 - math.pow(u.abs(), 3), 3).toDouble() : 0.0;
 
-  static double triWeight(double u) =>
-      u.abs() <= 1 ? 35 / 32 * math.pow(1 - u * u, 3).toDouble() : 0.0;
+  static double triWeight(double u) => u.abs() <= 1 ? 35 / 32 * math.pow(1 - u * u, 3).toDouble() : 0.0;
 
   static double uniform(double u) => u.abs() <= 1 ? 0.5 : 0.0;
 
-  static double gaussian(double u) =>
-      1 / math.sqrt(2 * math.pi) * math.exp(-0.5 * u * u);
+  static double gaussian(double u) => 1 / math.sqrt(2 * math.pi) * math.exp(-0.5 * u * u);
 }

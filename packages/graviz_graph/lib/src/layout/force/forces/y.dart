@@ -28,7 +28,12 @@ class YForce<V, E> extends GForce<V, E> {
   }
 
   @override
-  void initialize(Context context, ForceGraph<V, E> graph, LCG lcg, Size viewSize) {
+  void initialize(
+    Context context,
+    ForceGraph<V, E> graph,
+    LCG lcg,
+    Size viewSize,
+  ) {
     super.initialize(context, graph, lcg, viewSize);
     _nodes = graph.vertices;
     _attrs = graph.vertexAttrs;

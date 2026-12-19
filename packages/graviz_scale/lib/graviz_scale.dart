@@ -39,11 +39,13 @@ export 'src/scales/time/constant.dart'
         durationYear,
         durationOfTimeUnit;
 export 'src/scales/time/interval.dart';
-export 'src/scales/time/interval_map.dart' show IntervalMap, localIntervalMap, utcIntervalMap;
+export 'src/scales/time/interval_map.dart'
+    show IntervalMap, localIntervalMap, utcIntervalMap;
 export 'src/scales/time/time_format.dart';
 export 'src/scales/time/time_scale.dart';
 export 'src/ticks/time_ticks.dart';
-export 'src/ticks/d3_linear.dart' show D3LinearTickMethod, D3LinearNiceTickMethod, D3LinearTickOptions;
+export 'src/ticks/d3_linear.dart'
+    show D3LinearTickMethod, D3LinearNiceTickMethod, D3LinearTickOptions;
 export 'src/ticks/d3_log.dart';
 export 'src/ticks/nice_tick.dart';
 export 'src/ticks/r_pretty.dart';

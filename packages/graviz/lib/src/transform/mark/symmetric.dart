@@ -5,7 +5,6 @@ import 'package:graviz/graviz.dart';
 /// Y 方向对称转换
 /// 按分组计算纵向中线，并移动各组 Y 值，使所有组围绕共同中线对齐
 class SymmetryTransform extends MarkTransform {
-
   final bool isY;
   final List<Dim> groupBy;
   const SymmetryTransform({this.groupBy = const [], this.isY = true});

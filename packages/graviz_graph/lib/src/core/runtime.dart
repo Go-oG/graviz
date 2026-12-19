@@ -113,8 +113,9 @@ class GraphLayoutRuntime<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
     final result = <String, List<MarkElement>>{};
     for (final entry in edgeMap.entries) {
       (result[entry.key.from] ??= []).add(entry.value);
-      if (entry.key.to != entry.key.from)
+      if (entry.key.to != entry.key.from) {
         (result[entry.key.to] ??= []).add(entry.value);
+      }
     }
     return result;
   }

@@ -76,7 +76,10 @@ final class ScaleInfer<V> {
     // 典型离散视觉/分组通道，忽略数据类型按分类维度处理
     if (!dim.isNumType) {
       final resolvedDomains = _materializeDomains(source, spec);
-      return OrdinalScale<Object, V>(domain: resolvedDomains, range: InferUtil.fitDiscreteRanges(resolvedDomains.length, ranges));
+      return OrdinalScale<Object, V>(
+        domain: resolvedDomains,
+        range: InferUtil.fitDiscreteRanges(resolvedDomains.length, ranges),
+      );
     }
 
     // 数值通道：连续数据 -> 连续 scale；离散数据或无法连续插值 -> Ordinal
@@ -94,7 +97,10 @@ final class ScaleInfer<V> {
       }
     }
     final resolvedDomains = _materializeDomains(source, spec);
-    return OrdinalScale<Object, V>(domain: resolvedDomains, range: InferUtil.fitDiscreteRanges(resolvedDomains.length, ranges));
+    return OrdinalScale<Object, V>(
+      domain: resolvedDomains,
+      range: InferUtil.fitDiscreteRanges(resolvedDomains.length, ranges),
+    );
   }
 
   Scale? _tryInferContinuousScale({
@@ -261,14 +267,19 @@ final class ScaleInfer<V> {
 
       case ScaleType.ordinal:
         final resolvedDomains = _materializeDomains(source, spec);
-        return OrdinalScale<Object, V>(domain: resolvedDomains, range: InferUtil.fitDiscreteRanges(resolvedDomains.length, ranges));
+        return OrdinalScale<Object, V>(
+          domain: resolvedDomains,
+          range: InferUtil.fitDiscreteRanges(resolvedDomains.length, ranges),
+        );
 
       case ScaleType.quantile:
         final numericDomains = InferUtil.tryExtractStrictNumericValues(source);
         if (numericDomains == null) {
           return null;
         }
-        final effectiveRanges = InferUtil.shouldReverseSortedDomain(spec) ? ranges.reversed.toList(growable: false) : ranges;
+        final effectiveRanges = InferUtil.shouldReverseSortedDomain(spec)
+            ? ranges.reversed.toList(growable: false)
+            : ranges;
         return QuantileScale<V>(domain: numericDomains, range: effectiveRanges);
 
       case ScaleType.threshold:
@@ -277,7 +288,9 @@ final class ScaleInfer<V> {
           return null;
         }
         numericDomains.sort();
-        final effectiveRanges = InferUtil.shouldReverseSortedDomain(spec) ? ranges.reversed.toList(growable: false) : ranges;
+        final effectiveRanges = InferUtil.shouldReverseSortedDomain(spec)
+            ? ranges.reversed.toList(growable: false)
+            : ranges;
         return ThresholdScale<V>(domain: numericDomains, range: effectiveRanges);
 
       case ScaleType.color:
@@ -329,7 +342,9 @@ final class ScaleInfer<V> {
         if (domainRange == null) {
           return null;
         }
-        final effectiveRanges = InferUtil.shouldReverseSortedDomain(spec) ? ranges.reversed.toList(growable: false) : ranges;
+        final effectiveRanges = InferUtil.shouldReverseSortedDomain(spec)
+            ? ranges.reversed.toList(growable: false)
+            : ranges;
         return QuantizeScale<V>(
           domain: [domainRange.start, domainRange.end],
           range: effectiveRanges,

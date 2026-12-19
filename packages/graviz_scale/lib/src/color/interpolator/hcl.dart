@@ -12,7 +12,8 @@ class HclInterpolator extends ColorSpaceInterpolator<HClColor> {
   static final _converted = Expando<HClColor>();
 
   @override
-  HClColor convert(Color color) => _converted[color] ??= HClColor.fromColor(color);
+  HClColor convert(Color color) =>
+      _converted[color] ??= HClColor.fromColor(color);
 
   @override
   Color mix(HClColor a, HClColor b, double alpha, double t) {

@@ -65,7 +65,13 @@ final class FlameLayoutAttr extends Rect2LayoutAttr with PartitionAttrMixin {
   }) {}
 
   @override
-  FutureOr<Shape> toShape(view, element, shapeType, LineStyle lineStyle, List<double> dash) {
+  FutureOr<Shape> toShape(
+    view,
+    element,
+    shapeType,
+    LineStyle lineStyle,
+    List<double> dash,
+  ) {
     return RectLayoutAttr.fromRect(
       Rect.fromLTRB(left, top, right, bottom),
     ).toShape(view, element, shapeType, lineStyle, dash);

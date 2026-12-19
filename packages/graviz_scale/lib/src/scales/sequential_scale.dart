@@ -19,7 +19,9 @@ class SequentialScale extends LinearScale {
 
   @override
   void rebuild() {
-    if (breaks?.isNotEmpty == true) throw ArgumentError('Axis breaks are unsupported by $runtimeType');
+    if (breaks?.isNotEmpty == true) {
+      throw ArgumentError('Axis breaks are unsupported by $runtimeType');
+    }
     prepareDomainAndRange();
     setRange([interpolator(0), interpolator(1)]);
     final normalize = ScaleUtils.createNormalize(domain.first, domain.last);
@@ -45,7 +47,9 @@ class SequentialScale extends LinearScale {
     List<BreakOptions>? breaks,
     num Function(num)? interpolator,
   }) {
-    if (breaks?.isNotEmpty == true) throw ArgumentError('Axis breaks are unsupported by $runtimeType');
+    if (breaks?.isNotEmpty == true) {
+      throw ArgumentError('Axis breaks are unsupported by $runtimeType');
+    }
     if (interpolator != null) this.interpolator = interpolator;
     super.update(
       domain: domain,

@@ -11,7 +11,8 @@ import '../core/runtime.dart';
 /// 从随机位置出发，逐代减少顶点重叠和直线边交叉
 /// 孤立顶点仍参与布局，只有两端都参与布局的边才计入交叉
 /// 创造初始种群后，每次布局迭代推进一代，直到没有冲突或达到迭代上限
-class GRandomGeneLayout<V, E> extends RectDynamicGraphLayout<GRandomGeneData, V, E> {
+class GRandomGeneLayout<V, E>
+    extends RectDynamicGraphLayout<GRandomGeneData, V, E> {
   /// 为 false 时只使用画布中央宽、高各一半的区域
   final bool useFullCanvas;
 
@@ -34,15 +35,26 @@ class GRandomGeneLayout<V, E> extends RectDynamicGraphLayout<GRandomGeneData, V,
     super.sort,
   }) : _seed = Random(seed) {
     if (populationSize < 2) {
-      throw ArgumentError.value(populationSize, 'populationSize', 'must be at least two');
+      throw ArgumentError.value(
+        populationSize,
+        'populationSize',
+        'must be at least two',
+      );
     }
   }
 
   @override
-  bool onInterceptTick(CoreMarkView view, GRectRuntime<V, E> dr, LayoutCallback refresher) => dr.vertexNodeMap.isEmpty;
+  bool onInterceptTick(
+    CoreMarkView view,
+    GRectRuntime<V, E> dr,
+    LayoutCallback refresher,
+  ) => dr.vertexNodeMap.isEmpty;
 
   @override
-  GRandomGeneData onBuildTickData(CoreMarkView view, GRectRuntime<V, E> layout) {
+  GRandomGeneData onBuildTickData(
+    CoreMarkView view,
+    GRectRuntime<V, E> layout,
+  ) {
     final area = Rect.fromCenter(
       center: Offset(view.width / 2, view.height / 2),
       width: useFullCanvas ? view.width : view.width / 2,
@@ -60,15 +72,25 @@ class GRandomGeneLayout<V, E> extends RectDynamicGraphLayout<GRandomGeneData, V,
       indices[node.id] = attrs.length;
       final attr = layout[node];
       final pin = layout.pinnedPositions[node.id];
-      final fixed = pin == null ? null : pin - (attr.layoutOffset ?? Offset.zero);
+      final fixed = pin == null
+          ? null
+          : pin - (attr.layoutOffset ?? Offset.zero);
       final region = fixed == null
-          ? Rect.fromCenter(center: area.center, width: max(0.0, area.width - attr.width), height: max(0.0, area.height - attr.height))
+          ? Rect.fromCenter(
+              center: area.center,
+              width: max(0.0, area.width - attr.width),
+              height: max(0.0, area.height - attr.height),
+            )
           : Rect.fromPoints(fixed, fixed);
       final current = attr.hasPosition ? attr.center : null;
       attrs.add(attr);
       regions.add(region);
       spaces.add(max(0.0, getNodeSpace(node)));
-      positions.add(current != null && current.isFinite ? _clamp(current, region) : _sample(region, _seed));
+      positions.add(
+        current != null && current.isFinite
+            ? _clamp(current, region)
+            : _sample(region, _seed),
+      );
     }
 
     final edges = <(int, int)>{};
@@ -79,21 +101,45 @@ class GRandomGeneLayout<V, E> extends RectDynamicGraphLayout<GRandomGeneData, V,
       edges.add(first < second ? (first, second) : (second, first));
     }
 
-    return GRandomGeneData._(attrs, regions, spaces, edges, _seed, populationSize, positions).._apply(positions);
+    return GRandomGeneData._(
+      attrs,
+      regions,
+      spaces,
+      edges,
+      _seed,
+      populationSize,
+      positions,
+    ).._apply(positions);
   }
 
   @override
-  HandleResult onTickLayout(CoreMarkView view, GRectRuntime<V, E> layout, int tickIndex, double deltaTime, GRandomGeneData tickData) {
+  HandleResult onTickLayout(
+    CoreMarkView view,
+    GRectRuntime<V, E> layout,
+    int tickIndex,
+    double deltaTime,
+    GRandomGeneData tickData,
+  ) {
     if (!identical(view.renderData, layout) || tickData._movable.isEmpty) {
       return HandleResult.stopped;
     }
-    return tickData._advance() ? HandleResult.stopped : HandleResult.continuance;
+    return tickData._advance()
+        ? HandleResult.stopped
+        : HandleResult.continuance;
   }
 }
 
 /// 单次随机布局在迭代之间保留的种群及适应度
 class GRandomGeneData {
-  GRandomGeneData._(this._attrs, this._regions, this._spaces, this._edges, this._random, this._populationSize, this._initial) {
+  GRandomGeneData._(
+    this._attrs,
+    this._regions,
+    this._spaces,
+    this._edges,
+    this._random,
+    this._populationSize,
+    this._initial,
+  ) {
     final n = _attrs.length;
     _halfW = Float64List(n);
     _halfH = Float64List(n);
@@ -170,16 +216,27 @@ class GRandomGeneData {
     final nextPopulation = <List<Offset>, double>{};
     if (elite != null) nextPopulation[elite] = _population[elite]!;
     final solver = optimization.GASolver<List<Offset>>(
-      createCandidate: (random) => [for (final region in _regions) _sample(region, random)],
-      objective: (candidate) => _population[candidate] ?? nextPopulation.putIfAbsent(candidate, () => _score(candidate)),
-      crossover: (first, second, random) => [for (var i = 0; i < first.length; i++) random.nextBool() ? first[i] : second[i]],
+      createCandidate: (random) => [
+        for (final region in _regions) _sample(region, random),
+      ],
+      objective: (candidate) =>
+          _population[candidate] ??
+          nextPopulation.putIfAbsent(candidate, () => _score(candidate)),
+      crossover: (first, second, random) => [
+        for (var i = 0; i < first.length; i++)
+          random.nextBool() ? first[i] : second[i],
+      ],
       mutate: _mutate,
       populationSize: _populationSize,
       generations: elite == null ? 0 : 1,
       eliteCount: 1,
       mutationRate: 0.9,
     );
-    final result = solver.solve(initialPopulation: elite == null ? [_initial] : _population.keys, seed: _random.nextInt(1 << 30), targetScore: 0);
+    final result = solver.solve(
+      initialPopulation: elite == null ? [_initial] : _population.keys,
+      seed: _random.nextInt(1 << 30),
+      targetScore: 0,
+    );
     // 保留上一代最优个体和本代新评估的子代，亲本分数可直接复用
     _population = nextPopulation;
     _best = result.bestCandidate;
@@ -196,7 +253,10 @@ class GRandomGeneData {
       if (random.nextDouble() < 0.25) {
         child[index] = _sample(region, random);
       } else {
-        final delta = Offset((random.nextDouble() - 0.5) * region.width, (random.nextDouble() - 0.5) * region.height);
+        final delta = Offset(
+          (random.nextDouble() - 0.5) * region.width,
+          (random.nextDouble() - 0.5) * region.height,
+        );
         child[index] = _clamp(child[index] + delta * 0.3, region);
       }
     }
@@ -212,7 +272,8 @@ class GRandomGeneData {
     }
   }
 
-  double _score(List<Offset> positions) => _overlapScore(positions) + _crossingCount(positions);
+  double _score(List<Offset> positions) =>
+      _overlapScore(positions) + _crossingCount(positions);
 
   double _overlapScore(List<Offset> positions) {
     final n = positions.length;
@@ -333,7 +394,12 @@ class GRandomGeneData {
         if (segLeft[idx2] > r1) break;
         final c = edgeFrom[idx2];
         final d = edgeTo[idx2];
-        if (a == c || a == d || b == c || b == d || segTop[idx2] > b1 || segBottom[idx2] < t1) {
+        if (a == c ||
+            a == d ||
+            b == c ||
+            b == d ||
+            segTop[idx2] > b1 ||
+            segBottom[idx2] < t1) {
           continue;
         }
         final cx = segAx[idx2];
@@ -395,7 +461,12 @@ void _sortIndicesByKey(Int32List order, Float64List keys, int left, int right) {
   if (i < right) _sortIndicesByKey(order, keys, i, right);
 }
 
-Offset _sample(Rect region, Random random) => Offset(region.left + random.nextDouble() * region.width, region.top + random.nextDouble() * region.height);
+Offset _sample(Rect region, Random random) => Offset(
+  region.left + random.nextDouble() * region.width,
+  region.top + random.nextDouble() * region.height,
+);
 
-Offset _clamp(Offset point, Rect region) => Offset(point.dx.clamp(region.left, region.right), point.dy.clamp(region.top, region.bottom));
-
+Offset _clamp(Offset point, Rect region) => Offset(
+  point.dx.clamp(region.left, region.right),
+  point.dy.clamp(region.top, region.bottom),
+);

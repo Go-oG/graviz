@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 abstract final class PaletteColors {
-
   static const List<Color> viridis = [
     Color(0xff440154),
     Color(0xff440256),
@@ -1037,5 +1036,4 @@ abstract final class PaletteColors {
     Color(0xfff0f724),
     Color(0xfff0f921),
   ];
-
 }

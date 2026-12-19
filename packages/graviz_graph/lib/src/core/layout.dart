@@ -6,7 +6,13 @@ import '../graph_view.dart';
 import 'runtime.dart';
 
 abstract class GraphLayout<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
-    extends MarkLayout<Graph<RV, RE>, Vertex<RV>, Edge<RE>, GraphLayoutRuntime<RV, RE, VL, EL>> {
+    extends
+        MarkLayout<
+          Graph<RV, RE>,
+          Vertex<RV>,
+          Edge<RE>,
+          GraphLayoutRuntime<RV, RE, VL, EL>
+        > {
   final Fun2<Vertex<RV>, Size>? nodeSizeFun;
   final Fun2<List<Vertex<RV>>, Map<Vertex<RV>, double>>? sort;
   final Fun2<Vertex<RV>, double>? nodeSpaceFun;
@@ -18,7 +24,10 @@ abstract class GraphLayout<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
   VL buildVertexAttr(LeafElement ele, Vertex<RV> vertex);
 
   /// 获取节点在视图内容坐标系中的拖拽位置，返回空时不参与拖拽
-  Offset? nodeDragPosition(GraphLayoutRuntime<RV, RE, VL, EL> runtime, Vertex<RV> node) {
+  Offset? nodeDragPosition(
+    GraphLayoutRuntime<RV, RE, VL, EL> runtime,
+    Vertex<RV> node,
+  ) {
     final attr = runtime[node];
     if (attr is! OffsetLayoutAttr || !attr.hasPosition) return null;
     final off = attr.layoutOffset;
@@ -33,7 +42,11 @@ abstract class GraphLayout<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
   }
 
   /// 开始拖拽时暂停布局和过渡动画，默认保留手动调整的位置
-  void startNodeDrag(GraphView<RV, RE> view, GraphLayoutRuntime<RV, RE, VL, EL> runtime, Vertex<RV> node) {
+  void startNodeDrag(
+    GraphView<RV, RE> view,
+    GraphLayoutRuntime<RV, RE, VL, EL> runtime,
+    Vertex<RV> node,
+  ) {
     stopLayout();
     view.cancelLayoutRun();
     view.inAnimation = false;
@@ -51,17 +64,29 @@ abstract class GraphLayout<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
     final point = position - (attr.layoutOffset ?? Offset.zero);
     attr.x = point.dx;
     attr.y = point.dy;
-    if (runtime.pinnedPositions.containsKey(node.id)) runtime.pinnedPositions[node.id] = position;
+    if (runtime.pinnedPositions.containsKey(node.id)) {
+      runtime.pinnedPositions[node.id] = position;
+    }
   }
 
   /// 释放或取消拖拽时恢复布局特有的状态
-  void endNodeDrag(GraphView<RV, RE> view, GraphLayoutRuntime<RV, RE, VL, EL> runtime, Vertex<RV> node) {}
+  void endNodeDrag(
+    GraphView<RV, RE> view,
+    GraphLayoutRuntime<RV, RE, VL, EL> runtime,
+    Vertex<RV> node,
+  ) {}
 
-  bool isNodePinned(GraphLayoutRuntime<RV, RE, VL, EL> runtime, Vertex<RV> node) =>
-      runtime.pinnedPositions.containsKey(node.id);
+  bool isNodePinned(
+    GraphLayoutRuntime<RV, RE, VL, EL> runtime,
+    Vertex<RV> node,
+  ) => runtime.pinnedPositions.containsKey(node.id);
 
   /// 固定节点时保存内容坐标，布局重建后仍然有效
-  bool pinNode(GraphView<RV, RE> view, GraphLayoutRuntime<RV, RE, VL, EL> runtime, Vertex<RV> node) {
+  bool pinNode(
+    GraphView<RV, RE> view,
+    GraphLayoutRuntime<RV, RE, VL, EL> runtime,
+    Vertex<RV> node,
+  ) {
     final position = nodeDragPosition(runtime, node);
     if (position == null) return false;
     runtime.releasedPins.remove(node.id);
@@ -78,13 +103,20 @@ abstract class GraphLayout<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
       runtime.pinnedPositions.isNotEmpty;
 
   /// 布局迭代和形状刷新时重新应用固定位置
-  void applyNodePin(GraphView<RV, RE> view, GraphLayoutRuntime<RV, RE, VL, EL> runtime, Vertex<RV> node) {
+  void applyNodePin(
+    GraphView<RV, RE> view,
+    GraphLayoutRuntime<RV, RE, VL, EL> runtime,
+    Vertex<RV> node,
+  ) {
     final position = runtime.pinnedPositions[node.id];
     if (position != null) dragNode(view, runtime, node, position);
   }
 
   /// 固定状态改变后由动态布局决定是否重新启动模拟
-  void onNodePinChanged(GraphView<RV, RE> view, GraphLayoutRuntime<RV, RE, VL, EL> runtime) {
+  void onNodePinChanged(
+    GraphView<RV, RE> view,
+    GraphLayoutRuntime<RV, RE, VL, EL> runtime,
+  ) {
     if (isDynamicLayout) view.requestLayout(LayoutReason.other);
   }
 
@@ -116,7 +148,10 @@ abstract class GraphLayout<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
 
     for (var e in data.edgeIterator) {
       final oldAttr = oldDR?.edgeMap[e]?.attr;
-      dr.setEdgeAttr(e, oldAttr is EL ? (oldAttr..updateNode(e)) : buildEdgeAttr(e));
+      dr.setEdgeAttr(
+        e,
+        oldAttr is EL ? (oldAttr..updateNode(e)) : buildEdgeAttr(e),
+      );
     }
 
     if (oldDR == null) {
@@ -124,7 +159,9 @@ abstract class GraphLayout<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
     }
 
     for (final entry in oldDR.pinnedPositions.entries) {
-      if (data.hasVertex(entry.key)) dr.pinnedPositions[entry.key] = entry.value;
+      if (data.hasVertex(entry.key)) {
+        dr.pinnedPositions[entry.key] = entry.value;
+      }
     }
     dr.releasedPins.addAll(oldDR.releasedPins.where(data.hasVertex));
 
@@ -150,7 +187,11 @@ abstract class GraphLayout<RV, RE, VL extends LayoutAttr, EL extends LayoutAttr>
     return nodeSpaceFun?.call(node) ?? defaultValue;
   }
 
-  Size getNodeSize(LeafElement ele, Vertex<RV> node, [Size defaultValue = const Size.square(24)]) {
+  Size getNodeSize(
+    LeafElement ele,
+    Vertex<RV> node, [
+    Size defaultValue = const Size.square(24),
+  ]) {
     if (nodeSizeFun != null) {
       return nodeSizeFun!.call(node);
     }

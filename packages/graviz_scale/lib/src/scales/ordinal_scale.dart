@@ -19,10 +19,20 @@ class OrdinalScale<D, R> extends Scale<D, R, D?> {
     return _domainIndexMap[x] ?? -1;
   }
 
-  OrdinalScale({required super.domain, required super.range, this.unknown, this.compare});
+  OrdinalScale({
+    required super.domain,
+    required super.range,
+    this.unknown,
+    this.compare,
+  });
 
   /// 更新配置并清理索引缓存
-  void update({List<D>? domain, List<R>? range, Object? unknown, Comparator<D>? compare}) {
+  void update({
+    List<D>? domain,
+    List<R>? range,
+    Object? unknown,
+    Comparator<D>? compare,
+  }) {
     if (domain != null) {
       setDomain(domain);
       _clearDomainCache();
@@ -93,7 +103,9 @@ class OrdinalScale<D, R> extends Scale<D, R, D?> {
 
   List<D> getDomain() {
     if (_sortedDomain != null) return _sortedDomain!;
-    _sortedDomain = compare != null ? List<D>.unmodifiable(List<D>.of(domain)..sort(compare)) : domain;
+    _sortedDomain = compare != null
+        ? List<D>.unmodifiable(List<D>.of(domain)..sort(compare))
+        : domain;
     return _sortedDomain!;
   }
 

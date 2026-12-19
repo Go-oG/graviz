@@ -30,7 +30,13 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
     this.enableDrag = true,
     this.pinOnDragEnd = false,
     this.toggleOnTap = true,
-  }) : super(events: const [TriggerEvent.point, TriggerEvent.drag, TriggerEvent.tap]);
+  }) : super(
+         events: const [
+           TriggerEvent.point,
+           TriggerEvent.drag,
+           TriggerEvent.tap,
+         ],
+       );
 
   @override
   Priority get priority => Priority.highest;
@@ -47,7 +53,11 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
   @override
   GestureDragBehavior get dragBehavior => GestureDragBehavior.captureOnStart;
 
-  GraphNodeHitResult<V, E>? _hitNode(Context c, Offset position, {bool reuseLast = false}) {
+  GraphNodeHitResult<V, E>? _hitNode(
+    Context c,
+    Offset position, {
+    bool reuseLast = false,
+  }) {
     if (reuseLast && _lastHitPos == position) {
       final cached = _lastHit;
       _lastHitPos = null;
@@ -55,7 +65,8 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
       if (cached != null && cached.isCurrent) return cached;
     }
     final hit = hitNode(c, position);
-    if (hit == null || hit.view.graphLayout.nodeDragPosition(hit.runtime, hit.node) == null) {
+    if (hit == null ||
+        hit.view.graphLayout.nodeDragPosition(hit.runtime, hit.node) == null) {
       _lastHitPos = null;
       _lastHit = null;
       return null;
@@ -68,14 +79,20 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
   @override
   bool hitTest(Context c, Offset globalOffset) =>
       !isDisposed &&
-      (_active != null || (enable && (enableDrag || toggleOnTap) && _hitNode(c, globalOffset) != null));
+      (_active != null ||
+          (enable &&
+              (enableDrag || toggleOnTap) &&
+              _hitNode(c, globalOffset) != null));
 
   @override
-  bool intercept(Context c, Offset globalOffset) => enable && enableDrag && _active != null;
+  bool intercept(Context c, Offset globalOffset) =>
+      enable && enableDrag && _active != null;
 
   @override
   void onPoint(Context c, PointerEvent event) {
-    if (_active != null && (!enable || !_active!.isCurrent)) _release(cancelled: true);
+    if (_active != null && (!enable || !_active!.isCurrent)) {
+      _release(cancelled: true);
+    }
     if (event is PointerDownEvent && _pointer == null) {
       _tapPointer = event.pointer;
       _primaryTap = event.buttons == kPrimaryButton;
@@ -86,11 +103,14 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
       _pointer = event.pointer;
       _dragged = false;
       _dragContext = c;
-      _offset = hit.view.graphLayout.nodeDragPosition(hit.runtime, hit.node)! - hit.localPosition;
+      _offset =
+          hit.view.graphLayout.nodeDragPosition(hit.runtime, hit.node)! -
+          hit.localPosition;
       hit.view.graphLayout.startNodeDrag(hit.view, hit.runtime, hit.node);
       _previousCursor = c.controller.mouseCursorObs.value;
       c.controller.mouseCursorObs.value = SystemMouseCursors.grabbing;
-    } else if (event.pointer == _pointer && (event is PointerUpEvent || event is PointerCancelEvent)) {
+    } else if (event.pointer == _pointer &&
+        (event is PointerUpEvent || event is PointerCancelEvent)) {
       _release(cancelled: event is PointerCancelEvent);
     }
   }
@@ -107,14 +127,17 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
       return;
     }
     _dragged = true;
-    final position = hit.view.globalToLocal(event.position, includeScroll: true) + _offset;
+    final position =
+        hit.view.globalToLocal(event.position, includeScroll: true) + _offset;
     hit.view.graphLayout.dragNode(hit.view, hit.runtime, hit.node, position);
     hit.view.scheduleRefreshNodePositions(node: hit.node);
   }
 
   @override
   void onScrollEnd(Context c, GestureEvent event) {
-    if (event.rawEvent.pointer == _pointer) _release(cancelled: event.rawEvent is PointerCancelEvent);
+    if (event.rawEvent.pointer == _pointer) {
+      _release(cancelled: event.rawEvent is PointerCancelEvent);
+    }
   }
 
   void _release({required bool cancelled}) {
@@ -128,12 +151,14 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
     final controller = _dragContext!.controller;
     final previousCursor = _previousCursor!;
     void restoreCursor() {
-      if (!controller.isDisposed && controller.mouseCursorObs.value == SystemMouseCursors.grabbing) {
+      if (!controller.isDisposed &&
+          controller.mouseCursorObs.value == SystemMouseCursors.grabbing) {
         controller.mouseCursorObs.value = previousCursor;
       }
     }
 
-    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
       SchedulerBinding.instance.addPostFrameCallback((_) => restoreCursor());
     } else {
       restoreCursor();
@@ -146,7 +171,11 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
 
   @override
   void onTap(Context c, GestureEvent event) {
-    if (!enable || !toggleOnTap || (_tapPointer == event.rawEvent.pointer && !_primaryTap)) return;
+    if (!enable ||
+        !toggleOnTap ||
+        (_tapPointer == event.rawEvent.pointer && !_primaryTap)) {
+      return;
+    }
     final hit = _hitNode(c, event.position);
     if (hit != null) togglePin(hit.node, view: hit.view);
   }
@@ -157,9 +186,14 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
         ? (c == null || c.isDisposed ? <GraphView<V, E>>[] : graphViews(c))
         : [requested];
     for (final view in candidates) {
-      if (view.isDisposed || (markId != null && view.mark.id != markId)) continue;
+      if (view.isDisposed || (markId != null && view.mark.id != markId)) {
+        continue;
+      }
       final runtime = view.renderData;
-      if (runtime == null || (selection != null && !identical(runtime.data, selection!.graph))) continue;
+      if (runtime == null ||
+          (selection != null && !identical(runtime.data, selection!.graph))) {
+        continue;
+      }
       if (identical(runtime.data.vertexOfNull(node.id), node)) return view;
     }
     return null;
@@ -167,7 +201,8 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
 
   bool isPinned(Vertex<V> node, {GraphView<V, E>? view}) {
     final target = _viewOf(node, view);
-    return target != null && target.graphLayout.isNodePinned(target.renderData!, node);
+    return target != null &&
+        target.graphLayout.isNodePinned(target.renderData!, node);
   }
 
   bool pinNode(Vertex<V> node, {GraphView<V, E>? view}) {
@@ -183,14 +218,19 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
 
   bool unpinNode(Vertex<V> node, {GraphView<V, E>? view}) {
     final target = _viewOf(node, view);
-    if (target == null || !target.graphLayout.unpinNode(target.renderData!, node)) return false;
+    if (target == null ||
+        !target.graphLayout.unpinNode(target.renderData!, node)) {
+      return false;
+    }
     target.graphLayout.onNodePinChanged(target, target.renderData!);
     target.scheduleRefreshNodePositions(node: node);
     return true;
   }
 
   bool togglePin(Vertex<V> node, {GraphView<V, E>? view}) =>
-      isPinned(node, view: view) ? unpinNode(node, view: view) : pinNode(node, view: view);
+      isPinned(node, view: view)
+      ? unpinNode(node, view: view)
+      : pinNode(node, view: view);
 
   /// 释放当前作用范围内全部固定节点，包括布局预先设置的固定坐标
   int releaseAll() {
@@ -234,5 +274,6 @@ class GNodePinInteraction<V, E> extends GraphInteraction<V, E> {
 
 /// 兼容原有拖拽入口，行为统一由节点固定交互实现
 class GNodeDragInteraction<V, E> extends GNodePinInteraction<V, E> {
-  GNodeDragInteraction({super.markId, super.enable}) : super(toggleOnTap: false);
+  GNodeDragInteraction({super.markId, super.enable})
+    : super(toggleOnTap: false);
 }

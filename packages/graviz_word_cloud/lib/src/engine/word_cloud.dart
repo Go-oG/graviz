@@ -70,7 +70,11 @@ class WordCloud {
   late CollisionRaster collisionRaster;
 
   /// 当前布局的位图缓冲区（当前模块主要用于尺寸/碰撞）
-  late BitmapImage bufferedImage = BitmapImage(canvasSize.width, canvasSize.height, 0x00000000);
+  late BitmapImage bufferedImage = BitmapImage(
+    canvasSize.width,
+    canvasSize.height,
+    0x00000000,
+  );
 
   /// 放置失败的词（通常因为空间不足或碰撞无法避开）
   final Set<Word> failWords = <Word>{};
@@ -84,7 +88,10 @@ class WordCloud {
   ///同步布局使用文字测量矩形，需要实际字形遮罩时使用 layoutAsync
   WordCloudResult layout(List<WeightedWord> input) {
     if (input.isEmpty) {
-      return const WordCloudResult(success: <WordLayoutItem>[], failed: <WordLayoutItem>[]);
+      return const WordCloudResult(
+        success: <WordLayoutItem>[],
+        failed: <WordLayoutItem>[],
+      );
     }
     final prepared = _prepareWordFrequencies(input);
     if (prepared.isEmpty) {
@@ -99,11 +106,18 @@ class WordCloud {
   }
 
   ///使用实际字形遮罩布局，样式回调按原始输入索引调用
-  Future<WordCloudResult> layoutAsync(List<WeightedWord> input, {TextStyle Function(int index)? textStyle}) async {
-    final frequencies = _prepareWordFrequencies(input)..sort((a, b) => a.compareTo(b));
+  Future<WordCloudResult> layoutAsync(
+    List<WeightedWord> input, {
+    TextStyle Function(int index)? textStyle,
+  }) async {
+    final frequencies = _prepareWordFrequencies(input)
+      ..sort((a, b) => a.compareTo(b));
     _resetLayout();
     if (frequencies.isEmpty) {
-      return const WordCloudResult(success: <WordLayoutItem>[], failed: <WordLayoutItem>[]);
+      return const WordCloudResult(
+        success: <WordLayoutItem>[],
+        failed: <WordLayoutItem>[],
+      );
     }
     final maxFrequency = _maxFrequency(frequencies);
     for (final frequency in frequencies) {
@@ -137,7 +151,9 @@ class WordCloud {
 
   /// 纯布局入口：兼容直接输入 [WordFrequency]。
   WordCloudResult layoutFrequencies(List<WordFrequency> input) {
-    final words = input.map((e) => WeightedWord(e.word, e.frequency)).toList(growable: false);
+    final words = input
+        .map((e) => WeightedWord(e.word, e.frequency))
+        .toList(growable: false);
     return layout(words);
   }
 
@@ -181,7 +197,9 @@ class WordCloud {
       if (item.weight <= 0 || !item.weight.isFinite || item.word.isEmpty) {
         continue;
       }
-      valid.add(WordFrequency(item.word, item.weight.toDouble(), sourceIndex: i));
+      valid.add(
+        WordFrequency(item.word, item.weight.toDouble(), sourceIndex: i),
+      );
     }
 
     return valid;
@@ -191,7 +209,9 @@ class WordCloud {
   static int computeRadius(CanvasSize dimension, WordPoint start) {
     final maxDistanceX = math.max(start.x, dimension.width - start.x) + 1;
     final maxDistanceY = math.max(start.y, dimension.height - start.y) + 1;
-    return math.sqrt((maxDistanceX * maxDistanceX) + (maxDistanceY * maxDistanceY)).ceil();
+    return math
+        .sqrt((maxDistanceX * maxDistanceX) + (maxDistanceY * maxDistanceY))
+        .ceil();
   }
 
   /// 放置单个词
@@ -208,13 +228,18 @@ class WordCloud {
         position.x = start.x + x;
         final offset = math.sqrt((r * r - x * x).toDouble()).floor();
         position.y = start.y + offset;
-        if (position.y >= 0 && position.y < canvasSize.height && _canPlace(word)) {
+        if (position.y >= 0 &&
+            position.y < canvasSize.height &&
+            _canPlace(word)) {
           collisionRaster.mask(word.getCollisionRaster(), position);
           successWords.add(word);
           return true;
         }
         position.y = start.y - offset;
-        if (offset != 0 && position.y >= 0 && position.y < canvasSize.height && _canPlace(word)) {
+        if (offset != 0 &&
+            position.y >= 0 &&
+            position.y < canvasSize.height &&
+            _canPlace(word)) {
           collisionRaster.mask(word.getCollisionRaster(), position);
           successWords.add(word);
           return true;
@@ -254,7 +279,14 @@ class WordCloud {
     final frequency = wordFrequency.frequency;
     final fontHeight = fontScalar.scale(frequency, maxFrequency);
     final theta = angleGenerator.randomNext();
-    final word = Word(wordFrequency.word, frequency, fontHeight, collisionChecker, theta, wordFrequency.sourceIndex);
+    final word = Word(
+      wordFrequency.word,
+      frequency,
+      fontHeight,
+      collisionChecker,
+      theta,
+      wordFrequency.sourceIndex,
+    );
     if (padding > 0) {
       padder.pad(word, padding);
     }
@@ -263,7 +295,10 @@ class WordCloud {
 
   void _resetBuffers() {
     collisionRaster = CollisionRaster(canvasSize);
-    backgroundCollidable = RectPixelCollidable(collisionRaster, WordPoint(0, 0));
+    backgroundCollidable = RectPixelCollidable(
+      collisionRaster,
+      WordPoint(0, 0),
+    );
   }
 
   static double _maxFrequency(List<WordFrequency> wordFrequencies) {

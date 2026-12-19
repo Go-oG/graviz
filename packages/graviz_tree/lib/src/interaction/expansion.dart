@@ -8,7 +8,8 @@ class TreeExpansionController<D> extends ChangeNotifier {
   final Map<String, bool> _overrides = {};
   final Map<String, WeakReference<TreeNode<D>>> _sources = {};
 
-  bool _defaultFor(TreeNode<D> node) => _allExpanded ?? (initialDepth == null || node.depth < initialDepth!);
+  bool _defaultFor(TreeNode<D> node) =>
+      _allExpanded ?? (initialDepth == null || node.depth < initialDepth!);
 
   void _override(TreeNode<D> node, bool value) {
     final id = nodeIdGetter(node);
@@ -17,7 +18,10 @@ class TreeExpansionController<D> extends ChangeNotifier {
   }
 
   /// Resolve stable IDs once per revision. Subclasses may implement arbitrary predicates.
-  bool Function(TreeNode<D>) resolveFor(Tree<D> tree, TreeNode<D>? Function(String) lookup) {
+  bool Function(TreeNode<D>) resolveFor(
+    Tree<D> tree,
+    TreeNode<D>? Function(String) lookup,
+  ) {
     if (runtimeType != _typeOf<TreeExpansionController<D>>()) return isExpanded;
     if (_overrides.isEmpty) return _defaultFor;
     final resolved = Map<TreeNode<D>, bool>.identity();
@@ -40,7 +44,9 @@ class TreeExpansionController<D> extends ChangeNotifier {
   }
 
   TreeExpansionController({required this.nodeIdGetter, this.initialDepth}) {
-    if (initialDepth != null && initialDepth! < 0) throw ArgumentError.value(initialDepth, 'initialDepth');
+    if (initialDepth != null && initialDepth! < 0) {
+      throw ArgumentError.value(initialDepth, 'initialDepth');
+    }
   }
 
   static Type _typeOf<T>() => T;

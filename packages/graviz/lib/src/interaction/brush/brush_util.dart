@@ -27,7 +27,13 @@ final class BrushUtil {
     };
   }
 
-  static bool matchesRange(double start, double end, double selectionStart, double selectionEnd, BrushHitStrategy strategy) {
+  static bool matchesRange(
+    double start,
+    double end,
+    double selectionStart,
+    double selectionEnd,
+    BrushHitStrategy strategy,
+  ) {
     return switch (strategy) {
       BrushHitStrategy.intersect => end >= selectionStart && start <= selectionEnd,
       BrushHitStrategy.contain => start >= selectionStart && end <= selectionEnd,

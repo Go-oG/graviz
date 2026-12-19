@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:graviz/graviz.dart';
 
-import 'model.dart';
-
 /// Tooltip title 与 item 生成规则构建菜单内容
 ///
 /// 核心流程：
@@ -301,7 +299,13 @@ class TooltipContentBuilder {
 
     // 其余维度优先选取数据驱动（FieldEncoder）通道，避免在存在有效指标时退回常量视觉属性或重复主标题 X
     final fieldFallback =
-        _firstDimValue(datum, meta, const [Dim.style, Dim.label, Dim.width, Dim.height, Dim.series], requireFieldEncoder: true) ??
+        _firstDimValue(datum, meta, const [
+          Dim.style,
+          Dim.label,
+          Dim.width,
+          Dim.height,
+          Dim.series,
+        ], requireFieldEncoder: true) ??
         _firstDimValue(datum, meta, meta.extraFieldDims);
     if (fieldFallback != null) {
       return fieldFallback;

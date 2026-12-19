@@ -29,7 +29,9 @@ void fitRect2Attrs({
     if (t < top) top = t;
     if (b > bottom) bottom = b;
   }
-  if (!left.isFinite || !right.isFinite || !top.isFinite || !bottom.isFinite) return;
+  if (!left.isFinite || !right.isFinite || !top.isFinite || !bottom.isFinite) {
+    return;
+  }
 
   final pad = padding < 0 ? 0.0 : padding;
   final spanW = math.max(1e-9, right - left);

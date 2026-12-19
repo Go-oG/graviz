@@ -66,10 +66,14 @@ class GeoPathShape extends Shape with ShapeMixin {
     return z != null && z.isFinite && z > 0 ? z : 1.0;
   }
 
-  double get effectiveRadius => resolveGeoScaledSize(radius, _zoom, pointScaleMode);
+  double get effectiveRadius =>
+      resolveGeoScaledSize(radius, _zoom, pointScaleMode);
 
-  double effectiveStrokeWidthFor(PaintStyle style) =>
-      resolveGeoScaledSize(pathWidth ?? style.strokeWidth, _zoom, strokeScaleMode);
+  double effectiveStrokeWidthFor(PaintStyle style) => resolveGeoScaledSize(
+    pathWidth ?? style.strokeWidth,
+    _zoom,
+    strokeScaleMode,
+  );
 
   double get worldTolerance {
     if (simplifyPixels == 0) return 0;
@@ -82,12 +86,18 @@ class GeoPathShape extends Shape with ShapeMixin {
   bool get supportsMorphFill => isClosed;
 
   @override
-  bool get supportsInlineAlpha => fillStyleFilter == null && strokeStyleFilter == null;
+  bool get supportsInlineAlpha =>
+      fillStyleFilter == null && strokeStyleFilter == null;
 
   /// 颜色编码生成的填充样式在线几何中作为描边使用
-  static PaintStyle lineStyle(PaintStyle style) => style.canDrawStroke || !style.canDrawArea
+  static PaintStyle lineStyle(PaintStyle style) =>
+      style.canDrawStroke || !style.canDrawArea
       ? style
-      : PaintStyle.stroke(strokeColor: style.fillColor, strokeGradient: style.fillGradient, shadow: style.shadow);
+      : PaintStyle.stroke(
+          strokeColor: style.fillColor,
+          strokeGradient: style.fillGradient,
+          shadow: style.shadow,
+        );
 
   static bool _isColorOnlyFilter(StyleFilter? filter) =>
       filter == null || filter is ColorMatrixFilter || filter is TintFilter;
@@ -114,22 +124,41 @@ class GeoPathShape extends Shape with ShapeMixin {
     final zoom = _zoom;
     final currentRadius = effectiveRadius;
     if (source?.kind == GeoPartKind.points && hitAsArea && !hitStroke) {
-      return source!.hitsStroke(point - offset, math.max(0, accuracy), currentRadius, true);
+      return source!.hitsStroke(
+        point - offset,
+        math.max(0, accuracy),
+        currentRadius,
+        true,
+      );
     }
     if (!hitStroke) return false;
-    final currentStroke = resolveGeoScaledSize(strokeWidth, zoom, strokeScaleMode);
-    final tolerance = math.max(3.0 / zoom, currentStroke / 2) + math.max(0, accuracy);
+    final currentStroke = resolveGeoScaledSize(
+      strokeWidth,
+      zoom,
+      strokeScaleMode,
+    );
+    final tolerance =
+        math.max(3.0 / zoom, currentStroke / 2) + math.max(0, accuracy);
     if (!boundary.contains(point, accuracy: tolerance)) return false;
     if (source != null) {
-      return source.hitsStroke(point - offset, tolerance, currentRadius, hitAsArea);
+      return source.hitsStroke(
+        point - offset,
+        tolerance,
+        currentRadius,
+        hitAsArea,
+      );
     }
     for (final (start, end) in _hitSegments) {
       final delta = end - start;
       final length = delta.distanceSquared;
       final t = length == 0
           ? 0.0
-          : (((point.dx - start.dx) * delta.dx + (point.dy - start.dy) * delta.dy) / length).clamp(0.0, 1.0);
-      if ((point - (start + delta * t)).distanceSquared <= tolerance * tolerance) {
+          : (((point.dx - start.dx) * delta.dx +
+                        (point.dy - start.dy) * delta.dy) /
+                    length)
+                .clamp(0.0, 1.0);
+      if ((point - (start + delta * t)).distanceSquared <=
+          tolerance * tolerance) {
         return true;
       }
     }
@@ -142,7 +171,9 @@ class GeoPathShape extends Shape with ShapeMixin {
       final steps = math.max(1, (metric.length / 2).ceil());
       var previous = metric.getTangentForOffset(0)?.position;
       for (var i = 1; i <= steps; i++) {
-        final current = metric.getTangentForOffset(metric.length * i / steps)?.position;
+        final current = metric
+            .getTangentForOffset(metric.length * i / steps)
+            ?.position;
         if (previous != null && current != null) {
           result.add((previous, current));
         }
@@ -156,7 +187,12 @@ class GeoPathShape extends Shape with ShapeMixin {
   void onDashChanged() => _dashPath = null;
 
   @override
-  void onDraw(Canvas2 canvas, Boundary? viewport, PaintStyle style, double animateT) {
+  void onDraw(
+    Canvas2 canvas,
+    Boundary? viewport,
+    PaintStyle style,
+    double animateT,
+  ) {
     if (animateT <= 0) return;
     if (!isClosed) style = lineStyle(style);
     final growing = animateT < 1;
@@ -180,8 +216,13 @@ class GeoPathShape extends Shape with ShapeMixin {
     final currentRadius = effectiveRadius;
     final currentStroke = effectiveStrokeWidthFor(style);
     final clip = viewport?.asRect ?? canvas.getLocalClipBounds();
-    final visible = clip.shift(-offset).inflate(currentRadius + currentStroke * 2 + 1);
-    if (simple && data.kind == GeoPartKind.points && !style.canDrawStroke && style.fillColor?.a == 1) {
+    final visible = clip
+        .shift(-offset)
+        .inflate(currentRadius + currentStroke * 2 + 1);
+    if (simple &&
+        data.kind == GeoPartKind.points &&
+        !style.canDrawStroke &&
+        style.fillColor?.a == 1) {
       final paint = getFillPaint(style)
         ..strokeCap = StrokeCap.round
         ..strokeWidth = currentRadius * 2;
@@ -201,7 +242,12 @@ class GeoPathShape extends Shape with ShapeMixin {
     } else if (simple && clip.isFinite && !clip.isEmpty) {
       origin = data.bounds!.shift(offset).intersect(clip).center;
       final pathTol = data.kind == GeoPartKind.polygon ? tol * 0.5 : tol;
-      drawn = data.path(radius: currentRadius, region: visible, origin: origin - offset, tolerance: pathTol);
+      drawn = data.path(
+        radius: currentRadius,
+        region: visible,
+        origin: origin - offset,
+        tolerance: pathTol,
+      );
     } else {
       drawn = path;
     }
@@ -220,14 +266,23 @@ class GeoPathShape extends Shape with ShapeMixin {
           : (_dashPath ??= path.dashPath(dash));
       canvas.drawPath(
         stroke,
-        getStrokePaint(style, strokeWidth: strokeScaleMode == GeoScaleMode.world ? null : currentStroke),
+        getStrokePaint(
+          style,
+          strokeWidth: strokeScaleMode == GeoScaleMode.world
+              ? null
+              : currentStroke,
+        ),
       );
     }
     if (origin != Offset.zero) canvas.restore();
   }
 
   @override
-  void onDrawShadow(Canvas2 canvas, List<BoxShadow> shadowList, double animateT) {
+  void onDrawShadow(
+    Canvas2 canvas,
+    List<BoxShadow> shadowList,
+    double animateT,
+  ) {
     if (animateT >= 1) {
       super.onDrawShadow(canvas, shadowList, animateT);
     } else if (animateT > 0) {
@@ -240,7 +295,10 @@ class GeoPathShape extends Shape with ShapeMixin {
     var remaining = _length * t;
     for (final metric in _metrics) {
       if (remaining <= 0) break;
-      result.addPath(metric.extractPath(0, math.min(remaining, metric.length)), Offset.zero);
+      result.addPath(
+        metric.extractPath(0, math.min(remaining, metric.length)),
+        Offset.zero,
+      );
       remaining -= metric.length;
     }
     return result;
@@ -248,9 +306,8 @@ class GeoPathShape extends Shape with ShapeMixin {
 
   @override
   Boundary onBoundary() => RectBoundary.fromRect(
-    (geometry?.bounds?.shift(offset).inflate(radius) ?? path.getBounds()).inflate(
-      hitStroke ? math.max(3, strokeWidth / 2) : 0,
-    ),
+    (geometry?.bounds?.shift(offset).inflate(radius) ?? path.getBounds())
+        .inflate(hitStroke ? math.max(3, strokeWidth / 2) : 0),
   );
 
   @override
@@ -270,32 +327,58 @@ final class GeoFeatureShape extends Shape with ShapeMixin {
   final Offset? centroid;
   Path? _mergedPath;
 
-  GeoFeatureShape(this.layers, {required this.useLayerStyle, this.centroid, super.dash})
-    : _layerIndex = layers.length <= 8
-          ? null
-          : (RTree<GeoPathShape>((shape) => shape.boundary.asRect)..addAll(layers.map((layer) => layer.shape)));
+  GeoFeatureShape(
+    this.layers, {
+    required this.useLayerStyle,
+    this.centroid,
+    super.dash,
+  }) : _layerIndex = layers.length <= 8
+           ? null
+           : (RTree<GeoPathShape>((shape) => shape.boundary.asRect)
+               ..addAll(layers.map((layer) => layer.shape)));
 
   // 阴影由各几何图层绘制，避免组合层重复绘制
   @override
-  void onDrawShadow(Canvas2 canvas, List<BoxShadow> shadowList, double animateT) {}
+  void onDrawShadow(
+    Canvas2 canvas,
+    List<BoxShadow> shadowList,
+    double animateT,
+  ) {}
 
-  PaintStyle get defaultStyle =>
-      layers.map((layer) => layer.style).firstWhere((style) => style.canDraw, orElse: () => PaintStyle.empty);
+  PaintStyle get defaultStyle => layers
+      .map((layer) => layer.style)
+      .firstWhere((style) => style.canDraw, orElse: () => PaintStyle.empty);
 
   @override
   bool contains(Offset point, {double accuracy = 1e-9}) {
     final index = _layerIndex;
-    if (index == null) return layers.any((layer) => layer.shape.contains(point, accuracy: accuracy));
-    final region = Rect.fromCircle(center: point, radius: math.max(0, accuracy));
-    return index.searchSingle(region, (shape) => shape.contains(point, accuracy: accuracy)) != null;
+    if (index == null) {
+      return layers.any(
+        (layer) => layer.shape.contains(point, accuracy: accuracy),
+      );
+    }
+    final region = Rect.fromCircle(
+      center: point,
+      radius: math.max(0, accuracy),
+    );
+    return index.searchSingle(
+          region,
+          (shape) => shape.contains(point, accuracy: accuracy),
+        ) !=
+        null;
   }
 
   @override
-  bool get supportsInlineAlpha => layers.length == 1 && fillStyleFilter == null && strokeStyleFilter == null;
+  bool get supportsInlineAlpha =>
+      layers.length == 1 &&
+      fillStyleFilter == null &&
+      strokeStyleFilter == null;
 
   @override
   bool hasSameMorphGeometry(Shape end) {
-    if (end is! GeoFeatureShape || layers.length != end.layers.length) return false;
+    if (end is! GeoFeatureShape || layers.length != end.layers.length) {
+      return false;
+    }
     for (var i = 0; i < layers.length; i++) {
       final a = layers[i].shape;
       final b = end.layers[i].shape;
@@ -327,20 +410,31 @@ final class GeoFeatureShape extends Shape with ShapeMixin {
   }
 
   @override
-  PaintStyle morphStyle(PaintStyle style) =>
-      super.morphStyle(layers.length == 1 && !layers.single.shape.isClosed ? GeoPathShape.lineStyle(style) : style);
+  PaintStyle morphStyle(PaintStyle style) => super.morphStyle(
+    layers.length == 1 && !layers.single.shape.isClosed
+        ? GeoPathShape.lineStyle(style)
+        : style,
+  );
 
   @override
-  bool get supportsMorphFill => layers.length == 1 && layers.single.shape.supportsMorphFill;
+  bool get supportsMorphFill =>
+      layers.length == 1 && layers.single.shape.supportsMorphFill;
 
   @override
-  bool get supportsMorphStroke => layers.length == 1 && layers.single.shape.supportsMorphStroke;
+  bool get supportsMorphStroke =>
+      layers.length == 1 && layers.single.shape.supportsMorphStroke;
 
   @override
-  bool get supportsPathMorph => layers.length == 1 && layers.single.shape.supportsPathMorph;
+  bool get supportsPathMorph =>
+      layers.length == 1 && layers.single.shape.supportsPathMorph;
 
   @override
-  void onDraw(Canvas2 canvas, Boundary? viewport, PaintStyle style, double animateT) {
+  void onDraw(
+    Canvas2 canvas,
+    Boundary? viewport,
+    PaintStyle style,
+    double animateT,
+  ) {
     final singleUsePassedStyle = layers.length == 1 && style.canDraw;
     for (final layer in layers) {
       layer.shape
@@ -349,19 +443,25 @@ final class GeoFeatureShape extends Shape with ShapeMixin {
       layer.shape
         ..animationT = animationT
         ..pathWidth = pathWidth;
-      final effectiveStyle = singleUsePassedStyle || !useLayerStyle ? style : layer.style;
+      final effectiveStyle = singleUsePassedStyle || !useLayerStyle
+          ? style
+          : layer.style;
       layer.shape.draw(canvas, viewport, effectiveStyle);
     }
   }
 
   @override
-  Boundary onBoundary() =>
-      RectBoundary.fromRect(layers.map((layer) => layer.shape.boundary.asRect).reduce((a, b) => a.expandToInclude(b)));
+  Boundary onBoundary() => RectBoundary.fromRect(
+    layers
+        .map((layer) => layer.shape.boundary.asRect)
+        .reduce((a, b) => a.expandToInclude(b)),
+  );
 
   @override
   LabelResult labelPosition(LabelPosition pos) {
     final center = centroid;
-    if (center != null && (pos == LabelPosition.center || pos == LabelPosition.inside)) {
+    if (center != null &&
+        (pos == LabelPosition.center || pos == LabelPosition.inside)) {
       return LabelResult(center, Alignment.center);
     }
     return super.labelPosition(pos);

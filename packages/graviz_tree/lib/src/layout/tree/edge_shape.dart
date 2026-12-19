@@ -21,16 +21,29 @@ class TreeEdgeLayoutAttr extends LineLayoutAttr {
   TreeEdgeLayoutAttr({this.treeLineStyle = const NormalLineStyle()});
 
   @override
-  Shape toShape(view, element, shapeType, LineStyle? lineStyle, List<double> dash) {
+  Shape toShape(
+    view,
+    element,
+    shapeType,
+    LineStyle? lineStyle,
+    List<double> dash,
+  ) {
     final start = view.convert(startX, startY);
     final end = view.convert(endX, endY);
     if (!start.isFinite || !end.isFinite) return EmptyShape();
     final style = lineStyle ?? treeLineStyle;
-    if (style.runtimeType == NormalLineStyle) return LineShape(start, end, dash: dash);
+    if (style.runtimeType == NormalLineStyle) {
+      return LineShape(start, end, dash: dash);
+    }
     if (style is TreeLinkStyle) {
-      final x = style.horizontal ?? horizontal ?? ((end.dx - start.dx).abs() >= (end.dy - start.dy).abs());
-      final sourceCircle = sourceIsCircle ?? element.mark.defaultShape is CircleShapeSpec;
-      final targetCircle = targetIsCircle ?? element.mark.defaultShape is CircleShapeSpec;
+      final x =
+          style.horizontal ??
+          horizontal ??
+          ((end.dx - start.dx).abs() >= (end.dy - start.dy).abs());
+      final sourceCircle =
+          sourceIsCircle ?? element.mark.defaultShape is CircleShapeSpec;
+      final targetCircle =
+          targetIsCircle ?? element.mark.defaultShape is CircleShapeSpec;
       final a = style.endpoint(
         start,
         end,
@@ -60,8 +73,12 @@ class TreeEdgeLayoutAttr extends LineLayoutAttr {
         b,
         alongX: x,
         spine: depth == 0,
-        elbowSpan: limit == null ? null : limit - (x ? a.dx - start.dx : a.dy - start.dy).abs(),
-        origin: origin == null ? Offset.zero : view.convert(Normalized(origin.dx), Normalized(origin.dy)),
+        elbowSpan: limit == null
+            ? null
+            : limit - (x ? a.dx - start.dx : a.dy - start.dy).abs(),
+        origin: origin == null
+            ? Offset.zero
+            : view.convert(Normalized(origin.dx), Normalized(origin.dy)),
       );
       if (curves.isEmpty) return EmptyShape();
       return TreeEdgeShape(curves, dash: dash, linkStyle: style, depth: depth);
@@ -90,7 +107,12 @@ class TreeEdgeShape extends Shape with ShapeMixin {
   Path? _dashed;
   PathMetric? _metric;
 
-  TreeEdgeShape(this.curves, {super.dash, this.linkStyle = const TreeLinkStyle(TreeLink.straight), this.depth = 0});
+  TreeEdgeShape(
+    this.curves, {
+    super.dash,
+    this.linkStyle = const TreeLinkStyle(TreeLink.straight),
+    this.depth = 0,
+  });
 
   @override
   List<Curve?> onBuildSegments() => curves;
@@ -100,7 +122,11 @@ class TreeEdgeShape extends Shape with ShapeMixin {
   // for every line, fillet and axis-aligned cubic in the spatial index.
   static Rect _segmentBounds(Curve curve) {
     final box = Rect.fromPoints(curve.start, curve.end);
-    bool inside(Offset p) => p.dx >= box.left && p.dx <= box.right && p.dy >= box.top && p.dy <= box.bottom;
+    bool inside(Offset p) =>
+        p.dx >= box.left &&
+        p.dx <= box.right &&
+        p.dy >= box.top &&
+        p.dy <= box.bottom;
     return inside(curve.c1) && inside(curve.c2) ? box : curve.boundary;
   }
 
@@ -115,8 +141,12 @@ class TreeEdgeShape extends Shape with ShapeMixin {
     final margin = math.max(
       s.halo == null ? 0.0 : s.haloWidth,
       math.max(
-        s.startMarker == TreeMarker.none && s.endMarker == TreeMarker.none ? 0.0 : s.markerSize,
-        s.link == TreeLink.tapered ? math.max(s.startWidth, s.endWidth) * 0.5 : 0.0,
+        s.startMarker == TreeMarker.none && s.endMarker == TreeMarker.none
+            ? 0.0
+            : s.markerSize,
+        s.link == TreeLink.tapered
+            ? math.max(s.startWidth, s.endWidth) * 0.5
+            : 0.0,
       ),
     );
     return RectBoundary.fromRect(box.inflate(margin));
@@ -127,9 +157,14 @@ class TreeEdgeShape extends Shape with ShapeMixin {
     if (curves.isEmpty) return false;
     final tolerance = math.max(linkStyle.hitSlop, accuracy);
     if (!boundary.asRect.inflate(tolerance).contains(point)) return false;
-    if (linkStyle.link == TreeLink.tapered && _branch.contains(point)) return true;
+    if (linkStyle.link == TreeLink.tapered && _branch.contains(point)) {
+      return true;
+    }
     for (final curve in curves) {
-      if (curve.boundary.inflate(tolerance).contains(point) && curve.contains(point, epsilon: tolerance)) return true;
+      if (curve.boundary.inflate(tolerance).contains(point) &&
+          curve.contains(point, epsilon: tolerance)) {
+        return true;
+      }
     }
     return false;
   }
@@ -139,7 +174,8 @@ class TreeEdgeShape extends Shape with ShapeMixin {
     return metric?.getTangentForOffset(metric.length * t.clamp(0, 1));
   }
 
-  Offset pointAt(double t) => _at(t)?.position ?? curves.firstOrNull?.start ?? Offset.zero;
+  Offset pointAt(double t) =>
+      _at(t)?.position ?? curves.firstOrNull?.start ?? Offset.zero;
   Offset tangentAt(double t) => _at(t)?.vector ?? Offset.zero;
 
   @override
@@ -173,7 +209,9 @@ class TreeEdgeShape extends Shape with ShapeMixin {
     Offset? previous;
     for (final c in curves) {
       if (c.length <= 0) continue;
-      if (previous == c.start && radius > 0) path.addOval(Rect.fromCircle(center: c.start, radius: radius));
+      if (previous == c.start && radius > 0) {
+        path.addOval(Rect.fromCircle(center: c.start, radius: radius));
+      }
       distance += c.length;
       final next = start + (end - start) * (distance / total);
       _addBranch(path, c, radius, next);
@@ -204,7 +242,12 @@ class TreeEdgeShape extends Shape with ShapeMixin {
   }
 
   @override
-  void onDraw(Canvas2 canvas, Boundary? viewport, PaintStyle style, double animateT) {
+  void onDraw(
+    Canvas2 canvas,
+    Boundary? viewport,
+    PaintStyle style,
+    double animateT,
+  ) {
     final path = getPath();
     if (path == null || !style.canDrawStroke) return;
     final paint = getStrokePaint(style);
@@ -242,7 +285,12 @@ class TreeEdgeShape extends Shape with ShapeMixin {
     for (final metric in path.computeMetrics()) {
       while (position < metric.length) {
         final end = position + pattern[i % pattern.length];
-        if (i.isEven && end > 0) result.addPath(metric.extractPath(math.max(0, position), end), Offset.zero);
+        if (i.isEven && end > 0) {
+          result.addPath(
+            metric.extractPath(math.max(0, position), end),
+            Offset.zero,
+          );
+        }
         position = end;
         i++;
       }
@@ -256,7 +304,9 @@ class TreeEdgeShape extends Shape with ShapeMixin {
     final tangent = _at(t);
     if (tangent == null) return;
     final a = tangent.position;
-    final d = tangent.vector * (t == 0 ? -linkStyle.markerSize : linkStyle.markerSize);
+    final d =
+        tangent.vector *
+        (t == 0 ? -linkStyle.markerSize : linkStyle.markerSize);
     final side = Offset(-d.dy, d.dx) * 0.45;
     final paint = Paint()..color = stroke.color;
     if (type == TreeMarker.dot) {

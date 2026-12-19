@@ -15,7 +15,10 @@ class PolarWordCloud extends WordCloud {
     super.collisionMode,
   });
 
-  void buildPolar(List<WordFrequency> wordFrequencies, List<WordFrequency> wordFrequencies2) {
+  void buildPolar(
+    List<WordFrequency> wordFrequencies,
+    List<WordFrequency> wordFrequencies2,
+  ) {
     wordFrequencies.sort((a, b) => a.compareTo(b));
     wordFrequencies2.sort((a, b) => a.compareTo(b));
 
@@ -50,7 +53,10 @@ class PolarWordCloud extends WordCloud {
       case PolarBlendMode.blur:
         final blurX = canvasSize.width ~/ 2;
         final blurY = canvasSize.height ~/ 2;
-        return WordPoint(pole.x + -blurX + _random.nextInt(blurX * 2), pole.y + -blurY + _random.nextInt(blurY * 2));
+        return WordPoint(
+          pole.x + -blurX + _random.nextInt(blurX * 2),
+          pole.y + -blurY + _random.nextInt(blurY * 2),
+        );
       case PolarBlendMode.even:
         return WordPoint.copy(pole);
     }
@@ -72,6 +78,9 @@ class PolarWordCloud extends WordCloud {
         p2 = WordPoint(x2, y2);
       }
     }
-    return <WordPoint>[p1 ?? WordPoint(0, 0), p2 ?? WordPoint(canvasSize.width - 1, canvasSize.height - 1)];
+    return <WordPoint>[
+      p1 ?? WordPoint(0, 0),
+      p2 ?? WordPoint(canvasSize.width - 1, canvasSize.height - 1),
+    ];
   }
 }

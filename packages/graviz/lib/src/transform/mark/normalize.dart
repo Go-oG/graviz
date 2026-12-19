@@ -16,7 +16,7 @@ final class NormalizeMarkTransform extends MarkTransform {
   /// 自定义归一化基准函数，当提供时将优先于 [basis] 使用
   final NormalizeBasisFn? customBasis;
 
-  /// 是否将比值归一化结果限定在 [0, 1] 区间，默认 true
+  /// 是否将比值归一化结果限定在 `[0, 1]` 区间，默认 true
   /// 当数据包含负值或基准可能为负时，可设为 false 保留原始比例
   final bool clamp;
 
@@ -82,8 +82,7 @@ final class NormalizeMarkTransform extends MarkTransform {
       final d = input[i];
       final key = groupBy
           .map(
-            (channel) =>
-                '$channel:${GroupUtil.groupKey(rowDimValues(d, channel))}',
+            (channel) => '$channel:${GroupUtil.groupKey(rowDimValues(d, channel))}',
           )
           .join('|');
 
@@ -192,9 +191,7 @@ final class NormalizeMarkTransform extends MarkTransform {
       }
       // 比值归一化: value / basis
       final normalized = value / nb.basis;
-      return clamp
-          ? normalized.clamp(0.0, 1.0).toDouble()
-          : normalized.toDouble();
+      return clamp ? normalized.clamp(0.0, 1.0).toDouble() : normalized.toDouble();
     }
     if (value is Iterable) {
       return value.map((e) => _normalizeValue(e, nb) ?? e).toList();
@@ -228,8 +225,7 @@ final class _NormalizeBasis {
   });
 
   /// 创建比值归一化基准
-  factory _NormalizeBasis.ratio(num basis) =>
-      _NormalizeBasis._(basis: basis, offset: 0, isDeviation: false);
+  factory _NormalizeBasis.ratio(num basis) => _NormalizeBasis._(basis: basis, offset: 0, isDeviation: false);
 
   /// 创建偏差（z-score）归一化基准
   factory _NormalizeBasis.deviation(num mean, num stddev) =>
@@ -240,17 +236,16 @@ final class _NormalizeBasis {
 ///
 /// 接收分组内的索引列表、数据行列表和已提取的数值列表，
 /// 返回一个数值作为归一化分母。
-typedef NormalizeBasisFn =
-    num Function(List<int> indices, List<DataRow> group, List<num> values);
+typedef NormalizeBasisFn = num Function(List<int> indices, List<DataRow> group, List<num> values);
 
 /// 归一化基准类型
 /// 各类型对应的归一化公式：
 /// - [deviation]: z-score 标准化，`(value - mean) / stddev`，无区间限制
-/// - [first]: 以首个值为基准，`value / firstValue`，默认限定在 [0, 1]
-/// - [last]: 以末个值为基准，`value / lastValue`，默认限定在 [0, 1]
-/// - [max]: 以最大值为基准，`value / max`，默认限定在 [0, 1]
-/// - [mean]: 以均值为基准，`value / mean`，默认限定在 [0, 1]
-/// - [median]: 以中位数为基准，`value / median`，默认限定在 [0, 1]
-/// - [min]: 以最小值为基准，`value / min`，默认限定在 [0, 1]
-/// - [sum]: 以总和为基准，`value / sum`（占比），默认限定在 [0, 1]
+/// - [first]: 以首个值为基准，`value / firstValue`，默认限定在 `[0, 1]`
+/// - [last]: 以末个值为基准，`value / lastValue`，默认限定在 `[0, 1]`
+/// - [max]: 以最大值为基准，`value / max`，默认限定在 `[0, 1]`
+/// - [mean]: 以均值为基准，`value / mean`，默认限定在 `[0, 1]`
+/// - [median]: 以中位数为基准，`value / median`，默认限定在 `[0, 1]`
+/// - [min]: 以最小值为基准，`value / min`，默认限定在 `[0, 1]`
+/// - [sum]: 以总和为基准，`value / sum`（占比），默认限定在 `[0, 1]`
 enum NormalizeType { deviation, first, last, max, mean, median, min, sum }

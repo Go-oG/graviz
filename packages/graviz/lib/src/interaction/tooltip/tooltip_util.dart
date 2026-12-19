@@ -13,9 +13,7 @@ abstract final class TooltipUtil {
     double? availableWidth,
     double horizontalInset = 0,
   }) {
-    final fallbackMax = availableWidth == null
-        ? double.infinity
-        : math.max(0.0, availableWidth - horizontalInset);
+    final fallbackMax = availableWidth == null ? double.infinity : math.max(0.0, availableWidth - horizontalInset);
     final rawMax = tooltip.maxWidth.isFinite && tooltip.maxWidth > 0
         ? math.max(0.0, tooltip.maxWidth - (availableWidth == null ? horizontalInset : 0.0))
         : fallbackMax;

@@ -3,8 +3,6 @@ import 'dart:ui';
 
 import 'package:flutter/rendering.dart';
 import 'package:graviz/graviz.dart';
-import 'package:graviz/src/interaction/tooltip/model.dart';
-import 'package:graviz/src/interaction/tooltip/tooltip_content_builder.dart';
 
 class LeafElement extends MarkElement {
   Datum datum;

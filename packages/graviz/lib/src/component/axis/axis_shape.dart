@@ -45,7 +45,6 @@ class PathAxisShape<T> extends AxisShape<T> {
   final Path shapePath;
   final bool useStroke;
 
-
   PathAxisShape({required this.shapePath, required this.useStroke, required super.value});
 
   @override

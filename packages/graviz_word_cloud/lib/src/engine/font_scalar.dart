@@ -24,7 +24,8 @@ class LogFontScalar implements FontScalar {
   final int minFont;
   final int maxFont;
 
-  const LogFontScalar(this.minFont, this.maxFont) : assert(maxFont > minFont, "maxFont cannot be smaller than minFont");
+  const LogFontScalar(this.minFont, this.maxFont)
+    : assert(maxFont > minFont, "maxFont cannot be smaller than minFont");
 
   @override
   double scale(double value, double maxValue) {

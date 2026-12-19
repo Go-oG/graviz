@@ -7,7 +7,12 @@ import 'package:geotypes/geotypes.dart' as gt;
 
 /// 将地理坐标连续存放 每段记录它之前和之后的球面流事件
 final class GeoCoord {
-  static const _points = 0, _lineStart = 1, _lineEnd = 2, _areaStart = 3, _areaEnd = 4, _sphere = 5;
+  static const _points = 0,
+      _lineStart = 1,
+      _lineEnd = 2,
+      _areaStart = 3,
+      _areaEnd = 4,
+      _sphere = 5;
   static final _normalizedCache = Expando<GeoCoord>('geoCoordNormalized');
   static final _rawCache = Expando<GeoCoord>('geoCoordRaw');
 
@@ -17,16 +22,25 @@ final class GeoCoord {
   GeoCoord._(this.coord, this._commands);
 
   /// 直接从 geotypes 几何对象构建紧凑坐标流并按弱引用缓存，彻底跳过 geometry.toJson() 中间态
-  static GeoCoord ofGeometry(gt.GeometryObject geometry, {required bool normalizeWinding}) {
+  static GeoCoord ofGeometry(
+    gt.GeometryObject geometry, {
+    required bool normalizeWinding,
+  }) {
     final cache = normalizeWinding ? _normalizedCache : _rawCache;
     final cached = cache[geometry];
     if (cached != null) return cached;
-    final built = GeoCoord.fromGeometryObject(geometry, normalizeWinding: normalizeWinding);
+    final built = GeoCoord.fromGeometryObject(
+      geometry,
+      normalizeWinding: normalizeWinding,
+    );
     cache[geometry] = built;
     return built;
   }
 
-  factory GeoCoord.fromGeometryObject(gt.GeometryObject geometry, {bool normalizeWinding = true}) {
+  factory GeoCoord.fromGeometryObject(
+    gt.GeometryObject geometry, {
+    bool normalizeWinding = true,
+  }) {
     final coordinates = <double>[];
     final commands = <int>[];
     var last = 0;
@@ -48,7 +62,9 @@ final class GeoCoord {
       if (ring.isEmpty) return;
       final reverse = normalizeWinding && _shouldReverseRing(ring, exterior);
       final closedDuplicate =
-          ring.length > 1 && ring.first.lng == ring.last.lng && ring.first.lat == ring.last.lat;
+          ring.length > 1 &&
+          ring.first.lng == ring.last.lng &&
+          ring.first.lat == ring.last.lat;
       final count = closedDuplicate ? ring.length - 1 : ring.length;
       if (count <= 0) return;
       event(_lineStart);
@@ -126,7 +142,10 @@ final class GeoCoord {
 
     visit(geometry);
     endPoints();
-    return GeoCoord._(Float64List.fromList(coordinates), Int32List.fromList(commands));
+    return GeoCoord._(
+      Float64List.fromList(coordinates),
+      Int32List.fromList(commands),
+    );
   }
 
   static bool _shouldReverseRing(List<gt.Position> ring, bool exterior) {
@@ -152,7 +171,9 @@ final class GeoCoord {
     var sum = 0.0;
 
     final closedDuplicate =
-        ring.length > 1 && ring.first.lng == ring.last.lng && ring.first.lat == ring.last.lat;
+        ring.length > 1 &&
+        ring.first.lng == ring.last.lng &&
+        ring.first.lat == ring.last.lat;
     final n = closedDuplicate ? ring.length - 1 : ring.length;
     for (var i = 1; i <= n; i++) {
       final p = i == n ? first : ring[i];
@@ -162,7 +183,10 @@ final class GeoCoord {
       final cosPhi = math.cos(phi);
       final dLambda = lambda - lambda0;
       final k = sinPhi0 * sinPhi;
-      sum += math.atan2(k * math.sin(dLambda), cosPhi0 * cosPhi + k * math.cos(dLambda));
+      sum += math.atan2(
+        k * math.sin(dLambda),
+        cosPhi0 * cosPhi + k * math.cos(dLambda),
+      );
       lambda0 = lambda;
       sinPhi0 = sinPhi;
       cosPhi0 = cosPhi;
@@ -202,7 +226,10 @@ final class GeoCoord {
       sphere: () => event(_sphere),
     )(geometry);
     endPoints();
-    return GeoCoord._(Float64List.fromList(coordinates), Int32List.fromList(commands));
+    return GeoCoord._(
+      Float64List.fromList(coordinates),
+      Int32List.fromList(commands),
+    );
   }
 
   void stream(d4.GeoStream sink) {
@@ -323,7 +350,9 @@ final class GeoCentroidAccumulator {
 
   void lineEnd() {
     if (_ringCount > 0) {
-      if (_inPolygon && _ringCount > 1 && (_prevX != _firstX || _prevY != _firstY)) {
+      if (_inPolygon &&
+          _ringCount > 1 &&
+          (_prevX != _firstX || _prevY != _firstY)) {
         final dx = _firstX - _prevX;
         final dy = _firstY - _prevY;
         final len = math.sqrt(dx * dx + dy * dy);

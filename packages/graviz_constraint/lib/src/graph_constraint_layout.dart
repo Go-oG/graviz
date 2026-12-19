@@ -56,7 +56,11 @@ class GraphConstraintLayout<V, E> extends RectStaticGraphLayout<V, E> {
     final elements = <Vertex<V>, LeafElement>{};
     for (final element in nodeList) {
       final vertex = element.datum.origin as Vertex<V>;
-      final node = ConstraintNode(id: vertex.id, rawNode: vertex, intrinsicSize: getNodeSize(element, vertex));
+      final node = ConstraintNode(
+        id: vertex.id,
+        rawNode: vertex,
+        intrinsicSize: getNodeSize(element, vertex),
+      );
       configure(vertex, node);
       constraintSet?.applyTo(node);
       nodes[node.id] = node;
@@ -65,12 +69,15 @@ class GraphConstraintLayout<V, E> extends RectStaticGraphLayout<V, E> {
     final helperNodes = [
       for (final helper in helpers) helper.copyWith(),
       if (constraintSet != null)
-        for (final data in constraintSet!.allHelpers) createConstraintNode(data, null),
+        for (final data in constraintSet!.allHelpers)
+          createConstraintNode(data, null),
     ];
     for (final helper in helperNodes) {
       constraintSet?.applyTo(helper);
     }
-    if (!animated) prepareConstraintNodes([...nodes.values, ...helperNodes], textDirection);
+    if (!animated) {
+      prepareConstraintNodes([...nodes.values, ...helperNodes], textDirection);
+    }
     final runtime = ConstraintGraphLayoutRuntime<V, E>(
       context: context,
       mark: mark,
@@ -86,7 +93,9 @@ class GraphConstraintLayout<V, E> extends RectStaticGraphLayout<V, E> {
     for (final edge in runtime.edgeList) {
       final source = nodes[edge.from];
       final target = nodes[edge.to];
-      if (source != null && target != null && (animated || (source.isVisible && target.isVisible))) {
+      if (source != null &&
+          target != null &&
+          (animated || (source.isVisible && target.isVisible))) {
         runtime.edgeAttr(edge);
       }
     }
@@ -94,7 +103,11 @@ class GraphConstraintLayout<V, E> extends RectStaticGraphLayout<V, E> {
   }
 
   @override
-  void onLayout(CoreMarkView view, GRectRuntime<V, E> layout, LayoutCallback callback) {
+  void onLayout(
+    CoreMarkView view,
+    GRectRuntime<V, E> layout,
+    LayoutCallback callback,
+  ) {
     final runtime = layout as ConstraintGraphLayoutRuntime<V, E>;
     final measured = measureConstraintNodes(
       [...runtime.nodes.values, ...runtime.helpers],
@@ -117,7 +130,10 @@ class GraphConstraintLayout<V, E> extends RectStaticGraphLayout<V, E> {
     for (final edge in runtime.edgeMap.keys) {
       final source = result[edge.from];
       final target = result[edge.to];
-      if (source == null || target == null || !source.isVisible || !target.isVisible) {
+      if (source == null ||
+          target == null ||
+          !source.isVisible ||
+          !target.isVisible) {
         continue;
       }
       runtime.edgeAttr(edge)
@@ -129,7 +145,8 @@ class GraphConstraintLayout<V, E> extends RectStaticGraphLayout<V, E> {
   }
 }
 
-class ConstraintGraphLayoutRuntime<V, E> extends GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> {
+class ConstraintGraphLayoutRuntime<V, E>
+    extends GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> {
   final Map<String, ConstraintNode> nodes;
   final List<ConstraintNode> helpers;
   Size parentSize = Size.zero;
@@ -147,12 +164,17 @@ class ConstraintGraphLayoutRuntime<V, E> extends GraphLayoutRuntime<V, E, Rect2L
   });
 
   @override
-  Iterable<LeafElement> get vertexElementList =>
-      vertexNodeMap.entries.where((entry) => nodes[entry.key.id]!.isVisible).map((entry) => entry.value);
+  Iterable<LeafElement> get vertexElementList => vertexNodeMap.entries
+      .where((entry) => nodes[entry.key.id]!.isVisible)
+      .map((entry) => entry.value);
 
   @override
   Iterable<MarkElement> get edgeElementList => edgeMap.entries
-      .where((entry) => nodes[entry.key.from]?.isVisible == true && nodes[entry.key.to]?.isVisible == true)
+      .where(
+        (entry) =>
+            nodes[entry.key.from]?.isVisible == true &&
+            nodes[entry.key.to]?.isVisible == true,
+      )
       .map((entry) => entry.value);
 
   @override
@@ -160,19 +182,25 @@ class ConstraintGraphLayoutRuntime<V, E> extends GraphLayoutRuntime<V, E, Rect2L
 }
 
 /// 逐帧更新顶点、关联边端点和可见集合。
-class MotionGraphConstraintLayout<V, E> extends GraphLayout<V, E, Rect2LayoutAttr, LineLayoutAttr> {
+class MotionGraphConstraintLayout<V, E>
+    extends GraphLayout<V, E, Rect2LayoutAttr, LineLayoutAttr> {
   final GraphConstraintLayout<V, E> layout;
   final MotionBinding _binding;
 
   MotionGraphConstraintLayout(this.layout, MotionController controller)
     : _binding = MotionBinding(controller),
-      super(nodeSizeFun: layout.nodeSizeFun, nodeSpaceFun: layout.nodeSpaceFun, sort: layout.sort);
+      super(
+        nodeSizeFun: layout.nodeSizeFun,
+        nodeSpaceFun: layout.nodeSpaceFun,
+        sort: layout.sort,
+      );
 
   @override
   bool get isDynamicLayout => true;
 
   @override
-  Rect2LayoutAttr buildVertexAttr(LeafElement element, Vertex<V> vertex) => layout.buildVertexAttr(element, vertex);
+  Rect2LayoutAttr buildVertexAttr(LeafElement element, Vertex<V> vertex) =>
+      layout.buildVertexAttr(element, vertex);
 
   @override
   LineLayoutAttr buildEdgeAttr(Edge<E> edge) => layout.buildEdgeAttr(edge);
@@ -187,13 +215,20 @@ class MotionGraphConstraintLayout<V, E> extends GraphLayout<V, E, Rect2LayoutAtt
   ) => layout._runtime(context, mark, data, nodeList, animated: true);
 
   @override
-  void doLayout(CoreMarkView view, GRectRuntime<V, E> dr, LayoutCallback refresher) {
+  void doLayout(
+    CoreMarkView view,
+    GRectRuntime<V, E> dr,
+    LayoutCallback refresher,
+  ) {
     final runtime = dr as ConstraintGraphLayoutRuntime<V, E>;
     _binding.start(
       view: view,
       callback: refresher,
       templates: [...runtime.nodes.values, ...runtime.helpers],
-      elements: {for (final item in runtime.vertexNodeMap.entries) runtime.nodes[item.key.id]!: item.value},
+      elements: {
+        for (final item in runtime.vertexNodeMap.entries)
+          runtime.nodes[item.key.id]!: item.value,
+      },
       textDirection: layout.textDirection,
       parentWidthMode: layout.parentWidthMode,
       parentHeightMode: layout.parentHeightMode,
@@ -204,7 +239,10 @@ class MotionGraphConstraintLayout<V, E> extends GraphLayout<V, E, Rect2LayoutAtt
       afterBuild: (frame) {
         for (final entry in runtime.edgeMap.entries) {
           final edge = entry.key;
-          entry.value.shape.alpha = math.min(frame[edge.from].opacity, frame[edge.to].opacity);
+          entry.value.shape.alpha = math.min(
+            frame[edge.from].opacity,
+            frame[edge.to].opacity,
+          );
         }
       },
     );

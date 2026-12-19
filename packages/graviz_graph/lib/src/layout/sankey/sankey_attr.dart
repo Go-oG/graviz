@@ -31,7 +31,8 @@ final class SankeyVAttr<V, E> extends LayoutAttr {
   double y1 = 0;
 
   @override
-  Shape toShape(view, ele, shapeType, lineStyle, dash) => RectShape(left: x0, top: y0, right: x1, bottom: y1, dash: dash);
+  Shape toShape(view, ele, shapeType, lineStyle, dash) =>
+      RectShape(left: x0, top: y0, right: x1, bottom: y1, dash: dash);
 }
 
 final class SankeyEAttr<V, E> extends LayoutAttr {

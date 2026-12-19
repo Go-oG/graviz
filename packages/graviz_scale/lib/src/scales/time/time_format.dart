@@ -2,7 +2,20 @@ final _tokens = RegExp(r'YYYY|MMMM|MMM|MM|M|EEE|DD|HH|hh|mm|ss|SSS|A');
 
 /// 使用简单掩码格式化时间
 String formatDate(DateTime d, String mask) {
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   const longMonths = [
     'January',
     'February',

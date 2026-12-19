@@ -46,7 +46,10 @@ class TreeRelationHighlightInteraction<D> extends TreeStateInteraction<D> {
   void _apply(BaseTreeView<D, BaseTreeMark<D>> view, TreeNode<D> node) {
     final Iterable<TreeNode<D>> nodes = switch (scope) {
       TreeRelationScope.ancestors => [node, ...node.ancestors],
-      TreeRelationScope.descendants => treeSelectionNodes(node, TreeSelectionScope.subtree),
+      TreeRelationScope.descendants => treeSelectionNodes(
+        node,
+        TreeSelectionScope.subtree,
+      ),
       TreeRelationScope.siblings => node.parent?.children ?? [node],
     };
     final useOverlay =
@@ -60,7 +63,10 @@ class TreeRelationHighlightInteraction<D> extends TreeStateInteraction<D> {
     if (useOverlay) {
       if (_overlayView == null) clearHighlight();
       _overlayView = view;
-      view.setHighlightLayer(this, Set<TreeNode<D>>.identity()..addAll(nodes.where(view.isRenderNode)));
+      view.setHighlightLayer(
+        this,
+        Set<TreeNode<D>>.identity()..addAll(nodes.where(view.isRenderNode)),
+      );
     } else {
       replaceHighlightedNodes(view, nodes.where(view.isRenderNode));
     }
@@ -93,7 +99,10 @@ class TreeRelationHighlightInteraction<D> extends TreeStateInteraction<D> {
     if (!enable || isDisposed) return;
     final hit = hitNode(c, position);
     if (hit == null) {
-      if (hover && dimOthers && _targetView != null && hoverGapDelay > Duration.zero) {
+      if (hover &&
+          dimOthers &&
+          _targetView != null &&
+          hoverGapDelay > Duration.zero) {
         _gapTimer ??= Timer(hoverGapDelay, clear);
       } else {
         clear();
@@ -104,10 +113,12 @@ class TreeRelationHighlightInteraction<D> extends TreeStateInteraction<D> {
   }
 
   @override
-  void onHoverStart(Context c, GestureEvent event) => _handle(c, event.position);
+  void onHoverStart(Context c, GestureEvent event) =>
+      _handle(c, event.position);
 
   @override
-  void onHoverUpdate(Context c, GestureEvent event) => _handle(c, event.position, hover: true);
+  void onHoverUpdate(Context c, GestureEvent event) =>
+      _handle(c, event.position, hover: true);
 
   @override
   void onHoverEnd(Context c, GestureEvent event) => clear();
@@ -116,7 +127,8 @@ class TreeRelationHighlightInteraction<D> extends TreeStateInteraction<D> {
   void onTap(Context c, GestureEvent event) => _handle(c, event.position);
 
   @override
-  void onLongPressStart(Context c, GestureEvent event) => _handle(c, event.position);
+  void onLongPressStart(Context c, GestureEvent event) =>
+      _handle(c, event.position);
 
   @override
   void onDetach(Context context) {

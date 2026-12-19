@@ -10,9 +10,9 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
-  <a href="packages/graviz/README_en.md">User guide</a> ·
+  <a href="packages/graviz/README.md">User guide</a> ·
   <a href="examples/lib/src/examples/index.dart">Example catalog</a> ·
-  <a href="packages/graviz/README_en.md#chartoption">Configuration</a> ·
+  <a href="packages/graviz/README.md#chartoption">Configuration</a> ·
   <a href="https://github.com/Go-oG/graviz/issues">Report an issue</a>
 </p>
 
@@ -94,7 +94,7 @@ Inspired by [AntV G2](https://github.com/antvis/G2), Graviz lets you map fields 
 
 - **Declarative charts** – Describe a chart with `ChartOption` and place `Chart` in the Flutter widget tree. Common marks infer their coordinate system.
 - **Layers and small multiples** – Overlay [lines and points](examples/lib/src/examples/charts/line/base.dart) or split a dataset into [facets](examples/lib/src/examples/views/facet/rect.dart).
-- **Data and transforms** – Load Dart collections, CSV, JSON or HTTP responses. [Bin](examples/lib/src/examples/analysis/bin/bin_x.dart), aggregate or stack values and [update data](packages/graviz/README_en.md#updating-data) while the chart is mounted.
+- **Data and transforms** – Load Dart collections, CSV, JSON or HTTP responses. [Bin](examples/lib/src/examples/analysis/bin/bin_x.dart), aggregate or stack values and [update data](packages/graviz/README.md#updating-data) while the chart is mounted.
 - **Interaction and motion** – Combine tooltips, legend filters, [brushing](examples/lib/src/examples/interaction/brush/brush.dart), panning and zooming. Animate entering, changing and exiting marks or sequence views with [keyframes](examples/lib/src/examples/animation/keyframe/facet_keyframe.dart).
 - **Styling and export** – Choose a [dark theme](examples/lib/src/examples/style/themes/dark.dart), customize shapes, labels and patterns, or use `ChartController` to [export a chart or region as PNG](examples/lib/src/examples/interaction/other/chart_capture.dart).
 
@@ -170,24 +170,24 @@ Each row represents one city in one month. `xField` positions the month, `yField
 The [packages](packages/) declare Flutter 3.41 or later and Dart `>=3.11.0 <4.0.0`. Other dependencies in the example app may require a newer SDK.
 
 - **Working from source** – Run `flutter pub get` once at the repository root. The Pub workspace resolves local packages. The [example app](examples/pubspec.yaml) declares its dependencies and assets.
-- **Using an existing app** – Follow the [core installation guide](packages/graviz/README_en.md#installation), then add the packages you need below. The `^0.0.1` constraints in these guides reflect the repository manifests. Check that your package host has compatible releases and dependencies. The rainfall example also imports `material_ui` directly, so add `material_ui: ^1.11.0`.
+- **Using an existing app** – Follow the [core installation guide](packages/graviz/README.md#installation), then add the packages you need below. The `^0.0.1` constraints in these guides reflect the repository manifests. Check that your package host has compatible releases and dependencies. The rainfall example also imports `material_ui` directly, so add `material_ui: ^1.11.0`.
 - **Resolving version conflicts** – If resolution fails on `equatable` 2.x versus 3.x, see the [example app’s override](examples/pubspec.yaml). This workspace uses `equatable: ^2.0.8` for compatibility with `d_util`. Check your other dependencies before adopting an override.
 
 ## Package guides
 
 | Package | Use it to |
 | --- | --- |
-| [graviz](packages/graviz/README_en.md) | Describe charts, data sources, encodings, coordinates, interactions and animation |
-| [graviz_geo](packages/graviz_geo/README_en.md) | Project GeoJSON and TopoJSON features and combine map layers |
-| [graviz_graph](packages/graviz_graph/README_en.md) | Draw force-directed and layered networks, Sankey diagrams and chord diagrams |
-| [graviz_tree](packages/graviz_tree/README_en.md) | Explore hierarchies with node-link trees, treemaps, sunbursts, flame charts and circle packing |
-| [graviz_constraint](packages/graviz_constraint/README_en.md) | Position marks and Flutter widgets with constraints and animate transitions between layouts |
-| [graviz_venn](packages/graviz_venn/README_en.md) | Fit Venn diagrams to set sizes and overlaps and position labels |
-| [graviz_word_cloud](packages/graviz_word_cloud/README_en.md) | Lay out weighted words inside a rectangle or mask |
-| [graviz_svg](packages/graviz_svg/README_en.md) | Render SVG text, assets or bytes as chart symbols |
-| [graviz_lottie](packages/graviz_lottie/README_en.md) | Play Lottie animations at data points |
-| [graviz_scale](packages/graviz_scale/README_en.md) | Map numbers, dates and categories to positions or colors and compute visible ticks |
-| [graviz_op](packages/graviz_op/README_en.md) | Optimize layouts with isotonic regression, simulated annealing or genetic algorithms |
+| [graviz](packages/graviz/README.md) | Describe charts, data sources, encodings, coordinates, interactions and animation |
+| [graviz_geo](packages/graviz_geo/README.md) | Project GeoJSON and TopoJSON features and combine map layers |
+| [graviz_graph](packages/graviz_graph/README.md) | Draw force-directed and layered networks, Sankey diagrams and chord diagrams |
+| [graviz_tree](packages/graviz_tree/README.md) | Explore hierarchies with node-link trees, treemaps, sunbursts, flame charts and circle packing |
+| [graviz_constraint](packages/graviz_constraint/README.md) | Position marks and Flutter widgets with constraints and animate transitions between layouts |
+| [graviz_venn](packages/graviz_venn/README.md) | Fit Venn diagrams to set sizes and overlaps and position labels |
+| [graviz_word_cloud](packages/graviz_word_cloud/README.md) | Lay out weighted words inside a rectangle or mask |
+| [graviz_svg](packages/graviz_svg/README.md) | Render SVG text, assets or bytes as chart symbols |
+| [graviz_lottie](packages/graviz_lottie/README.md) | Play Lottie animations at data points |
+| [graviz_scale](packages/graviz_scale/README.md) | Map numbers, dates and categories to positions or colors and compute visible ticks |
+| [graviz_op](packages/graviz_op/README.md) | Optimize layouts with isotonic regression, simulated annealing or genetic algorithms |
 
 ## Contributing
 

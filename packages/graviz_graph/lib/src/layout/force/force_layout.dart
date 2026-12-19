@@ -10,25 +10,39 @@ final class ForceGraph<V, E> {
 
   GForceVertexAttr vertexAttr(Vertex<V> v) => layout[v];
 
-  GForceVertexAttr vertexAttrOf(String vertexId) => layout[graph.vertexOf(vertexId)];
+  GForceVertexAttr vertexAttrOf(String vertexId) =>
+      layout[graph.vertexOf(vertexId)];
 
   GForceEdgeAttr edgeAttr(Edge<E> e) => layout.edgeAttr(e);
 
-  GForceEdgeAttr edgeAttrOf(String edgeId) => layout.edgeAttr(graph.edgeOf(edgeId));
+  GForceEdgeAttr edgeAttrOf(String edgeId) =>
+      layout.edgeAttr(graph.edgeOf(edgeId));
 
-  late final List<Vertex<V>> vertices = List<Vertex<V>>.unmodifiable(graph.vertexIterator);
-
-  late final List<GForceVertexAttr> vertexAttrs = List<GForceVertexAttr>.generate(
-    vertices.length,
-    (i) => layout[vertices[i]]..index = i,
-    growable: false,
+  late final List<Vertex<V>> vertices = List<Vertex<V>>.unmodifiable(
+    graph.vertexIterator,
   );
 
-  late final List<Edge<E>> edges = List<Edge<E>>.unmodifiable(graph.edgeIterator);
+  late final List<GForceVertexAttr> vertexAttrs =
+      List<GForceVertexAttr>.generate(
+        vertices.length,
+        (i) => layout[vertices[i]]..index = i,
+        growable: false,
+      );
+
+  late final List<Edge<E>> edges = List<Edge<E>>.unmodifiable(
+    graph.edgeIterator,
+  );
 }
 
 class GraphForceLayout<V, E>
-    extends DynamicGraphLayout<GForceSimulation<V, E>, V, E, GForceVertexAttr, GForceEdgeAttr> {
+    extends
+        DynamicGraphLayout<
+          GForceSimulation<V, E>,
+          V,
+          E,
+          GForceVertexAttr,
+          GForceEdgeAttr
+        > {
   final List<GForce> forces;
   final List<Num> center;
   final double alpha;
@@ -108,7 +122,11 @@ class GraphForceLayout<V, E>
     _dragPins[node] = (attr, attr.fx, attr.fy);
     attr.fx = attr.x;
     attr.fy = attr.y;
-    final simulation = _initSimulation(view.context, ForceGraph(runtime.data, runtime), view.size);
+    final simulation = _initSimulation(
+      view.context,
+      ForceGraph(runtime.data, runtime),
+      view.size,
+    );
     _simulation = simulation;
     simulation.optPerformance = false;
     final dragTemperature = alphaMin > 0.3 ? alphaMin : 0.3;
@@ -128,11 +146,14 @@ class GraphForceLayout<V, E>
     Offset position,
   ) {
     final attr = runtime[node];
-    final point = position - attr.translation - (attr.layoutOffset ?? Offset.zero);
+    final point =
+        position - attr.translation - (attr.layoutOffset ?? Offset.zero);
     attr.fx = attr.x = point.dx;
     attr.fy = attr.y = point.dy;
     attr.vx = attr.vy = 0;
-    if (runtime.pinnedPositions.containsKey(node.id)) runtime.pinnedPositions[node.id] = position;
+    if (runtime.pinnedPositions.containsKey(node.id)) {
+      runtime.pinnedPositions[node.id] = position;
+    }
   }
 
   @override
@@ -151,11 +172,19 @@ class GraphForceLayout<V, E>
   }
 
   @override
-  bool isNodePinned(GraphLayoutRuntime<V, E, GForceVertexAttr, GForceEdgeAttr> runtime, Vertex<V> node) =>
-      super.isNodePinned(runtime, node) || runtime[node].fx != null || runtime[node].fy != null;
+  bool isNodePinned(
+    GraphLayoutRuntime<V, E, GForceVertexAttr, GForceEdgeAttr> runtime,
+    Vertex<V> node,
+  ) =>
+      super.isNodePinned(runtime, node) ||
+      runtime[node].fx != null ||
+      runtime[node].fy != null;
 
   @override
-  bool unpinNode(GraphLayoutRuntime<V, E, GForceVertexAttr, GForceEdgeAttr> runtime, Vertex<V> node) {
+  bool unpinNode(
+    GraphLayoutRuntime<V, E, GForceVertexAttr, GForceEdgeAttr> runtime,
+    Vertex<V> node,
+  ) {
     final changed = isNodePinned(runtime, node);
     super.unpinNode(runtime, node);
     runtime[node].fx = runtime[node].fy = null;
@@ -163,9 +192,16 @@ class GraphForceLayout<V, E>
   }
 
   @override
-  void onNodePinChanged(GraphView<V, E> view, GraphLayoutRuntime<V, E, GForceVertexAttr, GForceEdgeAttr> runtime) {
+  void onNodePinChanged(
+    GraphView<V, E> view,
+    GraphLayoutRuntime<V, E, GForceVertexAttr, GForceEdgeAttr> runtime,
+  ) {
     stopLayout();
-    final simulation = _initSimulation(view.context, ForceGraph(runtime.data, runtime), view.size);
+    final simulation = _initSimulation(
+      view.context,
+      ForceGraph(runtime.data, runtime),
+      view.size,
+    );
     _simulation = simulation;
     simulation.temperature(alphaMin > 0.3 ? alphaMin : 0.3);
     simulation.repaint = view.scheduleRefreshNodePositions;
@@ -175,7 +211,11 @@ class GraphForceLayout<V, E>
     simulation.start(view.context.animScheduler);
   }
 
-  GForceSimulation<V, E> _initSimulation(Context context, ForceGraph<V, E> graph, Size viewSize) {
+  GForceSimulation<V, E> _initSimulation(
+    Context context,
+    ForceGraph<V, E> graph,
+    Size viewSize,
+  ) {
     final simulation = GForceSimulation<V, E>(context, () {}, graph);
     simulation.optPerformance = optPerformance;
     simulation.viewSize = viewSize;
@@ -194,20 +234,26 @@ class GraphForceLayout<V, E>
   }
 
   @override
-  GForceVertexAttr buildVertexAttr(ele, Vertex<V> vertex) => GForceVertexAttr(vertex.id, getNodeSize(ele, vertex));
+  GForceVertexAttr buildVertexAttr(ele, Vertex<V> vertex) =>
+      GForceVertexAttr(vertex.id, getNodeSize(ele, vertex));
 
   static Type _typeOf<T>() => T;
 
   @override
-  GForceEdgeAttr buildEdgeAttr(Edge<E> edge) =>
-      GForceEdgeAttr(edge, useDefaultDragPosition: runtimeType == _typeOf<GraphForceLayout<V, E>>());
+  GForceEdgeAttr buildEdgeAttr(Edge<E> edge) => GForceEdgeAttr(
+    edge,
+    useDefaultDragPosition: runtimeType == _typeOf<GraphForceLayout<V, E>>(),
+  );
 
   @override
   GForceSimulation<V, E> onBuildTickData(view, layout) {
     final viewSize = view.size;
     final graph = ForceGraph<V, E>(layout.data, layout);
     final context = view.context;
-    _center = Offset(center[0].resolve(viewSize.width), center[1].resolve(viewSize.height));
+    _center = Offset(
+      center[0].resolve(viewSize.width),
+      center[1].resolve(viewSize.height),
+    );
     for (final vertex in layout.unmodifiedVertices) {
       layout[vertex].translation = _center;
       applyNodePin(view as GraphView<V, E>, layout, vertex);
@@ -216,14 +262,27 @@ class GraphForceLayout<V, E>
   }
 
   @override
-  HandleResult onTickLayout(view, dr, int tickIndex, double deltaTime, GForceSimulation<V, E> tickData) {
+  HandleResult onTickLayout(
+    view,
+    dr,
+    int tickIndex,
+    double deltaTime,
+    GForceSimulation<V, E> tickData,
+  ) {
     if (!identical(view.renderData, dr)) return HandleResult.stopped;
     tickData.tick(iterations: 1, byUser: false);
-    return tickData.shouldStopAfterTick() ? HandleResult.stopped : HandleResult.continuance;
+    return tickData.shouldStopAfterTick()
+        ? HandleResult.stopped
+        : HandleResult.continuance;
   }
 
   @override
-  void onTickLoopEnd(view, dr, LayoutCallback refresher, GForceSimulation<V, E> tickData) {
+  void onTickLoopEnd(
+    view,
+    dr,
+    LayoutCallback refresher,
+    GForceSimulation<V, E> tickData,
+  ) {
     if (identical(_simulation, tickData)) {
       _simulation = null;
     }
@@ -250,7 +309,8 @@ final class GForceVertexAttr extends Rect2LayoutAttr {
   double vy = 0;
   int index = 0;
 
-  GForceVertexAttr(this.vertexId, Size size) : super(width: size.width, height: size.height) {
+  GForceVertexAttr(this.vertexId, Size size)
+    : super(width: size.width, height: size.height) {
     x = double.nan;
     y = double.nan;
   }
@@ -270,7 +330,8 @@ final class GForceEdgeAttr<E> extends LayoutAttr {
   GForceVertexAttr? _fromAttr;
   GForceVertexAttr? _toAttr;
 
-  GForceEdgeAttr(this.edge, {bool useDefaultDragPosition = false}) : _useDefaultDragPosition = useDefaultDragPosition;
+  GForceEdgeAttr(this.edge, {bool useDefaultDragPosition = false})
+    : _useDefaultDragPosition = useDefaultDragPosition;
 
   bool _syncEndpoints(GraphLayout layout, GraphLayoutRuntime runtime) {
     if (!identical(_cachedRuntime, runtime)) {
@@ -280,8 +341,12 @@ final class GForceEdgeAttr<E> extends LayoutAttr {
       _fromVertex = fromV;
       _toVertex = toV;
       if (_useDefaultDragPosition) {
-        final fromRaw = (fromV == null || runtime.element(fromV) == null) ? null : runtime[fromV];
-        final toRaw = (toV == null || runtime.element(toV) == null) ? null : runtime[toV];
+        final fromRaw = (fromV == null || runtime.element(fromV) == null)
+            ? null
+            : runtime[fromV];
+        final toRaw = (toV == null || runtime.element(toV) == null)
+            ? null
+            : runtime[toV];
         _fromAttr = fromRaw is GForceVertexAttr ? fromRaw : null;
         _toAttr = toRaw is GForceVertexAttr ? toRaw : null;
       } else {
@@ -292,7 +357,10 @@ final class GForceEdgeAttr<E> extends LayoutAttr {
     if (_useDefaultDragPosition) {
       final fromAttr = _fromAttr;
       final toAttr = _toAttr;
-      if (fromAttr == null || !fromAttr.hasPosition || toAttr == null || !toAttr.hasPosition) {
+      if (fromAttr == null ||
+          !fromAttr.hasPosition ||
+          toAttr == null ||
+          !toAttr.hasPosition) {
         return false;
       }
       final fromOff = fromAttr.layoutOffset;
@@ -322,7 +390,9 @@ final class GForceEdgeAttr<E> extends LayoutAttr {
 
   @override
   bool updateShapePosition(MarkView view, MarkElement element) {
-    if (view is! GraphView || element.shape.runtimeType != LineShape) return false;
+    if (view is! GraphView || element.shape.runtimeType != LineShape) {
+      return false;
+    }
     final runtime = view.renderData;
     if (runtime == null) return false;
     if (!_syncEndpoints(view.graphLayout, runtime)) return false;

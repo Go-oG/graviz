@@ -24,7 +24,8 @@ final class VennConfig {
   final double sigma;
   final double tolerance;
   final Map<String, VennCircle> Function(List<VennData> areas)? initialLayout;
-  final double Function(Map<String, VennCircle> sets, List<VennData> overlaps)? lossFunction;
+  final double Function(Map<String, VennCircle> sets, List<VennData> overlaps)?
+  lossFunction;
 
   VennConfig({
     this.maxIterations = 500,
@@ -57,7 +58,8 @@ final class VennConfig {
     double? sigma,
     double? tolerance,
     Map<String, VennCircle> Function(List<VennData> areas)? initialLayout,
-    double Function(Map<String, VennCircle> sets, List<VennData> overlaps)? lossFunction,
+    double Function(Map<String, VennCircle> sets, List<VennData> overlaps)?
+    lossFunction,
   }) {
     return VennConfig(
       maxIterations: maxIterations ?? this.maxIterations,

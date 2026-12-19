@@ -1,6 +1,10 @@
+## 0.0.2
+
+* Added an example that draws a route and a graticule on an orthographic globe.
+
 ## 0.0.1
 
-* 增加与 d3-geo 对应的二维地图投影和球面路径处理
-* 支持等比适配、多图层共享轮廓、地球轮廓和经纬网
-* 接入 Graviz 数据节点、编码、标签、Tooltip、交互和动画生命周期
-* 修复线条命中、Feature 拆分、图层顺序和复制配置丢失问题
+* Added 2D map projections and spherical path processing based on d3-geo.
+* Added proportional fitting, shared outlines across layers, globe outlines and graticules.
+* Integrated geographic features with Graviz data nodes, encodings, labels, tooltips, interactions and animations.
+* Fixed line hit testing, feature splitting, layer order and lost configuration when copying maps.

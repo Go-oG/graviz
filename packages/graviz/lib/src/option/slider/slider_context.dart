@@ -67,7 +67,16 @@ class SliderBuildContext {
   PaintStyle styleOf(SliderPart part, {PaintStyle? style, SliderStyleResolver? styleResolver}) {
     final visualState = visualStateOf(part);
     final fallback = style ?? _fallbackStyle(part, visualState);
-    return styleResolver?.call(SliderStyleContext(spec: spec, state: state, part: part, visualState: visualState, rect: rectOf(part), fallback: fallback)) ??
+    return styleResolver?.call(
+          SliderStyleContext(
+            spec: spec,
+            state: state,
+            part: part,
+            visualState: visualState,
+            rect: rectOf(part),
+            fallback: fallback,
+          ),
+        ) ??
         fallback;
   }
 
@@ -92,10 +101,26 @@ class SliderBuildContext {
       };
     }
     return switch (visualState) {
-      SliderVisualState.normal => const PaintStyle(strokeColor: Color(0xFF2288FF), strokeWidth: 1, fillColor: Color(0xFFFFFFFF)),
-      SliderVisualState.hovered => const PaintStyle(strokeColor: Color(0xFF1677E8), strokeWidth: 1.5, fillColor: Color(0xFFFFFFFF)),
-      SliderVisualState.active => const PaintStyle(strokeColor: Color(0xFF0F62C9), strokeWidth: 2, fillColor: Color(0xFFFFFFFF)),
-      SliderVisualState.disabled => const PaintStyle(strokeColor: Color(0x8064748B), strokeWidth: 1, fillColor: Color(0x80FFFFFF)),
+      SliderVisualState.normal => const PaintStyle(
+        strokeColor: Color(0xFF2288FF),
+        strokeWidth: 1,
+        fillColor: Color(0xFFFFFFFF),
+      ),
+      SliderVisualState.hovered => const PaintStyle(
+        strokeColor: Color(0xFF1677E8),
+        strokeWidth: 1.5,
+        fillColor: Color(0xFFFFFFFF),
+      ),
+      SliderVisualState.active => const PaintStyle(
+        strokeColor: Color(0xFF0F62C9),
+        strokeWidth: 2,
+        fillColor: Color(0xFFFFFFFF),
+      ),
+      SliderVisualState.disabled => const PaintStyle(
+        strokeColor: Color(0x8064748B),
+        strokeWidth: 1,
+        fillColor: Color(0x80FFFFFF),
+      ),
     };
   }
 }

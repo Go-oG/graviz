@@ -37,7 +37,13 @@ abstract class Scale<D, R, I> {
   AxisShowData computeShowData(AxisComputeOption options) {
     final queryRange = options.queryRange(isCategory: scaleType.isCategory);
     final data = _filterAndSortDomains(queryRange);
-    return buildAxisResult(options, queryRange: queryRange, ticks: data, domains: data, bands: bandsBetween(data));
+    return buildAxisResult(
+      options,
+      queryRange: queryRange,
+      ticks: data,
+      domains: data,
+      bands: bandsBetween(data),
+    );
   }
 
   /// 查询指定位置最近的标签数据
@@ -55,7 +61,13 @@ abstract class Scale<D, R, I> {
     required List<ScaleData> data,
     required List<ScaleBand> bands,
   }) {
-    return buildAxisResult(options, queryRange: queryRange, ticks: data, domains: data, bands: bands);
+    return buildAxisResult(
+      options,
+      queryRange: queryRange,
+      ticks: data,
+      domains: data,
+      bands: bands,
+    );
   }
 
   /// 将 tick、label 和 band 组装成轴结果
@@ -66,16 +78,24 @@ abstract class Scale<D, R, I> {
     required List<ScaleData> domains,
     required List<ScaleBand> bands,
   }) {
-    final unit = this is TimeScale ? (this as TimeScale).timeUnit : TimeUnit.day;
+    final unit = this is TimeScale
+        ? (this as TimeScale).timeUnit
+        : TimeUnit.day;
     final tickInfos = ticks.map((tick) {
       final value = tick.value;
-      return AxisTickInfo(tick: tick, value: value, label: options.formatLabel(value, unit));
+      return AxisTickInfo(
+        tick: tick,
+        value: value,
+        label: options.formatLabel(value, unit),
+      );
     }).toList();
 
     final shared = identical(ticks, domains);
     final labelInfos = List.generate(domains.length, (i) {
       final label = domains[i];
-      final text = shared ? tickInfos[i].label : options.formatLabel(label.value, unit);
+      final text = shared
+          ? tickInfos[i].label
+          : options.formatLabel(label.value, unit);
       return AxisLabelInfo(scaleData: label, value: label.value, label: text);
     });
 
@@ -98,7 +118,9 @@ abstract class Scale<D, R, I> {
   }
 
   /// 根据已按位置排序的位置点生成相邻 band
-  List<ScaleBand> continuousBandsFromSorted(List<({double value, double pos})> pairs) {
+  List<ScaleBand> continuousBandsFromSorted(
+    List<({double value, double pos})> pairs,
+  ) {
     if (pairs.length < 2) {
       return const [];
     }
@@ -107,7 +129,9 @@ abstract class Scale<D, R, I> {
     for (var i = 0; i < bandCount; i++) {
       final start = math.min(pairs[i].pos, pairs[i + 1].pos);
       final end = math.max(pairs[i].pos, pairs[i + 1].pos);
-      bands.add(ScaleBand(index: i, allBandCount: bandCount, start: start, end: end));
+      bands.add(
+        ScaleBand(index: i, allBandCount: bandCount, start: start, end: end),
+      );
     }
     return bands;
   }
@@ -127,7 +151,12 @@ abstract class Scale<D, R, I> {
       final bandCount = count - 1;
       return List<ScaleBand>.generate(
         bandCount,
-        (i) => ScaleBand(index: i, allBandCount: bandCount, start: data[i].pos.value, end: data[i + 1].pos.value),
+        (i) => ScaleBand(
+          index: i,
+          allBandCount: bandCount,
+          start: data[i].pos.value,
+          end: data[i + 1].pos.value,
+        ),
         growable: false,
       );
     }
@@ -136,13 +165,17 @@ abstract class Scale<D, R, I> {
   }
 
   /// 按位置排序并去除重复位置
-  List<({double value, double pos})> uniqueByPos(List<({double value, double pos})> pairs) {
+  List<({double value, double pos})> uniqueByPos(
+    List<({double value, double pos})> pairs,
+  ) {
     final sorted = _sortedPairsByPos(pairs);
     return uniqueSortedByPos(sorted);
   }
 
   /// 按已排序位置去除重复位置
-  List<({double value, double pos})> uniqueSortedByPos(List<({double value, double pos})> pairs) {
+  List<({double value, double pos})> uniqueSortedByPos(
+    List<({double value, double pos})> pairs,
+  ) {
     final result = <({double value, double pos})>[];
     for (final pair in pairs) {
       if (result.isEmpty || (result.last.pos - pair.pos).abs() > _accuracy) {
@@ -154,11 +187,13 @@ abstract class Scale<D, R, I> {
 
   /// 判断位置是否接近指定范围
   bool isNearRange(double value, NormalizedRange range) {
-    return value >= range.begin.value - _accuracy && value <= range.end.value + _accuracy;
+    return value >= range.begin.value - _accuracy &&
+        value <= range.end.value + _accuracy;
   }
 
   /// 修正浮点运算产生的尾差
-  double fixFloatingError(double value) => ScaleUtils.prettyNumber(value).toDouble();
+  double fixFloatingError(double value) =>
+      ScaleUtils.prettyNumber(value).toDouble();
 
   double? mapDomainPosition(Object? value) {
     if (value is! D) return null;
@@ -202,14 +237,23 @@ abstract class Scale<D, R, I> {
       if (pos == null || !isNearRange(pos, queryRange)) {
         continue;
       }
-      result.add(ScaleData(index: index, allIndex: domains.length, pos: Normalized(pos.clamp(0.0, 1.0)), value: value));
+      result.add(
+        ScaleData(
+          index: index,
+          allIndex: domains.length,
+          pos: Normalized(pos.clamp(0.0, 1.0)),
+          value: value,
+        ),
+      );
     }
     result.sort((a, b) => a.pos.value.compareTo(b.pos.value));
     return result;
   }
 
   /// 按位置对数值位置对排序
-  List<({double value, double pos})> _sortedPairsByPos(List<({double value, double pos})> pairs) {
+  List<({double value, double pos})> _sortedPairsByPos(
+    List<({double value, double pos})> pairs,
+  ) {
     return pairs.toList()..sort((a, b) => a.pos.compareTo(b.pos));
   }
 
@@ -224,7 +268,9 @@ abstract class Scale<D, R, I> {
     for (var i = 0; i < bandCount; i++) {
       final start = math.min(positions[i], positions[i + 1]);
       final end = math.max(positions[i], positions[i + 1]);
-      bands.add(ScaleBand(index: i, allBandCount: bandCount, start: start, end: end));
+      bands.add(
+        ScaleBand(index: i, allBandCount: bandCount, start: start, end: end),
+      );
     }
     return bands;
   }
@@ -234,7 +280,12 @@ abstract class TickScale<D, R, I> extends Scale<D, R, I> {
   TickMethod tickMethod;
   TickMethod niceTickMethod;
 
-  TickScale({required super.domain, required super.range, required this.tickMethod, required this.niceTickMethod});
+  TickScale({
+    required super.domain,
+    required super.range,
+    required this.tickMethod,
+    required this.niceTickMethod,
+  });
 
   List<D> getTicks();
 }
@@ -278,7 +329,9 @@ final class AxisComputeOption extends Equatable {
   /// 加入缓冲范围时，保持可见部分原有的刻度密度。
   int splitCountFor(NormalizedRange query) {
     final visible = visibleRange.range;
-    return visible > 0 ? math.max(1, (effectiveSplitCount * query.range / visible).round()) : effectiveSplitCount;
+    return visible > 0
+        ? math.max(1, (effectiveSplitCount * query.range / visible).round())
+        : effectiveSplitCount;
   }
 
   /// 根据可见范围和尺度类型计算查询范围
@@ -295,7 +348,15 @@ final class AxisComputeOption extends Equatable {
   }
 
   @override
-  List<Object?> get props => [visibleRange, splitCount, minInterval, maxInterval, interval, includeBuffer, formatLabel];
+  List<Object?> get props => [
+    visibleRange,
+    splitCount,
+    minInterval,
+    maxInterval,
+    interval,
+    includeBuffer,
+    formatLabel,
+  ];
 }
 
 /// 一次轴计算输出的 tick、label、band 和分割数据
@@ -331,7 +392,16 @@ final class AxisShowData extends Equatable {
   });
 
   @override
-  List<Object?> get props => [scaleType, visibleRange, queryRange, ticks, labels, bands, splitLines, splitAreas];
+  List<Object?> get props => [
+    scaleType,
+    visibleRange,
+    queryRange,
+    ticks,
+    labels,
+    bands,
+    splitLines,
+    splitAreas,
+  ];
 }
 
 @immutable
@@ -340,7 +410,11 @@ final class AxisTickInfo {
   final Object? value;
   final String label;
 
-  const AxisTickInfo({required this.tick, required this.value, required this.label});
+  const AxisTickInfo({
+    required this.tick,
+    required this.value,
+    required this.label,
+  });
 
   @override
   bool operator ==(Object other) =>
@@ -361,7 +435,11 @@ final class AxisLabelInfo {
   final Object? value;
   final String label;
 
-  const AxisLabelInfo({required this.scaleData, required this.value, required this.label});
+  const AxisLabelInfo({
+    required this.scaleData,
+    required this.value,
+    required this.label,
+  });
 
   @override
   bool operator ==(Object other) =>
@@ -431,7 +509,8 @@ class ScaleBand {
           isPadding == other.isPadding;
 
   @override
-  int get hashCode => Object.hash(index, allBandCount, start, end, innerPadding, isPadding);
+  int get hashCode =>
+      Object.hash(index, allBandCount, start, end, innerPadding, isPadding);
 
   @override
   String toString() {
@@ -455,7 +534,13 @@ class ScaleData {
   final ScaleBand? band;
   final Object? value;
 
-  const ScaleData({required this.index, required this.allIndex, required this.pos, this.band, this.value});
+  const ScaleData({
+    required this.index,
+    required this.allIndex,
+    required this.pos,
+    this.band,
+    this.value,
+  });
 
   @override
   bool operator ==(Object other) =>

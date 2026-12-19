@@ -16,7 +16,10 @@ final class GeoSphere extends gt.Feature<gt.GeometryObject> {
   };
 
   @override
-  GeoSphere clone() => GeoSphere(id: id, properties: properties == null ? null : Map.of(properties!));
+  GeoSphere clone() => GeoSphere(
+    id: id,
+    properties: properties == null ? null : Map.of(properties!),
+  );
 }
 
 /// 将 GeoJSON 或 TopoJSON 数据解析为 geotypes 的 Feature 列表
@@ -33,19 +36,28 @@ final class GeoFeatureParser {
   }
 
   /// 在原生平台后台解析字符串并直接返回要素对象
-  static Future<List<GeoFeature>> parseStringAsync(String geoJson, {String? object}) =>
-      compute(_parseString, (geoJson, object), debugLabel: 'GeoJSON');
+  static Future<List<GeoFeature>> parseStringAsync(
+    String geoJson, {
+    String? object,
+  }) => compute(_parseString, (geoJson, object), debugLabel: 'GeoJSON');
 
-  static List<GeoFeature> _parseString((String, String?) input) => parseString(input.$1, object: input.$2);
+  static List<GeoFeature> _parseString((String, String?) input) =>
+      parseString(input.$1, object: input.$2);
 
   /// 在原生平台后台解析地图对象
-  static Future<List<GeoFeature>> parseMapAsync(Map<String, dynamic> geoJson, {String? object}) =>
-      compute(_parseMap, (geoJson, object), debugLabel: 'GeoJSON');
+  static Future<List<GeoFeature>> parseMapAsync(
+    Map<String, dynamic> geoJson, {
+    String? object,
+  }) => compute(_parseMap, (geoJson, object), debugLabel: 'GeoJSON');
 
-  static List<GeoFeature> _parseMap((Map<String, dynamic>, String?) input) => parseMap(input.$1, object: input.$2);
+  static List<GeoFeature> _parseMap((Map<String, dynamic>, String?) input) =>
+      parseMap(input.$1, object: input.$2);
 
   /// TopoJSON 必须通过 object 指定 objects 中的地图对象名称
-  static List<GeoFeature> parseMap(Map<String, dynamic> geoJson, {String? object}) {
+  static List<GeoFeature> parseMap(
+    Map<String, dynamic> geoJson, {
+    String? object,
+  }) {
     if (geoJson['type'] == 'Topology') {
       if (object == null) throw const FormatException('TopoJSON 需要指定地图对象');
       return _Topology(geoJson).features(object);
@@ -58,13 +70,20 @@ final class GeoFeatureParser {
       }
       final result = <GeoFeature>[];
       for (final raw in features) {
-        final map = raw is Map<String, dynamic> ? raw : Map<String, dynamic>.from(raw as Map);
+        final map = raw is Map<String, dynamic>
+            ? raw
+            : Map<String, dynamic>.from(raw as Map);
         result.addAll(parseMap(map));
       }
       return result;
     }
     if (geoJson case {'type': 'Feature', 'geometry': {'type': 'Sphere'}}) {
-      return [GeoSphere(id: geoJson['id'], properties: geoJson['properties'] as Map<String, dynamic>?)];
+      return [
+        GeoSphere(
+          id: geoJson['id'],
+          properties: geoJson['properties'] as Map<String, dynamic>?,
+        ),
+      ];
     }
     return parseObject(gt.GeoJSONObject.fromJson(geoJson));
   }
@@ -83,7 +102,8 @@ final class GeoFeatureParser {
     return const [];
   }
 
-  static bool _hasGeometry(GeoFeature feature) => feature is GeoSphere || feature.geometry != null;
+  static bool _hasGeometry(GeoFeature feature) =>
+      feature is GeoSphere || feature.geometry != null;
 }
 
 /// 直接将拓扑弧段解码为 geotypes 几何对象，避免构造中间 GeoJSON Map 与二次解析
@@ -97,7 +117,14 @@ final class _Topology {
   final double _tx;
   final double _ty;
 
-  _Topology._(this.json, this._hasTransform, this._sx, this._sy, this._tx, this._ty);
+  _Topology._(
+    this.json,
+    this._hasTransform,
+    this._sx,
+    this._sy,
+    this._tx,
+    this._ty,
+  );
 
   factory _Topology(Map<String, dynamic> json) {
     final transform = json['transform'] as Map?;
@@ -123,7 +150,9 @@ final class _Topology {
     }
     final geometry = objects[object];
     if (geometry is! Map) throw FormatException('TopoJSON 不包含 $object');
-    final geometries = geometry['type'] == 'GeometryCollection' ? geometry['geometries'] as List : [geometry];
+    final geometries = geometry['type'] == 'GeometryCollection'
+        ? geometry['geometries'] as List
+        : [geometry];
     final result = <GeoFeature>[];
     for (final raw in geometries) {
       final map = raw as Map;
@@ -139,7 +168,9 @@ final class _Topology {
       result.add(
         gt.Feature<gt.GeometryObject>(
           id: map['id'],
-          bbox: rawBbox == null ? null : gt.BBox.of([for (final v in rawBbox) v as num]),
+          bbox: rawBbox == null
+              ? null
+              : gt.BBox.of([for (final v in rawBbox) v as num]),
           properties: props,
           geometry: geom,
           fields: rawBbox == null ? const {} : {'bbox': List.of(rawBbox)},
@@ -156,7 +187,9 @@ final class _Topology {
       x = x * _sx + _tx;
       y = y * _sy + _ty;
     }
-    return point.length >= 3 ? gt.Position(x, y, (point[2] as num).toDouble()) : gt.Position(x, y);
+    return point.length >= 3
+        ? gt.Position(x, y, (point[2] as num).toDouble())
+        : gt.Position(x, y);
   }
 
   List<gt.Position> _arc(int index) {
@@ -164,7 +197,11 @@ final class _Topology {
     final points = _decodedArcs.putIfAbsent(key, () {
       final rawArc = arcs[key] as List;
       if (!_hasTransform) {
-        return List<gt.Position>.generate(rawArc.length, (i) => _point(rawArc[i] as List), growable: false);
+        return List<gt.Position>.generate(
+          rawArc.length,
+          (i) => _point(rawArc[i] as List),
+          growable: false,
+        );
       }
       // 仅量化弧段的前两维使用差分编码，每条弧段独立累计
       var x = 0.0;
@@ -175,7 +212,9 @@ final class _Topology {
         y += (p[1] as num).toDouble();
         final lng = x * _sx + _tx;
         final lat = y * _sy + _ty;
-        return p.length >= 3 ? gt.Position(lng, lat, (p[2] as num).toDouble()) : gt.Position(lng, lat);
+        return p.length >= 3
+            ? gt.Position(lng, lat, (p[2] as num).toDouble())
+            : gt.Position(lng, lat);
       }, growable: false);
     });
     return index < 0 ? points.reversed.toList(growable: false) : points;
@@ -196,7 +235,9 @@ final class _Topology {
       }
     }
     if (points.isEmpty) return points;
-    if (ring && (points.first.lng != points.last.lng || points.first.lat != points.last.lat)) {
+    if (ring &&
+        (points.first.lng != points.last.lng ||
+            points.first.lat != points.last.lat)) {
       points.add(points.first.clone());
     }
     while (points.length < (ring ? 4 : 2)) {
@@ -223,7 +264,9 @@ final class _Topology {
       case 'MultiPoint':
         final rawCoords = raw['coordinates'] as List;
         if (rawCoords.isEmpty) return null;
-        return gt.MultiPoint(coordinates: [for (final p in rawCoords) _point(p as List)]);
+        return gt.MultiPoint(
+          coordinates: [for (final p in rawCoords) _point(p as List)],
+        );
       case 'LineString':
         final coords = _line(raw['arcs'] as List);
         if (coords.isEmpty) return null;
@@ -231,17 +274,27 @@ final class _Topology {
       case 'MultiLineString':
         final rawArcs = raw['arcs'] as List;
         if (rawArcs.isEmpty) return null;
-        return gt.MultiLineString(coordinates: [for (final line in rawArcs) _line(line as List)]);
+        return gt.MultiLineString(
+          coordinates: [for (final line in rawArcs) _line(line as List)],
+        );
       case 'Polygon':
         final rawArcs = raw['arcs'] as List;
         if (rawArcs.isEmpty) return null;
-        return gt.Polygon(coordinates: [for (final ring in rawArcs) _line(ring as List, ring: true)]);
+        return gt.Polygon(
+          coordinates: [
+            for (final ring in rawArcs) _line(ring as List, ring: true),
+          ],
+        );
       case 'MultiPolygon':
         final rawArcs = raw['arcs'] as List;
         if (rawArcs.isEmpty) return null;
         return gt.MultiPolygon(
           coordinates: [
-            for (final polygon in rawArcs) [for (final ring in polygon as List) _line(ring as List, ring: true)],
+            for (final polygon in rawArcs)
+              [
+                for (final ring in polygon as List)
+                  _line(ring as List, ring: true),
+              ],
           ],
         );
       default:

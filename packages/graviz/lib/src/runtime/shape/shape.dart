@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:graviz/graviz.dart';
 import 'package:material_ui/material_ui.dart' hide Curve;
 
-
 /// 所有图表渲染形状的基类
 ///
 /// 子类提供几何边界、命中判断、曲线片段和具体绘制逻辑
@@ -96,7 +95,6 @@ abstract class Shape with ShaderCacheMixin, ShapeBaseAttrMixin {
     super.dispose();
   }
 
-
   /// 判断内容坐标系中的 [point] 是否位于图形内部或边界上
   ///
   /// [accuracy] 为边界比较的容差，具体的几何判定由子类实现
@@ -113,7 +111,6 @@ abstract class Shape with ShaderCacheMixin, ShapeBaseAttrMixin {
     _geometryVersion++;
     onMorphBoundsChanged();
   }
-
 
   /// 判断裁剪或几何变换是否需要临时保存画布状态
   ///
@@ -159,12 +156,14 @@ abstract class Shape with ShaderCacheMixin, ShapeBaseAttrMixin {
   /// [cull] 为 false 表示调用方已完成剔除，本次不再计算形变路径与画布裁剪范围的交集
   /// [paintBounds] 为可选的保守绘制边界，用于限定透明度图层范围，应覆盖描边和阴影
   /// 本次绘制不会将 [state] 写入图形自身的 [morphState]
-  void drawMorph(Canvas2 canvas,
-      MorphState state, {
-        double opacity = 1,
-        bool applyTransform = true,
-        bool cull = true,
-        Rect? paintBounds,}) {
+  void drawMorph(
+    Canvas2 canvas,
+    MorphState state, {
+    double opacity = 1,
+    bool applyTransform = true,
+    bool cull = true,
+    Rect? paintBounds,
+  }) {
     _draw(
       canvas,
       null,
@@ -266,7 +265,6 @@ abstract class Shape with ShaderCacheMixin, ShapeBaseAttrMixin {
     if (needsSave) {
       canvas.restore();
     }
-
   }
 
   /// 将图形自身的裁剪与几何变换应用到当前画布
@@ -432,7 +430,6 @@ abstract class Shape with ShaderCacheMixin, ShapeBaseAttrMixin {
     drawShadows(canvas, p, shadowList);
   }
 
-
   /// 描述原始几何的有序曲线片段，用于构建路径和准备形变
   ///
   /// null 用于分隔互不连接的子路径，各子路径内部按曲线顺序连接
@@ -509,14 +506,13 @@ abstract class Shape with ShaderCacheMixin, ShapeBaseAttrMixin {
 
   //=====================形变和动画相关=================================
 
-
   /// 为 当前图形到同类型目标图形的过渡准备的路径插值函数
   ///
   /// 返回函数接收通常位于零到一之间的进度，结果为空表示该帧没有可用的形变路径
   /// 默认每次采样调用 [lerp]，子类可重写以在准备阶段缓存路径对齐等重复计算
   /// 几何版本变化后调用方应重新准备，缓存函数不应继续使用旧的几何数据
-  Path? Function(double) prepareLerp(covariant Shape end) => (t) => lerp(end, t);
-
+  Path? Function(double) prepareLerp(covariant Shape end) =>
+      (t) => lerp(end, t);
 
   /// 计算从当前图形到同类型目标 [end] 在进度 [t] 处的形变路径
   ///
@@ -679,5 +675,4 @@ abstract class Shape with ShaderCacheMixin, ShapeBaseAttrMixin {
     fillGradient: supportsMorphFill ? style.fillGradient : null,
     shadow: supportsMorphFill || supportsMorphStroke ? style.shadow : const [],
   );
-
 }

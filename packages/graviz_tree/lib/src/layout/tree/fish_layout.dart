@@ -53,7 +53,11 @@ class TreeFishboneLayout<D> extends RectTreeLayout<D> {
   bool horizontalLinksAt(int depth) => depth == 0;
 
   @override
-  void onLayout(view, TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> dr, _) {
+  void onLayout(
+    view,
+    TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> dr,
+    _,
+  ) {
     final root = dr.layoutRoot;
     if (root == null) return syncLineEdges(dr);
 
@@ -68,7 +72,12 @@ class TreeFishboneLayout<D> extends RectTreeLayout<D> {
 
     final allAttrs = <Rect2LayoutAttr>[rootLR];
     if (root.childCount == 0) {
-      fitRect2Attrs(attrs: allAttrs, viewSize: view.size, fitMode: fitMode, padding: padding);
+      fitRect2Attrs(
+        attrs: allAttrs,
+        viewSize: view.size,
+        fitMode: fitMode,
+        padding: padding,
+      );
       syncLineEdges(dr);
       return;
     }
@@ -105,8 +114,14 @@ class TreeFishboneLayout<D> extends RectTreeLayout<D> {
     for (var i = 0; i < maxCount; i++) {
       final topM = i < topMetrics.length ? topMetrics[i] : null;
       final bottomM = i < bottomMetrics.length ? bottomMetrics[i] : null;
-      final leftExtent = m.max(topM?.leftExtent ?? 0.0, bottomM?.leftExtent ?? 0.0);
-      final rightExtent = m.max(topM?.rightExtent ?? 0.0, bottomM?.rightExtent ?? 0.0);
+      final leftExtent = m.max(
+        topM?.leftExtent ?? 0.0,
+        bottomM?.leftExtent ?? 0.0,
+      );
+      final rightExtent = m.max(
+        topM?.rightExtent ?? 0.0,
+        bottomM?.rightExtent ?? 0.0,
+      );
       final colW = leftExtent + rightExtent;
       final ribAnchorX = cursorX + leftExtent;
       if (topM != null) {
@@ -118,11 +133,18 @@ class TreeFishboneLayout<D> extends RectTreeLayout<D> {
       cursorX += colW + spineGap;
     }
 
-    fitRect2Attrs(attrs: allAttrs, viewSize: view.size, fitMode: fitMode, padding: padding);
+    fitRect2Attrs(
+      attrs: allAttrs,
+      viewSize: view.size,
+      fitMode: fitMode,
+      padding: padding,
+    );
     syncLineEdges(dr);
   }
 
-  (List<TreeNode<D>>, List<TreeNode<D>>) _splitRibs(List<TreeNode<D>> children) {
+  (List<TreeNode<D>>, List<TreeNode<D>>) _splitRibs(
+    List<TreeNode<D>> children,
+  ) {
     if (children.isEmpty) return (<TreeNode<D>>[], <TreeNode<D>>[]);
 
     final top = <TreeNode<D>>[];
@@ -183,7 +205,11 @@ class TreeFishboneLayout<D> extends RectTreeLayout<D> {
     return _SubtreeMetrics(attrs, left, right);
   }
 
-  void _applySubtree({required _SubtreeMetrics metrics, required double anchorX, required double anchorY}) {
+  void _applySubtree({
+    required _SubtreeMetrics metrics,
+    required double anchorX,
+    required double anchorY,
+  }) {
     for (final attr in metrics.attrs) {
       attr.x += anchorX;
       attr.y += anchorY;

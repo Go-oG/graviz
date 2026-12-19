@@ -8,8 +8,16 @@ import 'engine.dart';
 import 'types.dart';
 
 /// 渲染运行时在获知视图尺寸前就需要过滤隐藏节点和关联边。
-void prepareConstraintNodes(List<ConstraintNode> nodes, TextDirection textDirection) {
-  ConstraintEngine(Solver(), ConstraintNode.parent(0, 0), nodes, textDirection: textDirection).prepare();
+void prepareConstraintNodes(
+  List<ConstraintNode> nodes,
+  TextDirection textDirection,
+) {
+  ConstraintEngine(
+    Solver(),
+    ConstraintNode.parent(0, 0),
+    nodes,
+    textDirection: textDirection,
+  ).prepare();
 }
 
 /// 供布局适配器共享的底层测量流程
@@ -20,12 +28,20 @@ ConstraintLayoutResult measureConstraintNodes(
   SizeMode parentWidthMode = SizeMode.fixed,
   SizeMode parentHeightMode = SizeMode.fixed,
 }) {
-  if (!constraints.isNormalized || !constraints.minWidth.isFinite || !constraints.minHeight.isFinite) {
-    throw ArgumentError.value(constraints, 'constraints', 'Minimum dimensions must be finite and bounds normalized');
+  if (!constraints.isNormalized ||
+      !constraints.minWidth.isFinite ||
+      !constraints.minHeight.isFinite) {
+    throw ArgumentError.value(
+      constraints,
+      'constraints',
+      'Minimum dimensions must be finite and bounds normalized',
+    );
   }
   if ((parentWidthMode == SizeMode.fixed && !constraints.hasBoundedWidth) ||
       (parentHeightMode == SizeMode.fixed && !constraints.hasBoundedHeight)) {
-    throw ArgumentError('Fixed parent dimensions require finite maximum constraints');
+    throw ArgumentError(
+      'Fixed parent dimensions require finite maximum constraints',
+    );
   }
   final copies = nodes.toList();
   final parent =
@@ -39,7 +55,12 @@ ConstraintLayoutResult measureConstraintNodes(
         ..minHeight(constraints.minHeight);
   if (constraints.hasBoundedWidth) parent.maxWidth(constraints.maxWidth);
   if (constraints.hasBoundedHeight) parent.maxHeight(constraints.maxHeight);
-  final engine = ConstraintEngine(Solver(), parent, copies, textDirection: textDirection);
+  final engine = ConstraintEngine(
+    Solver(),
+    parent,
+    copies,
+    textDirection: textDirection,
+  );
   engine.flush();
   return ConstraintLayoutResult(
     size: engine.parentSize,

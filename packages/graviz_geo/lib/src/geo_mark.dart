@@ -20,18 +20,30 @@ final class GeoLayerStyle {
   final GeoFeatureStyle line;
   final GeoFeatureStyle point;
 
-  const GeoLayerStyle({required this.polygon, required this.line, required this.point});
+  const GeoLayerStyle({
+    required this.polygon,
+    required this.line,
+    required this.point,
+  });
 
   factory GeoLayerStyle.same(GeoFeatureStyle style) {
     return GeoLayerStyle(polygon: style, line: style, point: style);
   }
 
   static GeoLayerStyle defaultStyle() {
-    return GeoLayerStyle(polygon: _defaultPolygonStyle, line: _defaultLineStyle, point: _defaultPointStyle);
+    return GeoLayerStyle(
+      polygon: _defaultPolygonStyle,
+      line: _defaultLineStyle,
+      point: _defaultPointStyle,
+    );
   }
 
   static PaintStyle _defaultPolygonStyle(GeoFeature feature, int index) {
-    return const PaintStyle(fillColor: Color(0x223F7FDE), strokeColor: Color(0xFF3F7FDE), strokeWidth: 1);
+    return const PaintStyle(
+      fillColor: Color(0x223F7FDE),
+      strokeColor: Color(0xFF3F7FDE),
+      strokeWidth: 1,
+    );
   }
 
   static PaintStyle _defaultLineStyle(GeoFeature feature, int index) {
@@ -39,7 +51,11 @@ final class GeoLayerStyle {
   }
 
   static PaintStyle _defaultPointStyle(GeoFeature feature, int index) {
-    return const PaintStyle(fillColor: Color(0xFF3F7FDE), strokeColor: Color(0xFFFFFFFF), strokeWidth: 1);
+    return const PaintStyle(
+      fillColor: Color(0xFF3F7FDE),
+      strokeColor: Color(0xFFFFFFFF),
+      strokeWidth: 1,
+    );
   }
 }
 
@@ -116,11 +132,18 @@ class GeoMark extends Mark<GeoFeature> {
     super.dash,
     super.label,
     super.tileCache,
-  }) : assert((features == null) != (dataProvider == null), 'features 和 dataProvider 必须且只能提供一个'),
+  }) : assert(
+         (features == null) != (dataProvider == null),
+         'features 和 dataProvider 必须且只能提供一个',
+       ),
        assert(workerVertexThreshold >= 0 && maxTextureBytes >= 0),
        assert(pointRadius >= 0 && pointRadius < double.infinity),
        assert(simplifyTolerance >= 0 && simplifyTolerance.isFinite),
-       layerStyle = layerStyle ?? (style == null ? GeoLayerStyle.defaultStyle() : GeoLayerStyle.same(style)),
+       layerStyle =
+           layerStyle ??
+           (style == null
+               ? GeoLayerStyle.defaultStyle()
+               : GeoLayerStyle.same(style)),
        super(
          defaultShape: const EmptyShapeSpec(),
          layoutTransform: const GeoLayout(),
@@ -232,7 +255,10 @@ class GeoMark extends Mark<GeoFeature> {
     bool tileCache = true,
   }) async {
     return GeoMark(
-      features: await GeoFeatureParser.parseStringAsync(geoJson, object: object),
+      features: await GeoFeatureParser.parseStringAsync(
+        geoJson,
+        object: object,
+      ),
       style: style,
       layerStyle: layerStyle,
       padding: padding,
@@ -400,7 +426,8 @@ class GeoMark extends Mark<GeoFeature> {
   );
 
   /// 生成与其他地图图层共用投影的经纬网数据
-  static List<GeoFeature> graticule() => GeoFeatureParser.parseMap(d4.geoGraticule10().cast<String, dynamic>());
+  static List<GeoFeature> graticule() =>
+      GeoFeatureParser.parseMap(d4.geoGraticule10().cast<String, dynamic>());
 
   @override
   MarkView asView(Context context) => GeoView(context, this);
@@ -451,14 +478,16 @@ class GeoMark extends Mark<GeoFeature> {
     }
     return DataProvider.of(
       features,
-      idGetter: (feature) =>
-          feature.id == null ? 'index:${ids.putIfAbsent(feature, () => ids.length)}' : 'id:${feature.id}',
+      idGetter: (feature) => feature.id == null
+          ? 'index:${ids.putIfAbsent(feature, () => ids.length)}'
+          : 'id:${feature.id}',
     );
   }
 
   @override
-  PaintStyle defaultNodeStyle(MarkElement node) =>
-      node.shape is GeoFeatureShape ? (node.shape as GeoFeatureShape).defaultStyle : super.defaultNodeStyle(node);
+  PaintStyle defaultNodeStyle(MarkElement node) => node.shape is GeoFeatureShape
+      ? (node.shape as GeoFeatureShape).defaultStyle
+      : super.defaultNodeStyle(node);
 
   @override
   MarkType get markType => MarkType.custom;

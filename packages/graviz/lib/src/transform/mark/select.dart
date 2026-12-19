@@ -1,7 +1,6 @@
 import 'package:graviz/graviz.dart';
 
-typedef MarkSelector =
-    List<Datum> Function(List<Datum> group, List<Object?> values);
+typedef MarkSelector = List<Datum> Function(List<Datum> group, List<Object?> values);
 
 final class MarkSelectors {
   MarkSelectors._();
@@ -103,9 +102,7 @@ class SelectTransform extends MarkTransform {
     for (final group in groups) {
       if (group.isEmpty) continue;
 
-      final values = group
-          .map((e) => e.rowData.get(channelDim))
-          .toList(growable: false);
+      final values = group.map((e) => e.rowData.get(channelDim)).toList(growable: false);
 
       final selected = selector(group, values);
       if (selected.isNotEmpty) {
@@ -123,9 +120,7 @@ class SelectTransform extends MarkTransform {
 
     final grouped = <String, List<Datum>>{};
     for (final datum in input) {
-      final values = dims
-          .map((dim) => datum.rowData.get(dim))
-          .toList(growable: false);
+      final values = dims.map((dim) => datum.rowData.get(dim)).toList(growable: false);
       final key = GroupUtil.groupKey(values);
       grouped.putIfAbsent(key, () => <Datum>[]).add(datum);
     }
@@ -136,12 +131,10 @@ class SelectTransform extends MarkTransform {
 
 /// 按 X 通道选择 mark 的转换 是 [SelectTransform] 针对 x 维度的便捷封装
 class SelectXTransform extends SelectTransform {
-  const SelectXTransform({required super.selector, super.groupBy})
-    : super(channelDim: Dim.x);
+  const SelectXTransform({required super.selector, super.groupBy}) : super(channelDim: Dim.x);
 }
 
 /// 按 Y 通道选择 mark 的转换 是 [SelectTransform] 针对 y 维度的便捷封装
 class SelectYTransform extends SelectTransform {
-  const SelectYTransform({required super.selector, super.groupBy})
-    : super(channelDim: Dim.y);
+  const SelectYTransform({required super.selector, super.groupBy}) : super(channelDim: Dim.y);
 }

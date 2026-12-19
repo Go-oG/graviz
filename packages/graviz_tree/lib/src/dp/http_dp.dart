@@ -81,7 +81,8 @@ class HttpTreeDataProvider extends TreeDataProvider<TreeDataMap> {
          isolateManager: isolateManager,
        );
 
-  Fun2<TreeNode<TreeDataMap>, double> get valueGetter => mapTreeNodeValueGetter(valueKey);
+  Fun2<TreeNode<TreeDataMap>, double> get valueGetter =>
+      mapTreeNodeValueGetter(valueKey);
 
   @override
   Future<Tree<TreeDataMap>> buildTree() {
@@ -148,11 +149,17 @@ class HttpTreeDataProvider extends TreeDataProvider<TreeDataMap> {
     );
   }
 
-  Future<String> _fetchText(String url, {required Map<String, String> headers}) async {
+  Future<String> _fetchText(
+    String url, {
+    required Map<String, String> headers,
+  }) async {
     final uri = Uri.parse(url.trim());
     final response = await http.get(uri, headers: headers);
     if (response.statusCode != 200) {
-      throw http.ClientException('Tree request failed with HTTP ${response.statusCode}', uri);
+      throw http.ClientException(
+        'Tree request failed with HTTP ${response.statusCode}',
+        uri,
+      );
     }
     return response.body;
   }

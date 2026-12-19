@@ -1,17 +1,17 @@
 # graviz_venn
 
-**简体中文** · [English](README_en.md) · [Graviz](../../README.md) · [公开 API](lib/graviz_venn.dart)
+[简体中文](README_zh.md) · **English** · [Graviz](../../README_en.md) · [Public API](lib/graviz_venn.dart)
 
-绘制面积与集合大小成比例的韦恩图和欧拉图。`vennMark` 会跟随绘图区大小调整布局。自己绘制或导出路径时，可直接调用 `VennLayout`。[完整示例](../../examples/lib/src/examples/charts/venn/venn.dart)使用了异步加载的数据。
+Draw area-proportional Venn and Euler diagrams. Use `vennMark` for a responsive plot or call `VennLayout` directly to draw or export paths. The [gallery example](../../examples/lib/src/examples/charts/venn/venn.dart) loads data asynchronously.
 
 <p align="center">
-  <a href="../../examples/lib/src/examples/charts/venn/venn.dart"><img src="../../examples/assets/previews/charts/venn/venn.png" width="46%" alt="填充韦恩图" title="填充韦恩图 · 查看源码"></a>
-  <a href="../../examples/lib/src/examples/charts/venn/venn_hollow.dart"><img src="../../examples/assets/previews/charts/venn/venn_hollow.png" width="46%" alt="空心韦恩图" title="空心韦恩图 · 查看源码"></a>
+  <a href="../../examples/lib/src/examples/charts/venn/venn.dart"><img src="../../examples/assets/previews/charts/venn/venn.png" width="46%" alt="Filled Venn diagram" title="Filled Venn diagram · View source"></a>
+  <a href="../../examples/lib/src/examples/charts/venn/venn_hollow.dart"><img src="../../examples/assets/previews/charts/venn/venn_hollow.png" width="46%" alt="Outlined Venn diagram" title="Outlined Venn diagram · View source"></a>
 </p>
 
-## 安装
+## Installation
 
-将下列依赖合并到应用的 `pubspec.yaml`，再运行 `flutter pub get`。SDK 要求和本地开发步骤见[工作区说明](../../README.md#依赖配置)。
+Add the packages used below to `pubspec.yaml` and run `flutter pub get`. See the [workspace guide](../../README_en.md#dependencies) for SDK requirements and local development.
 
 ```yaml
 dependencies:
@@ -19,9 +19,9 @@ dependencies:
   graviz_venn: ^0.0.1
 ```
 
-## 定义集合与交集
+## Define sets and intersections
 
-每个集合先提供一条只含自身名称的 `VennData`。`size` 表示集合总量，包含所有重叠部分。多名称记录表示这些集合的交集大小。例中 A 有 100 项，B 有 80 项，共有 30 项，因此只属于 A 的有 70 项。
+Supply one `VennData` record per individual set. Its `size` is the total including overlaps. A record with several names specifies their intersection. Here A has 100 members, B has 80 and 30 belong to both, leaving 70 in A alone.
 
 ```dart
 import 'package:flutter/painting.dart';
@@ -49,15 +49,15 @@ final mark = vennMark(
 final option = ChartOption.custom(marks: [mark]);
 ```
 
-把 `Chart(option)` 放入有界容器。`vennMark` 返回 `ShapeMark<VennData>`，绘图时根据实际宽高和 `padding` 计算区域。标签默认取集合名并用 `∩` 连接，传入 `label` 才显示。可用 `Dim.label` 自定义文本。
+Place `Chart(option)` in a bounded parent. `vennMark` returns a `ShapeMark<VennData>` that recalculates regions from the plot size and `padding` during layout. Provide `label` to display set names joined with `∩`. Supply a `Dim.label` encoder to customize the text.
 
-- 布局接管形状和位置编码。其余编码器以及 `xGetter`、`yGetter` 接收到的都是原始 `VennData`。`shapeBuilder` 收到的 `VennShapeSpec` 含当前区域的 `VennResult`。
-- 可指定 `config`、`tooltip`、`animation`、`dash`、`clip`、`tileCache`、`stateResolver` 等选项。传入 `layoutTransform` 会替换默认布局。更新数据时可调用 `mark.dataProvider.setData(...)`。
-- 缺省的两两交集按 0 参与计算。为每个交集中出现的名称提供单集合记录。多个圆未必能精确满足全部交集大小，布局会尽量减小误差。
+- The layout owns shape and position encodings. Other encoders and the `xGetter` and `yGetter` callbacks receive the original `VennData`. A custom `shapeBuilder` receives a `VennShapeSpec` containing the current `VennResult`.
+- Options include `config`, `tooltip`, `animation`, `dash`, `clip`, `tileCache` and `stateResolver`. Passing `layoutTransform` replaces the automatic layout. Update the source with `mark.dataProvider.setData(...)`.
+- Missing pairwise overlaps default to zero. Define every set referenced by an intersection. Circles cannot always represent every requested overlap exactly, so the layout minimizes the error.
 
-## 获取区域几何
+## Inspect region geometry
 
-下面按宽 400、高 300、四周留白 16 个逻辑像素计算三个集合的布局。两两交集包含三者共同的部分。
+Fit three sets into a 400 by 300 box with 16 logical pixels of padding. Pairwise intersections include members shared by all three sets.
 
 ```dart
 import 'package:graviz_venn/graviz_venn.dart';
@@ -80,13 +80,13 @@ final results = layout.layout(
 );
 ```
 
-每条输入按顺序对应一个 `VennResult`。`data` 保留原始记录，`circles` 包含相关圆的圆心和半径，`arcs` 描述区域边界，`textCenter` 是建议的标签位置。`toPath()` 返回闭合路径，`bounds` 给出包围盒。空交集的路径为空。
+Each input produces one `VennResult` in order. `data` holds the source record, `circles` gives the relevant centers and radii, `arcs` describes the boundary and `textCenter` suggests a label position. `toPath()` returns a closed path and `bounds` its bounding box. Empty intersections yield empty paths.
 
-通过 `VennConfig` 调整 `maxIterations` 和 `restarts`，或传入 `initialLayout` 和 `lossFunction` 自定义初始布局和误差计算。
+Adjust `maxIterations` and `restarts` in `VennConfig` or supply a custom `initialLayout` and `lossFunction`.
 
-## 绘制预先计算的区域
+## Draw precomputed regions
 
-将上面的 `results` 传给 `regionMark`，再将返回值加入 `ChartOption.custom` 的 `marks`。这里直接构造 `ShapeMark`，定位参数名为 `xFun` 和 `yFun`。
+Pass `results` from the previous example to `regionMark` and include the returned mark in `ChartOption.custom`. The direct `ShapeMark` constructor names its position callbacks `xFun` and `yFun`.
 
 ```dart
 import 'package:flutter/painting.dart';
@@ -113,12 +113,12 @@ ShapeMark<VennResult> regionMark(List<VennResult> results) => ShapeMark<VennResu
 );
 ```
 
-位置锚定区域包围盒中心，宽高编码不会改变区域大小。绘图区变化时应重新计算布局。使用不透明填充时，先绘制各个集合，再绘制交集。
+The position anchors the center of each bounding box. Width and height encoders leave region dimensions unchanged. Recalculate when the plot size changes. With opaque fills, draw individual sets before intersections.
 
-`VennShape` 支持填充、描边、渐变和虚线，按交集路径命中。居中、内部及跟随标签使用 `textCenter`，其他位置按包围盒计算。空区域使用 `EmptyShape`，不生成标签。直接创建 `VennShape(result, center: ...)` 时，路径和标签锚点会一同平移。
+`VennShape` supports fills, strokes, gradients and dashes and hit-tests the intersection path. Center, inside and follow labels use `textCenter`. Other positions use the bounding box. Empty regions become `EmptyShape` and omit labels. When constructing a shape directly, `VennShape(result, center: ...)` translates the path and label anchor together.
 
-## 来源与许可
+## Origin and license
 
-本包用 Dart 重写并适配了 Ben Frederickson 在 [Better Venn Diagrams](https://www.benfrederickson.com/better-venn-diagrams/) 和 [venn.js](https://github.com/benfred/venn.js) 中介绍的算法。
+This package adapts the algorithm described by Ben Frederickson in [Better Venn Diagrams](https://www.benfrederickson.com/better-venn-diagrams/) and [venn.js](https://github.com/benfred/venn.js) for Dart and Flutter.
 
-本包采用 [BSD-3-Clause](LICENSE)。原项目的 MIT 许可证和版权声明见[第三方声明](THIRD_PARTY_NOTICES.md)。
+The package uses [BSD-3-Clause](LICENSE). The original MIT license and copyright notice are preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

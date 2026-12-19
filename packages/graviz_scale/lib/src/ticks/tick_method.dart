@@ -26,7 +26,8 @@ abstract final class TickMethods {
   static const TickMethod d3LinearNice = D3LinearNiceTickMethod();
   static const TickMethod linearNice = LinearNiceTickMethod();
   static const TickMethod logNice = LogNiceTickMethod();
-  static TickMethod powNice(double exponent) => PowNiceTickMethod(exponent: exponent);
+  static TickMethod powNice(double exponent) =>
+      PowNiceTickMethod(exponent: exponent);
   static const TickMethod rPretty = RPrettyTickMethod();
   static const TickMethod wilkinsonExtended = WilkinsonTickMethod();
   static const TickMethod d3Log = D3LogTickMethod();

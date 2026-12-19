@@ -21,14 +21,17 @@ class TreeExpandCollapseInteraction<D> extends TreeInteraction<D> {
   });
 
   @override
-  Iterable<BaseTreeView<D, BaseTreeMark<D>>> treeViews(Context c) =>
-      super.treeViews(c).where((view) => view.mark.transformLayout.supportExpandCollapse);
+  Iterable<BaseTreeView<D, BaseTreeMark<D>>> treeViews(Context c) => super
+      .treeViews(c)
+      .where((view) => view.mark.transformLayout.supportExpandCollapse);
 
   bool toggleNode(TreeNode<D> node) {
     final c = interactionContext;
     if (!enable || c == null || c.isDisposed) return false;
     for (final view in treeViews(c)) {
-      if (view.isRenderNode(node)) return view.mark.expansionController.toggle(node);
+      if (view.isRenderNode(node)) {
+        return view.mark.expansionController.toggle(node);
+      }
     }
     return false;
   }
@@ -39,7 +42,9 @@ class TreeExpandCollapseInteraction<D> extends TreeInteraction<D> {
     if (hit == null) return;
     if (badgeOnly) {
       final shape = hit.element.shape;
-      if (shape is! TreeNodeShape || !shape.hitsBadge(hit.localPosition)) return;
+      if (shape is! TreeNodeShape || !shape.hitsBadge(hit.localPosition)) {
+        return;
+      }
     }
     hit.view.mark.expansionController.toggle(hit.node);
   }

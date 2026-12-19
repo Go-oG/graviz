@@ -18,7 +18,8 @@ final class TilePlanStats {
   late final List<Object> xScaleDomain = _xScaleDomain ?? (_context?.xScaleDomain ?? const []);
   late final List<Object> yScaleDomain = _yScaleDomain ?? (_context?.yScaleDomain ?? const []);
   late final TileDistribution distributionStats =
-      _distributionStats ?? _distributionStatsOf(_context?.elementRects ?? const [], _context?.contentSize ?? Size.zero, dataBounds);
+      _distributionStats ??
+      _distributionStatsOf(_context?.elementRects ?? const [], _context?.contentSize ?? Size.zero, dataBounds);
 
   TilePlanStats({
     required Rect dataBounds,

@@ -35,7 +35,9 @@ class WilkinsonTickMethod implements TickMethod {
   /// [options] 为 Wilkinson Extended tick 配置
   @override
   List<num> ticks(num dMin, num dMax, [int? n = 5, TickOption? options]) {
-    final extendedOptions = options is WilkinsonTickOptions ? options : const WilkinsonTickOptions();
+    final extendedOptions = options is WilkinsonTickOptions
+        ? options
+        : const WilkinsonTickOptions();
     final loose = extendedOptions.onlyLoose;
     final q = extendedOptions.qValues;
     final w = extendedOptions.weights;
@@ -45,10 +47,17 @@ class WilkinsonTickMethod implements TickMethod {
     if (dMin > dMax) return ticks(dMax, dMin, m, options).reversed.toList();
     final span = dMax.toDouble() - dMin;
     if (!span.isFinite || span < 1e-15 || q.isEmpty) return [dMin, dMax];
-    if (w.length != 4 || w.any((e) => !e.isFinite || e < 0) || q.any((e) => !e.isFinite || e <= 0)) {
-      throw ArgumentError('Expected positive factors and four nonnegative weights');
+    if (w.length != 4 ||
+        w.any((e) => !e.isFinite || e < 0) ||
+        q.any((e) => !e.isFinite || e <= 0)) {
+      throw ArgumentError(
+        'Expected positive factors and four nonnegative weights',
+      );
     }
-    final ws = w[0].toDouble(), wc = w[1].toDouble(), wd = w[2].toDouble(), wl = w[3].toDouble();
+    final ws = w[0].toDouble(),
+        wc = w[1].toDouble(),
+        wd = w[2].toDouble(),
+        wl = w[3].toDouble();
     const eps = 2.220446049250313e-14;
     final scale = span * 0.1;
     final divisor = math.max(1, q.length - 1);
@@ -74,7 +83,10 @@ class WilkinsonTickMethod implements TickMethod {
           while (step > 0 && step.isFinite) {
             final length = step * (k - 1);
             final excess = math.max(0.0, length - span) / (2 * scale);
-            if (!length.isFinite || upper + wc * (1 - excess * excess) < bestScore) break;
+            if (!length.isFinite ||
+                upper + wc * (1 - excess * excess) < bestScore) {
+              break;
+            }
             final minStart = ((dMax / step).floorToDouble() - (k - 1)) * j;
             final maxStart = (dMin / step).ceilToDouble() * j;
             final unit = step / j;
@@ -85,11 +97,16 @@ class WilkinsonTickMethod implements TickMethod {
               final lMax = lMin + length;
               if (loose && (lMin > dMin || lMax < dMax)) continue;
               final r = lMin % step;
-              final simple = (r < eps || step - r < eps) && lMin <= 0 && lMax >= 0 ? sm : sm - 1;
+              final simple =
+                  (r < eps || step - r < eps) && lMin <= 0 && lMax >= 0
+                  ? sm
+                  : sm - 1;
               final a = (dMax - lMax) / scale;
               final b = (dMin - lMin) / scale;
               final coverage = 1 - 0.5 * (a * a + b * b);
-              final ratio = (math.max(lMax, dMax) - math.min(dMin, lMin)) / ((m - 1) * step);
+              final ratio =
+                  (math.max(lMax, dMax) - math.min(dMin, lMin)) /
+                  ((m - 1) * step);
               final density = 2 - math.max(ratio, 1 / ratio);
               final score = ws * simple + wc * coverage + wd * density + wl;
               if (score > bestScore) {

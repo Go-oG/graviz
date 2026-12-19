@@ -6,7 +6,8 @@ class BitmapImage {
   final int height;
   final Uint32List _pixels;
 
-  BitmapImage(this.width, this.height, [int fill = 0x00000000]) : _pixels = Uint32List(width * height) {
+  BitmapImage(this.width, this.height, [int fill = 0x00000000])
+    : _pixels = Uint32List(width * height) {
     if (fill != 0) {
       _pixels.fillRange(0, _pixels.length, fill);
     }

@@ -2,7 +2,14 @@ import 'package:graviz/graviz.dart';
 
 import '../graviz_graph.dart';
 
-class GraphMark<V, E> extends TransformMark<Graph<V, E>, Vertex<V>, Edge<E>, GraphLayoutRuntime<V, E, LayoutAttr, LayoutAttr>> {
+class GraphMark<V, E>
+    extends
+        TransformMark<
+          Graph<V, E>,
+          Vertex<V>,
+          Edge<E>,
+          GraphLayoutRuntime<V, E, LayoutAttr, LayoutAttr>
+        > {
   GraphMark({
     required GraphLayout<V, E, LayoutAttr, LayoutAttr> layout,
     required GraphDataProvider<V, E> dataProvider,
@@ -27,7 +34,8 @@ class GraphMark<V, E> extends TransformMark<Graph<V, E>, Vertex<V>, Edge<E>, Gra
   }) : super(dataProvider: dataProvider, transformLayout: layout);
 
   @override
-  Graph<V, E> layoutData(List<Vertex<V>> data) => (dataProvider as GraphDataProvider<V, E>).graph;
+  Graph<V, E> layoutData(List<Vertex<V>> data) =>
+      (dataProvider as GraphDataProvider<V, E>).graph;
 
   @override
   MarkView asView(Context context) => GraphView<V, E>(context, this);

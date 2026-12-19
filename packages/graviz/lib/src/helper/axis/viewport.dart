@@ -521,7 +521,7 @@ sealed class Viewport extends BroadcastObs<ViewportEvent> with FreezeMixin {
 
   double normalizeOf(double pixel, {bool includeScroll = true});
 
-  /// 当前视口在整条内容上的归一化区间 [0, 1]
+  /// 当前视口在整条内容上的归一化区间 `[0, 1]`
   NormalizedRange get dataRange;
 
   /// content 坐标 -> view 坐标

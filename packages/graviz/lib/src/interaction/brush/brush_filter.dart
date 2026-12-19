@@ -99,7 +99,8 @@ class BrushFilterInteraction extends AbstractBrushInteraction {
       SetFilterAction(
         filterId: this,
         marks: marks,
-        filter: (_, mark, datum) => selectedSeries[mark]?.contains(InteractionUtil.seriesIdentityOfDatum(datum)) ?? false,
+        filter: (_, mark, datum) =>
+            selectedSeries[mark]?.contains(InteractionUtil.seriesIdentityOfDatum(datum)) ?? false,
       ),
     );
   }

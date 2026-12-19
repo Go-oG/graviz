@@ -14,7 +14,10 @@ class QuantizeScale<Out> extends ThresholdScale<Out> {
     this.tickCount = 5,
     super.tickMethod = TickMethods.wilkinsonExtended,
     super.niceTickMethod = TickMethods.d3LinearNice,
-  }) : super(domain: domain ?? [0, 1], range: range ?? <Out?>[if (0.5 is Out) 0.5 as Out]);
+  }) : super(
+         domain: domain ?? [0, 1],
+         range: range ?? <Out?>[if (0.5 is Out) 0.5 as Out],
+       );
 
   @override
   void update({
@@ -27,7 +30,13 @@ class QuantizeScale<Out> extends ThresholdScale<Out> {
     int? tickCount,
   }) {
     if (domain != null) {
-      if (domain.length < 2) throw ArgumentError.value(domain, 'domain', 'Expected at least two endpoints');
+      if (domain.length < 2) {
+        throw ArgumentError.value(
+          domain,
+          'domain',
+          'Expected at least two endpoints',
+        );
+      }
       _sourceDomain = null;
     }
     if (nice != null) this.nice = nice;
@@ -43,11 +52,19 @@ class QuantizeScale<Out> extends ThresholdScale<Out> {
 
   @override
   void rebuild() {
-    if (domain.length < 2) throw ArgumentError.value(domain, 'domain', 'Expected at least two endpoints');
+    if (domain.length < 2) {
+      throw ArgumentError.value(
+        domain,
+        'domain',
+        'Expected at least two endpoints',
+      );
+    }
     final source = _sourceDomain ??= domain;
     if (nice) {
       final bounds = niceTickMethod.ticks(source.first, source.last, tickCount);
-      if (bounds.isEmpty) throw StateError('niceTickMethod returned no endpoints');
+      if (bounds.isEmpty) {
+        throw StateError('niceTickMethod returned no endpoints');
+      }
       setDomain([bounds.first, bounds.last]);
     } else if (!identical(source, domain)) {
       setDomain(source);
@@ -56,14 +73,19 @@ class QuantizeScale<Out> extends ThresholdScale<Out> {
     final x0 = domain.first;
     final x1 = domain.last;
     n = range.isEmpty ? 0 : range.length - 1;
-    thresholds = List<num>.generate(n, (i) => ((i + 1) * x1 - (i - n) * x0) / (n + 1));
+    thresholds = List<num>.generate(
+      n,
+      (i) => ((i + 1) * x1 - (i - n) * x0) / (n + 1),
+    );
   }
 
   @override
-  List<num> getTicks() => tickMethod.ticks(domain.first, domain.last, tickCount);
+  List<num> getTicks() =>
+      tickMethod.ticks(domain.first, domain.last, tickCount);
 
   @override
-  List<num?> invert(Out? y) => invertInterval(y, lower: domain.first, upper: domain.last);
+  List<num?> invert(Out? y) =>
+      invertInterval(y, lower: domain.first, upper: domain.last);
 
   @override
   ScaleType get scaleType => ScaleType.quantize;

@@ -1,7 +1,7 @@
 name: graviz_op
 resolution: workspace
 description: "Optimize chart layouts and label placement with isotonic regression, simulated annealing, and genetic algorithms."
-version: 0.0.1
+version: 0.0.2
 homepage: https://github.com/Go-oG/graviz/tree/master/packages/graviz_op
 repository: https://github.com/Go-oG/graviz/tree/master/packages/graviz_op
 issue_tracker: https://github.com/Go-oG/graviz/issues
@@ -12,6 +12,14 @@ topics:
   - isotonic-regression
   - simulated-annealing
   - genetic-algorithm
+
+platforms:
+  android:
+  ios:
+  linux:
+  macos:
+  web:
+  windows:
 
 environment:
   sdk: ">=3.11.0 <4.0.0"

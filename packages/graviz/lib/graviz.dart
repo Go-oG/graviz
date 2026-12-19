@@ -1,9 +1,9 @@
 library;
 
 export 'package:d_util/d_util.dart';
-export 'package:dart_graph/dart_graph.dart' hide Accessor ;
+export 'package:dart_graph/dart_graph.dart' hide Accessor;
 export 'package:graviz_op/graviz_op.dart';
-export 'package:graviz_scale/graviz_scale.dart' hide asNum ;
+export 'package:graviz_scale/graviz_scale.dart' hide asNum;
 
 export 'src/action/axis.dart';
 export 'src/action/brush.dart';

@@ -60,7 +60,9 @@ final class GeoProjectionJob {
   }
 
   /// 执行投影并返回 `(投影图层列表, 标签锚点列表, 拟合后缩放比例, 拟合后平移偏移)`
-  static (List<GeoTileLayer>, List<Offset?>, double, Offset) runWithTransform(GeoProjectionJob job) {
+  static (List<GeoTileLayer>, List<Offset?>, double, Offset) runWithTransform(
+    GeoProjectionJob job,
+  ) {
     final builder = GeoPathBuilder(
       bounds: job.bounds,
       features: job.outline,
@@ -79,11 +81,17 @@ final class GeoProjectionJob {
           simplify: job.simplify,
           buildHitIndex: job.buildHitIndex,
           computeCentroid: needLabels,
-          computeVisualCenter: needLabels && job.labelAnchor == GeoLabelAnchor.visualCenter,
+          computeVisualCenter:
+              needLabels && job.labelAnchor == GeoLabelAnchor.visualCenter,
         ),
     ];
     if (!needLabels) {
-      return (projected, const [], builder.fittedScale, builder.fittedTranslate);
+      return (
+        projected,
+        const [],
+        builder.fittedScale,
+        builder.fittedTranslate,
+      );
     }
     final layerMap = Map<gt.GeometryObject?, GeoTileLayer>.identity();
     for (var i = 0; i < job.layers.length; i++) {
@@ -91,7 +99,9 @@ final class GeoProjectionJob {
     }
     final anchors = <Offset?>[];
     for (final feature in job.labels) {
-      anchors.add(_resolveLabelAnchor(feature, layerMap, builder, job.labelAnchor));
+      anchors.add(
+        _resolveLabelAnchor(feature, layerMap, builder, job.labelAnchor),
+      );
     }
     return (projected, anchors, builder.fittedScale, builder.fittedTranslate);
   }
@@ -180,11 +190,14 @@ final class GeoTileLayer {
     this.centroidStats,
     this.visualCenter,
     _RingIndex? ringIndex,
-  }) : _polygonIndex = buildHitIndex && kind == GeoPartKind.polygon && _blocks.isNotEmpty
+  }) : _polygonIndex =
+           buildHitIndex && kind == GeoPartKind.polygon && _blocks.isNotEmpty
            ? _PolygonIndex(_blocks)
            : null,
        _ringIndex = ringIndex,
-       _index = _blocks.isEmpty ? null : _Index.build(_blocks, 0, _blocks.length);
+       _index = _blocks.isEmpty
+           ? null
+           : _Index.build(_blocks, 0, _blocks.length);
 
   static GeoTileLayer project(
     GeoPathBuilder builder,
@@ -275,7 +288,8 @@ final class GeoTileLayer {
       for (var start = 0; start < blocks.length;) {
         var end = start + 1;
         var ringBounds = blocks[start].bounds;
-        while (end < blocks.length && blocks[end].contour == blocks[start].contour) {
+        while (end < blocks.length &&
+            blocks[end].contour == blocks[start].contour) {
           ringBounds = ringBounds.expandToInclude(blocks[end++].bounds);
         }
         blocks[start]
@@ -301,7 +315,10 @@ final class GeoTileLayer {
     );
   }
 
-  static Offset? _computeVisualCenter(List<_Block> blocks, List<int> ringStarts) {
+  static Offset? _computeVisualCenter(
+    List<_Block> blocks,
+    List<int> ringStarts,
+  ) {
     final rings = <Float64List>[];
     for (final start in ringStarts) {
       final end = blocks[start].ringEnd;
@@ -334,7 +351,9 @@ final class GeoTileLayer {
   /// 按需计算视觉中心（允许延迟调用或复用缓存结果）
   Offset? resolveVisualCenter() {
     if (visualCenter != null) return visualCenter;
-    if (kind != GeoPartKind.polygon || _blocks.isEmpty) return centroidStats?.centroid;
+    if (kind != GeoPartKind.polygon || _blocks.isEmpty) {
+      return centroidStats?.centroid;
+    }
     final ringStarts = <int>[];
     for (var start = 0; start < _blocks.length;) {
       ringStarts.add(start);
@@ -384,7 +403,8 @@ final class GeoTileLayer {
     final tol2 = tolerance * tolerance;
 
     void emitBlock(_Block block) {
-      final skipInterior = isRing && region != null && !_Index._touches(block.bounds, region);
+      final skipInterior =
+          isRing && region != null && !_Index._touches(block.bounds, region);
       if (isRing && previousContour != -1 && previousContour != block.contour) {
         path.close();
       }
@@ -509,7 +529,9 @@ final class _Block {
   _Block(List<double> source, this.contour, GeoPartKind kind, bool simplify) {
     origin = Offset(source[0], source[1]);
     // 相邻多边形块共用精确的投影端点，避免扫描线穿过浮点舍入留下的间隙
-    polygonEnd = kind == GeoPartKind.polygon ? Offset(source[source.length - 2], source.last) : null;
+    polygonEnd = kind == GeoPartKind.polygon
+        ? Offset(source[source.length - 2], source.last)
+        : null;
     var left = source[0], right = left, top = source[1], bottom = top;
     coordinates = Float32List(source.length);
     for (var i = 0; i < source.length; i += 2) {
@@ -524,7 +546,9 @@ final class _Block {
       bottom = math.max(bottom, y);
     }
     bounds = Rect.fromLTRB(left, top, right, bottom);
-    importance = simplify && kind != GeoPartKind.points && source.length >= 6 ? _rank(coordinates) : null;
+    importance = simplify && kind != GeoPartKind.points && source.length >= 6
+        ? _rank(coordinates)
+        : null;
   }
 
   // 父段误差限制子段阈值 各层级共享同一棵 Douglas-Peucker 细分树
@@ -572,7 +596,9 @@ double _distance2(
 ) {
   final dx = bx - ax, dy = by - ay;
   final len = dx * dx + dy * dy;
-  final t = len == 0 ? 0.0 : (((x - ax) * dx + (y - ay) * dy) / len).clamp(0.0, 1.0);
+  final t = len == 0
+      ? 0.0
+      : (((x - ax) * dx + (y - ay) * dy) / len).clamp(0.0, 1.0);
   final ex = x - ax - t * dx, ey = y - ay - t * dy;
   return ex * ex + ey * ey;
 }
@@ -604,10 +630,15 @@ final class _Index {
     );
   }
 
-  bool visit(List<_Block> blocks, Rect rect, bool Function(_Block block) visitor) {
+  bool visit(
+    List<_Block> blocks,
+    Rect rect,
+    bool Function(_Block block) visitor,
+  ) {
     if (!_touches(bounds, rect)) return true;
     if (left != null) {
-      return left!.visit(blocks, rect, visitor) && right!.visit(blocks, rect, visitor);
+      return left!.visit(blocks, rect, visitor) &&
+          right!.visit(blocks, rect, visitor);
     }
     for (var i = start; i < end; i++) {
       final block = blocks[i];
@@ -617,7 +648,10 @@ final class _Index {
   }
 
   static bool _touches(Rect a, Rect b) =>
-      a.left <= b.right && a.right >= b.left && a.top <= b.bottom && a.bottom >= b.top;
+      a.left <= b.right &&
+      a.right >= b.left &&
+      a.top <= b.bottom &&
+      a.bottom >= b.top;
 }
 
 /// 多环多边形（如千岛/群岛）的环级空间索引，避免每个瓦片线性扫描所有环
@@ -629,7 +663,12 @@ final class _RingIndex {
 
   const _RingIndex(this.bounds, {this.starts, this.left, this.right});
 
-  static _RingIndex build(List<_Block> blocks, List<int> ringStarts, int lo, int hi) {
+  static _RingIndex build(
+    List<_Block> blocks,
+    List<int> ringStarts,
+    int lo,
+    int hi,
+  ) {
     if (hi - lo <= 8) {
       var rect = blocks[ringStarts[lo]].ringBounds;
       for (var i = lo + 1; i < hi; i++) {
@@ -640,10 +679,18 @@ final class _RingIndex {
     final mid = (lo + hi) >> 1;
     final left = build(blocks, ringStarts, lo, mid);
     final right = build(blocks, ringStarts, mid, hi);
-    return _RingIndex(left.bounds.expandToInclude(right.bounds), left: left, right: right);
+    return _RingIndex(
+      left.bounds.expandToInclude(right.bounds),
+      left: left,
+      right: right,
+    );
   }
 
-  void visit(List<_Block> blocks, Rect region, void Function(_Block block) visitor) {
+  void visit(
+    List<_Block> blocks,
+    Rect region,
+    void Function(_Block block) visitor,
+  ) {
     if (!_Index._touches(bounds, region)) return;
     if (left != null) {
       left!.visit(blocks, region, visitor);

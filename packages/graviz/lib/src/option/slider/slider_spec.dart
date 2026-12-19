@@ -13,10 +13,10 @@ class SliderSpec {
   /// 单页面占整个内容区的比例
   final double pageRatio;
 
-  /// 选择范围占轨道长度的最小比例 [0,1]
+  /// 选择范围占轨道长度的最小比例 `[0,1]`
   final double minRangeRatio;
 
-  /// 滚动条或缩略轴的初始归一化选择范围，长度必须为2 且值在[0,1]
+  /// 滚动条或缩略轴的初始归一化选择范围，长度必须为2 且值在`[0,1]`
   final List<double> initValue;
 
   /// 控件相对坐标系的对齐位置

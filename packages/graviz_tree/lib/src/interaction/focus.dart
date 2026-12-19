@@ -22,7 +22,9 @@ class TreeFocusInteraction<D> extends TreeInteraction<D> {
     this.focusSubtreeOnHit = false,
     this.focusOnSelectionChange = false,
   }) {
-    if (!padding.isFinite || padding < 0) throw ArgumentError.value(padding, 'padding');
+    if (!padding.isFinite || padding < 0) {
+      throw ArgumentError.value(padding, 'padding');
+    }
   }
 
   @override
@@ -38,7 +40,8 @@ class TreeFocusInteraction<D> extends TreeInteraction<D> {
 
   bool focusNode(TreeNode<D> node) => _focus([node]);
 
-  bool focusSubtree(TreeNode<D> node) => _focus(treeSelectionNodes(node, TreeSelectionScope.subtree));
+  bool focusSubtree(TreeNode<D> node) =>
+      _focus(treeSelectionNodes(node, TreeSelectionScope.subtree));
 
   bool focusSelection() => _focus(selection?.selectedNodes ?? const []);
 
@@ -54,10 +57,14 @@ class TreeFocusInteraction<D> extends TreeInteraction<D> {
       if (runtime == null || !view.hasSize || !view.isInteractive) continue;
       final coord = view.coord;
       if (coord.worldCamera == null) continue;
-      final offset = view.globalOffset - coord.globalOffset - coord.windowBox.topLeft;
+      final offset =
+          view.globalOffset - coord.globalOffset - coord.windowBox.topLeft;
       final elements = all
           ? view.getAllElements().whereType<LeafElement>()
-          : requested.where(view.isRenderNode).map(runtime.element).whereType<LeafElement>();
+          : requested
+                .where(view.isRenderNode)
+                .map(runtime.element)
+                .whereType<LeafElement>();
       for (final element in elements) {
         if (element.removed) continue;
         // 仅绘制叶节点时，隐藏父节点仍使用布局几何支持聚焦
@@ -70,7 +77,9 @@ class TreeFocusInteraction<D> extends TreeInteraction<D> {
         bounds[coord] = bounds[coord]?.expandToInclude(rect) ?? rect;
         for (final label in element.labels) {
           final labelRect = label.boundary.shift(offset);
-          if (labelRect.isFinite) bounds[coord] = bounds[coord]!.expandToInclude(labelRect);
+          if (labelRect.isFinite) {
+            bounds[coord] = bounds[coord]!.expandToInclude(labelRect);
+          }
         }
       }
     }
@@ -89,9 +98,18 @@ class TreeFocusInteraction<D> extends TreeInteraction<D> {
       final maxZoom = math.min(camera.x.maxZoom, camera.y.maxZoom);
       if (minZoom > maxZoom) continue;
       camera.batch(() {
-        changed = camera.zoomAtView(zoom.clamp(minZoom, maxZoom), Offset.zero) || changed;
         changed =
-            camera.scrollTo(rect.center - Offset(width / (2 * camera.x.zoom), height / (2 * camera.y.zoom))) || changed;
+            camera.zoomAtView(zoom.clamp(minZoom, maxZoom), Offset.zero) ||
+            changed;
+        changed =
+            camera.scrollTo(
+              rect.center -
+                  Offset(
+                    width / (2 * camera.x.zoom),
+                    height / (2 * camera.y.zoom),
+                  ),
+            ) ||
+            changed;
       });
       entry.key.repaint();
     }

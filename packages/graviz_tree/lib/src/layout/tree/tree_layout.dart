@@ -3,7 +3,8 @@ import 'dart:ui';
 import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
-abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends StaticHierarchicalLayout<D, V, E> {
+abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr>
+    extends StaticHierarchicalLayout<D, V, E> {
   final List<Num> center;
 
   /// 默认连线样式，可由 [TreeMark.lineStyle] 覆盖。
@@ -33,10 +34,16 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
   });
 
   Offset resolveCenter(Size size) {
-    return Offset(center.first.resolve(size.width), center.last.resolve(size.height));
+    return Offset(
+      center.first.resolve(size.width),
+      center.last.resolve(size.height),
+    );
   }
 
-  Size getNodeSize(TreeNode<D> node, [Size defaultSize = const Size.square(8)]) {
+  Size getNodeSize(
+    TreeNode<D> node, [
+    Size defaultSize = const Size.square(8),
+  ]) {
     if (sizeFun != null) {
       return sizeFun!.call(node);
     }
@@ -83,7 +90,10 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
 
   void syncLineEdges(TreeLayoutRuntime<D, V, LineLayoutAttr> layout) {
     layout.prepareEdges();
-    if (layout.mark is BaseTreeMark && !(layout.mark as BaseTreeMark).drawEdge) return;
+    if (layout.mark is BaseTreeMark &&
+        !(layout.mark as BaseTreeMark).drawEdge) {
+      return;
+    }
     final root = layout.layoutRoot;
     if (root == null) {
       return;
@@ -101,10 +111,17 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
       final from = resolveNodeCenter(source);
       final depth = node.depth - root.depth;
       final horizontal = horizontalLinksAt(depth);
-      final sourceCircle = layout.element(node)?.generateShapeType() is CircleShapeSpec;
+      final sourceCircle =
+          layout.element(node)?.generateShapeType() is CircleShapeSpec;
       final sourceSize = source is Rect2LayoutAttr ? source.size : Size.zero;
-      final elbowLimit = style is TreeLinkStyle && style.usesSharedElbow && children.length > 1
-          ? _nearestChildSide(layout, children, from, style.horizontal ?? horizontal)
+      final elbowLimit =
+          style is TreeLinkStyle && style.usesSharedElbow && children.length > 1
+          ? _nearestChildSide(
+              layout,
+              children,
+              from,
+              style.horizontal ?? horizontal,
+            )
           : null;
       final fromX = Normalized(from.dx);
       final fromY = Normalized(from.dy);
@@ -131,7 +148,8 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
             ..radialOrigin = origin
             ..depth = depth
             ..sourceIsCircle = sourceCircle
-            ..targetIsCircle = layout.element(child)?.generateShapeType() is CircleShapeSpec
+            ..targetIsCircle =
+                layout.element(child)?.generateShapeType() is CircleShapeSpec
             ..sourceSize = sourceSize
             ..targetSize = target is Rect2LayoutAttr ? target.size : Size.zero;
         }
@@ -157,7 +175,9 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
     for (final child in children) {
       final attr = layout[child];
       if (attr is! Rect2LayoutAttr) return null;
-      final distance = horizontal ? (attr.x - from.dx).abs() : (attr.y - from.dy).abs();
+      final distance = horizontal
+          ? (attr.x - from.dx).abs()
+          : (attr.y - from.dy).abs();
       final gap = distance - (horizontal ? attr.width : attr.height) * 0.5;
       if (gap <= 0) return null;
       if (gap < nearest) nearest = gap;
@@ -166,7 +186,8 @@ abstract class TreeLayout<D, V extends LayoutAttr, E extends LayoutAttr> extends
   }
 }
 
-abstract class RectTreeLayout<D> extends TreeLayout<D, Rect2LayoutAttr, LineLayoutAttr> {
+abstract class RectTreeLayout<D>
+    extends TreeLayout<D, Rect2LayoutAttr, LineLayoutAttr> {
   RectTreeLayout({
     super.center,
     super.lineStyle,
@@ -178,7 +199,9 @@ abstract class RectTreeLayout<D> extends TreeLayout<D, Rect2LayoutAttr, LineLayo
     super.levelGapFun,
   });
 
-  void resetNodeSizes(TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> runtime) {
+  void resetNodeSizes(
+    TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> runtime,
+  ) {
     final root = runtime.layoutRoot;
     if (root == null) return;
     final customSizeFun = sizeFun;
@@ -202,7 +225,8 @@ abstract class RectTreeLayout<D> extends TreeLayout<D, Rect2LayoutAttr, LineLayo
   Offset resolveNodeCenter(Rect2LayoutAttr attr) => attr.center;
 
   @override
-  LineLayoutAttr generateEdgeAttr(TreeNode<D> from, TreeNode<D> to) => createEdgeAttr();
+  LineLayoutAttr generateEdgeAttr(TreeNode<D> from, TreeNode<D> to) =>
+      createEdgeAttr();
 
   @override
   Rect2LayoutAttr generateNodeAttr(TreeNode<D> node) {

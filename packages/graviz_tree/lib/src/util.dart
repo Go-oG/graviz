@@ -55,7 +55,9 @@ Tree<RD> treeFromRows<RD>(
   String idKey = 'id',
   String parentIdKey = 'parentId',
 }) {
-  final rowList = rows is List<Map<String, Object?>> ? rows : rows.toList(growable: false);
+  final rowList = rows is List<Map<String, Object?>>
+      ? rows
+      : rows.toList(growable: false);
   final count = rowList.length;
   if (count == 0) {
     return Tree<RD>();
@@ -88,7 +90,9 @@ Tree<RD> treeFromRows<RD>(
   }
 
   if (roots.length != 1) {
-    throw StateError('Tree data must contain exactly one root, found ${roots.length}');
+    throw StateError(
+      'Tree data must contain exactly one root, found ${roots.length}',
+    );
   }
 
   final tree = Tree<RD>();
@@ -116,7 +120,9 @@ Tree<RD> treeFromRows<RD>(
   }
 
   if (visited.length != count) {
-    throw StateError('Tree data contains nodes that are not connected to the root');
+    throw StateError(
+      'Tree data contains nodes that are not connected to the root',
+    );
   }
 
   return tree;

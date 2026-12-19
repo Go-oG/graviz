@@ -180,7 +180,6 @@ mixin ShaderCacheMixin implements Disposable {
     _strokeShader?.recycle();
     _strokeShader = null;
   }
-
 }
 
 mixin ShapeMixin on Shape {

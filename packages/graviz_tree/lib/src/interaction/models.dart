@@ -11,7 +11,10 @@ enum TreeRelationScope { ancestors, descendants, siblings }
 enum TreeLeafDrillBehavior { ignore, parent }
 
 /// 返回选择范围内的数据节点，包含范围根节点
-Iterable<TreeNode<D>> treeSelectionNodes<D>(TreeNode<D> root, TreeSelectionScope scope) sync* {
+Iterable<TreeNode<D>> treeSelectionNodes<D>(
+  TreeNode<D> root,
+  TreeSelectionScope scope,
+) sync* {
   if (scope == TreeSelectionScope.node) {
     yield root;
     return;

@@ -9,8 +9,8 @@ class Helix extends BasicPolar {
   final double thickness;
 
   /// 是否让 y=0.5 对齐在轨迹中心。
-  /// true: y in [0,1] -> offset in [-th/2, +th/2]
-  /// false: y in [0,1] -> offset in [0, th]
+  /// true: y in `[0,1]` -> offset in `[-th/2, +th/2]`
+  /// false: y in `[0,1]` -> offset in `[0, th]`
   final bool centerBand;
 
   /// 近似螺旋曲线时每一圈的采样数。

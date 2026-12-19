@@ -11,12 +11,18 @@ import 'engine/types.dart';
 import 'motion.dart';
 
 /// 基础模板只读。每个状态使用独立变量，允许同名辅助对象在状态之间改变配置。
-List<ConstraintNode> nodesForState(Iterable<ConstraintNode> templates, ConstraintSet set) {
+List<ConstraintNode> nodesForState(
+  Iterable<ConstraintNode> templates,
+  ConstraintSet set,
+) {
   final nodes = [for (final template in templates) template.copyWith()];
   for (final node in nodes) {
     set.applyTo(node);
   }
-  return [...nodes, for (final helper in set.allHelpers) createConstraintNode(helper, set)];
+  return [
+    ...nodes,
+    for (final helper in set.allHelpers) createConstraintNode(helper, set),
+  ];
 }
 
 /// 一个动态 Mark 布局任务。异步 Shape 构建期间合并进度，避免旧结果覆盖新帧。

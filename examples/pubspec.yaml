@@ -37,10 +37,6 @@ dependencies:
   val_highlight: ^0.1.1
   val_highlight_flutter: ^0.1.2
 
-dependency_overrides:
-  # d_util 仍依赖 equatable 2.x，与工作区内部分包声明的 3.x 约束不兼容
-  equatable: ^2.0.8
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

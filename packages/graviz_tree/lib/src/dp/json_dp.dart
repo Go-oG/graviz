@@ -48,13 +48,24 @@ class JsonTreeDataProvider<RD> extends TreeDataProvider<RD> {
     if (jsonData.trim().isNotEmpty && shouldUseIsolate(jsonData)) {
       return _buildInBackground(isolateManager ?? IsolateManager.shared);
     }
-    return treeFromJson(jsonData, builder: builder, idKey: idKey, parentIdKey: parentIdKey, childrenKey: childrenKey);
+    return treeFromJson(
+      jsonData,
+      builder: builder,
+      idKey: idKey,
+      parentIdKey: parentIdKey,
+      childrenKey: childrenKey,
+    );
   }
 
   Future<Tree<RD>> _buildInBackground(IsolateManager manager) async {
     // User builders may capture UI state. Only send the built-in builder to a worker.
     if (identical(builder, mapTreeDataBuilder)) {
-      final result = await manager.run(_parseMapTree, (jsonData, idKey, parentIdKey, childrenKey));
+      final result = await manager.run(_parseMapTree, (
+        jsonData,
+        idKey,
+        parentIdKey,
+        childrenKey,
+      ));
       return result as Tree<RD>;
     }
     final raw = await manager.parseJson(jsonData);
@@ -63,7 +74,13 @@ class JsonTreeDataProvider<RD> extends TreeDataProvider<RD> {
 }
 
 Tree<TreeDataMap> _parseMapTree((String, String, String, String) input) =>
-    treeFromJson(input.$1, builder: mapTreeDataBuilder, idKey: input.$2, parentIdKey: input.$3, childrenKey: input.$4);
+    treeFromJson(
+      input.$1,
+      builder: mapTreeDataBuilder,
+      idKey: input.$2,
+      parentIdKey: input.$3,
+      childrenKey: input.$4,
+    );
 
 JsonTreeDataProvider<TreeDataMap> jsonTreeData(
   String jsonData, {
@@ -94,7 +111,13 @@ Tree<RD> treeFromJson<RD>(
     return Tree<RD>();
   }
 
-  return _fromDecoded(jsonDecode(jsonData), builder, idKey, parentIdKey, childrenKey);
+  return _fromDecoded(
+    jsonDecode(jsonData),
+    builder,
+    idKey,
+    parentIdKey,
+    childrenKey,
+  );
 }
 
 Tree<RD> _fromDecoded<RD>(
@@ -105,22 +128,49 @@ Tree<RD> _fromDecoded<RD>(
   String childrenKey,
 ) {
   if (raw is Map) {
-    return treeFromNestedMap(asDataMap(raw), builder: builder, childrenKey: childrenKey);
+    return treeFromNestedMap(
+      asDataMap(raw),
+      builder: builder,
+      childrenKey: childrenKey,
+    );
   }
 
   if (raw is List) {
     final rows = _asDataRows(raw);
-    if (_looksLikeNestedRows(rows, childrenKey: childrenKey, parentIdKey: parentIdKey)) {
-      return treeFromNestedMap(_singleNestedRoot(rows), builder: builder, childrenKey: childrenKey);
+    if (_looksLikeNestedRows(
+      rows,
+      childrenKey: childrenKey,
+      parentIdKey: parentIdKey,
+    )) {
+      return treeFromNestedMap(
+        _singleNestedRoot(rows),
+        builder: builder,
+        childrenKey: childrenKey,
+      );
     }
-    return treeFromRows(rows, builder: builder, idKey: idKey, parentIdKey: parentIdKey);
+    return treeFromRows(
+      rows,
+      builder: builder,
+      idKey: idKey,
+      parentIdKey: parentIdKey,
+    );
   }
 
-  return treeFromRows(_asDataRows(raw), builder: builder, idKey: idKey, parentIdKey: parentIdKey);
+  return treeFromRows(
+    _asDataRows(raw),
+    builder: builder,
+    idKey: idKey,
+    parentIdKey: parentIdKey,
+  );
 }
 
-bool _looksLikeNestedRows(List<TreeDataMap> rows, {required String childrenKey, required String parentIdKey}) {
-  return rows.any((row) => row.containsKey(childrenKey)) && !rows.any((row) => row.containsKey(parentIdKey));
+bool _looksLikeNestedRows(
+  List<TreeDataMap> rows, {
+  required String childrenKey,
+  required String parentIdKey,
+}) {
+  return rows.any((row) => row.containsKey(childrenKey)) &&
+      !rows.any((row) => row.containsKey(parentIdKey));
 }
 
 TreeDataMap _singleNestedRoot(List<TreeDataMap> rows) {

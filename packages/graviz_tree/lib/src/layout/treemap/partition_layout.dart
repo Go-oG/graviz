@@ -35,7 +35,8 @@ mixin PartitionAttrMixin on LayoutAttr {
   });
 }
 
-abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayout<D, A> {
+abstract class PartitionLayoutBase<D, A extends LayoutAttr>
+    extends TreeMapLayout<D, A> {
   final Fun2<TreeNode<D>, double> valueFun;
   final bool coordUsePolar;
   final Align align;
@@ -79,7 +80,11 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
   });
 
   @override
-  void onLayout(CoreMarkView view, TreeLayoutRuntime<D, A, NoneLayoutAttr> dr, _) {
+  void onLayout(
+    CoreMarkView view,
+    TreeLayoutRuntime<D, A, NoneLayoutAttr> dr,
+    _,
+  ) {
     final tree = dr.data;
     final root = tree.root;
     if (tree.isEmpty || root == null) return;
@@ -131,7 +136,13 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
     }
 
     if (coordUsePolar) {
-      _layoutPolar(view, dr, layoutNode, baseDepth: layoutNode.depth, isRoot: false);
+      _layoutPolar(
+        view,
+        dr,
+        layoutNode,
+        baseDepth: layoutNode.depth,
+        isRoot: false,
+      );
     } else {
       var rootLeft = 0.0;
       var rootWidth = width;
@@ -142,7 +153,16 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
           rootWidth = bounds.width;
         }
       }
-      _layoutCartesian(layoutNode, attr, dr, width, height, rootDepth: 0, rootLeft: rootLeft, rootWidth: rootWidth);
+      _layoutCartesian(
+        layoutNode,
+        attr,
+        dr,
+        width,
+        height,
+        rootDepth: 0,
+        rootLeft: rootLeft,
+        rootWidth: rootWidth,
+      );
     }
   }
 
@@ -172,18 +192,30 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
 
     final rectHeight = math.max(0.0, stepY - verticalPadding);
     final width = rootWidth ?? viewWidth;
-    final stack = <_PartitionFrame<D>>[_PartitionFrame(root, rootAttr, rootLeft, width, rootDepth)];
+    final stack = <_PartitionFrame<D>>[
+      _PartitionFrame(root, rootAttr, rootLeft, width, rootDepth),
+    ];
     while (stack.isNotEmpty) {
       final frame = stack.removeLast();
       final node = frame.node;
       final attr = frame.attr;
-      if (!frame.extent.isFinite || frame.extent <= 0 || frame.extent < minRectWidth || !_validValue(attr.value)) {
+      if (!frame.extent.isFinite ||
+          frame.extent <= 0 ||
+          frame.extent < minRectWidth ||
+          !_validValue(attr.value)) {
         _cleanupSubtree(node, dr);
         continue;
       }
 
-      final top = isFlame ? (viewHeight - (frame.depth + 1) * stepY) : frame.depth * stepY;
-      attr.setCartesianPartition(left: frame.start, width: frame.extent, top: top, height: rectHeight);
+      final top = isFlame
+          ? (viewHeight - (frame.depth + 1) * stepY)
+          : frame.depth * stepY;
+      attr.setCartesianPartition(
+        left: frame.start,
+        width: frame.extent,
+        top: top,
+        height: rectHeight,
+      );
 
       if (node.children.isEmpty) continue;
       final childFrames = _partitionChildren(
@@ -209,7 +241,13 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
     required int baseDepth,
     required bool isRoot,
   }) {
-    final meta = _buildPolarMeta(view.width, view.height, baseDepth, baseDepth + root.height, isRoot);
+    final meta = _buildPolarMeta(
+      view.width,
+      view.height,
+      baseDepth,
+      baseDepth + root.height,
+      isRoot,
+    );
     _initPolarRoot(meta, dr, root);
     final radiusList = meta.radiusList;
     final maxRadius = radiusList.last;
@@ -337,18 +375,30 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
     final frames = <_PartitionFrame<D>>[];
     for (var i = 0; i < validCount; i++) {
       final child = validChildren[i];
-      final absChildExtent = i == validCount - 1 ? remaining : validValues[i] * scale;
+      final absChildExtent = i == validCount - 1
+          ? remaining
+          : validValues[i] * scale;
       final childExtent = absChildExtent * sign;
       final childStart = cursor;
       // 隐藏过小的子项时仍保留其份额，避免改变后续节点的位置与权重比例
       cursor += childExtent + signedGap;
       remaining -= absChildExtent;
-      if (!absChildExtent.isFinite || absChildExtent <= 0 || absChildExtent < minExtent) {
+      if (!absChildExtent.isFinite ||
+          absChildExtent <= 0 ||
+          absChildExtent < minExtent) {
         _cleanupSubtree(child, dr);
         continue;
       }
 
-      frames.add(_PartitionFrame(child, validAttrs[i], childStart, childExtent, nextDepth));
+      frames.add(
+        _PartitionFrame(
+          child,
+          validAttrs[i],
+          childStart,
+          childExtent,
+          nextDepth,
+        ),
+      );
     }
     return frames;
   }
@@ -379,13 +429,19 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
     return gap;
   }
 
-  void _cleanupChildren(TreeNode<D> node, TreeLayoutRuntime<D, A, NoneLayoutAttr> dr) {
+  void _cleanupChildren(
+    TreeNode<D> node,
+    TreeLayoutRuntime<D, A, NoneLayoutAttr> dr,
+  ) {
     for (final child in node.children) {
       _cleanupSubtree(child, dr);
     }
   }
 
-  void _cleanupSubtree(TreeNode<D> node, TreeLayoutRuntime<D, A, NoneLayoutAttr> dr) {
+  void _cleanupSubtree(
+    TreeNode<D> node,
+    TreeLayoutRuntime<D, A, NoneLayoutAttr> dr,
+  ) {
     final stack = <TreeNode<D>>[node];
     while (stack.isNotEmpty) {
       final n = stack.removeLast();
@@ -397,7 +453,11 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
     }
   }
 
-  void _initPolarRoot(_PolarMeta meta, TreeLayoutRuntime<D, A, NoneLayoutAttr> dr, TreeNode<D> node) {
+  void _initPolarRoot(
+    _PolarMeta meta,
+    TreeLayoutRuntime<D, A, NoneLayoutAttr> dr,
+    TreeNode<D> node,
+  ) {
     _partitionAttr(dr[node]).setPolarPartition(
       innerRadius: meta.radiusList[0],
       outerRadius: meta.radiusList[1],
@@ -410,15 +470,36 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
     );
   }
 
-  _PolarMeta _buildPolarMeta(double width, double height, int depth, int maxDepth, bool isRoot) {
+  _PolarMeta _buildPolarMeta(
+    double width,
+    double height,
+    int depth,
+    int maxDepth,
+    bool isRoot,
+  ) {
     final size = math.min(width, height);
-    final resolvedCenter = Offset(center.first.resolve(width), center.last.resolve(height));
-    return _PolarMeta(center: resolvedCenter, radiusList: _buildRadiusList(size, depth, maxDepth, isRoot));
+    final resolvedCenter = Offset(
+      center.first.resolve(width),
+      center.last.resolve(height),
+    );
+    return _PolarMeta(
+      center: resolvedCenter,
+      radiusList: _buildRadiusList(size, depth, maxDepth, isRoot),
+    );
   }
 
-  List<double> _buildRadiusList(double viewSize, int depth, int maxDepth, bool isRoot) {
+  List<double> _buildRadiusList(
+    double viewSize,
+    int depth,
+    int maxDepth,
+    bool isRoot,
+  ) {
     if (maxDepth < depth) {
-      throw ArgumentError.value(depth, 'depth', 'depth must be less than maxDepth');
+      throw ArgumentError.value(
+        depth,
+        'depth',
+        'depth must be less than maxDepth',
+      );
     }
 
     final range = _getRadiusRange(viewSize);
@@ -430,7 +511,11 @@ abstract class PartitionLayoutBase<D, A extends LayoutAttr> extends TreeMapLayou
     final fun = radiusFun;
     if (fun == null) {
       final step = (maxR - minR) / levelCount;
-      return List<double>.generate(levelCount + 1, (i) => minR + step * i, growable: false);
+      return List<double>.generate(
+        levelCount + 1,
+        (i) => minR + step * i,
+        growable: false,
+      );
     }
 
     final res = <double>[minR];
@@ -494,7 +579,13 @@ final class _PartitionFrame<D> {
   final double extent;
   final int depth;
 
-  const _PartitionFrame(this.node, this.attr, this.start, this.extent, this.depth);
+  const _PartitionFrame(
+    this.node,
+    this.attr,
+    this.start,
+    this.extent,
+    this.depth,
+  );
 }
 
 final class _PolarMeta {

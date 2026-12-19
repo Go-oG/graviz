@@ -15,7 +15,7 @@ class LinkMark<D> extends PointMark<D> {
   /// 是否在终点绘制箭头
   final bool arrow;
 
-  /// 箭头大小，支持固定像素值、百分比字符串或 [LinkArrowSize]
+  /// 箭头大小，可通过 [Num] 指定固定像素值或比例
   final Num arrowSize;
 
   /// `vhv` 形状的中段位置比例，极坐标下也用于控制中间圆弧半径

@@ -15,7 +15,12 @@ class BreakOptions {
   final num gap;
   final String compress;
 
-  const BreakOptions({required this.start, required this.end, this.gap = 0.03, this.compress = 'middle'});
+  const BreakOptions({
+    required this.start,
+    required this.end,
+    this.gap = 0.03,
+    this.compress = 'middle',
+  });
 }
 
 /// 轴标签相对 tick 的对齐方式

@@ -26,7 +26,12 @@ final class ColorScale extends Scale<num, Color, num?> {
     this.valueScaleType = ScaleType.color,
     this.exponent = 2,
   }) : interpolator = interpolator,
-       _normalizer = ValueNormalizer(domainMin, domainMax, valueScaleType, exponent),
+       _normalizer = ValueNormalizer(
+         domainMin,
+         domainMax,
+         valueScaleType,
+         exponent,
+       ),
        paletteInterpolator = null,
        super(domain: [domainMin, domainMax], range: ranges) {
     checkArgs(domainMax > domainMin, 'domainMax must > domainMin');
@@ -43,7 +48,12 @@ final class ColorScale extends Scale<num, Color, num?> {
     this.valueScaleType = ScaleType.color,
     this.exponent = 2,
   }) : interpolator = null,
-       _normalizer = ValueNormalizer(domainMin, domainMax, valueScaleType, exponent),
+       _normalizer = ValueNormalizer(
+         domainMin,
+         domainMax,
+         valueScaleType,
+         exponent,
+       ),
        paletteInterpolator = interpolator,
        super(domain: [domainMin, domainMax], range: const []) {
     checkArgs(domainMax > domainMin, 'domainMax must > domainMin');

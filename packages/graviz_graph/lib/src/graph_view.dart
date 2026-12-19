@@ -8,7 +8,14 @@ import 'core/layout.dart';
 import 'core/runtime.dart';
 import 'graph_mark.dart';
 
-class GraphView<RD, RE> extends CoreMarkView<Graph<RD, RE>, Vertex<RD>, GraphLayoutRuntime<RD, RE, LayoutAttr, LayoutAttr>, GraphMark<RD, RE>>
+class GraphView<RD, RE>
+    extends
+        CoreMarkView<
+          Graph<RD, RE>,
+          Vertex<RD>,
+          GraphLayoutRuntime<RD, RE, LayoutAttr, LayoutAttr>,
+          GraphMark<RD, RE>
+        >
     with VersionMixin {
   GraphView(super.context, super.series);
 
@@ -18,7 +25,10 @@ class GraphView<RD, RE> extends CoreMarkView<Graph<RD, RE>, Vertex<RD>, GraphLay
   bool _layoutNoticePending = false;
 
   @override
-  void onLayoutData(GraphLayoutRuntime<RD, RE, LayoutAttr, LayoutAttr> data, LayoutReason reason) {
+  void onLayoutData(
+    GraphLayoutRuntime<RD, RE, LayoutAttr, LayoutAttr> data,
+    LayoutReason reason,
+  ) {
     if (_refreshPending && !identical(_refreshRuntime, data)) {
       _cancelPendingRefresh();
     }
@@ -85,7 +95,9 @@ class GraphView<RD, RE> extends CoreMarkView<Graph<RD, RE>, Vertex<RD>, GraphLay
 
   void _cancelPendingRefresh() {
     final scheduled = _refreshFrame;
-    if (scheduled != null) SchedulerBinding.instance.cancelFrameCallbackWithId(scheduled);
+    if (scheduled != null) {
+      SchedulerBinding.instance.cancelFrameCallbackWithId(scheduled);
+    }
     _refreshFrame = null;
     _refreshPending = false;
     _clearPendingDirtyNodes();
@@ -113,7 +125,8 @@ class GraphView<RD, RE> extends CoreMarkView<Graph<RD, RE>, Vertex<RD>, GraphLay
         _movedNodes.add(node);
       } else if (_singleMovedNode == null) {
         _singleMovedNode = node;
-      } else if (!identical(_singleMovedNode, node) && _singleMovedNode != node) {
+      } else if (!identical(_singleMovedNode, node) &&
+          _singleMovedNode != node) {
         _movedNodes.add(_singleMovedNode!);
         _movedNodes.add(node);
         _singleMovedNode = null;
@@ -130,10 +143,15 @@ class GraphView<RD, RE> extends CoreMarkView<Graph<RD, RE>, Vertex<RD>, GraphLay
   }
 
   void _scheduleRefresh() {
-    if (_refreshFrame != null || _refreshMicrotaskScheduled || _refreshRunning) return;
+    if (_refreshFrame != null ||
+        _refreshMicrotaskScheduled ||
+        _refreshRunning) {
+      return;
+    }
     final scheduler = SchedulerBinding.instance;
     final phase = scheduler.schedulerPhase;
-    if (phase == SchedulerPhase.transientCallbacks || phase == SchedulerPhase.midFrameMicrotasks) {
+    if (phase == SchedulerPhase.transientCallbacks ||
+        phase == SchedulerPhase.midFrameMicrotasks) {
       // 合并当前动画阶段的更新，在本帧绘制前提交几何结果
       _refreshMicrotaskScheduled = true;
       scheduleMicrotask(_flushRefresh);
@@ -144,7 +162,12 @@ class GraphView<RD, RE> extends CoreMarkView<Graph<RD, RE>, Vertex<RD>, GraphLay
 
   void _onRefreshFrame(Duration _) {
     _refreshFrame = null;
-    if (isDisposed || !_refreshPending || _refreshRunning || _refreshMicrotaskScheduled) return;
+    if (isDisposed ||
+        !_refreshPending ||
+        _refreshRunning ||
+        _refreshMicrotaskScheduled) {
+      return;
+    }
     // 统一在当前帧的 midFrameMicrotasks 提交，合并同帧内指针拖拽与动画 Ticker 更新
     _refreshMicrotaskScheduled = true;
     scheduleMicrotask(_flushRefresh);
@@ -162,11 +185,14 @@ class GraphView<RD, RE> extends CoreMarkView<Graph<RD, RE>, Vertex<RD>, GraphLay
     _refreshRuntime = null;
     final all = _refreshAll;
     final singleNode = _singleMovedNode;
-    final moved = _movedNodes.isEmpty ? null : _movedNodes.toList(growable: false);
+    final moved = _movedNodes.isEmpty
+        ? null
+        : _movedNodes.toList(growable: false);
     _clearPendingDirtyNodes();
 
     final runtime = renderData;
-    if (runtime == null || (targetRuntime != null && !identical(runtime, targetRuntime))) {
+    if (runtime == null ||
+        (targetRuntime != null && !identical(runtime, targetRuntime))) {
       _finishRefresh(runtime, completer, shouldRepaint: false);
       return;
     }
@@ -215,18 +241,19 @@ class GraphView<RD, RE> extends CoreMarkView<Graph<RD, RE>, Vertex<RD>, GraphLay
       updatedEdges = const [];
     }
 
-    if (updatedNodes != null && updatedEdges != null && updatedNodes.isEmpty && updatedEdges.isEmpty) {
+    if (updatedNodes != null &&
+        updatedEdges != null &&
+        updatedNodes.isEmpty &&
+        updatedEdges.isEmpty) {
       _finishRefresh(runtime, completer, shouldRepaint: false);
       return;
     }
 
     try {
-      onUpdateShapePosition(
-        nodes: updatedNodes,
-        edges: updatedEdges,
-      ).then(
+      onUpdateShapePosition(nodes: updatedNodes, edges: updatedEdges).then(
         (_) => _finishRefresh(runtime, completer, shouldRepaint: true),
-        onError: (Object error, StackTrace stack) => _finishRefreshWithError(completer, error, stack),
+        onError: (Object error, StackTrace stack) =>
+            _finishRefreshWithError(completer, error, stack),
       );
     } catch (error, stack) {
       _finishRefreshWithError(completer, error, stack);
@@ -238,7 +265,10 @@ class GraphView<RD, RE> extends CoreMarkView<Graph<RD, RE>, Vertex<RD>, GraphLay
     Completer<void>? completer, {
     required bool shouldRepaint,
   }) {
-    if (shouldRepaint && !isDisposed && runtime != null && identical(runtime, renderData)) {
+    if (shouldRepaint &&
+        !isDisposed &&
+        runtime != null &&
+        identical(runtime, renderData)) {
       repaint();
     }
     _refreshRunning = false;
@@ -246,7 +276,11 @@ class GraphView<RD, RE> extends CoreMarkView<Graph<RD, RE>, Vertex<RD>, GraphLay
     completer?.complete();
   }
 
-  void _finishRefreshWithError(Completer<void>? completer, Object error, StackTrace stack) {
+  void _finishRefreshWithError(
+    Completer<void>? completer,
+    Object error,
+    StackTrace stack,
+  ) {
     _refreshRunning = false;
     if (!isDisposed && _refreshPending) _scheduleRefresh();
     if (completer != null) {

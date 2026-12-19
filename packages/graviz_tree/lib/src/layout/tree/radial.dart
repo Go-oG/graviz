@@ -14,8 +14,18 @@ class TreeRadialLayout<D> extends RectTreeLayout<D> {
   ///只在 [useTidy]为true时使用
   final Fun3<TreeNode<D>, TreeNode<D>, double>? splitFun;
 
-  late final _tidy = TidyTreeLayout<D>.uniform(fitMode: TreeFitMode.none, nodeGap: 1, levelGap: 1, splitFun: splitFun);
-  late final _dendrogram = ClusterLayout<D>(useCompactGap: true, nodeGap: 1, levelGap: 1, splitFun: splitFun);
+  late final _tidy = TidyTreeLayout<D>.uniform(
+    fitMode: TreeFitMode.none,
+    nodeGap: 1,
+    levelGap: 1,
+    splitFun: splitFun,
+  );
+  late final _dendrogram = ClusterLayout<D>(
+    useCompactGap: true,
+    nodeGap: 1,
+    levelGap: 1,
+    splitFun: splitFun,
+  );
 
   TreeRadialLayout({
     this.rotateAngle = Angle.zero,
@@ -34,13 +44,19 @@ class TreeRadialLayout<D> extends RectTreeLayout<D> {
   });
 
   @override
-  Offset? linkOrigin(TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> layout) {
+  Offset? linkOrigin(
+    TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> layout,
+  ) {
     final root = layout.layoutRoot;
     return root == null ? null : layout[root].center;
   }
 
   @override
-  void onLayout(CoreMarkView view, TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> dr, ref) {
+  void onLayout(
+    CoreMarkView view,
+    TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> dr,
+    ref,
+  ) {
     final center = resolveCenter(view.size);
     final root = dr.layoutRoot;
     if (root == null) return syncLineEdges(dr);
@@ -70,8 +86,12 @@ class TreeRadialLayout<D> extends RectTreeLayout<D> {
     }
     final radius = maxH * 0.5;
 
-    final limited = dr.layoutDepthLimit != null || dr.expansionController?.isAllExpanded == false;
-    final heights = !useTidy && limited ? Map<TreeNode<D>, int>.identity() : null;
+    final limited =
+        dr.layoutDepthLimit != null ||
+        dr.expansionController?.isAllExpanded == false;
+    final heights = !useTidy && limited
+        ? Map<TreeNode<D>, int>.identity()
+        : null;
     if (heights != null) {
       dr.visitVisibleAfter((node) {
         var h = 0;
@@ -81,12 +101,23 @@ class TreeRadialLayout<D> extends RectTreeLayout<D> {
         heights[node] = h;
       });
     }
-    int compare(TreeNode<D> a, TreeNode<D> b) =>
-        heights == null ? b.height.compareTo(a.height) : heights[b]!.compareTo(heights[a]!);
+    int compare(TreeNode<D> a, TreeNode<D> b) => heights == null
+        ? b.height.compareTo(a.height)
+        : heights[b]!.compareTo(heights[a]!);
 
-    final attrs = useTidy ? _tidy.layoutNodes(view, dr) : _dendrogram.layoutNodes(view, dr, dr.data, 0, sort: compare);
+    final attrs = useTidy
+        ? _tidy.layoutNodes(view, dr)
+        : _dendrogram.layoutNodes(view, dr, dr.data, 0, sort: compare);
 
-    _projectPolarCoordinates(attrs, dr, root, sweepAngle, radius, center, compare);
+    _projectPolarCoordinates(
+      attrs,
+      dr,
+      root,
+      sweepAngle,
+      radius,
+      center,
+      compare,
+    );
 
     final lr = dr[root];
     lr.x = center.dx;
@@ -123,7 +154,9 @@ class TreeRadialLayout<D> extends RectTreeLayout<D> {
       while (true) {
         final children = dr.childrenOf(node);
         if (children.isEmpty) return node;
-        final ordered = useTidy || children.length < 2 ? children : (List.of(children)..sort(compare));
+        final ordered = useTidy || children.length < 2
+            ? children
+            : (List.of(children)..sort(compare));
         node = first ? ordered.first : ordered.last;
       }
     }
@@ -132,7 +165,9 @@ class TreeRadialLayout<D> extends RectTreeLayout<D> {
     final lastLeaf = extreme(false);
     // 为圆周首尾保留分隔距离，避免首尾节点同时落在零度方向
     if (!identical(firstLeaf, lastLeaf)) {
-      final split = splitFun?.call(firstLeaf, lastLeaf) ?? (identical(firstLeaf.parent, lastLeaf.parent) ? 1.0 : 2.0);
+      final split =
+          splitFun?.call(firstLeaf, lastLeaf) ??
+          (identical(firstLeaf.parent, lastLeaf.parent) ? 1.0 : 2.0);
       final margin = split.isFinite && split > 0 ? split * 0.5 : 0.5;
       minX -= margin;
       maxX += margin;
@@ -160,7 +195,8 @@ class TreeRadialLayout<D> extends RectTreeLayout<D> {
     } else {
       for (var i = 0; i < attrs.length; i++) {
         final lr = attrs[i];
-        final theta = ccwBaseRad - (hasSpanX ? (lr.x - minX) * scaleAngle : 0.0);
+        final theta =
+            ccwBaseRad - (hasSpanX ? (lr.x - minX) * scaleAngle : 0.0);
         final r = hasSpanY ? (lr.y - minY) * scaleRadius : 0.0;
         lr.x = cx + r * math.cos(theta);
         lr.y = cy + r * math.sin(theta);

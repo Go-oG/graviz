@@ -3,7 +3,16 @@ import 'dart:ui';
 
 import 'package:graviz/graviz.dart';
 
-enum TreeLink { straight, cubic, elbow, radialCubic, radialElbow, tapered, fishbone, quadratic }
+enum TreeLink {
+  straight,
+  cubic,
+  elbow,
+  radialCubic,
+  radialElbow,
+  tapered,
+  fishbone,
+  quadratic,
+}
 
 enum TreeElbow { mid, before, after }
 
@@ -74,7 +83,8 @@ class TreeLinkStyle implements LineStyle {
       link == TreeLink.tapered;
 
   @override
-  List<Curve> apply(List<Offset> points) => points.length < 2 ? const [] : route(points.first, points.last);
+  List<Curve> apply(List<Offset> points) =>
+      points.length < 2 ? const [] : route(points.first, points.last);
 
   double get _split => switch (elbow) {
     TreeElbow.mid => splitRatio,
@@ -83,12 +93,17 @@ class TreeLinkStyle implements LineStyle {
   };
 
   bool get usesSharedElbow =>
-      link == TreeLink.elbow && anchor == EdgeAnchorMode.directionSide && _split > 0 && _split < 1;
+      link == TreeLink.elbow &&
+      anchor == EdgeAnchorMode.directionSide &&
+      _split > 0 &&
+      _split < 1;
 
   bool canDrawLine(Offset a, Offset b) {
     if (decorated) return false;
     if (link == TreeLink.straight) return true;
-    return simplifyStraight && (link == TreeLink.cubic || link == TreeLink.elbow) && (a.dx == b.dx || a.dy == b.dy);
+    return simplifyStraight &&
+        (link == TreeLink.cubic || link == TreeLink.elbow) &&
+        (a.dx == b.dx || a.dy == b.dy);
   }
 
   Offset endpoint(
@@ -105,21 +120,42 @@ class TreeLinkStyle implements LineStyle {
       case EdgeAnchorMode.center:
         return center;
       case EdgeAnchorMode.customPort:
-        return port!(Rect.fromCenter(center: center, width: size.width, height: size.height), other, source);
+        return port!(
+          Rect.fromCenter(
+            center: center,
+            width: size.width,
+            height: size.height,
+          ),
+          other,
+          source,
+        );
       case EdgeAnchorMode.directionSide:
         final delta = other - center;
-        final singleBend = link == TreeLink.elbow && (_split == 0 || _split == 1);
+        final singleBend =
+            link == TreeLink.elbow && (_split == 0 || _split == 1);
         if (singleBend && delta.dx != 0 && delta.dy != 0) {
           final firstX = _firstLegAlongX(alongX);
-          return center + _turnPort(delta, source ? firstX : !firstX, size, circle, otherSize, otherCircle);
+          return center +
+              _turnPort(
+                delta,
+                source ? firstX : !firstX,
+                size,
+                circle,
+                otherSize,
+                otherCircle,
+              );
         }
         // An aligned pair has just one leg, including an outline with zero indent.
         final x = singleBend ? delta.dx != 0 : alongX;
         final distance = x ? delta.dx : delta.dy;
         final side = _halfExtent(size, x, circle);
-        final otherSide = otherSize == null ? side : _halfExtent(otherSize, x, otherCircle);
+        final otherSide = otherSize == null
+            ? side
+            : _halfExtent(otherSize, x, otherCircle);
         // Allow unequal nodes to extend past the midpoint when both fit.
-        final shift = side + otherSide > distance.abs() ? distance * 0.5 : distance.sign * side;
+        final shift = side + otherSide > distance.abs()
+            ? distance * 0.5
+            : distance.sign * side;
         return center + (x ? Offset(shift, 0) : Offset(0, shift));
       case EdgeAnchorMode.boundaryClip:
         final delta = other - center;
@@ -127,7 +163,11 @@ class TreeLinkStyle implements LineStyle {
         if (delta == Offset.zero || size.isEmpty) return center;
         final scale = circle
             ? half.shortestSide / delta.distance
-            : 1 / math.max(delta.dx.abs() / half.width, delta.dy.abs() / half.height);
+            : 1 /
+                  math.max(
+                    delta.dx.abs() / half.width,
+                    delta.dy.abs() / half.height,
+                  );
         return center + delta * math.min(scale, 0.5);
     }
   }
@@ -139,8 +179,16 @@ class TreeLinkStyle implements LineStyle {
 
   // Resolve a single bend in local coordinates, with 'forward' pointing
   // along this port's leg and 'cross' along the perpendicular leg.
-  static Offset _turnPort(Offset delta, bool x, Size size, bool circle, Size? other, bool otherCircle) {
-    Offset local(double forward, double cross) => x ? Offset(forward, cross) : Offset(cross, forward);
+  static Offset _turnPort(
+    Offset delta,
+    bool x,
+    Size size,
+    bool circle,
+    Size? other,
+    bool otherCircle,
+  ) {
+    Offset local(double forward, double cross) =>
+        x ? Offset(forward, cross) : Offset(cross, forward);
     final distance = x ? delta.dx : delta.dy;
     final side = _halfExtent(size, x, circle);
     if (circle || otherCircle || other == null) {
@@ -153,7 +201,10 @@ class TreeLinkStyle implements LineStyle {
     // A wide card can cover the parent's centerline. Place the trunk in
     // the gutter between their leading edges, or use the facing side.
     if (clearance <= 0 && clearance > -half) {
-      return local(distance.sign * math.min(side, distance.abs()), cross.sign * (clearance - half) * 0.5);
+      return local(
+        distance.sign * math.min(side, distance.abs()),
+        cross.sign * (clearance - half) * 0.5,
+      );
     }
     if (side >= distance.abs() + _halfExtent(other, x, false)) {
       return local(distance, cross.sign * math.min(half, cross.abs()));
@@ -176,29 +227,40 @@ class TreeLinkStyle implements LineStyle {
         return [CurveUtil.ofLine(a, b)];
       case TreeLink.cubic:
       case TreeLink.tapered:
-        final tangent = (x ? Offset(delta.dx, 0) : Offset(0, delta.dy)) * curvature;
+        final tangent =
+            (x ? Offset(delta.dx, 0) : Offset(0, delta.dy)) * curvature;
         return [Curve.of(a, a + tangent, b - tangent, b)];
       case TreeLink.quadratic:
-        final normal = delta == Offset.zero ? Offset.zero : Offset(-delta.dy, delta.dx) / delta.distance;
-        return [CurveUtil.ofQuadratic(a, b, (a + b) * 0.5 + normal * arcOffset)];
+        final normal = delta == Offset.zero
+            ? Offset.zero
+            : Offset(-delta.dy, delta.dx) / delta.distance;
+        return [
+          CurveUtil.ofQuadratic(a, b, (a + b) * 0.5 + normal * arcOffset),
+        ];
       case TreeLink.elbow:
         return _elbow(a, b, x, elbowSpan);
       case TreeLink.fishbone:
         if (!spine) return _elbow(a, b, horizontal ?? alongX ?? false);
         // Keep part of the spine visible even on a tall, narrow canvas.
-        final run = math.min(delta.dx.abs() * (1 - splitRatio), delta.dy.abs() / math.sqrt(3));
+        final run = math.min(
+          delta.dx.abs() * (1 - splitRatio),
+          delta.dy.abs() / math.sqrt(3),
+        );
         return _polyline([a, Offset(b.dx - delta.dx.sign * run, a.dy), b]);
       case TreeLink.radialCubic:
       case TreeLink.radialElbow:
         final u = a - origin;
         final v = b - origin;
-        if (u == Offset.zero || v == Offset.zero) return [CurveUtil.ofLine(a, b)];
+        if (u == Offset.zero || v == Offset.zero) {
+          return [CurveUtil.ofLine(a, b)];
+        }
         if (link == TreeLink.radialCubic) {
           final ra = u.distance, rb = v.distance;
           final handle = (rb - ra) * curvature;
           return [Curve.of(a, a + u * (handle / ra), b - v * (handle / rb), b)];
         }
-        final sweep = (v.direction - u.direction + math.pi) % (2 * math.pi) - math.pi;
+        final sweep =
+            (v.direction - u.direction + math.pi) % (2 * math.pi) - math.pi;
         final count = (sweep.abs() / (math.pi / 2)).ceil();
         final circle = Rect.fromCircle(center: origin, radius: u.distance);
         final result = <Curve>[];
@@ -221,12 +283,23 @@ class TreeLinkStyle implements LineStyle {
     if (a.dx == b.dx || a.dy == b.dy) return [CurveUtil.ofLine(a, b)];
     final t = _split;
     if (t == 0 || t == 1) {
-      return _polyline([a, _firstLegAlongX(x) ? Offset(b.dx, a.dy) : Offset(a.dx, b.dy), b]);
+      return _polyline([
+        a,
+        _firstLegAlongX(x) ? Offset(b.dx, a.dy) : Offset(a.dx, b.dy),
+        b,
+      ]);
     }
     final delta = x ? b.dx - a.dx : b.dy - a.dy;
-    final run = span == null ? delta : delta.sign * span.clamp(0.0, delta.abs());
+    final run = span == null
+        ? delta
+        : delta.sign * span.clamp(0.0, delta.abs());
     final mid = (x ? a.dx : a.dy) + run * t;
-    return _polyline([a, x ? Offset(mid, a.dy) : Offset(a.dx, mid), x ? Offset(mid, b.dy) : Offset(b.dx, mid), b]);
+    return _polyline([
+      a,
+      x ? Offset(mid, a.dy) : Offset(a.dx, mid),
+      x ? Offset(mid, b.dy) : Offset(b.dx, mid),
+      b,
+    ]);
   }
 
   List<Curve> _polyline(List<Offset> path) {
@@ -249,7 +322,14 @@ class TreeLinkStyle implements LineStyle {
       if (start != before) curves.add(CurveUtil.ofLine(start, before));
       // Cubic approximation of a circular fillet, tangent to both legs.
       const kappa = 0.5522847498307936;
-      curves.add(Curve.of(before, before + (p - before) * kappa, after + (p - after) * kappa, after));
+      curves.add(
+        Curve.of(
+          before,
+          before + (p - before) * kappa,
+          after + (p - after) * kappa,
+          after,
+        ),
+      );
       start = after;
     }
     if (start != path.last) curves.add(CurveUtil.ofLine(start, path.last));

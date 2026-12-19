@@ -984,7 +984,9 @@ class PathsShape extends Shape with ShapeMixin, RangeStyleMixin {
     }
     // 范围端点可能新增采样位置，边界需要包含其真实宽度和偏移
     final path = meta.ribbonPathForRanges(_visibleRanges(animT), widthByPercent);
-    final result = path == null ? fullBounds : RectBoundary.fromRect(fullBounds.asRect.expandToInclude(path.getBounds()));
+    final result = path == null
+        ? fullBounds
+        : RectBoundary.fromRect(fullBounds.asRect.expandToInclude(path.getBounds()));
     _dynamicBoundary = result;
     _dynamicBoundaryT = animT;
     _dynamicBoundaryDash = dash;

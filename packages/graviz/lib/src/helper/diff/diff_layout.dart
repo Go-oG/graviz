@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:graviz/graviz.dart';
 
-import 'diff_anim_helper.dart';
-
 final class DiffLayout<D extends MarkElement> {
   final MarkView view;
   final List<D> oldNodeList;

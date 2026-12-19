@@ -1,20 +1,20 @@
 # Graviz
 
-**简体中文** · [English](README_en.md) · [Graviz](../../README.md) · [公开 API](lib/graviz.dart)
+[简体中文](README_zh.md) · **English** · [Graviz](../../README_en.md) · [Public API](lib/graviz.dart)
 
-Graviz 是基于图形语法的 Flutter 图表库，设计受 [AntV G2](https://github.com/antvis/G2) 启发。用数据源提供记录，用编码器把字段映射到位置、颜色和大小，再选择柱、线、点等标记。把这些配置组合成 `ChartOption`，交给 `Chart` 渲染。
+Graviz is a Flutter charting library based on the grammar of graphics and inspired by [AntV G2](https://github.com/antvis/G2). Supply records through a data provider, map fields to position, color and size, then choose marks such as bars, lines or points. Combine these choices in `ChartOption` and render them with `Chart`.
 
-[快速开始](#快速开始) · [配置](#chartoption) · [数据更新](#动态更新) · [标记](#mark) · [坐标系](#coord) · [交互](#interaction) · [图例](#legend) · [示例目录](../../examples/README.md#示例分类)
+[Quick start](#quick-start) · [Configuration](#chartoption) · [Data updates](#updating-data) · [Marks](#mark) · [Coordinates](#coord) · [Interactions](#interaction) · [Legends](#legend) · [Gallery](../../examples/lib/src/examples/index.dart)
 
 <p align="center">
-  <a href="../../examples/lib/src/examples/charts/area/area_gradient.dart"><img src="../../examples/assets/previews/charts/area/area_gradient.png" width="31%" alt="渐变面积图" title="渐变面积图 · 查看源码"></a>
-  <a href="../../examples/lib/src/examples/charts/pie/donut.dart"><img src="../../examples/assets/previews/charts/pie/donut.png" width="31%" alt="环形图" title="环形图 · 查看源码"></a>
-  <a href="../../examples/lib/src/examples/charts/point/point_bubble.dart"><img src="../../examples/assets/previews/charts/point/point_bubble.png" width="31%" alt="气泡图" title="气泡图 · 查看源码"></a>
+  <a href="../../examples/lib/src/examples/charts/area/area_gradient.dart"><img src="../../examples/assets/previews/charts/area/area_gradient.png" width="31%" alt="Gradient area chart" title="Gradient area chart · View source"></a>
+  <a href="../../examples/lib/src/examples/charts/pie/donut.dart"><img src="../../examples/assets/previews/charts/pie/donut.png" width="31%" alt="Donut chart" title="Donut chart · View source"></a>
+  <a href="../../examples/lib/src/examples/charts/point/point_bubble.dart"><img src="../../examples/assets/previews/charts/point/point_bubble.png" width="31%" alt="Bubble chart" title="Bubble chart · View source"></a>
 </p>
 
-## 安装
+## Installation
 
-将下列依赖合并到应用的 `pubspec.yaml`，再运行 `flutter pub get`。SDK 要求和本地开发步骤见[工作区说明](../../README.md#依赖配置)。
+Add the packages used below to `pubspec.yaml` and run `flutter pub get`. See the [workspace guide](../../README_en.md#dependencies) for SDK requirements and local development.
 
 ```yaml
 dependencies:
@@ -22,11 +22,11 @@ dependencies:
   material_ui: ^1.11.0
 ```
 
-示例通过 `material_ui` 构建页面。只导入 Graviz 时，应用只需直接声明 `graviz`。在仓库中试用时，[示例应用](../../examples/pubspec.yaml)已经声明了这两个依赖。若 `equatable` 版本冲突，请参照[依赖配置](../../README.md#依赖配置)。
+The example uses `material_ui` for the page. If you only import Graviz, `graviz` is the only direct dependency you need here. The [gallery app](../../examples/pubspec.yaml) already declares both dependencies. For `equatable` version conflicts, see [Dependencies](../../README_en.md#dependencies).
 
-## 快速开始
+## Quick start
 
-把代码放入 Flutter 应用的 `lib/main.dart` 并运行 `flutter run`。如果使用本仓库，可保存为 `examples/lib/sales.dart`，在 `examples/` 目录运行 `flutter run -t lib/sales.dart`。
+Save this as `lib/main.dart` in a Flutter app and run `flutter run`. In this repository, you can use `examples/lib/sales.dart` and run `flutter run -t lib/sales.dart` from `examples/`.
 
 ```dart
 import 'package:graviz/graviz.dart';
@@ -57,7 +57,7 @@ class _SalesChartState extends State<SalesChart> {
       encoders: [xField('month'), yField('units')],
       label: DataLabel.of(dim: Dim.y),
     ),
-    title: const ChartTitle(show: true, text: '月销量'),
+    title: const ChartTitle(show: true, text: 'Monthly sales'),
     interactions: [ElementHighlight(), TooltipInteraction(showOnTap: true)],
   );
 
@@ -68,7 +68,7 @@ class _SalesChartState extends State<SalesChart> {
         Expanded(child: Chart(option)),
         TextButton(
           onPressed: () => sales.setAt(2, {'month': 'Mar', 'units': 240}),
-          child: const Text('更新三月销量'),
+          child: const Text('Update March'),
         ),
       ],
     );
@@ -82,23 +82,23 @@ class _SalesChartState extends State<SalesChart> {
 }
 ```
 
-点按“更新三月销量”，第三根柱子会从 150 变成 240。示例用 `month` 作为稳定 ID，图表可以在数据更新时匹配同一个月。若有多个系列，请使用能唯一标识一行的键，例如月份和产品 ID 的组合。
+Tap **Update March** to change the third bar from 150 to 240. The stable `month` ID lets the chart match each month across updates. With multiple series, choose a key that uniquely identifies a row, such as a combination of month and product ID.
 
-- 确保 `Chart` 的宽高有界。在 `Column` 中可用 `Expanded` 分配剩余高度，在滚动列表中可用 `SizedBox(height: 320, child: Chart(option))`。
-- 将 `ChartOption` 保存在 `State` 中，避免父组件重建时反复替换配置。同一份配置一次只挂载到一张图表。更新数据时保留配置和数据源。
-- `Align` 和 `Tooltip` 与 Material 中的名称重叠。可像上例一样隐藏冲突名称，或为导入添加前缀。
+- Give `Chart` bounded width and height. Use `Expanded` for the remaining height in a `Column` or `SizedBox(height: 320, child: Chart(option))` inside a scrolling list.
+- Keep `ChartOption` in `State` across parent rebuilds. Mount an option on one chart at a time. Retain the option and provider when updating records.
+- `Align` and `Tooltip` also exist in Material. Hide the conflicting names as shown or prefix one of the imports.
 
-后续片段沿用上面的导入。接收 `Mark` 的函数均以新建的标记为例，使用时选择所需的配置组合。
+The snippets below reuse the imports above. Functions that take a `Mark` expect a fresh mark. Choose the configuration that fits your chart.
 
 ## ChartOption
 
-[构造函数](lib/src/chart.dart)的 `marks` 是必填列表。单个主标记及其叠加层可用 `ChartOption.single(mark: ..., overlays: [...])`。网络图等自己计算像素位置的布局可用 `ChartOption.custom(marks: [...])`。
+The [constructor](lib/src/chart.dart) requires a `marks` list. For a primary mark and overlays, use `ChartOption.single(mark: ..., overlays: [...])`. For layouts such as networks that compute their own pixel positions, use `ChartOption.custom(marks: [...])`.
 
 ```dart
 ChartOption salesOption(Mark mark) => ChartOption(
   marks: [mark],
   coord: [Cartesian(id: 'sales')],
-  title: const ChartTitle(show: true, text: '销量', subText: 'Q1'),
+  title: const ChartTitle(show: true, text: 'Sales', subText: 'Q1'),
   legend: const Legend(),
   toolTip: const Tooltip(confine: true),
   animation: const AnimationSpec(),
@@ -110,23 +110,23 @@ ChartOption salesOption(Mark mark) => ChartOption(
 );
 ```
 
-| 配置 | 默认行为和使用建议 |
+| Option | Default and usage |
 | --- | --- |
-| `coord` · `composition` | 根据 `expectedCoordType` 补全坐标系，再用 `SpaceLayer` 叠放。日历需要显式日期范围。共享自定义坐标系时给每个标记指定相同的 `coordId` |
-| `title` · `legend` | 默认不显示。标题需要 `show: true`。图例可根据样式编码生成系列 |
-| `toolTip` · `interactions` | 默认使用 `const Tooltip()` 和 `[TooltipInteraction()]`。显式交互列表会替换默认列表，空列表关闭内置交互 |
-| `gestureConfig` | 默认允许滚动和缩放。双击和长按需分别开启 `enableDoubleTap`、`enableLongPress` |
-| `padding` · `theme` | 图表外层默认无内边距，主题为 `ChartTheme.light`。绘图区内边距由坐标系控制 |
-| `animation` | 作为标记未指定动画时的后备配置。部分标记有自己的默认动画 |
-| `shapeBuilders` · `advanceConfig` | 补充图形构造器，用 `EngineConfig` 管理瓦片缓存和绘制统计 |
+| `coord` · `composition` | Infer coordinates from `expectedCoordType` and layer them with `SpaceLayer`. Calendars need a date range. To share custom coordinates, give each mark the same `coordId` |
+| `title` · `legend` | Both are absent by default. Set `show: true` on a title. A legend can infer series from style encodings |
+| `toolTip` · `interactions` | Defaults to `const Tooltip()` and `[TooltipInteraction()]`. A supplied list replaces the default. An empty list disables built-in interactions |
+| `gestureConfig` | Scrolling and zooming are enabled. Opt into double taps and long presses with `enableDoubleTap` and `enableLongPress` |
+| `padding` · `theme` | Outer padding defaults to zero and the theme to `ChartTheme.light`. Coordinate systems control plot padding |
+| `animation` | Fallback for marks without an animation setting. Some marks supply their own default |
+| `shapeBuilders` · `advanceConfig` | Register extra shape builders and use `EngineConfig` for tile caching and draw statistics |
 
-## 数据源
+## Data providers
 
-`DataProvider.of(rows)` 创建 `ConstDataProvider`。这类数据源用列表初始化，仍能接收后续更新。多个标记可共享同一数据源，例如[折线和散点](../../examples/lib/src/examples/charts/line/base.dart)。
+`DataProvider.of(rows)` creates a `ConstDataProvider`. A list initializes this provider and it still accepts updates. Multiple marks can share a provider, as in [lines with points](../../examples/lib/src/examples/charts/line/base.dart).
 
-### CSV、JSON 和 HTTP
+### CSV, JSON and HTTP
 
-`csvData` 和 `jsonData` 读取字符串。`urlData(url)` 或 `HttpDataProvider.map(url: url)` 自动识别 JSON 和 CSV，输出 `Map<String, Object?>` 行。可通过 `useJson` 指定格式，通过 `delimiter` 指定分隔符，用 `header` 传入请求头。
+`csvData` and `jsonData` parse strings. `urlData(url)` and `HttpDataProvider.map(url: url)` detect JSON or CSV and produce `Map<String, Object?>` rows. Set `useJson` to choose the format, `delimiter` to change the separator and `header` to send request headers.
 
 ```dart
 import 'dart:convert';
@@ -142,11 +142,11 @@ HttpDataProvider<int> loadScores(String url) => HttpDataProvider<int>(
 );
 ```
 
-`loadScores` 期望接口返回整数数组，例如 `[55, 75, 90]`。`converter` 接收完整的解码正文，同步或异步返回列表。空正文产生空列表。转换后的 `transform` 会保留 75 和 90。
+`loadScores` expects an integer array such as `[55, 75, 90]`. The converter receives the full decoded body and returns a list synchronously or asynchronously. An empty body yields an empty list. The subsequent filter keeps 75 and 90.
 
-### 过滤、排序和派生数据
+### Filter, sort and derive data
 
-数据源的 `transform` 按声明顺序处理输入。用 `TransformDataProvider<S, D>` 可以订阅上游并转换行类型。下面先筛掉负价并升序排列，再把整型和浮点价格统一为 `double`。
+A provider applies its `transform` steps in order. `TransformDataProvider<S, D>` subscribes to an upstream provider and can change row types. Here the source drops negative prices and sorts in ascending order. The converter then turns integer and floating-point prices into doubles.
 
 ```dart
 final source = ConstDataProvider<Map<String, Object?>>(
@@ -169,11 +169,11 @@ final prices = TransformDataProvider<Map<String, Object?>, double>(
 );
 ```
 
-图表自动初始化数据源。独立使用时，在异步函数中执行 `await prices.init()`，此时 `prices.value` 为 `[8.5, 12.0]`。
+Charts initialize providers automatically. For standalone use, call `await prices.init()` in an async function. Then `prices.value` is `[8.5, 12.0]`.
 
-### 动态更新
+### Updating data
 
-在数据源初始化完成后调用 `setData(nextRows)` 整体替换，或用 `add`、`setAt`、`removeAt` 和 `clear` 修改记录。下面的函数接收快速开始中的 `sales`，将第三个月的修正和第四个月的新增合并提交。
+After initialization, replace all rows with `setData(nextRows)` or change individual records with `add`, `setAt`, `removeAt` and `clear`. Pass `sales` from the quick start to this function to correct March and append April in one commit.
 
 ```dart
 void appendApril(DataProvider<Map<String, Object>> sales) {
@@ -184,23 +184,23 @@ void appendApril(DataProvider<Map<String, Object>> sales) {
 }
 ```
 
-`DataProvider` 继承 [DataBucket](lib/src/helper/data_bucket.dart)。`events` 提供单次变更，`commits` 提供合并后的提交。`mergeDuration` 默认为零，通常在下一个微任务提交。直接修改原始列表无法通知图表。`setData` 接收替换后的行，需要时先自行转换数据。
+`DataProvider` extends [DataBucket](lib/src/helper/data_bucket.dart). `events` reports individual changes and `commits` reports merged updates. The default `mergeDuration` is zero, so updates normally commit in the next microtask. Mutating the original list directly leaves the chart uninformed. Pass ready-to-use rows to `setData`, applying any necessary conversions first.
 
-## Encoder 与 Dim
+## Encoder and Dim
 
-Map 行可用 [字段编码器](lib/src/defaults/encoder.dart)。例如 `encoders: [...xyFields('month', 'units'), styleField('product')]` 同时映射横轴、纵轴和系列样式。`xyFields`、`sizeValue` 等返回列表，放入 `encoders` 时需要展开。
+Use [field encoders](lib/src/defaults/encoder.dart) for maps. For example, `encoders: [...xyFields('month', 'units'), styleField('product')]` maps both axes and the series style. Spread list results such as `xyFields` and `sizeValue` into `encoders`.
 
-| 编码方式 | 用途 |
+| Encoding | Purpose |
 | --- | --- |
-| `xField` · `yField` · `xyFields` | 位置。区间端点可用 `Dim.x0`、`Dim.x1`、`Dim.y0`、`Dim.y1` |
-| `styleField` · `colorField` | 样式与颜色插值。`Dim.color` 是 `Dim.style` 的别名 |
-| `seriesField` · `Dim.group` | 区分折线等连续系列，或指定普通分组 |
-| `fieldEncoder` · `fieldsEncoder` | 为任意通道读取单字段或多字段数组 |
-| `Dim.width` · `Dim.height` | 尺寸。上下限用 `minWidth`、`maxWidth`、`minHeight`、`maxHeight` 对应的维度 |
-| `Dim.shape` · `Dim.opacity` · `Dim.rotate` | 形状、透明度和旋转 |
-| `Dim.label` · `Dim.index` · `Dim.animationKey` | 标签值、行索引、动画匹配键 |
+| `xField` · `yField` · `xyFields` | Position. Use `Dim.x0`, `Dim.x1`, `Dim.y0` and `Dim.y1` for endpoints |
+| `styleField` · `colorField` | Style and color interpolation. `Dim.color` aliases `Dim.style` |
+| `seriesField` · `Dim.group` | Separate continuous series or define ordinary groups |
+| `fieldEncoder` · `fieldsEncoder` | Read a field or an array of fields for any channel |
+| `Dim.width` · `Dim.height` | Size. Bound it with the `minWidth`, `maxWidth`, `minHeight` and `maxHeight` dimensions |
+| `Dim.shape` · `Dim.opacity` · `Dim.rotate` | Shape, opacity and rotation |
+| `Dim.label` · `Dim.index` · `Dim.animationKey` | Label value, row index and animation identity |
 
-强类型对象用 `Encoder.of`，回调接收对象和行号。也可以使用 `xOf`、`yOf` 等简写。
+For typed objects, `Encoder.of` passes the object and its index to an accessor. Shortcuts include `xOf` and `yOf`.
 
 ```dart
 class Sale {
@@ -227,7 +227,7 @@ final typedBars = IntervalMark<Sale>(
 );
 ```
 
-常量编码器给所有记录相同的值。下面的 `blue` 可用于 `LineMark<Sale>` 的 `encoders`，`stepped` 可传给 `lineStyle`。
+A constant encoder gives every record the same value. Add `blue` to a `LineMark<Sale>` encoder list and use `stepped` for its `lineStyle`.
 
 ```dart
 const stepped = StepLineStyle.after();
@@ -240,7 +240,7 @@ final blue = Encoder<Sale>.valueOf(dim: Dim.style, value: fixedStyle);
 
 ### ScaleSpec
 
-比例尺把输入域映射到输出范围。下面设置分类带间距，并用对数轴比较正数。对数域不能跨越零，因此关闭 `start0`。
+A scale maps an input domain to an output range. Here the category scale has padding and the value axis compares positive numbers on a log scale. Set `start0: false` because the log domain cannot include zero.
 
 ```dart
 final logPoints = PointMark<Map<String, Object>>(
@@ -260,29 +260,29 @@ final logPoints = PointMark<Map<String, Object>>(
 );
 ```
 
-- 用 `type`、`domains`、`ranges` 指定类型、输入域和输出范围。`independent: true` 可让位置编码器使用独立的比例尺，参见[双轴图](../../examples/lib/src/examples/charts/dual/dual_axis_multi_line_bar.dart)。
-- `innerPadding` 设置带间距，`outerPadding` 设置两端留白。用 `sortDomain` 开启排序后，`reverseDomain` 可反转顺序。
-- `nice` 调整连续轴端点，`splitCount` 是期望分段数。`tickMethod`、`interval`、`minInterval`、`maxInterval`、`timeUnit` 和 `base` 可进一步控制刻度或映射。
-- `colorInterpolator`、`paletteOffset` 和 `stops` 用于插值和分段。需要单独映射或反查数据时，参见 [graviz_scale](../graviz_scale/README.md)。
+- Specify `type`, `domains` and `ranges` to control the mapping. A position encoder with `independent: true` gets its own scale, as in the [dual-axis example](../../examples/lib/src/examples/charts/dual/dual_axis_multi_line_bar.dart).
+- `innerPadding` separates bands and `outerPadding` leaves space at the ends. Enable `sortDomain` before using `reverseDomain`.
+- `nice` adjusts continuous domain endpoints. `splitCount` requests a number of divisions. Refine ticks or mapping with `tickMethod`, `interval`, `minInterval`, `maxInterval`, `timeUnit` and `base`.
+- Use `colorInterpolator`, `paletteOffset` and `stops` for interpolation and segments. See [graviz_scale](../graviz_scale/README.md) for standalone mapping and inversion.
 
 ## Mark
 
-多数标记接收 `dataProvider` 和 `encoders`。可在一个坐标系中组合多个标记，或通过 `coordId` 分配到不同视图。
+Most marks take a `dataProvider` and `encoders`. Combine marks on one coordinate system or assign them to separate views with `coordId`.
 
-| 标记 | 适用场景与示例 |
+| Mark | Use case and example |
 | --- | --- |
-| `IntervalMark` | [柱、条、扇区](../../examples/lib/src/examples/charts/bar/bar_basic_grouped.dart) |
-| `LineMark` · `AreaMark` | [趋势、堆叠面积](../../examples/lib/src/examples/charts/area/area_gradient.dart) |
-| `PointMark` | [散点与气泡](../../examples/lib/src/examples/charts/point/point_bubble.dart) |
-| `BoxMark` | [箱线图、K 线图](../../examples/lib/src/examples/charts/box/boxplot_outlier.dart) |
-| `CellMark` · `PolygonMark` · `DensityMark` | [单元格、多边形、密度](../../examples/lib/src/examples/charts/heatmap/heatmap_density.dart) |
-| `RangeMark` · `RangeXMark` · `RangeYMark` | 区间与参考带 |
-| `LineXMark` · `LineYMark` | [参考线](../../examples/lib/src/examples/annotations/line/histogram_mean_line.dart) |
-| `RectMark` · `PathMark` · `ShapeMark` | [矩形、路径或自定义图形](../../examples/lib/src/examples/charts/venn/venn.dart) |
-| `TextMark` · `LinkMark` · `ConnectorMark` · `VectorMark` | [标注、连接与方向](../../examples/lib/src/examples/annotations/connector/revenue_flow_water_fall.dart) |
-| `AggregateMark` | 通过 `AggregateLayout` 定义聚合几何 |
+| `IntervalMark` | [Bars, columns and sectors](../../examples/lib/src/examples/charts/bar/bar_basic_grouped.dart) |
+| `LineMark` · `AreaMark` | [Trends and stacked areas](../../examples/lib/src/examples/charts/area/area_gradient.dart) |
+| `PointMark` | [Scatterplots and bubbles](../../examples/lib/src/examples/charts/point/point_bubble.dart) |
+| `BoxMark` | [Box plots and candlesticks](../../examples/lib/src/examples/charts/box/boxplot_outlier.dart) |
+| `CellMark` · `PolygonMark` · `DensityMark` | [Cells, polygons and density](../../examples/lib/src/examples/charts/heatmap/heatmap_density.dart) |
+| `RangeMark` · `RangeXMark` · `RangeYMark` | Intervals and reference bands |
+| `LineXMark` · `LineYMark` | [Reference lines](../../examples/lib/src/examples/annotations/line/histogram_mean_line.dart) |
+| `RectMark` · `PathMark` · `ShapeMark` | [Rectangles, paths and custom shapes](../../examples/lib/src/examples/charts/venn/venn.dart) |
+| `TextMark` · `LinkMark` · `ConnectorMark` · `VectorMark` | [Annotations, connections and direction](../../examples/lib/src/examples/annotations/connector/revenue_flow_water_fall.dart) |
+| `AggregateMark` | Aggregate geometry defined by `AggregateLayout` |
 
-下面的数据源应包含 `date`、`price` 和 `product`。`seriesField` 将不同产品拆成独立折线，`styleField` 决定各自的样式。
+This provider should contain `date`, `price` and `product`. `seriesField` creates a separate line per product and `styleField` sets the appearance of each one.
 
 ```dart
 LineMark<Map<String, Object?>> priceLine(DataProvider<Map<String, Object?>> provider) =>
@@ -304,42 +304,42 @@ LineMark<Map<String, Object?>> priceLine(DataProvider<Map<String, Object?>> prov
     );
 ```
 
-`lineStyle` 控制连线路径。可选 `NormalLineStyle`、`StepLineStyle.before()`、`StepLineStyle.center()`、`StepLineStyle.after()` 或 `MonotoneXCurve`。`dash` 交替指定实线和间隔长度，颜色、描边宽度等由样式编码或主题决定。
+`lineStyle` controls the path. Options include `NormalLineStyle`, `StepLineStyle.before()`, `StepLineStyle.center()`, `StepLineStyle.after()` and `MonotoneXCurve`. `dash` alternates painted and blank lengths. Style encodings or the theme control color and stroke width.
 
-### 数据变换
+### Data transforms
 
-如果要在读取时改变原始记录，把 `DataTransform<D>` 放在 `DataProvider.transform` 中。多个共享数据源的标记使用同一份结果。
+To change source records during loading, put `DataTransform<D>` steps in `DataProvider.transform`. All marks sharing the provider see the same result.
 
-| 变换 | 用途 |
+| Transform | Purpose |
 | --- | --- |
-| `FilterTransform` · `SortTransform` · `ReverseTransform` | 筛选、排序和反转 |
-| `MapTransform` · `PickTransform` · `RenameTransform` | 改写行、保留或重命名字段 |
-| `SubSetTransform` · `SliceTransform` | 按索引截取（正的结束索引包含在内）或取前 N 行 |
-| `AggregateTransform` · `PercentTransform` · `ProportionTransform` | 聚合、按值计算百分比或按行数计算占比 |
-| `FoldTransform` · `FillRowTransform` · `ImputeTransform` | 宽表转长表、补行和填充缺失值 |
-| `HistogramBinTransform` · `QuantileBinTransform` | 按数值区间或分位数分箱 |
-| `HexagonBinTransform` · `RectangleBinTransform` | 六边形或矩形分箱 |
-| `RegressionTransform` · `SampleTransform` | 拟合回归曲线或采样 |
+| `FilterTransform` · `SortTransform` · `ReverseTransform` | Filter, sort and reverse rows |
+| `MapTransform` · `PickTransform` · `RenameTransform` | Map rows and select or rename fields |
+| `SubSetTransform` · `SliceTransform` | Select by index (inclusive positive end) or take the first N rows |
+| `AggregateTransform` · `PercentTransform` · `ProportionTransform` | Aggregate values, compute percentages or compute row-count proportions |
+| `FoldTransform` · `FillRowTransform` · `ImputeTransform` | Reshape wide tables, add missing rows and impute values |
+| `HistogramBinTransform` · `QuantileBinTransform` | Bin by numeric intervals or quantiles |
+| `HexagonBinTransform` · `RectangleBinTransform` | Build hexagonal or rectangular bins |
+| `RegressionTransform` · `SampleTransform` | Fit a regression curve or sample a series |
 
-### 标记变换
+### Mark transforms
 
-如果只想调整一个图层的表现，把 `MarkTransform` 放在该标记的 `transforms` 中。例如，同一份数据加 `DodgeTransform()` 得到[分组柱状图](../../examples/lib/src/examples/charts/bar/bar_basic_grouped.dart)，换成 `StackMarkTransform()` 得到[堆叠柱状图](../../examples/lib/src/examples/charts/bar/bar_basic_stacked.dart)。
+To change a single layer, add a `MarkTransform` to its `transforms`. With the same data, `DodgeTransform()` gives [grouped bars](../../examples/lib/src/examples/charts/bar/bar_basic_grouped.dart) and `StackMarkTransform()` gives [stacked bars](../../examples/lib/src/examples/charts/bar/bar_basic_stacked.dart).
 
-| 变换 | 用途 |
+| Transform | Purpose |
 | --- | --- |
-| `DodgeTransform` · `StackMarkTransform` | 将分组并排放置，或分别堆叠正负值 |
-| `SortXMarkTransform` · `SortYMarkTransform` · `SortColorMarkTransform` | 按通道排序或调整取值顺序 |
-| `GroupXTransform` · `GroupYTransform` · `GroupColorTransform` | 按指定通道分组 |
-| `BinXTransform` · `BinTransform` | 一维或二维分箱 |
-| `NormalizeMarkTransform` · `DiffYTransform` | 归一化或计算差值区间 |
-| `JitterXTransform` · `JitterYTransform` · `JitterXYTransform` | 对重叠的点做位置扰动 |
-| `SymmetryTransform` · `FlexTransform` | 对称布局或弹性带宽 |
-| `SampleMarkTransform` · `SubSetMarkTransform` · `FilterMarkTransform` · `MapMarkTransform` | 在标记阶段采样、截取、过滤或映射 |
-| `StackEnterTransform` | 按组安排入场动画 |
+| `DodgeTransform` · `StackMarkTransform` | Place groups side by side or stack positive and negative values separately |
+| `SortXMarkTransform` · `SortYMarkTransform` · `SortColorMarkTransform` | Order by channel or reorder its domain |
+| `GroupXTransform` · `GroupYTransform` · `GroupColorTransform` | Group by channel |
+| `BinXTransform` · `BinTransform` | Bin in one or two dimensions |
+| `NormalizeMarkTransform` · `DiffYTransform` | Normalize or compute difference intervals |
+| `JitterXTransform` · `JitterYTransform` · `JitterXYTransform` | Jitter overlapping points |
+| `SymmetryTransform` · `FlexTransform` | Center groups symmetrically or vary band widths |
+| `SampleMarkTransform` · `SubSetMarkTransform` · `FilterMarkTransform` · `MapMarkTransform` | Sample, slice, filter or map at the mark stage |
+| `StackEnterTransform` | Stagger entry animations by group |
 
 ## Coord
 
-`IntervalMark`、`PointMark` 和 `LineMark` 等常用标记默认使用 `Cartesian`。将下例的 `axes` 放入 `ChartOption(coord: [axes], marks: ...)`。`FlipXTransform` 会反转横轴。需要水平条形图时使用 `transposed: true`。
+`IntervalMark`, `PointMark` and `LineMark` default to `Cartesian`. Pass the following `axes` to `ChartOption(coord: [axes], marks: ...)` to reverse the horizontal axis with `FlipXTransform`. For horizontal bars, set `transposed: true`.
 
 ```dart
 final axes = Cartesian(
@@ -347,13 +347,13 @@ final axes = Cartesian(
   padding: const EdgeInsets.all(16),
   transform: const [FlipXTransform()],
   axisStyles: const [
-    AxisSpec.ofX(title: AxisTitle('月份')),
-    AxisSpec.ofY(title: AxisTitle('销量')),
+    AxisSpec.ofX(title: AxisTitle('Month')),
+    AxisSpec.ofY(title: AxisTitle('Units')),
   ],
 );
 ```
 
-`Cartesian.noAxes` 可隐藏坐标轴，`containLabel` 控制标签布局，`syncAxisTicks` 可对齐连续轴的刻度位置。`transform` 还可使用 `FlipYTransform`、`FlipBothTransform`、`RotateTransform` 和 `FisheyeTransform`。
+`Cartesian.noAxes` hides the axes. `containLabel` affects label layout and `syncAxisTicks` aligns continuous axis ticks. Other coordinate transforms include `FlipYTransform`, `FlipBothTransform`, `RotateTransform` and `FisheyeTransform`.
 
 ```dart
 final polar = Polar(
@@ -365,9 +365,9 @@ final polar = Polar(
 final donut = Theta(innerRadius: const Num.percent(0.6));
 final radar = Radar(
   axes: const [
-    RadarAxis.field('speed', name: '速度'),
-    RadarAxis.field('power', name: '力量'),
-    RadarAxis.field('skill', name: '技巧'),
+    RadarAxis.field('speed', name: 'Speed'),
+    RadarAxis.field('power', name: 'Power'),
+    RadarAxis.field('skill', name: 'Skill'),
   ],
 );
 final spiral = Helix(thickness: 0.1, centerBand: true, samplesPerTurn: 96);
@@ -379,27 +379,27 @@ final calendar = Calendar(
 );
 ```
 
-- `Polar` 将角度和半径分别映射到 `Dim.angle` 和 `Dim.r`，它们是 `Dim.x`、`Dim.y` 的别名。饼图和环形图可用 [Theta](../../examples/lib/src/examples/charts/pie/donut.dart)。
-- [Radar](../../examples/lib/src/examples/charts/radar/radar.dart) 和 [Parallel](../../examples/lib/src/examples/charts/parallel/vertical.dart) 适合多维比较。`Helix` 沿螺旋排列，`Calendar` 需要明确的日期范围。
-- `CustomCoord` 适用于布局自行确定位置的场景。自己传入的 `coordId` 必须匹配已声明的坐标系 ID。多个地图图层共享视口的示例见 [graviz_geo](../graviz_geo/README.md)。
+- `Polar` uses `Dim.angle` and `Dim.r` for angle and radius, aliases for `Dim.x` and `Dim.y`. Use [Theta](../../examples/lib/src/examples/charts/pie/donut.dart) for pies and donuts.
+- [Radar](../../examples/lib/src/examples/charts/radar/radar.dart) and [Parallel](../../examples/lib/src/examples/charts/parallel/vertical.dart) compare several dimensions. `Helix` uses a spiral. `Calendar` requires an explicit date range.
+- Use `CustomCoord` for layouts that calculate positions. An explicit `coordId` must match a declared coordinate system. See [graviz_geo](../graviz_geo/README.md) for sharing a viewport across map layers.
 
 ## Interaction
 
-将需要的交互放入 `ChartOption.interactions`。如果希望保留提示框，列表中也要有 `TooltipInteraction()`。
+Pass interactions to `ChartOption.interactions`. Include `TooltipInteraction()` in the list to retain tooltips.
 
-| 交互 | 用途与示例 |
+| Interaction | Use case and example |
 | --- | --- |
-| `ElementHighlight` · `ElementSelect` | [悬停高亮，点按选择。按横轴或颜色联动用 `ElementHighlightByX`、`ElementSelectByX`、`ElementHighlightByColor`、`ElementSelectByColor`](../../examples/lib/src/examples/interaction/element/select.dart) |
-| `TooltipInteraction` · `AxisIndicatorInteraction` | [显示提示框和轴指示器](../../examples/lib/src/examples/components/tooltip/tooltip_crosshairs.dart) |
-| `CoordPanInteraction` · `CoordZoomInteraction` · `ViewportAutoFitInteraction` | [平移、缩放和适配可见数据](../../examples/lib/src/examples/components/axis/axis_zoom.dart) |
-| `ElementHoverScale` · `FisheyeInteraction` | [放大元素或指针周边区域](../../examples/lib/src/examples/interaction/other/fisheye.dart) |
-| `PointDragEditInteraction` | [拖动数据点并提交编辑](../../examples/lib/src/examples/interaction/data/line_element_point_move.dart) |
-| `LegendFilter` · `LegendHighlight` | [通过图例筛选或高亮系列](../../examples/lib/src/examples/interaction/component/legend.dart) |
-| `BrushInteraction` · `BrushFilterInteraction` · `BrushHighlightInteraction` · `BrushAxisHighlightInteraction` | [读取选区、筛选、高亮或联动轴范围](../../examples/lib/src/examples/interaction/brush/brush.dart) |
+| `ElementHighlight` · `ElementSelect` | [Hover to highlight or tap to select. Group by axis or color with `ElementHighlightByX`, `ElementSelectByX`, `ElementHighlightByColor` and `ElementSelectByColor`](../../examples/lib/src/examples/interaction/element/select.dart) |
+| `TooltipInteraction` · `AxisIndicatorInteraction` | [Show tooltips and axis indicators](../../examples/lib/src/examples/components/tooltip/tooltip_crosshairs.dart) |
+| `CoordPanInteraction` · `CoordZoomInteraction` · `ViewportAutoFitInteraction` | [Pan, zoom and fit visible values](../../examples/lib/src/examples/components/axis/axis_zoom.dart) |
+| `ElementHoverScale` · `FisheyeInteraction` | [Magnify elements or the pointer’s neighborhood](../../examples/lib/src/examples/interaction/other/fisheye.dart) |
+| `PointDragEditInteraction` | [Drag points to edit values](../../examples/lib/src/examples/interaction/data/line_element_point_move.dart) |
+| `LegendFilter` · `LegendHighlight` | [Filter or highlight a series from its legend](../../examples/lib/src/examples/interaction/component/legend.dart) |
+| `BrushInteraction` · `BrushFilterInteraction` · `BrushHighlightInteraction` · `BrushAxisHighlightInteraction` | [Read a selection, filter, highlight or link axis ranges](../../examples/lib/src/examples/interaction/brush/brush.dart) |
 
 ### Tooltip
 
-注意参数名的大小写。图表级别使用 `toolTip`，单个标记使用 `tooltip`。`Tooltip` 定义内容与显示方式，`TooltipInteraction` 决定如何触发和定位。
+Parameter names are case sensitive. Use `toolTip` on the chart and `tooltip` on a mark. `Tooltip` describes the content and presentation. `TooltipInteraction` controls triggering and targeting.
 
 ```dart
 ChartOption withTooltip(Mark line) => ChartOption(
@@ -428,13 +428,13 @@ bool showMarch(ChartController controller) => controller.showTooltip(
 );
 ```
 
-- `shared: true` 默认按 X 值聚合条目。用 `groupKey` 自定义分组，`marks` 和 `markFilter` 限制候选图层，`markerStyleBuilder` 设置每一项的圆点样式。`anchor` 只改变菜单位置。
-- `TooltipTarget.index` 使用从零开始的原始行号，`where` 取首个匹配行，`TooltipTarget.position(const Offset(120, 80))` 使用画布局部逻辑像素。初始目标会等待异步数据。把同一个控制器传给 `Chart` 和 `showMarch`，未命中时返回 `false`。
-- `showOnTap` 允许点击后继续跟随悬停。`clickLock` 可以锁定显示。`controller.hideTooltip()` 同时取消锁定并关闭指示线。参见[自动定位示例](../../examples/lib/src/examples/interaction/event/auto_tooltip.dart)。
+- `shared: true` groups entries by X value by default. Supply `groupKey` to change grouping. Limit candidate layers with `marks` and `markFilter`. Customize each marker with `markerStyleBuilder`. `anchor` changes only the menu position.
+- `TooltipTarget.index` uses a zero-based source row, `where` selects the first match and `TooltipTarget.position(const Offset(120, 80))` uses canvas-local logical pixels. The initial target waits for asynchronous data. Pass the same controller to `Chart` and `showMarch`. A miss returns `false`.
+- `showOnTap` allows hover updates after a tap. `clickLock` pins the tooltip. `controller.hideTooltip()` releases the lock and hides indicators. See [automatic targeting](../../examples/lib/src/examples/interaction/event/auto_tooltip.dart).
 
-### 缩放与自适应范围
+### Zoom and fit visible data
 
-将 `navigation` 作为交互列表。图表就绪后，按钮可以调用 `zoom.zoomTo(10)` 或 `zoom.resetZoom()`。
+Use `navigation` as the interaction list. After the chart is ready, call `zoom.zoomTo(10)` or `zoom.resetZoom()` from a button.
 
 ```dart
 final zoom = CoordZoomInteraction(
@@ -449,11 +449,11 @@ final navigation = [
 ];
 ```
 
-`onZoomChange` 在绘制后返回坐标系、视觉轴、实际倍率和刻度间隔。时间间隔为 `Duration`，数值间隔为 `num`，刻度不足时为 `null`。
+After rendering, `onZoomChange` reports the coordinate system, visual axis, actual factor and tick interval. The interval is a `Duration` for time, a `num` for numbers or `null` when there are too few ticks.
 
-`ViewportAutoFitInteraction` 根据笛卡尔坐标系中可见的 X 范围重算 Y 轴。共享轴合并可见值，独立轴分别计算。滑块、缩放和平移共用视口。可用 `coord`、`marks` 限定图层，用 `minPadding` 按数据单位设定最小留白。`filterOutside: true` 使折线和面积止于选区内的数据点。`useViewport: true` 通过缩放视口保留固定比例尺的刻度。恢复全图或禁用交互会还原原始范围。
+`ViewportAutoFitInteraction` recalculates a Cartesian Y axis from the visible X range. Shared axes combine visible values. Independent axes are fitted separately. Sliders, zoom and pan use the same viewport. Restrict layers with `coord` and `marks` or set `minPadding` in data units. `filterOutside: true` stops lines and areas at visible data points. `useViewport: true` zooms the viewport to retain ticks on a fixed scale. Restoring the full view or disabling the interaction restores the original range.
 
-### 刷选和跨视图联动
+### Brushing across views
 
 ```dart
 BrushHighlightInteraction linkedBrush(Mark mark) => BrushHighlightInteraction(
@@ -465,15 +465,15 @@ BrushHighlightInteraction linkedBrush(Mark mark) => BrushHighlightInteraction(
     final range = selection.rangeOf(mark, AxisDim.y);
     debugPrint('$rows  $range');
   },
-  onBrushRemove: () => debugPrint('已清空'),
+  onBrushRemove: () => debugPrint('Cleared'),
 );
 ```
 
-将 `linkedBrush(mark)` 加到交互列表。`onBrushStart`、`onBrushUpdate`、`onBrushEnd` 接收含 `elements`、`datums`、`domainX` 和 `domainY` 的 `BrushSelection`。`rangeOf` 按图层反算数据范围。上例用行号关联视图，数据顺序不同的视图应改用稳定的业务 ID。
+Add `linkedBrush(mark)` to the interaction list. `onBrushStart`, `onBrushUpdate` and `onBrushEnd` receive a `BrushSelection` with `elements`, `datums`, `domainX` and `domainY`. `rangeOf` recovers the data range for a mark. This example joins views by row index. Use a stable application ID if the row orders differ.
 
-只取结果用 `BrushInteraction`。`BrushFilterInteraction` 会处理转置和轴方向。可调用 `removeBrush()` 清空选区，或用 `moveToSelection(..., notifyEvent: false)` 静默同步。
+Use `BrushInteraction` to read the result alone. `BrushFilterInteraction` handles transposition and axis direction. Call `removeBrush()` to clear or `moveToSelection(..., notifyEvent: false)` to synchronize silently.
 
-### 悬停、筛选与编辑
+### Hover, filtering and editing
 
 ```dart
 final hover = ElementHoverScale(
@@ -484,13 +484,13 @@ final filter = LegendFilter(mode: LegendFilterMode.relayout);
 final fisheye = FisheyeInteraction(forceLayout: true);
 ```
 
-- 同组元素可一起缩放，扇区默认围绕圆心缩放。自定义布局需根据鱼眼焦点重算尺寸时，可启用 `forceLayout`。
-- `LegendFilter` 默认多选，`visibility` 与 `multiple` 等价。`relayout` 会在堆叠和归一化之前筛选，保留完整图例和配色。用 `initialSelection` 按系列显示名称指定初始选择。
-- `PointDragEditInteraction(marks: [line], axis: AxisDim.y, autoHandles: true)` 可在悬停时显示拖拽手柄。`initialHandle` 选择初始行，`keepHandles` 让手柄保持可见。`handleSize` 和 `handleStyle` 设置直径和样式，显式 `handles` 图层优先。
+- Group related elements to scale them together. Sectors scale around their circle center by default. Use `forceLayout` when a custom layout must recalculate sizes around the fisheye focus.
+- `LegendFilter` defaults to multiple selection. `visibility` aliases `multiple`. The `relayout` mode filters before stacking and normalization while preserving the full legend and palette. Set `initialSelection` by displayed series name.
+- `PointDragEditInteraction(marks: [line], axis: AxisDim.y, autoHandles: true)` shows editing handles on hover. Choose a starting row with `initialHandle` and retain handles with `keepHandles`. Set diameter and style with `handleSize` and `handleStyle`. Explicit `handles` layers take precedence.
 
 ## Legend
 
-离散图例的 `valueFun` 通过 `SeriesKey` 读取附加值，`valueFormatter` 负责显示。把 `products` 传给 `ChartOption.legend`。
+For a discrete legend, `valueFun` gets additional values using a `SeriesKey` and `valueFormatter` formats them. Pass `products` to `ChartOption.legend`.
 
 ```dart
 final totals = <Object, int>{
@@ -500,14 +500,14 @@ final totals = <Object, int>{
 
 Object? _legendValueOf(SeriesKey key) => totals[key.value];
 
-String _formatLegendValue(Object? value) => '$value 件';
+String _formatLegendValue(Object? value) => '$value units';
 
 const products = Legend(
   type: LegendType.discrete,
   position: Position.top,
   align: Align.start,
   layout: LegendLayout.wrap,
-  title: DefaultLegendTitle(text: '产品'),
+  title: DefaultLegendTitle(text: 'Product'),
   valueFun: _legendValueOf,
   valueFormatter: _formatLegendValue,
   itemBuilder: DefaultLegendItemBuilder(
@@ -516,9 +516,9 @@ const products = Legend(
 );
 ```
 
-系列较多时，使用 `const Legend(layout: LegendLayout.paged, pageSize: 4, initialPage: 2)`。页码从零开始，超过总页数时会显示最后一页。
+For many series, try `const Legend(layout: LegendLayout.paged, pageSize: 4, initialPage: 2)`. Pages start at zero. An index beyond the last page displays the last page.
 
-下面的连续图例在左侧显示色带。拖动上下两个手柄可直接筛选连续的 `Dim.style`，也可指定 `Dim.y` 等连续维度。无需额外配置 `LegendFilter`。
+The following vertical legend places a color ramp on the left. Drag the handles to filter the continuous `Dim.style` channel directly or set another continuous dimension such as `Dim.y`. The legend handles filtering on its own.
 
 ```dart
 const handle = ContinuousLegendHandle(
@@ -551,9 +551,9 @@ const legend = Legend(
 );
 ```
 
-- 默认拖动时预览，松手才筛选。`filterOnDrag: true` 会实时更新。把两端拖回原位即可清除筛选。
-- `startHandle` 和 `endHandle` 分别控制下限和上限。用 `ContinuousLegendHandle(draggable: false)` 固定某一端。
-- 默认横向尺寸为 `Size(160, 12)`，竖向为 `Size(12, 160)`。未指定刻度时显示当前上下限。要固定范围和渐变，可配置 `LegendRange`。
+- By default, dragging previews a range and release applies it. `filterOnDrag: true` updates the chart continuously. Return both handles to their endpoints to clear the filter.
+- `startHandle` controls the lower limit and `endHandle` the upper limit. Lock one end with `ContinuousLegendHandle(draggable: false)`.
+- Default sizes are `Size(160, 12)` horizontally and `Size(12, 160)` vertically. When ticks are omitted, labels show the current limits. Supply a `LegendRange` for a fixed range and gradient.
 
 ```dart
 const temperature = Legend(
@@ -568,7 +568,7 @@ const temperature = Legend(
 );
 ```
 
-## 动画
+## Animation
 
 ```dart
 const motion = AnimationSpec(
@@ -588,11 +588,11 @@ const motion = AnimationSpec(
 );
 ```
 
-将 `motion` 传给标记的 `animation`。标记的设置优先于 `ChartOption.animation`，要使用图表级动画，可将标记的 `animation` 设为 `null`。使用 `AnimationSpec.none` 关闭该标记的过渡。多视图叙事可参考[关键帧示例](../../examples/lib/src/examples/animation/keyframe/facet_keyframe.dart)。
+Pass `motion` to the mark’s `animation` parameter. Mark settings take precedence over `ChartOption.animation`. To inherit the chart setting, set the mark’s `animation` to `null`. To disable its transitions use `AnimationSpec.none`. See the [keyframe example](../../examples/lib/src/examples/animation/keyframe/facet_keyframe.dart) for sequences of views.
 
-## 主题与样式
+## Themes and styles
 
-`ChartTheme.light` 和 `ChartTheme.dark` 提供内置主题。可用 `copyWith` 调整调色板和背景。
+Built-in themes are `ChartTheme.light` and `ChartTheme.dark`. Use `copyWith` to customize the palette and backgrounds.
 
 ```dart
 final theme = ChartTheme.light.copyWith(
@@ -607,11 +607,11 @@ final theme = ChartTheme.light.copyWith(
 );
 ```
 
-将 `theme` 传给 `ChartOption`。图表挂载后，也可以调用 `controller.setTheme(ChartTheme.dark)` 切换主题。
+Pass `theme` to `ChartOption`. After mounting, call `controller.setTheme(ChartTheme.dark)` to switch at runtime.
 
-## 事件与生命周期
+## Events and lifecycle
 
-`Chart` 会自行管理内部控制器。需要监听事件、定位提示框或导出图片时，可传入外部 `ChartController`。下面的组件在首帧后订阅元素手势，卸载时释放订阅和外部控制器。`ElementListenerInteraction` 负责派发 `ElementGestureEvent`。
+`Chart` manages its internal controller. Pass an external `ChartController` to subscribe to events, target tooltips or export images. This widget subscribes after the first frame and releases the subscription and controller on disposal. `ElementListenerInteraction` dispatches `ElementGestureEvent`.
 
 ```dart
 class ChartPanel extends StatefulWidget {
@@ -658,22 +658,22 @@ class _ChartPanelState extends State<ChartPanel> {
 }
 ```
 
-| 事件 | 触发时机 |
+| Event | Trigger |
 | --- | --- |
-| `LifecycleEvent` | 挂载、布局和绘制前后、销毁 |
-| `ElementGestureEvent` · `ElementEvent` | 元素手势和程序触发的状态变化 |
-| `LegendHoverEvent` · `LegendItemClickEvent` · `LegendSelectChangedEvent` | 图例悬停、点击和选择变化 |
-| `BrushEvent` · `TooltipEvent` | 刷选变化及提示框的显示、移动、隐藏与锁定 |
-| `SetFilterEvent` · `ToggleFilter` · `ClearFilter` | 设置、切换和清除运行时过滤 |
-| `DrillDownEvent` · `DrillUpEvent` · `AxisEvent` | 下钻、上卷和坐标轴事件 |
+| `LifecycleEvent` | Mount, before and after layout or render, disposal |
+| `ElementGestureEvent` · `ElementEvent` | Gestures on elements and programmatic state changes |
+| `LegendHoverEvent` · `LegendItemClickEvent` · `LegendSelectChangedEvent` | Legend hover, click and selection changes |
+| `BrushEvent` · `TooltipEvent` | Brushing and tooltip display, movement, hiding or pinning |
+| `SetFilterEvent` · `ToggleFilter` · `ClearFilter` | Set, toggle or clear runtime filters |
+| `DrillDownEvent` · `DrillUpEvent` · `AxisEvent` | Drill down, drill up and axis events |
 
-自定义交互可以在 `onInit` 注册资源，用 `addDispose` 绑定到当前挂载周期，在 `onDetach` 取消待执行回调。显式调用交互的 `dispose()` 后无法再复用该实例。
+Custom interactions can register resources in `onInit`, bind them to the current attachment with `addDispose` and cancel pending callbacks in `onDetach`. Explicitly calling `dispose()` permanently retires the interaction.
 
-图表完成首次绘制后，可以通过 `capturePng`、`captureCoordPng` 和 `captureMarkPng` 导出 PNG。选区以图表左上角为原点，坐标单位为逻辑像素。[导出示例](../../examples/lib/src/examples/interaction/other/chart_capture.dart)展示了整图、局部区域、坐标系与指定图层的用法。
+After the first paint, export PNGs using `capturePng`, `captureCoordPng` or `captureMarkPng`. Regions use logical pixels relative to the top-left of the chart. The [capture example](../../examples/lib/src/examples/interaction/other/chart_capture.dart) covers whole charts, regions, coordinate systems and individual marks.
 
-## 组合布局
+## Composition
 
-对含 `category` 字段的数据，下面的配置把不同类别拆成并排的小图。`coord` 使用已声明坐标系的 ID。
+For data with a `category` field, this configuration creates one panel per category. The `coord` list in the composition refers to declared coordinate IDs.
 
 ```dart
 ChartOption byCategory(Mark mark) => ChartOption(
@@ -687,15 +687,15 @@ ChartOption byCategory(Mark mark) => ChartOption(
 );
 ```
 
-| 工厂方法 | 生成布局 | 适用场景 |
+| Factory | Layout | Use case |
 | --- | --- | --- |
-| `Composition.spaceLayer` | `SpaceLayer` | 用 `LayerItem` 叠放多个 `CoordComposition` |
-| `Composition.spaceFlex` | `SpaceFlex` | 用 `FlexItem` 和 `gap` 安排多视图的方向与间距 |
-| `Composition.facetRect` · `Composition.facetCircle` | `FacetRect` · `FacetCircle` | 按字段做[矩形分面](../../examples/lib/src/examples/views/facet/rect.dart)或圆形分面 |
-| `Composition.repeatMatrix` | `RepeatMatrix` | 对 `xFields` 和 `yFields` 交叉组合，生成[散点矩阵](../../examples/lib/src/examples/charts/point/point_matrix.dart) |
+| `Composition.spaceLayer` | `SpaceLayer` | Overlay `CoordComposition` views using `LayerItem` |
+| `Composition.spaceFlex` | `SpaceFlex` | Arrange views with `FlexItem`, a direction and a `gap` |
+| `Composition.facetRect` · `Composition.facetCircle` | `FacetRect` · `FacetCircle` | Split a field into [rectangular](../../examples/lib/src/examples/views/facet/rect.dart) or circular facets |
+| `Composition.repeatMatrix` | `RepeatMatrix` | Cross `xFields` with `yFields` to build a [scatterplot matrix](../../examples/lib/src/examples/charts/point/point_matrix.dart) |
 
-需要地图、网络、树图或自定义图形时，参见[全部模块](../../README.md#模块指南)。
+See the [package guides](../../README_en.md#package-guides) for maps, networks, hierarchies and custom shapes.
 
-## 许可证
+## License
 
 [BSD-3-Clause](LICENSE)

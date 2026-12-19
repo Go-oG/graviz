@@ -45,8 +45,9 @@ class TimeScale extends ContinuousScale<DateTime, num>
 
   @override
   void rebuild() {
-    if (outPadding < 0 || !outPadding.isFinite)
+    if (outPadding < 0 || !outPadding.isFinite) {
       throw ArgumentError.value(outPadding, 'outPadding');
+    }
     setDomain([_adjust(_start), _adjust(_end)]);
     setRange(_sourceRange);
     super.rebuild();
@@ -83,8 +84,9 @@ class TimeScale extends ContinuousScale<DateTime, num>
     TickMethod? niceTickMethod,
     List<BreakOptions>? breaks,
   }) {
-    if (domain != null && domain.length != 2)
+    if (domain != null && domain.length != 2) {
       throw ArgumentError.value(domain, 'domain', 'Expected two dates');
+    }
     _start = startTime ?? domain?.first ?? _start;
     _end = endTime ?? domain?.last ?? _end;
     if (range != null) _sourceRange = List.unmodifiable(range);
@@ -207,8 +209,9 @@ class TimeScale extends ContinuousScale<DateTime, num>
     final adjusted = _adjust(value);
     if (startTime.isAfter(endTime)
         ? adjusted.isAfter(startTime)
-        : adjusted.isBefore(startTime))
+        : adjusted.isBefore(startTime)) {
       return 0;
+    }
     final diff = startTime.diff(adjusted, timeUnit);
     return diff.clamp(0, timeAllCount - 1);
   }
@@ -250,8 +253,9 @@ class TimeScale extends ContinuousScale<DateTime, num>
       interval: fixed ? interval : null,
       utc: utc,
     );
-    if (tickMethod is D3TimeTickMethod)
+    if (tickMethod is D3TimeTickMethod) {
       return d3Time(lo, hi, count, tickOptions.interval, utc);
+    }
     return tickMethod
         .ticks(
           lo.millisecondsSinceEpoch,

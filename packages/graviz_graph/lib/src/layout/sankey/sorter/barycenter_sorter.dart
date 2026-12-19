@@ -13,7 +13,9 @@ final class SankeyBarycenterSorter<V, E> extends SankeySorter<V, E> {
 
   @override
   bool sort(SankeyRuntime<V, E> dr, List<List<Vertex<V>>> columns) {
-    if (sweeps <= 0 || !columns.any((column) => column.length > 1)) return false;
+    if (sweeps <= 0 || !columns.any((column) => column.length > 1)) {
+      return false;
+    }
 
     final scorer = SankeyOrderScore(dr, columns);
     if (!scorer.hasLinks) return false;
@@ -37,19 +39,26 @@ final class SankeyBarycenterSorter<V, E> extends SankeySorter<V, E> {
           for (var j = 0; j < links.length; j++) {
             final link = links[j];
             final neighbor = forward ? link.source : link.target;
-            if (link.value <= 0 || (forward ? neighbor.layer >= layer : neighbor.layer <= layer)) continue;
+            if (link.value <= 0 ||
+                (forward ? neighbor.layer >= layer : neighbor.layer <= layer)) {
+              continue;
+            }
             final weight = link.value / scorer.maxLinkValue;
             weightedCenter += centers[neighbor.index] * weight;
             totalWeight += weight;
           }
-          barycenters[node.index] = totalWeight > 0 ? weightedCenter / totalWeight : centers[node.index];
+          barycenters[node.index] = totalWeight > 0
+              ? weightedCenter / totalWeight
+              : centers[node.index];
         }
 
         column.sort((a, b) {
           final first = dr[a].index;
           final second = dr[b].index;
           final comparison = barycenters[first].compareTo(barycenters[second]);
-          return comparison == 0 ? centers[first].compareTo(centers[second]) : comparison;
+          return comparison == 0
+              ? centers[first].compareTo(centers[second])
+              : comparison;
         });
         scorer.updateCenters(layer, column, centers);
       }
@@ -71,7 +80,10 @@ final class SankeyBarycenterSorter<V, E> extends SankeySorter<V, E> {
 
   @override
   void refine(SankeyRuntime<V, E> dr, SankeyNodeRefinement<V> refinement) {
-    if (refinementPasses <= 0 || !refinement.columns.any((column) => column.length > 1)) return;
+    if (refinementPasses <= 0 ||
+        !refinement.columns.any((column) => column.length > 1)) {
+      return;
+    }
     var order = refinement.columns;
     var bestScore = refinement.baselineScore;
     for (var pass = 0; pass < refinementPasses && bestScore > 0; pass++) {

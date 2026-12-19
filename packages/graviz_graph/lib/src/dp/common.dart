@@ -33,7 +33,10 @@ Graph<V, E> graphFromMap<V, E>(
   final graphDirected = _asBool(data['directed']) ?? directed;
   final graphAllowMultiEdge = _asBool(data['allowMultiEdge']) ?? allowMultiEdge;
   final graphAllowSelfLoop = _asBool(data['allowSelfLoop']) ?? allowSelfLoop;
-  final vertexRows = graphRowsOf(data, verticesKey, const ['vertices', 'nodes']);
+  final vertexRows = graphRowsOf(data, verticesKey, const [
+    'vertices',
+    'nodes',
+  ]);
   final edgeRows = graphRowsOf(data, edgesKey, const ['edges', 'links']);
 
   if (vertexRows != null || edgeRows != null) {
@@ -89,7 +92,8 @@ Graph<GraphDataMap, GraphDataMap> graphFromProviderRows(
   String edgeDirectedKey = 'directed',
 }) {
   final rowList = rows.toList();
-  if (rowList.length == 1 && hasGraphRows(rowList.first, verticesKey, edgesKey)) {
+  if (rowList.length == 1 &&
+      hasGraphRows(rowList.first, verticesKey, edgesKey)) {
     return graphFromMap<GraphDataMap, GraphDataMap>(
       rowList.first,
       vertexBuilder: mapGraphDataBuilder,
@@ -152,7 +156,11 @@ Graph<V, E> graphFromRows<V, E>(
 
   for (final row in vertexRows) {
     final id = requiredGraphId(row[vertexIdKey], vertexIdKey);
-    graph.addVertex(id, value: vertexBuilder(row), weight: mapGraphWeight(row, vertexWeightKey));
+    graph.addVertex(
+      id,
+      value: vertexBuilder(row),
+      weight: mapGraphWeight(row, vertexWeightKey),
+    );
   }
 
   var index = 0;
@@ -216,7 +224,11 @@ List<GraphDataMap> asGraphDataRows(Object? raw) {
   return raw.map(asGraphDataMap).toList();
 }
 
-List<GraphDataMap>? graphRowsOf(GraphDataMap data, String primaryKey, List<String> fallbackKeys) {
+List<GraphDataMap>? graphRowsOf(
+  GraphDataMap data,
+  String primaryKey,
+  List<String> fallbackKeys,
+) {
   if (data.containsKey(primaryKey)) {
     return _extractGraphRows(data[primaryKey], primaryKey);
   }
@@ -244,7 +256,8 @@ List<GraphDataMap> _extractGraphRows(Object? rows, String key) {
 }
 
 bool hasGraphRows(GraphDataMap data, String verticesKey, String edgesKey) {
-  return _hasAnyKey(data, [verticesKey, 'vertices', 'nodes']) || _hasAnyKey(data, [edgesKey, 'edges', 'links']);
+  return _hasAnyKey(data, [verticesKey, 'vertices', 'nodes']) ||
+      _hasAnyKey(data, [edgesKey, 'edges', 'links']);
 }
 
 Object? optionalGraphId(Object? value) {
@@ -273,7 +286,13 @@ Map<String, dynamic>? _asMeta(Object? raw) {
   return Map<String, dynamic>.from(raw);
 }
 
-String _edgeId(Object? raw, String source, String target, int index, Graph graph) {
+String _edgeId(
+  Object? raw,
+  String source,
+  String target,
+  int index,
+  Graph graph,
+) {
   final rawId = optionalGraphId(raw);
   if (rawId != null) {
     return rawId.toString();

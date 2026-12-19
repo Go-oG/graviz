@@ -51,7 +51,8 @@ final class TreeNodeHitResult<D> extends TreeHitResult<D> {
   });
 
   @override
-  bool get containsElement => identical(runtime.element(node), element) && view.isRenderNode(node);
+  bool get containsElement =>
+      identical(runtime.element(node), element) && view.isRenderNode(node);
 }
 
 final class TreeEdgeHitResult<D> extends TreeHitResult<D> {
@@ -69,7 +70,8 @@ final class TreeEdgeHitResult<D> extends TreeHitResult<D> {
 
   @override
   bool get containsElement =>
-      identical(runtime.edgeMap[element.from]?[element.to], element) && view.isRenderElement(element);
+      identical(runtime.edgeMap[element.from]?[element.to], element) &&
+      view.isRenderElement(element);
 }
 
 /// 高层视图优先，节点优先于边，分组命中可提升到当前根的直接子节点
@@ -78,24 +80,39 @@ class TreeHitTester<D> {
   final TreeHitStrategy strategy;
   final bool includeEdges;
 
-  const TreeHitTester({this.markId, this.strategy = TreeHitStrategy.deepest, this.includeEdges = false});
+  const TreeHitTester({
+    this.markId,
+    this.strategy = TreeHitStrategy.deepest,
+    this.includeEdges = false,
+  });
 
   TreeNode<D> _target(TreeNode<D> node, TreeNode<D>? root) {
     if (strategy != TreeHitStrategy.directChild) return node;
-    while (node.parent != null && !identical(node.parent, root) && !identical(node, root)) {
+    while (node.parent != null &&
+        !identical(node.parent, root) &&
+        !identical(node, root)) {
       node = node.parent!;
     }
     return node;
   }
 
   TreeHitResult<D>? hitTest(Iterable<MarkView> views, Offset position) {
-    if (includeEdges || views.length != 1) return hitTestAll(views, position).firstOrNull;
+    if (includeEdges || views.length != 1) {
+      return hitTestAll(views, position).firstOrNull;
+    }
     final view = views.first;
-    if (view is! BaseTreeView<D, BaseTreeMark<D>> || view.isDisposed || (markId != null && markId != view.mark.id)) {
+    if (view is! BaseTreeView<D, BaseTreeMark<D>> ||
+        view.isDisposed ||
+        (markId != null && markId != view.mark.id)) {
       return null;
     }
     final runtime = view.renderData;
-    if (runtime == null || !view.isInteractive || !view.hasSize || !view.globalBox.contains(position)) return null;
+    if (runtime == null ||
+        !view.isInteractive ||
+        !view.hasSize ||
+        !view.globalBox.contains(position)) {
+      return null;
+    }
     final local = view.globalToLocal(position, includeScroll: true);
     final root = strategy == TreeHitStrategy.directChild
         ? view.effectiveStartRenderNode(runtime) ?? runtime.data.root
@@ -109,8 +126,12 @@ class TreeHitTester<D> {
       if (source == null) continue;
       final node = _target(source, root);
       if (best != null && best.depth >= node.depth) continue;
-      final selected = identical(source, node) ? element : runtime.element(node);
-      if (selected == null || selected.removed || !view.isRenderNode(node)) continue;
+      final selected = identical(source, node)
+          ? element
+          : runtime.element(node);
+      if (selected == null || selected.removed || !view.isRenderNode(node)) {
+        continue;
+      }
       best = node;
       target = selected;
       if (strategy == TreeHitStrategy.topmost) break;
@@ -164,20 +185,28 @@ class TreeHitTester<D> {
         final element = candidates[i];
         if (element is! LeafElement || element.removed) continue;
         var node = runtime.nodeOfElement(element);
-        if (node == null || !view.isDrawableNode(node, activeNodes: activeNodes)) continue;
+        if (node == null ||
+            !view.isDrawableNode(node, activeNodes: activeNodes)) {
+          continue;
+        }
         if (checkLeaf && !runtime.isDisplayLeaf(node)) continue;
         final bounds = element.boundary.asRect;
         if (bounds.isEmpty) continue;
         final matches = switch (strategy) {
           BrushHitStrategy.intersect => bounds.overlaps(rect),
           BrushHitStrategy.center => rect.contains(bounds.center),
-          BrushHitStrategy.contain => rect.contains(bounds.topLeft) && rect.contains(bounds.bottomRight),
+          BrushHitStrategy.contain =>
+            rect.contains(bounds.topLeft) && rect.contains(bounds.bottomRight),
         };
         if (!matches) continue;
         node = _target(node, root);
         if (!seen.add(node)) continue;
-        final target = identical(node, element.datum.origin) ? element : runtime.element(node);
-        if (target == null || target.removed || !activeNodes.contains(node)) continue;
+        final target = identical(node, element.datum.origin)
+            ? element
+            : runtime.element(node);
+        if (target == null || target.removed || !activeNodes.contains(node)) {
+          continue;
+        }
         result.add(
           TreeNodeHitResult(
             view: view,
@@ -197,7 +226,9 @@ class TreeHitTester<D> {
   List<TreeHitResult<D>> hitTestAll(Iterable<MarkView> views, Offset position) {
     final candidates = <BaseTreeView<D, BaseTreeMark<D>>>[];
     for (final view in views) {
-      if (view is BaseTreeView<D, BaseTreeMark<D>> && !view.isDisposed && (markId == null || view.mark.id == markId)) {
+      if (view is BaseTreeView<D, BaseTreeMark<D>> &&
+          !view.isDisposed &&
+          (markId == null || view.mark.id == markId)) {
         candidates.add(view);
       }
     }
@@ -215,7 +246,12 @@ class TreeHitTester<D> {
     for (var vi = 0; vi < candidates.length; vi++) {
       final view = candidates[vi];
       final runtime = view.renderData;
-      if (runtime == null || !view.isInteractive || !view.hasSize || !view.globalBox.contains(position)) continue;
+      if (runtime == null ||
+          !view.isInteractive ||
+          !view.hasSize ||
+          !view.globalBox.contains(position)) {
+        continue;
+      }
       final local = view.globalToLocal(position, includeScroll: true);
       final hitElements = view.hitTestElements(local);
       if (hitElements.isEmpty) continue;
@@ -236,8 +272,12 @@ class TreeHitTester<D> {
           if (node == null) continue;
           node = _target(node, root);
           if (!seen.add(node)) continue;
-          final target = identical(node, element.datum.origin) ? element : runtime.element(node);
-          if (target == null || target.removed || !activeNodes.contains(node)) continue;
+          final target = identical(node, element.datum.origin)
+              ? element
+              : runtime.element(node);
+          if (target == null || target.removed || !activeNodes.contains(node)) {
+            continue;
+          }
           nodes.add(
             TreeNodeHitResult(
               view: view,
@@ -249,7 +289,9 @@ class TreeHitTester<D> {
               element: target,
             ),
           );
-        } else if (includeEdges && element is TreeEdge<D, LayoutAttr> && !element.removed) {
+        } else if (includeEdges &&
+            element is TreeEdge<D, LayoutAttr> &&
+            !element.removed) {
           if (identical(runtime.edgeMap[element.from]?[element.to], element)) {
             edges.add(
               TreeEdgeHitResult(

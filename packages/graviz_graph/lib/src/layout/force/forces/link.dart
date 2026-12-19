@@ -71,8 +71,14 @@ class LinkForce<V, E> extends GForce<V, E> {
       return;
     }
 
-    final sources = List<GForceVertexAttr>.filled(m, layoutResult.vertexAttrOf(_links[0].from));
-    final targets = List<GForceVertexAttr>.filled(m, layoutResult.vertexAttrOf(_links[0].to));
+    final sources = List<GForceVertexAttr>.filled(
+      m,
+      layoutResult.vertexAttrOf(_links[0].from),
+    );
+    final targets = List<GForceVertexAttr>.filled(
+      m,
+      layoutResult.vertexAttrOf(_links[0].to),
+    );
     for (var i = 0; i < m; ++i) {
       final link = _links[i];
       layoutResult.edgeAttr(link).index = i;

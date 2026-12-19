@@ -183,8 +183,8 @@ mixin IndicatorMixin<T extends Coord> on CoordApi<T> {
   Pair<ScaleBinding, ScaleBinding>? get curIndicatorAxisPair => _curIndicatorAxisList ?? indicatorAxisPair;
 
   /// 通用层只负责得到“当前位置对应哪些维度值”
-  /// 例如笛卡尔返回 [x, y]
-  /// 极坐标返回 [radius, angle]
+  /// 例如笛卡尔返回 `[x, y]`
+  /// 极坐标返回 `[radius, angle]`
   @protected
   List<IndicatorValue> resolveIndicatorValues(IndicatorContext ctx) {
     return [

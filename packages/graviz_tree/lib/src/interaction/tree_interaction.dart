@@ -15,7 +15,10 @@ abstract class TreeInteraction<D> extends Interaction {
   final TreeHitStrategy hitStrategy;
   final TreeSelectionModel<D>? selection;
   Context? _boundContext;
-  late final _hitTester = TreeHitTester<D>(markId: markId, strategy: hitStrategy);
+  late final _hitTester = TreeHitTester<D>(
+    markId: markId,
+    strategy: hitStrategy,
+  );
   final _viewListeners = <BaseTreeView<D, BaseTreeMark<D>>, VoidCallback>{};
 
   TreeInteraction({
@@ -30,8 +33,12 @@ abstract class TreeInteraction<D> extends Interaction {
   Context? get interactionContext => _boundContext;
 
   @protected
-  Iterable<BaseTreeView<D, BaseTreeMark<D>>> treeViews(Context c) =>
-      c.viewManager.markViewMap.values.whereType<BaseTreeView<D, BaseTreeMark<D>>>().where(
+  Iterable<BaseTreeView<D, BaseTreeMark<D>>> treeViews(Context c) => c
+      .viewManager
+      .markViewMap
+      .values
+      .whereType<BaseTreeView<D, BaseTreeMark<D>>>()
+      .where(
         (view) =>
             !view.isDisposed &&
             (markId == null || view.mark.id == markId) &&
@@ -39,7 +46,8 @@ abstract class TreeInteraction<D> extends Interaction {
                 markId != null ||
                 _viewListeners.containsKey(view) ||
                 identical(
-                  view.renderData?.data ?? (view.mark.dataProvider as TreeDataProvider<D>).tree,
+                  view.renderData?.data ??
+                      (view.mark.dataProvider as TreeDataProvider<D>).tree,
                   selection!.tree,
                 )),
       );
@@ -47,14 +55,20 @@ abstract class TreeInteraction<D> extends Interaction {
   @protected
   TreeNodeHitResult<D>? hitNode(Context c, Offset position) {
     _bindViews(c);
-    return _hitTester.hitTest(_viewListeners.keys, position) as TreeNodeHitResult<D>?;
+    return _hitTester.hitTest(_viewListeners.keys, position)
+        as TreeNodeHitResult<D>?;
   }
 
   @override
   bool hitTest(Context c, Offset globalOffset) =>
       enable &&
       !isDisposed &&
-      treeViews(c).any((view) => view.isInteractive && view.hasSize && view.globalBox.contains(globalOffset));
+      treeViews(c).any(
+        (view) =>
+            view.isInteractive &&
+            view.hasSize &&
+            view.globalBox.contains(globalOffset),
+      );
 
   @override
   void onInit(Context context) {
@@ -71,7 +85,9 @@ abstract class TreeInteraction<D> extends Interaction {
       if (!view.isDisposed && identical(registry[view.mark], view)) return;
     }
     _viewListeners.removeWhere((view, listener) {
-      if (identical(registry[view.mark], view) && !view.isDisposed) return false;
+      if (identical(registry[view.mark], view) && !view.isDisposed) {
+        return false;
+      }
       view.layoutChanges.removeListener(listener);
       return true;
     });

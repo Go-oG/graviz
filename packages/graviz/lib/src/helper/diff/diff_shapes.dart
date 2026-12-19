@@ -1,7 +1,5 @@
 import 'package:graviz/graviz.dart';
 
-import 'diff_anim_helper.dart';
-
 typedef DiffShapesAnimationFun<S extends Object> = AnimData? Function(S shape, DiffType type, int count);
 
 typedef DiffShapesFrameFun<S extends Object, V> =

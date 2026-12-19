@@ -45,13 +45,21 @@ class GConcentricLayout<V, E> extends RectStaticGraphLayout<V, E> {
   @override
   void onLayout(CoreMarkView view, layout, _) {
     final viewSize = view.size;
-    final centerOffset = Offset(center[0].resolve(viewSize.width), center[1].resolve(viewSize.height));
+    final centerOffset = Offset(
+      center[0].resolve(viewSize.width),
+      center[1].resolve(viewSize.height),
+    );
     final graph = layout.data;
     if (graph.isNotVertex) return;
 
     final levels = _computeLevels(graph);
-    if (sweepAngle.radians.abs() < 1e-9 && levels.any((level) => level.length > 1)) {
-      throw ArgumentError.value(sweepAngle, 'sweepAngle', 'must not be zero when a level has multiple nodes');
+    if (sweepAngle.radians.abs() < 1e-9 &&
+        levels.any((level) => level.length > 1)) {
+      throw ArgumentError.value(
+        sweepAngle,
+        'sweepAngle',
+        'must not be zero when a level has multiple nodes',
+      );
     }
     if (sort != null) {
       for (final level in levels) {
@@ -87,12 +95,19 @@ class GConcentricLayout<V, E> extends RectStaticGraphLayout<V, E> {
       if (levelNodes.length > 1) {
         final isFullCircle = sweepAngle.radians.abs() >= 2 * m.pi - 0.01;
         final count = levelNodes.length;
-        levelAttrs = List<Rect2LayoutAttr>.generate(count, (k) => layout[levelNodes[k]], growable: false);
+        levelAttrs = List<Rect2LayoutAttr>.generate(
+          count,
+          (k) => layout[levelNodes[k]],
+          growable: false,
+        );
         final chordCount = isFullCircle ? count : count - 1;
         chords = Float64List(chordCount);
         for (var k = 0; k < chordCount; k++) {
           final nextIdx = (k + 1) % count;
-          chords[k] = levelAttrs[k].r + levelAttrs[nextIdx].r + m.max(minNodeSpacing, spaceFun(levelNodes[k]));
+          chords[k] =
+              levelAttrs[k].r +
+              levelAttrs[nextIdx].r +
+              m.max(minNodeSpacing, spaceFun(levelNodes[k]));
         }
         radiusByFit = _solveMinRadius(chords);
       }
@@ -115,7 +130,10 @@ class GConcentricLayout<V, E> extends RectStaticGraphLayout<V, E> {
     }
   }
 
-  double _maxNodeRadius(List<List<Vertex<V>>> levels, GRectRuntime<V, E> runtime) {
+  double _maxNodeRadius(
+    List<List<Vertex<V>>> levels,
+    GRectRuntime<V, E> runtime,
+  ) {
     double maxNodeR = 0;
     for (final level in levels) {
       for (final node in level) {

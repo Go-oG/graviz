@@ -87,9 +87,7 @@ final class StackEnterTransform extends MarkTransform {
     }
 
     final groupDuration =
-        (duration ?? defaultTotalDuration).inMicroseconds /
-        Duration.microsecondsPerMillisecond /
-        groups.length;
+        (duration ?? defaultTotalDuration).inMicroseconds / Duration.microsecondsPerMillisecond / groups.length;
     final enterDurations = List<num>.filled(input.length, groupDuration);
 
     if (duration == null) {

@@ -48,7 +48,12 @@ class D3LinearNiceTickMethod implements TickMethod {
   /// [count] 为期望 tick 数量，默认 5
   /// [options] 当前未使用，保留给统一接口
   @override
-  List<num> ticks(Object min, Object max, [int? count = 5, TickOption? options]) {
+  List<num> ticks(
+    Object min,
+    Object max, [
+    int? count = 5,
+    TickOption? options,
+  ]) {
     final d = [asNum(min), asNum(max)];
     var i0 = 0;
     var i1 = d.length - 1;

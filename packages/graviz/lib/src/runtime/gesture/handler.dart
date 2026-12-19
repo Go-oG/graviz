@@ -375,7 +375,8 @@ class GestureHandler implements Disposable {
     }
 
     final prevPos = _pendingTapPos;
-    final withinSlop = prevPos != null && (event.localPosition - prevPos).distanceSquared <= config.doubleTapSlopSquared;
+    final withinSlop =
+        prevPos != null && (event.localPosition - prevPos).distanceSquared <= config.doubleTapSlopSquared;
     if (withinSlop) {
       cleanupDoubleTimer();
       if (!config.ignoreTapOnDoubleTap) {

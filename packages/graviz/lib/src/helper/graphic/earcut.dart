@@ -32,15 +32,15 @@ final class Earcut {
   /// [dim] 是每个顶点的坐标维度，默认使用二维坐标
   ///
   /// 返回值表示每连续 3 个整数表示一个三角形的3个顶点索引
-  ///例如返回 [2, 3, 0, 0, 1, 2]
+  /// 例如返回 `[2, 3, 0, 0, 1, 2]`
   /// 表示两个三角形：
-  /// (data[2 * dim], data[2 * dim + 1])
-  /// (data[3 * dim], data[3 * dim + 1])
-  /// (data[0 * dim], data[0 * dim + 1])
+  /// (`data[2 * dim]`, `data[2 * dim + 1]`)
+  /// (`data[3 * dim]`, `data[3 * dim + 1]`)
+  /// (`data[0 * dim]`, `data[0 * dim + 1]`)
   ///
-  /// (data[0 * dim], data[0 * dim + 1])
-  /// (data[1 * dim], data[1 * dim + 1])
-  /// (data[2 * dim], data[2 * dim + 1])
+  /// (`data[0 * dim]`, `data[0 * dim + 1]`)
+  /// (`data[1 * dim]`, `data[1 * dim + 1]`)
+  /// (`data[2 * dim]`, `data[2 * dim + 1]`)
   List<int> earcutOf(List<num> data, {List<int>? holeIndices, int dim = 2}) {
     final hasHoles = holeIndices != null && holeIndices.isNotEmpty;
     final outerLen = hasHoles ? holeIndices[0] * dim : data.length;

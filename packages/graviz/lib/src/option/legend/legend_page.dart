@@ -1,8 +1,6 @@
 import 'package:graviz/graviz.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../component/legend/legend_label.dart';
-
 class LegendPagerContext {
   final int pageIndex;
   final int pageCount;

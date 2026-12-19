@@ -240,8 +240,9 @@ class TreeNodeShape extends Shape with ShapeMixin {
     double animateT,
   ) {
     final underline = spec.kind == TreeNodeKind.underline;
-    if (!underline && style.canDrawArea)
+    if (!underline && style.canDrawArea) {
       canvas.drawPath(_path, getFillPaint(style));
+    }
     if (style.canDrawStroke || underline) {
       final paint = style.canDrawStroke
           ? getStrokePaint(style)

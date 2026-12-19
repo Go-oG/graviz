@@ -13,7 +13,13 @@ class PackLayout<D> extends TreeMapLayout<D, PackLayoutAttr> {
   final Fun3<D, D, int>? sortFun;
   final int? randomSeed;
 
-  PackLayout(this.valueFun, {this.radiusFun, this.sortFun, this.randomSeed = 0, Fun2<D, double>? paddingFun}) {
+  PackLayout(
+    this.valueFun, {
+    this.radiusFun,
+    this.sortFun,
+    this.randomSeed = 0,
+    Fun2<D, double>? paddingFun,
+  }) {
     this.paddingFun =
         paddingFun ??
         (a) {
@@ -27,7 +33,14 @@ class PackLayout<D> extends TreeMapLayout<D, PackLayoutAttr> {
   @override
   void onLayout(view, PackRuntime<D> layout, _) {
     final root = layout.data.root;
-    if (root != null) _layout(layout, root, view.size.center(Offset.zero), view.size.shortestSide);
+    if (root != null) {
+      _layout(
+        layout,
+        root,
+        view.size.center(Offset.zero),
+        view.size.shortestSide,
+      );
+    }
   }
 
   @override
@@ -47,13 +60,25 @@ class PackLayout<D> extends TreeMapLayout<D, PackLayoutAttr> {
     );
   }
 
-  void _layout(PackRuntime<D> runtime, TreeNode<D> root, Offset center, double diameter) {
+  void _layout(
+    PackRuntime<D> runtime,
+    TreeNode<D> root,
+    Offset center,
+    double diameter,
+  ) {
     if (!diameter.isFinite || diameter <= 0 || !center.isFinite) return;
     final random = m.Random(randomSeed);
     final rootAttr = runtime[root];
     final nodes = <TreeNode<D>>[root];
     final attrs = <PackLayoutAttr>[rootAttr];
-    final groups = <({PackLayoutAttr parent, List<PackLayoutAttr> children, double padding})>[];
+    final groups =
+        <
+          ({
+            PackLayoutAttr parent,
+            List<PackLayoutAttr> children,
+            double padding,
+          })
+        >[];
     final compare = sortFun;
     final fixed = radiusFun;
     var padded = false;
@@ -61,21 +86,35 @@ class PackLayout<D> extends TreeMapLayout<D, PackLayoutAttr> {
       final parent = nodes[i];
       final attr = attrs[i];
       if (parent.isLeaf) {
-        if (i == 0) attr.r = fixed != null ? _safeValue(fixed(parent.data)) : m.sqrt(_safeValue(valueFun(parent.data)));
+        if (i == 0) {
+          attr.r = fixed != null
+              ? _safeValue(fixed(parent.data))
+              : m.sqrt(_safeValue(valueFun(parent.data)));
+        }
         continue;
       }
       final padding = _safeValue(paddingFun(parent.data));
       if (padding > 0) padded = true;
       final children = parent.children;
-      final order = List<int>.generate(children.length, (j) => j, growable: false);
+      final order = List<int>.generate(
+        children.length,
+        (j) => j,
+        growable: false,
+      );
       List<double>? weights;
       if (children.length > 1) {
         if (compare != null) {
           order.sort((a, b) => compare(children[a].data, children[b].data));
         } else {
-          final values = [for (final child in children) _safeValue(valueFun(child.data))];
+          final values = [
+            for (final child in children) _safeValue(valueFun(child.data)),
+          ];
           weights = values;
-          order.sort((a, b) => values[a] == values[b] ? a.compareTo(b) : values[b].compareTo(values[a]));
+          order.sort(
+            (a, b) => values[a] == values[b]
+                ? a.compareTo(b)
+                : values[b].compareTo(values[a]),
+          );
         }
       }
       final group = <PackLayoutAttr>[];
@@ -104,7 +143,8 @@ class PackLayout<D> extends TreeMapLayout<D, PackLayoutAttr> {
             child.r += padding;
           }
         }
-        group.parent.r = Siblings._packSiblingsAttrs(group.children, random) + padding;
+        group.parent.r =
+            Siblings._packSiblingsAttrs(group.children, random) + padding;
         if (padding > 0) {
           for (final child in group.children) {
             child.r = m.max(0.0, child.r - padding);
@@ -270,7 +310,11 @@ class Enclose {
     final l = m.sqrt(x21 * x21 + y21 * y21);
     if (l <= r21.abs()) return encloseBasis1(r1 > r2 ? a : b);
     final invL = r21 / l;
-    return PackCircle((x1 + x2 + x21 * invL) * 0.5, (y1 + y2 + y21 * invL) * 0.5, (l + r1 + r2) * 0.5);
+    return PackCircle(
+      (x1 + x2 + x21 * invL) * 0.5,
+      (y1 + y2 + y21 * invL) * 0.5,
+      (l + r1 + r2) * 0.5,
+    );
   }
 
   static PackCircle encloseBasis3(PackCircle a, PackCircle b, PackCircle c) {
@@ -322,7 +366,10 @@ class Enclose {
       r = B < 0 ? 2 * C / (sqrt - B) : -(B + sqrt) / (2 * A);
     }
     final result = PackCircle(x1 + xa + xb * r, y1 + ya + yb * r, r);
-    if (!r.isFinite || !result.x.isFinite || !result.y.isFinite || !enclosesWeakAll(result, [a, b, c])) {
+    if (!r.isFinite ||
+        !result.x.isFinite ||
+        !result.y.isFinite ||
+        !enclosesWeakAll(result, [a, b, c])) {
       return fallback();
     }
     return result;
@@ -340,7 +387,11 @@ class Enclose {
 }
 
 class Siblings {
-  static void _placeAttr(PackLayoutAttr bLR, PackLayoutAttr aLR, PackLayoutAttr cLR) {
+  static void _placeAttr(
+    PackLayoutAttr bLR,
+    PackLayoutAttr aLR,
+    PackLayoutAttr cLR,
+  ) {
     final dx = bLR.x - aLR.x;
     final dy = bLR.y - aLR.y;
     final d2 = dx * dx + dy * dy;
@@ -386,7 +437,10 @@ class Siblings {
     return dx * dx + dy * dy;
   }
 
-  static double _packSiblingsAttrs(List<PackLayoutAttr> attrs, m.Random random) {
+  static double _packSiblingsAttrs(
+    List<PackLayoutAttr> attrs,
+    m.Random random,
+  ) {
     final n = attrs.length;
     if (n == 0) return 0.0;
 

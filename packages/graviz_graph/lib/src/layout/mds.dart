@@ -46,7 +46,11 @@ class GraphMDSLayout<V, E> extends RectStaticGraphLayout<V, E> {
   });
 
   @override
-  Future<void> onLayout(CoreMarkView view, GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> layout, _) async {
+  Future<void> onLayout(
+    CoreMarkView view,
+    GraphLayoutRuntime<V, E, Rect2LayoutAttr, LineLayoutAttr> layout,
+    _,
+  ) async {
     // 等待前一轮结束，每个请求保留自己的视图、运行时和完成时机
     final version = _layoutVersion;
     final previous = _pendingLayout;
@@ -61,7 +65,10 @@ class GraphMDSLayout<V, E> extends RectStaticGraphLayout<V, E> {
 
       if (nodes.isEmpty) return;
 
-      final layoutCenter = Offset(center[0].resolve(view.width), center[1].resolve(view.height));
+      final layoutCenter = Offset(
+        center[0].resolve(view.width),
+        center[1].resolve(view.height),
+      );
 
       if (nodes.length == 1) {
         final lr = layout[nodes.first];
@@ -71,7 +78,12 @@ class GraphMDSLayout<V, E> extends RectStaticGraphLayout<V, E> {
       }
 
       if (nodes.length > _maxNodesForMds) {
-        _layoutOnCircle(nodes, layout, layoutCenter, min(view.width, view.height) * 0.4);
+        _layoutOnCircle(
+          nodes,
+          layout,
+          layoutCenter,
+          min(view.width, view.height) * 0.4,
+        );
         return;
       }
 
@@ -97,13 +109,22 @@ class GraphMDSLayout<V, E> extends RectStaticGraphLayout<V, E> {
       // 只传递数值数据，最短路、降维和防重叠均在同一个 isolate 中完成。
       final request = (
         n: n,
-        adjacency: distances == null ? buildUndirectedAdjacency(graph, nodes) : null,
+        adjacency: distances == null
+            ? buildUndirectedAdjacency(graph, nodes)
+            : null,
         distances: distances,
         scale: linkDistance.isFinite && linkDistance > 0 ? linkDistance : 50.0,
         radii: radii,
-        bounds: Rect.fromLTWH(-layoutCenter.dx, -layoutCenter.dy, view.width, view.height),
+        bounds: Rect.fromLTWH(
+          -layoutCenter.dx,
+          -layoutCenter.dy,
+          view.width,
+          view.height,
+        ),
       );
-      final computedPositions = kIsWeb ? _computeMDS(request) : await compute(_computeMDS, request);
+      final computedPositions = kIsWeb
+          ? _computeMDS(request)
+          : await compute(_computeMDS, request);
       if (version != _layoutVersion || view.isDisposed) return;
 
       for (var i = 0; i < nodes.length; i++) {
@@ -138,7 +159,11 @@ class GraphMDSLayout<V, E> extends RectStaticGraphLayout<V, E> {
 
   /// 直接投影距离矩阵，返回以原点为中心的坐标，不修改输入矩阵。
   /// [dimension] 为 1 时只保留第一主轴，二维坐标最多返回两条主轴。
-  List<Offset2> runMDS(List<List<double>> distanceList, [int dimension = 2, double distanceScale = 1]) {
+  List<Offset2> runMDS(
+    List<List<double>> distanceList, [
+    int dimension = 2,
+    double distanceScale = 1,
+  ]) {
     final n = distanceList.length;
     if (n == 0) return [];
     if (dimension < 1) throw RangeError.range(dimension, 1, null, 'dimension');
@@ -218,7 +243,12 @@ void _separateNodes(List<Offset2> points, Float64List radii, Rect bounds) {
   }
 }
 
-List<Offset2> _runMDSFlat(Float64List b, int n, int dimension, double distanceScale) {
+List<Offset2> _runMDSFlat(
+  Float64List b,
+  int n,
+  int dimension,
+  double distanceScale,
+) {
   if (n < 2) return List.generate(n, (_) => Offset2(0, 0));
 
   // 不可达距离使用图中最大的有限距离。没有任何路径时以一跳为单位。
@@ -324,7 +354,11 @@ List<Offset2> _projectSvd(Float64List b, int n, int dimension, double scale) {
   }
   final sx = sqrt(sqrt(normX)) * scale;
   final sy = dimension == 1 ? 0.0 : sqrt(sqrt(normY)) * scale;
-  return List.generate(n, (i) => Offset2((co * x[i] + si * y[i]) * sx, (co * y[i] - si * x[i]) * sy), growable: false);
+  return List.generate(
+    n,
+    (i) => Offset2((co * x[i] + si * y[i]) * sx, (co * y[i] - si * x[i]) * sy),
+    growable: false,
+  );
 }
 
 // 原地正交归一化两列，返回有效维度。秩为 1 时第二列保持为零。
@@ -357,7 +391,13 @@ double _dot(Float64List a, Float64List b) {
   return sum;
 }
 
-void _transposeMultiply(Float64List b, Float64List x, Float64List y, Float64List u, Float64List v) {
+void _transposeMultiply(
+  Float64List b,
+  Float64List x,
+  Float64List y,
+  Float64List u,
+  Float64List v,
+) {
   final n = x.length;
   u.fillRange(0, n, 0);
   v.fillRange(0, n, 0);

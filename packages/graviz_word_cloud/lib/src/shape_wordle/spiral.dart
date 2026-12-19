@@ -20,7 +20,10 @@ final class SpiralSearch {
     var theta = 0.0;
     final limit = math.min(50000, part.area * 2);
     // 对大图自适应调节普通螺旋的采样间隔，避免达到步数上限时只搜到中心。
-    final spacing = math.max(1.0, math.sqrt(part.radiusSquared / (1.8 * limit)));
+    final spacing = math.max(
+      1.0,
+      math.sqrt(part.radiusSquared / (1.8 * limit)),
+    );
     for (var step = 0; step < limit; step++) {
       if (shapeAware) {
         final p = field.index(x.round(), y.round());

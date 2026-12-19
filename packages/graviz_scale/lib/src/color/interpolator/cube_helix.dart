@@ -14,7 +14,8 @@ class CubeHelixInterpolator extends ColorSpaceInterpolator<CubeHelixColor> {
   static final _converted = Expando<CubeHelixColor>();
 
   @override
-  CubeHelixColor convert(Color color) => _converted[color] ??= CubeHelixColor.fromColor(color);
+  CubeHelixColor convert(Color color) =>
+      _converted[color] ??= CubeHelixColor.fromColor(color);
 
   @override
   Color mix(CubeHelixColor a, CubeHelixColor b, double alpha, double t) {

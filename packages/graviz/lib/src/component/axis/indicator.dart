@@ -118,10 +118,10 @@ class IndicatorResolvedValue {
   /// Cartesian: y 像素偏移 / Polar: radius
   final double yValue;
 
-  /// [0,1]
+  /// `[0,1]`
   final double xRatio;
 
-  /// [0,1]
+  /// `[0,1]`
   final double yRatio;
 
   const IndicatorResolvedValue({

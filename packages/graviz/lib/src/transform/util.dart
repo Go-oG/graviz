@@ -28,8 +28,7 @@ final class TransformUtil {
     return null;
   }
 
-  static String groupKeyOfRow(DataRow row, Iterable<Object> dims) =>
-      GroupUtil.groupKey(dims.map((dim) => row[dim]));
+  static String groupKeyOfRow(DataRow row, Iterable<Object> dims) => GroupUtil.groupKey(dims.map((dim) => row[dim]));
 
   static String groupKeyOfDatum(Datum datum, Iterable<Object> dims) =>
       GroupUtil.groupKey(dims.map((dim) => datum.rowDimData(dim)));
@@ -52,9 +51,7 @@ final class TransformUtil {
   ) {
     final result = <String, List<Datum>>{};
     for (final datum in datumList) {
-      result
-          .putIfAbsent(groupKeyOfDatum(datum, dims), () => <Datum>[])
-          .add(datum);
+      result.putIfAbsent(groupKeyOfDatum(datum, dims), () => <Datum>[]).add(datum);
     }
     return result;
   }
@@ -120,12 +117,9 @@ final class TransformUtil {
 
   static double deviation(List<num> values) {
     if (values.length <= 1) return 0;
-    final mean =
-        values.fold<double>(0, (sum, value) => sum + value) / values.length;
+    final mean = values.fold<double>(0, (sum, value) => sum + value) / values.length;
     final variance =
-        values
-            .map((value) => math.pow(value - mean, 2).toDouble())
-            .fold<double>(0, (sum, value) => sum + value) /
+        values.map((value) => math.pow(value - mean, 2).toDouble()).fold<double>(0, (sum, value) => sum + value) /
         (values.length - 1);
     return math.sqrt(variance);
   }

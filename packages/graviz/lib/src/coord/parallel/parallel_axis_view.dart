@@ -197,7 +197,7 @@ class ParallelVAxisView extends ParallelAxisView {
     final sy = localValuePosition(range.start);
     final ey = localValuePosition(range.end);
     final dx = resolveVAxisLineX(inside: tickIsInside, tickSize: tickLength);
-    return LineShape(Offset(dx, sy), Offset(dx, ey),dash: axisLine.dash);
+    return LineShape(Offset(dx, sy), Offset(dx, ey), dash: axisLine.dash);
   }
 
   @override
@@ -273,7 +273,7 @@ class ParallelHAxisView extends ParallelAxisView {
     final sx = localValuePosition(range.start);
     final ex = localValuePosition(range.end);
     final dy = resolveHAxisLineY(inside: tickIsInside, tickSize: tickLength);
-    return LineShape(Offset(sx, dy), Offset(ex, dy),dash: axisLine.dash);
+    return LineShape(Offset(sx, dy), Offset(ex, dy), dash: axisLine.dash);
   }
 
   @override

@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:graviz/graviz.dart';
 
-import '../../component/legend/legend_label.dart';
-
 abstract interface class LegendTitle {
   bool get visible;
 

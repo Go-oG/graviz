@@ -86,10 +86,16 @@ class JsonGraphDataProvider<V, E> extends GraphDataProvider<V, E> {
   @override
   FutureOr<Graph<V, E>> buildGraph() {
     if (jsonData.trim().isEmpty) {
-      return Graph<V, E>(directed: directed, allowMultiEdge: allowMultiEdge, allowSelfLoop: allowSelfLoop);
+      return Graph<V, E>(
+        directed: directed,
+        allowMultiEdge: allowMultiEdge,
+        allowSelfLoop: allowSelfLoop,
+      );
     }
     if (shouldUseIsolate(jsonData)) {
-      return Future.sync(() => (isolateManager ?? IsolateManager.shared).parseJson(jsonData)).then(
+      return Future.sync(
+        () => (isolateManager ?? IsolateManager.shared).parseJson(jsonData),
+      ).then(
         (raw) => _graphFromDecodedJson<V, E>(
           raw,
           vertexBuilder: vertexBuilder,
@@ -241,7 +247,11 @@ Graph<V, E> graphFromJson<V, E>(
   String edgeDirectedKey = 'directed',
 }) {
   if (jsonData.trim().isEmpty) {
-    return Graph<V, E>(directed: directed, allowMultiEdge: allowMultiEdge, allowSelfLoop: allowSelfLoop);
+    return Graph<V, E>(
+      directed: directed,
+      allowMultiEdge: allowMultiEdge,
+      allowSelfLoop: allowSelfLoop,
+    );
   }
 
   return _graphFromDecodedJson<V, E>(

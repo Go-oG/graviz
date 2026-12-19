@@ -18,7 +18,14 @@ import 'geo_tile_cache.dart';
 enum _BatchKind { none, pointFill, pointStroked, line, polygon }
 
 /// 复用核心视图的数据节点、动画和瓦片缓存生命周期
-class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRuntime<GeoFeature>, GeoMark> {
+class GeoView
+    extends
+        CoreMarkView<
+          List<GeoFeature>,
+          GeoFeature,
+          MarkLayoutRuntime<GeoFeature>,
+          GeoMark
+        > {
   GeoView(super.context, super.mark);
 
   Rect? _contentBounds;
@@ -92,11 +99,13 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
   }
 
   /// 当前生效的球面旋转角 [lambda, phi, gamma]
-  List<double> get effectiveRotate => _runtimeRotate ?? mark.projection.rotate ?? const [0.0, 0.0, 0.0];
+  List<double> get effectiveRotate =>
+      _runtimeRotate ?? mark.projection.rotate ?? const [0.0, 0.0, 0.0];
 
   /// 当前生效的投影配置（叠加运行时球面旋转）
-  GeoProjection get effectiveProjection =>
-      _runtimeRotate == null ? mark.projection : mark.projection.copyWith(rotate: _runtimeRotate);
+  GeoProjection get effectiveProjection => _runtimeRotate == null
+      ? mark.projection
+      : mark.projection.copyWith(rotate: _runtimeRotate);
 
   /// 运行时更新球面旋转角并触发重新投影（如正射地球拖拽旋转）
   void setRuntimeRotate(List<double> rotate) {
@@ -112,9 +121,13 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
   bool get isInteractive => mark.interactive && super.isInteractive;
 
   @override
-  bool get enableTileCache => !inAnimation && mark.tileCache && contextNull?.option.advanceConfig.enableMarkTiling == true;
+  bool get enableTileCache =>
+      !inAnimation &&
+      mark.tileCache &&
+      contextNull?.option.advanceConfig.enableMarkTiling == true;
 
-  double get cameraScale => math.max(coord.contentScale.dx.abs(), coord.contentScale.dy.abs());
+  double get cameraScale =>
+      math.max(coord.contentScale.dx.abs(), coord.contentScale.dy.abs());
 
   @override
   TileCacher createTileCacher(TileMeta meta) => GeoTileCacher(
@@ -141,7 +154,10 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
   }
 
   @override
-  Future<void> onUpdateShapePosition({List<MarkElement>? nodes, List<MarkElement>? edges}) {
+  Future<void> onUpdateShapePosition({
+    List<MarkElement>? nodes,
+    List<MarkElement>? edges,
+  }) {
     _geometryDirty = true;
     return super.onUpdateShapePosition(nodes: nodes, edges: edges);
   }
@@ -211,7 +227,11 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
       List<MarkElement>? secondary;
       List<MarkElement>? elevated;
       for (final element in visible) {
-        if (element is! MarkElement || element.removed || !vertexElementSet.contains(element)) continue;
+        if (element is! MarkElement ||
+            element.removed ||
+            !vertexElementSet.contains(element)) {
+          continue;
+        }
         final isElevated = _isElevatedElement(element);
         if (isElevated) {
           (elevated ??= <MarkElement>[]).add(element);
@@ -246,7 +266,9 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
     if (mode == GeoScaleMode.world) {
       coord.paintContent(canvas, () {
         for (final element in elements) {
-          if (element is MarkElement && !element.removed && vertexElementSet.contains(element)) {
+          if (element is MarkElement &&
+              !element.removed &&
+              vertexElementSet.contains(element)) {
             element.drawLabel(canvas, viewport);
           }
         }
@@ -255,10 +277,18 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
     }
 
     final zoom = cameraScale;
-    final labelScale = mode == GeoScaleMode.screen ? 1.0 : math.sqrt(math.max(zoom, 1e-6));
-    final clipRect = mark.label?.ignoreViewportClip == true || !mark.clip ? null : selfBox;
+    final labelScale = mode == GeoScaleMode.screen
+        ? 1.0
+        : math.sqrt(math.max(zoom, 1e-6));
+    final clipRect = mark.label?.ignoreViewportClip == true || !mark.clip
+        ? null
+        : selfBox;
     for (final element in elements) {
-      if (element is! MarkElement || element.removed || !vertexElementSet.contains(element)) continue;
+      if (element is! MarkElement ||
+          element.removed ||
+          !vertexElementSet.contains(element)) {
+        continue;
+      }
       for (final label in element.labels) {
         if (!label.show || label.alpha <= 0) continue;
         final anchor = label.offset;
@@ -289,7 +319,8 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
   }
 
   static bool _isElevatedElement(MarkElement element) =>
-      element.containsState(NodeState.active) || element.containsState(NodeState.selected);
+      element.containsState(NodeState.active) ||
+      element.containsState(NodeState.selected);
 
   static bool _hasDynamicVisualState(MarkElement element) {
     final shape = element.shape;
@@ -305,7 +336,9 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
 
   @override
   PaintResult onDrawEdges(Canvas2 canvas, Boundary viewPort) =>
-      edgeElementSet.isEmpty ? PaintResult.none : super.onDrawEdges(canvas, viewPort);
+      edgeElementSet.isEmpty
+      ? PaintResult.none
+      : super.onDrawEdges(canvas, viewPort);
 
   @override
   PaintResult onDrawNodes(Canvas2 canvas, Boundary viewPort) {
@@ -336,7 +369,11 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
             final paint = batchStyle!.asPaint(true, strokeWidth: diameter)
               ..color = batchStyle!.fillColor!
               ..strokeCap = StrokeCap.round;
-            canvas.drawRawPoints(PointMode.points, Float32List.sublistView(_points, 0, used), paint);
+            canvas.drawRawPoints(
+              PointMode.points,
+              Float32List.sublistView(_points, 0, used),
+              paint,
+            );
             canvas.restore();
             used = 0;
             painted = true;
@@ -346,9 +383,13 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
             final points = Float32List.sublistView(_points, 0, used);
             canvas.save();
             canvas.translate(origin.dx, origin.dy);
-            final outerPaint = batchStyle!.asPaint(true, strokeWidth: diameter + batchStrokeWidth)
-              ..color = batchStyle!.strokeColor!
-              ..strokeCap = StrokeCap.round;
+            final outerPaint =
+                batchStyle!.asPaint(
+                    true,
+                    strokeWidth: diameter + batchStrokeWidth,
+                  )
+                  ..color = batchStyle!.strokeColor!
+                  ..strokeCap = StrokeCap.round;
             canvas.drawRawPoints(PointMode.points, points, outerPaint);
             final innerPaint = batchStyle!.asPaint(true, strokeWidth: diameter)
               ..color = batchStyle!.fillColor!
@@ -362,7 +403,10 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
           if (batchPath != null) {
             canvas.save();
             canvas.translate(origin.dx, origin.dy);
-            canvas.drawPath(batchPath!, batchStyle!.asPaint(true, strokeWidth: batchStrokeWidth));
+            canvas.drawPath(
+              batchPath!,
+              batchStyle!.asPaint(true, strokeWidth: batchStrokeWidth),
+            );
             canvas.restore();
             batchPath = null;
             painted = true;
@@ -375,7 +419,10 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
               canvas.drawPath(batchPath!, batchStyle!.asPaint(false));
             }
             if (batchStyle!.canDrawStroke) {
-              canvas.drawPath(batchPath!, batchStyle!.asPaint(true, strokeWidth: batchStrokeWidth));
+              canvas.drawPath(
+                batchPath!,
+                batchStyle!.asPaint(true, strokeWidth: batchStrokeWidth),
+              );
             }
             canvas.restore();
             batchPath = null;
@@ -389,7 +436,9 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
     }
 
     for (final element in candidates) {
-      if (element is! MarkElement || element.removed || !vertexElementSet.contains(element)) {
+      if (element is! MarkElement ||
+          element.removed ||
+          !vertexElementSet.contains(element)) {
         continue;
       }
       if (!recordingStatic && _isElevatedElement(element)) {
@@ -397,8 +446,13 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
         continue;
       }
       final shape = element.shape;
-      final part = shape is GeoFeatureShape && shape.layers.length == 1 ? shape.layers.single : null;
-      final style = shape is GeoFeatureShape && shape.useLayerStyle && part != null ? part.style : element.style;
+      final part = shape is GeoFeatureShape && shape.layers.length == 1
+          ? shape.layers.single
+          : null;
+      final style =
+          shape is GeoFeatureShape && shape.useLayerStyle && part != null
+          ? part.style
+          : element.style;
       final data = part?.shape.geometry;
       final plain =
           data != null &&
@@ -413,7 +467,9 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
           shape.scaleY == 1 &&
           shape.dash.isEmpty &&
           shape.pathWidth == null &&
-          (recordingStatic || (shape.fillStyleFilter == null && shape.strokeStyleFilter == null)) &&
+          (recordingStatic ||
+              (shape.fillStyleFilter == null &&
+                  shape.strokeStyleFilter == null)) &&
           element.colorFilter == null &&
           style.shadow.isEmpty &&
           style.fillGradient == null &&
@@ -445,7 +501,9 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
 
       if (kind == _BatchKind.none) {
         flush();
-        if (recordingStatic && (shape.fillStyleFilter != null || shape.strokeStyleFilter != null)) {
+        if (recordingStatic &&
+            (shape.fillStyleFilter != null ||
+                shape.strokeStyleFilter != null)) {
           final prevFill = shape.fillStyleFilter;
           final prevStroke = shape.strokeStyleFilter;
           shape
@@ -473,20 +531,31 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
         continue;
       }
       final effectiveRadius = child.effectiveRadius;
-      final effectiveStroke = resolveGeoScaledSize(style.strokeWidth, zoom, mark.strokeScaleMode);
-      final isPoint = kind == _BatchKind.pointFill || kind == _BatchKind.pointStroked;
+      final effectiveStroke = resolveGeoScaledSize(
+        style.strokeWidth,
+        zoom,
+        mark.strokeScaleMode,
+      );
+      final isPoint =
+          kind == _BatchKind.pointFill || kind == _BatchKind.pointStroked;
       final size = isPoint ? effectiveRadius * 2 : 0.0;
-      if (batchKind != kind || batchStyle != style || diameter != size || batchStrokeWidth != effectiveStroke) {
+      if (batchKind != kind ||
+          batchStyle != style ||
+          diameter != size ||
+          batchStrokeWidth != effectiveStroke) {
         flush();
       }
       batchKind = kind;
       batchStyle = style;
       diameter = size;
       batchStrokeWidth = effectiveStroke;
-      final visible = viewPort.asRect.shift(-child.offset).inflate(effectiveRadius + effectiveStroke * 2 + 1);
+      final visible = viewPort.asRect
+          .shift(-child.offset)
+          .inflate(effectiveRadius + effectiveStroke * 2 + 1);
       if (isPoint) {
         data!.drawPoints((base, coords) {
-          final dx = base.dx + child.offset.dx - origin.dx, dy = base.dy + child.offset.dy - origin.dy;
+          final dx = base.dx + child.offset.dx - origin.dx,
+              dy = base.dy + child.offset.dy - origin.dy;
           for (var i = 0; i < coords.length; i += 2) {
             if (used == _points.length) {
               flush();
@@ -540,4 +609,3 @@ class GeoView extends CoreMarkView<List<GeoFeature>, GeoFeature, MarkLayoutRunti
     super.requestLayout(reason);
   }
 }
-

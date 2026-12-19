@@ -8,7 +8,9 @@ const _kSmall = 1e-10;
 abstract class VennUtil {
   static double intersectionArea(List<VennCircle> circles, [VennStats? stats]) {
     List<VennPoint> intersectionPoints = getIntersectionPoints(circles);
-    List<VennPoint> innerPoints = intersectionPoints.where((p) => containedInCircles(p, circles)).toList();
+    List<VennPoint> innerPoints = intersectionPoints
+        .where((p) => containedInCircles(p, circles))
+        .toList();
     double arcArea = 0;
     double polygonArea = 0;
     List<VennArc> arcs = [];
@@ -41,7 +43,10 @@ abstract class VennUtil {
             double a = a2 - angleDiff / 2;
             double width = distance(
               midPoint,
-              VennPoint(circle.x + circle.radius * sin(a), circle.y + circle.radius * cos(a)),
+              VennPoint(
+                circle.x + circle.radius * sin(a),
+                circle.y + circle.radius * cos(a),
+              ),
             );
 
             if (width > circle.radius * 2) {
@@ -70,7 +75,8 @@ abstract class VennUtil {
 
       bool disjoint = false;
       for (int i = 0; i < circles.length; ++i) {
-        if (distance(circles[i], smallest) > (smallest.radius - circles[i].radius).abs()) {
+        if (distance(circles[i], smallest) >
+            (smallest.radius - circles[i].radius).abs()) {
           disjoint = true;
           break;
         }
@@ -116,7 +122,10 @@ abstract class VennUtil {
     List<VennPoint> ret = [];
     for (var i = 0; i < circles.length; ++i) {
       for (var j = i + 1; j < circles.length; ++j) {
-        List<VennPoint> intersect = circleCircleIntersection(circles[i], circles[j]);
+        List<VennPoint> intersect = circleCircleIntersection(
+          circles[i],
+          circles[j],
+        );
         for (var k = 0; k < intersect.length; ++k) {
           final p = intersect[k];
           p.parentIndex = [i, j];
@@ -128,7 +137,8 @@ abstract class VennUtil {
   }
 
   static double circleArea(double r, double width) {
-    return r * r * acos(1 - width / r) - (r - width) * sqrt(width * (2 * r - width));
+    return r * r * acos(1 - width / r) -
+        (r - width) * sqrt(width * (2 * r - width));
   }
 
   static double distance(VennPoint p1, VennPoint p2) {
@@ -146,12 +156,16 @@ abstract class VennUtil {
       return pi * min(r1, r2) * min(r1, r2);
     }
 
-    var w1 = r1 - (d * d - r2 * r2 + r1 * r1) / (2 * d), w2 = r2 - (d * d - r1 * r1 + r2 * r2) / (2 * d);
+    var w1 = r1 - (d * d - r2 * r2 + r1 * r1) / (2 * d),
+        w2 = r2 - (d * d - r1 * r1 + r2 * r2) / (2 * d);
 
     return circleArea(r1, w1) + circleArea(r2, w2);
   }
 
-  static List<VennPoint> circleCircleIntersection(VennCircle p1, VennCircle p2) {
+  static List<VennPoint> circleCircleIntersection(
+    VennCircle p1,
+    VennCircle p2,
+  ) {
     var d = distance(p1, p2), r1 = p1.radius, r2 = p2.radius;
 
     if ((d >= (r1 + r2)) || (d <= (r1 - r2).abs())) {
@@ -207,7 +221,13 @@ abstract class VennUtil {
     return src.map((v) => v * scale).toList();
   }
 
-  static void weightedSum(List<double> ret, double w1, List<double> v1, double w2, List<double> v2) {
+  static void weightedSum(
+    List<double> ret,
+    double w1,
+    List<double> v1,
+    double w2,
+    List<double> v2,
+  ) {
     for (int j = 0; j < ret.length; ++j) {
       ret[j] = w1 * v1[j] + w2 * v2[j];
     }
@@ -219,7 +239,12 @@ abstract class VennUtil {
     }
   }
 
-  static double bisect(double Function(double v) f, double a, double b, VennConfig config) {
+  static double bisect(
+    double Function(double v) f,
+    double a,
+    double b,
+    VennConfig config,
+  ) {
     final maxIterations = config.maxIterations;
     final tolerance = config.tolerance;
     final fA = f(a);

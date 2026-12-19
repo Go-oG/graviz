@@ -67,12 +67,8 @@ class JitterXYTransform extends MarkTransform {
     }
 
     for (final datum in input) {
-      final xList = _enableX
-          ? _jitterList(datum, isX: true, padding: paddingX, seed: 17)
-          : null;
-      final yList = _enableY
-          ? _jitterList(datum, isX: false, padding: paddingY, seed: 29)
-          : null;
+      final xList = _enableX ? _jitterList(datum, isX: true, padding: paddingX, seed: 17) : null;
+      final yList = _enableY ? _jitterList(datum, isX: false, padding: paddingY, seed: 29) : null;
       if (xList != null) datum.xList = xList;
       if (yList != null) datum.yList = yList;
     }
@@ -85,9 +81,7 @@ class JitterXYTransform extends MarkTransform {
     required double padding,
     required int seed,
   }) {
-    final vp = isX
-        ? TransformUtil.findBandX(datum)
-        : TransformUtil.findBandY(datum);
+    final vp = isX ? TransformUtil.findBandX(datum) : TransformUtil.findBandY(datum);
     if (vp == null || vp.band == null) {
       return null;
     }

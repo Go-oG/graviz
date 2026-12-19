@@ -33,12 +33,20 @@ class RepeatMatrix extends Composition {
       }
       cells.add(FlexItem(composition: CoordComposition(item.id)));
       if (cells.length == columnCount) {
-        rows.add(FlexItem(composition: SpaceFlex(children: cells, direction: Direction.h, gap: gap)));
+        rows.add(
+          FlexItem(
+            composition: SpaceFlex(children: cells, direction: Direction.h, gap: gap),
+          ),
+        );
         cells = <FlexItem>[];
       }
     }
     if (cells.isNotEmpty) {
-      rows.add(FlexItem(composition: SpaceFlex(children: cells, direction: Direction.h, gap: gap)));
+      rows.add(
+        FlexItem(
+          composition: SpaceFlex(children: cells, direction: Direction.h, gap: gap),
+        ),
+      );
     }
     return SpaceFlex(
       children: rows,

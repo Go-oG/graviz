@@ -55,7 +55,9 @@ class QuantileScale<Out> extends ThresholdScale<Out> {
   @override
   List<num> getTicks() {
     if (domain.isEmpty) return const [];
-    final bounds = nice ? niceTickMethod.ticks(domain.first, domain.last, tickCount) : domain;
+    final bounds = nice
+        ? niceTickMethod.ticks(domain.first, domain.last, tickCount)
+        : domain;
     if (bounds.isEmpty) return const [];
     return tickMethod.ticks(bounds.first, bounds.last, tickCount);
   }
@@ -64,7 +66,8 @@ class QuantileScale<Out> extends ThresholdScale<Out> {
   ScaleType get scaleType => ScaleType.quantile;
 }
 
-List<num> _sortedSamples(List<num> samples) => samples.where((v) => v.isFinite).toList()..sort();
+List<num> _sortedSamples(List<num> samples) =>
+    samples.where((v) => v.isFinite).toList()..sort();
 
 /// 在已排序数组中按百分位计算分位值
 num? _quantileSorted(List<num> arr, num percentage) {

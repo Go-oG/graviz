@@ -12,7 +12,12 @@ abstract class GForce<V, E> {
   double get height => viewSize.height;
 
   @mustCallSuper
-  void initialize(Context context, ForceGraph<V, E> graph, LCG lcg, Size viewSize) {
+  void initialize(
+    Context context,
+    ForceGraph<V, E> graph,
+    LCG lcg,
+    Size viewSize,
+  ) {
     this.viewSize = viewSize;
     layoutResult = graph;
   }
@@ -22,7 +27,8 @@ abstract class GForce<V, E> {
   void onFinish() {}
 }
 
-typedef GForceFun<D> = double Function(Vertex<D> node, int index, Size viewSize);
+typedef GForceFun<D> =
+    double Function(Vertex<D> node, int index, Size viewSize);
 
 double jiggle(double v) {
   return (v - 0.5) * 1e-6;

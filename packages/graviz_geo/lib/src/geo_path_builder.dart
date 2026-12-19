@@ -15,7 +15,12 @@ final class GeoBounds {
   final double maxLng;
   final double maxLat;
 
-  const GeoBounds({required this.minLng, required this.minLat, required this.maxLng, required this.maxLat});
+  const GeoBounds({
+    required this.minLng,
+    required this.minLat,
+    required this.maxLng,
+    required this.maxLat,
+  });
 
   double get width => maxLng - minLng;
 
@@ -43,7 +48,9 @@ final class GeoPathBuilder {
       }
     },
   );
-  late final d4.GeoStream _visiblePointStream = _projection.stream(_visiblePointSink);
+  late final d4.GeoStream _visiblePointStream = _projection.stream(
+    _visiblePointSink,
+  );
 
   GeoPathBuilder({
     required this.bounds,
@@ -59,8 +66,13 @@ final class GeoPathBuilder {
     _outline = outline;
     _projection = projection.create();
     final plot = padding.deflateRect(bounds);
-    final explicitTransform = projection.scale != null && projection.translate != null;
-    if (!explicitTransform && projection.fit != GeoFit.none && plot.width > 0 && plot.height > 0 && outline.isNotEmpty) {
+    final explicitTransform =
+        projection.scale != null && projection.translate != null;
+    if (!explicitTransform &&
+        projection.fit != GeoFit.none &&
+        plot.width > 0 &&
+        plot.height > 0 &&
+        outline.isNotEmpty) {
       _fit(plot, outline, fitMargins);
     }
     if (projection.scale case final scale?) _setScale(scale);
@@ -87,8 +99,14 @@ final class GeoPathBuilder {
 
   /// 适配完成后生效的投影平移偏移
   Offset get fittedTranslate => switch (_projection) {
-    d4.GeoIdentity identity => Offset(identity.translate[0].toDouble(), identity.translate[1].toDouble()),
-    d4.GeoProjection proj => Offset(proj.translate[0].toDouble(), proj.translate[1].toDouble()),
+    d4.GeoIdentity identity => Offset(
+      identity.translate[0].toDouble(),
+      identity.translate[1].toDouble(),
+    ),
+    d4.GeoProjection proj => Offset(
+      proj.translate[0].toDouble(),
+      proj.translate[1].toDouble(),
+    ),
     _ => Offset.zero,
   };
 
@@ -134,7 +152,8 @@ final class GeoPathBuilder {
 
   Path buildLine(gt.LineString line) => buildGeometry(line);
 
-  bool get _shouldRewind => normalizeWinding && projection.type != GeoProjectionType.identity;
+  bool get _shouldRewind =>
+      normalizeWinding && projection.type != GeoProjectionType.identity;
 
   /// 向投影流输出单一几何 空值代表球面轮廓
   void streamGeometry(gt.GeometryObject? geometry, d4.GeoStream sink) {
@@ -151,13 +170,21 @@ final class GeoPathBuilder {
       stream.point(point.lng, point.lat, point.alt);
       return;
     }
-    GeoCoord.ofGeometry(geometry, normalizeWinding: _shouldRewind).stream(stream);
+    GeoCoord.ofGeometry(
+      geometry,
+      normalizeWinding: _shouldRewind,
+    ).stream(stream);
   }
 
-  Path buildGeometry(gt.GeometryObject geometry, {double pointRadius = 3}) => _buildGeometry(geometry, pointRadius);
+  Path buildGeometry(gt.GeometryObject geometry, {double pointRadius = 3}) =>
+      _buildGeometry(geometry, pointRadius);
 
   Path buildFeature(GeoFeature feature, {double pointRadius = 3}) =>
-      feature is GeoSphere ? buildSphere() : (feature.geometry == null ? Path() : _buildGeometry(feature.geometry!, pointRadius));
+      feature is GeoSphere
+      ? buildSphere()
+      : (feature.geometry == null
+            ? Path()
+            : _buildGeometry(feature.geometry!, pointRadius));
 
   Path buildSphere() => _buildGeometry(null, 0);
 
@@ -218,7 +245,11 @@ final class GeoPathBuilder {
     return path;
   }
 
-  void _fit(Rect plot, List<GeoFeature> outline, Map<gt.GeometryObject?, double> margins) {
+  void _fit(
+    Rect plot,
+    List<GeoFeature> outline,
+    Map<gt.GeometryObject?, double> margins,
+  ) {
     _setScale(150);
     _setTranslate(Offset.zero);
     var left = double.infinity, top = double.infinity;
@@ -275,8 +306,14 @@ final class GeoPathBuilder {
     final center = frame.center;
     // 图标与描边在画布中保持固定尺寸 仅在接触边缘时收缩适配比例
     for (final (rect, margin) in measured) {
-      final dx = math.max((rect.left - center.dx).abs(), (rect.right - center.dx).abs());
-      final dy = math.max((rect.top - center.dy).abs(), (rect.bottom - center.dy).abs());
+      final dx = math.max(
+        (rect.left - center.dx).abs(),
+        (rect.right - center.dx).abs(),
+      );
+      final dy = math.max(
+        (rect.top - center.dy).abs(),
+        (rect.bottom - center.dy).abs(),
+      );
       if (dx > 0) k = math.min(k, math.max(plot.width / 2 - margin, 1e-9) / dx);
       if (dy > 0 && projection.fit != GeoFit.width) {
         k = math.min(k, math.max(plot.height / 2 - margin, 1e-9) / dy);
@@ -319,11 +356,19 @@ final class GeoPathBuilder {
       _visitGeometry(feature.geometry, visit);
     }
     return minLng.isFinite
-        ? GeoBounds(minLng: minLng, minLat: minLat, maxLng: maxLng, maxLat: maxLat)
+        ? GeoBounds(
+            minLng: minLng,
+            minLat: minLat,
+            maxLng: maxLng,
+            maxLat: maxLat,
+          )
         : const GeoBounds(minLng: 0, minLat: 0, maxLng: 1, maxLat: 1);
   }
 
-  static void _visitGeometry(gt.GeometryObject? geometry, void Function(gt.Position) visit) {
+  static void _visitGeometry(
+    gt.GeometryObject? geometry,
+    void Function(gt.Position) visit,
+  ) {
     switch (geometry) {
       case gt.Point point:
         visit(point.coordinates);

@@ -24,7 +24,10 @@ class TidyTreeLayout<D> extends RectTreeLayout<D> {
 
   late final BuchheimEngine<D> _buchheim = BuchheimEngine<D>();
   final _scratch = <tidy.TidyNode>[];
-  late final _nonLayeredEngine = tidy.InnerTidyLayout(parentChildMargin: levelGap ?? 40, peerMargin: nodeGap ?? 8);
+  late final _nonLayeredEngine = tidy.InnerTidyLayout(
+    parentChildMargin: levelGap ?? 40,
+    peerMargin: nodeGap ?? 8,
+  );
 
   TidyTreeLayout({
     this.mode = TidyTreeMode.layered,
@@ -48,8 +51,11 @@ class TidyTreeLayout<D> extends RectTreeLayout<D> {
     if (mode == TidyTreeMode.nonLayered && splitFun != null) {
       throw ArgumentError('Use nodeGap for non-layered layout');
     }
-    if (mode == TidyTreeMode.nonLayered && (nodeGapFun != null || levelGapFun != null)) {
-      throw ArgumentError('Use fixed nodeGap and levelGap for non-layered layout');
+    if (mode == TidyTreeMode.nonLayered &&
+        (nodeGapFun != null || levelGapFun != null)) {
+      throw ArgumentError(
+        'Use fixed nodeGap and levelGap for non-layered layout',
+      );
     }
   }
 
@@ -134,11 +140,19 @@ class TidyTreeLayout<D> extends RectTreeLayout<D> {
 
   static TreeLinkStyle _defaultLinks(TidyTreeMode mode) => switch (mode) {
     TidyTreeMode.uniform => TreeLinkStyle.smooth,
-    TidyTreeMode.layered => const TreeLinkStyle(TreeLink.elbow, anchor: EdgeAnchorMode.directionSide, cornerRadius: 5),
-    TidyTreeMode.nonLayered => const TreeLinkStyle(TreeLink.cubic, anchor: EdgeAnchorMode.directionSide),
+    TidyTreeMode.layered => const TreeLinkStyle(
+      TreeLink.elbow,
+      anchor: EdgeAnchorMode.directionSide,
+      cornerRadius: 5,
+    ),
+    TidyTreeMode.nonLayered => const TreeLinkStyle(
+      TreeLink.cubic,
+      anchor: EdgeAnchorMode.directionSide,
+    ),
   };
 
-  static double _defaultSplit<T>(TreeNode<T> a, TreeNode<T> b) => identical(a.parent, b.parent) ? 1.0 : 2.0;
+  static double _defaultSplit<T>(TreeNode<T> a, TreeNode<T> b) =>
+      identical(a.parent, b.parent) ? 1.0 : 2.0;
 
   @override
   bool get supportChildLayout => false;
@@ -147,18 +161,28 @@ class TidyTreeLayout<D> extends RectTreeLayout<D> {
   bool get canDrillDown => false;
 
   @override
-  bool get horizontalLinks => direction == Direction.ltr || direction == Direction.rtl || direction == Direction.h;
+  bool get horizontalLinks =>
+      direction == Direction.ltr ||
+      direction == Direction.rtl ||
+      direction == Direction.h;
 
   bool get _isVertical => !horizontalLinks;
 
   @override
-  void onLayout(CoreMarkView view, TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> layout, _) {
+  void onLayout(
+    CoreMarkView view,
+    TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> layout,
+    _,
+  ) {
     layoutNodes(view, layout);
     syncLineEdges(layout);
   }
 
   /// 仅计算节点位置（不含连线同步），供组合布局复用
-  List<Rect2LayoutAttr> layoutNodes(CoreMarkView view, TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> layout) {
+  List<Rect2LayoutAttr> layoutNodes(
+    CoreMarkView view,
+    TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> layout,
+  ) {
     final root = layout.layoutRoot;
     if (root == null) return const [];
     return switch (mode) {
@@ -275,7 +299,9 @@ class TidyTreeLayout<D> extends RectTreeLayout<D> {
     TreeNode<D> root,
   ) {
     final vertical = _isVertical;
-    final sign = direction == Direction.rtl || direction == Direction.btt ? -1 : 1;
+    final sign = direction == Direction.rtl || direction == Direction.btt
+        ? -1
+        : 1;
     double breadth(Rect2LayoutAttr a) => vertical ? a.width : a.height;
     double thickness(Rect2LayoutAttr a) => vertical ? a.height : a.width;
     final levels = <double>[];
@@ -329,7 +355,12 @@ class TidyTreeLayout<D> extends RectTreeLayout<D> {
         attr.y += pad - top;
       }
     } else {
-      fitRect2Attrs(attrs: attrs, viewSize: view.size, fitMode: fitMode, padding: padding);
+      fitRect2Attrs(
+        attrs: attrs,
+        viewSize: view.size,
+        fitMode: fitMode,
+        padding: padding,
+      );
     }
     return attrs;
   }
@@ -348,7 +379,8 @@ class TidyTreeLayout<D> extends RectTreeLayout<D> {
       final h = size.height.isFinite && size.height > 0 ? size.height : 24.0;
       final i = attrs.length;
       if (i == _scratch.length) _scratch.add(tidy.TidyNode());
-      final current = _scratch[i]..reset(parent, vertical ? w : h, vertical ? h : w);
+      final current = _scratch[i]
+        ..reset(parent, vertical ? w : h, vertical ? h : w);
       parent?.children.add(current);
       attrs.add(dr[node]);
     }
@@ -366,7 +398,11 @@ class TidyTreeLayout<D> extends RectTreeLayout<D> {
     return attrs;
   }
 
-  void _applyNonLayeredResult(CoreMarkView view, List<tidy.TidyNode> tidyNodes, List<Rect2LayoutAttr> attrs) {
+  void _applyNonLayeredResult(
+    CoreMarkView view,
+    List<tidy.TidyNode> tidyNodes,
+    List<Rect2LayoutAttr> attrs,
+  ) {
     var left = double.infinity;
     var right = double.negativeInfinity;
     var top = double.infinity;
@@ -385,7 +421,10 @@ class TidyTreeLayout<D> extends RectTreeLayout<D> {
       if (b > bottom) bottom = b;
     }
 
-    if (!left.isFinite || !right.isFinite || !top.isFinite || !bottom.isFinite) {
+    if (!left.isFinite ||
+        !right.isFinite ||
+        !top.isFinite ||
+        !bottom.isFinite) {
       return;
     }
 
@@ -404,7 +443,10 @@ class TidyTreeLayout<D> extends RectTreeLayout<D> {
         scaleX = availableWidth / spanWidth;
         scaleY = availableHeight / spanHeight;
       case TreeFitMode.contain:
-        final scale = math.min(availableWidth / spanWidth, availableHeight / spanHeight);
+        final scale = math.min(
+          availableWidth / spanWidth,
+          availableHeight / spanHeight,
+        );
         scaleX = scale;
         scaleY = scale;
       case TreeFitMode.none:

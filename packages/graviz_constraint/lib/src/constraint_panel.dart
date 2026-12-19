@@ -37,10 +37,14 @@ class ConstraintPanel extends MultiChildRenderObjectWidget {
       textDirection ?? Directionality.maybeOf(context) ?? TextDirection.ltr;
 
   @override
-  RenderBox createRenderObject(BuildContext context) => _RenderConstraintPanel(this, _direction(context));
+  RenderBox createRenderObject(BuildContext context) =>
+      _RenderConstraintPanel(this, _direction(context));
 
   @override
-  void updateRenderObject(BuildContext context, covariant RenderBox renderObject) {
+  void updateRenderObject(
+    BuildContext context,
+    covariant RenderBox renderObject,
+  ) {
     (renderObject as _RenderConstraintPanel).update(this, _direction(context));
   }
 }
@@ -58,7 +62,12 @@ class ConstraintChild extends ParentDataWidget<ConstraintPanelParentData> {
   final String id;
   final ConfigureConstraint? configure;
 
-  const ConstraintChild({super.key, required this.id, this.configure, required super.child});
+  const ConstraintChild({
+    super.key,
+    required this.id,
+    this.configure,
+    required super.child,
+  });
 
   @override
   Type get debugTypicalAncestorWidgetClass => ConstraintPanel;
@@ -125,13 +134,17 @@ class _RenderConstraintPanel extends RenderBox
 
   @override
   void setupParentData(RenderBox child) {
-    if (child.parentData is! ConstraintPanelParentData) child.parentData = ConstraintPanelParentData();
+    if (child.parentData is! ConstraintPanelParentData) {
+      child.parentData = ConstraintPanelParentData();
+    }
   }
 
-  ConstraintPanelParentData _data(RenderBox child) => child.parentData! as ConstraintPanelParentData;
+  ConstraintPanelParentData _data(RenderBox child) =>
+      child.parentData! as ConstraintPanelParentData;
 
   @override
-  Size computeDryLayout(BoxConstraints constraints) => _layout(constraints, dry: true);
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _layout(constraints, dry: true);
 
   @override
   void performLayout() {
@@ -144,7 +157,8 @@ class _RenderConstraintPanel extends RenderBox
       _lastBounds = bounds;
       _sampler.invalidate();
     }
-    ConstraintLayoutResult measure(ConstraintSet? set) => _solve(bounds, set, dry: dry);
+    ConstraintLayoutResult measure(ConstraintSet? set) =>
+        _solve(bounds, set, dry: dry);
     final frame = motion == null
         ? MotionFrame.fromLayout(measure(_panel.constraintSet))
         : _sampler.sample(motion, measure, dry: dry);
@@ -159,7 +173,10 @@ class _RenderConstraintPanel extends RenderBox
           data.visible = node.isVisible;
           markNeedsSemanticsUpdate();
         }
-        child.layout(BoxConstraints.tight(node.rect.size), parentUsesSize: true);
+        child.layout(
+          BoxConstraints.tight(node.rect.size),
+          parentUsesSize: true,
+        );
       }
     }
     return bounds.constrain(frame.size);
@@ -175,15 +192,23 @@ class _RenderConstraintPanel extends RenderBox
       ..translateByDouble(-cx, -cy, 0, 1);
   }
 
-  ConstraintLayoutResult _solve(BoxConstraints bounds, ConstraintSet? set, {required bool dry}) {
+  ConstraintLayoutResult _solve(
+    BoxConstraints bounds,
+    ConstraintSet? set, {
+    required bool dry,
+  }) {
     final helpers = [
-      for (final data in [..._panel.helpers, ...?set?.allHelpers]) createConstraintNode(data, set),
+      for (final data in [..._panel.helpers, ...?set?.allHelpers])
+        createConstraintNode(data, set),
     ];
     final children = <RenderBox, _ChildMeasurement>{};
     for (var child = firstChild; child != null; child = childAfter(child)) {
       final data = _data(child);
       final measurement = _ChildMeasurement(child, bounds.loosen(), dry: dry);
-      final node = ConstraintNode(id: data.id!, intrinsicSize: measurement.size);
+      final node = ConstraintNode(
+        id: data.id!,
+        intrinsicSize: measurement.size,
+      );
       data.configure?.call(node);
       set?.applyTo(node);
       measurement.configure(node);
@@ -194,7 +219,10 @@ class _RenderConstraintPanel extends RenderBox
     // 再让依赖文本高度和基线的节点参与下一轮求解。
     for (var pass = 0; pass < 5; pass++) {
       final result = measureConstraintNodes(
-        [for (final measurement in children.values) measurement.node, ...helpers],
+        [
+          for (final measurement in children.values) measurement.node,
+          ...helpers,
+        ],
         constraints: bounds,
         textDirection: _direction,
         parentWidthMode: _panel.parentWidthMode,
@@ -231,7 +259,8 @@ class _RenderConstraintPanel extends RenderBox
   void _paintChild(PaintingContext context, Offset origin, RenderBox child) {
     final data = _data(child);
     final local = data.transform;
-    void draw(PaintingContext context, Offset offset) => context.paintChild(child, offset);
+    void draw(PaintingContext context, Offset offset) =>
+        context.paintChild(child, offset);
     void transformed(PaintingContext context, Offset offset) {
       if (local == null) {
         draw(context, offset);
@@ -261,13 +290,26 @@ class _RenderConstraintPanel extends RenderBox
       if (!paintsChild(child)) continue;
       final target = child;
       final data = _data(target);
-      bool hit(BoxHitTestResult result, Offset p) => target.hitTest(result, position: p);
+      bool hit(BoxHitTestResult result, Offset p) =>
+          target.hitTest(result, position: p);
       if (data.transform == null) {
-        if (result.addWithPaintOffset(offset: data.offset, position: position, hitTest: hit)) return true;
+        if (result.addWithPaintOffset(
+          offset: data.offset,
+          position: position,
+          hitTest: hit,
+        )) {
+          return true;
+        }
       } else {
         final transform = Matrix4.identity();
         applyPaintTransform(target, transform);
-        if (result.addWithPaintTransform(transform: transform, position: position, hitTest: hit)) return true;
+        if (result.addWithPaintTransform(
+          transform: transform,
+          position: position,
+          hitTest: hit,
+        )) {
+          return true;
+        }
       }
     }
     return false;
@@ -303,15 +345,24 @@ class _ChildMeasurement {
     var mode = node.heightMode;
     for (final constraint in node.constraintList) {
       if (constraint is BaselineOffsetConstraint) _autoBaseline = false;
-      if (constraint is DimensionConstraint && constraint.axis == AxisDir.vertical) mode = constraint.mode;
-      if (constraint is PercentConstraint && constraint.axis == AxisDir.vertical) mode = SizeMode.matchConstraint;
+      if (constraint is DimensionConstraint &&
+          constraint.axis == AxisDir.vertical) {
+        mode = constraint.mode;
+      }
+      if (constraint is PercentConstraint &&
+          constraint.axis == AxisDir.vertical) {
+        mode = SizeMode.matchConstraint;
+      }
     }
     _wrapHeight = mode == SizeMode.wrap || mode == SizeMode.constrainedWrap;
     if (_autoBaseline && _baseline != null) node.baselineOffset(_baseline!);
   }
 
   bool remeasure(Size solved, BoxConstraints bounds) {
-    if ((solved.width - size.width).abs() < 1e-7 && (solved.height - size.height).abs() < 1e-7) return false;
+    if ((solved.width - size.width).abs() < 1e-7 &&
+        (solved.height - size.height).abs() < 1e-7) {
+      return false;
+    }
     final next = BoxConstraints(
       minWidth: solved.width,
       maxWidth: solved.width,
@@ -320,7 +371,10 @@ class _ChildMeasurement {
     );
     size = _measure(next);
     final baseline = _autoBaseline ? _readBaseline(next) : _baseline;
-    final intrinsic = Size(node.intrinsicWidth, _wrapHeight ? size.height : node.intrinsicHeight);
+    final intrinsic = Size(
+      node.intrinsicWidth,
+      _wrapHeight ? size.height : node.intrinsicHeight,
+    );
     if (intrinsic == node.intrinsicSize && _baseline == baseline) return false;
     _baseline = baseline;
     node = node.copyWith(intrinsicSize: intrinsic);

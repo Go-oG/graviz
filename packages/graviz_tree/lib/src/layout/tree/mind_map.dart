@@ -34,7 +34,11 @@ class TreeMindMapLayout<D> extends RectTreeLayout<D> {
     this.keepOrder = true,
     super.nodeGapFun,
     super.levelGapFun,
-    super.lineStyle = const TreeLinkStyle(TreeLink.cubic, anchor: EdgeAnchorMode.directionSide, curvature: 0.55),
+    super.lineStyle = const TreeLinkStyle(
+      TreeLink.cubic,
+      anchor: EdgeAnchorMode.directionSide,
+      curvature: 0.55,
+    ),
     super.sizeFun,
     super.nodeSize,
     super.levelGap = 50,
@@ -45,7 +49,11 @@ class TreeMindMapLayout<D> extends RectTreeLayout<D> {
   bool get horizontalLinks => true;
 
   @override
-  void onLayout(CoreMarkView view, TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> dr, _) {
+  void onLayout(
+    CoreMarkView view,
+    TreeLayoutRuntime<D, Rect2LayoutAttr, LineLayoutAttr> dr,
+    _,
+  ) {
     final root = dr.layoutRoot;
     if (root == null) return syncLineEdges(dr);
 
@@ -60,7 +68,12 @@ class TreeMindMapLayout<D> extends RectTreeLayout<D> {
 
     final allAttrs = <Rect2LayoutAttr>[rootLR];
     if (root.childCount == 0) {
-      fitRect2Attrs(attrs: allAttrs, viewSize: view.size, fitMode: fitMode, padding: padding);
+      fitRect2Attrs(
+        attrs: allAttrs,
+        viewSize: view.size,
+        fitMode: fitMode,
+        padding: padding,
+      );
       syncLineEdges(dr);
       return;
     }
@@ -85,7 +98,8 @@ class TreeMindMapLayout<D> extends RectTreeLayout<D> {
           attr.height = size.height;
         },
         separation: (a, b, u, v) {
-          final gap = (u.height + v.height) * 0.5 + m.max(0.0, getNodeGap(a, b));
+          final gap =
+              (u.height + v.height) * 0.5 + m.max(0.0, getNodeGap(a, b));
           return identical(a.parent, b.parent) ? gap : gap * 1.2;
         },
       );
@@ -104,7 +118,12 @@ class TreeMindMapLayout<D> extends RectTreeLayout<D> {
 
     project(left, -1);
     project(right, 1);
-    fitRect2Attrs(attrs: allAttrs, viewSize: view.size, fitMode: fitMode, padding: padding);
+    fitRect2Attrs(
+      attrs: allAttrs,
+      viewSize: view.size,
+      fitMode: fitMode,
+      padding: padding,
+    );
     syncLineEdges(dr);
   }
 

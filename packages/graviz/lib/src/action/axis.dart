@@ -1,13 +1,6 @@
-
 import 'package:graviz/graviz.dart';
 
-enum AxisOp {
-  labelClick,
-  tickClick,
-  titleClick,
-  rangeChange,
-  scaleChange;
-}
+enum AxisOp { labelClick, tickClick, titleClick, rangeChange, scaleChange }
 
 class AxisEvent extends ChartEvent {
   final AxisOp op;

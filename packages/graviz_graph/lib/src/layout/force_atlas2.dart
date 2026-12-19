@@ -28,11 +28,16 @@ class FALayoutAttr extends LayoutAttr {
   _FATransform _transform = _FATransform();
 
   Offset get _displayPosition => offsetPosition(
-    Offset(position.x * _transform.scale + _transform.origin.dx, position.y * _transform.scale + _transform.origin.dy),
+    Offset(
+      position.x * _transform.scale + _transform.origin.dx,
+      position.y * _transform.scale + _transform.origin.dy,
+    ),
   );
 
   void _setDisplayPosition(Offset point) {
-    final local = (point - (layoutOffset ?? Offset.zero) - _transform.origin) / _transform.scale;
+    final local =
+        (point - (layoutOffset ?? Offset.zero) - _transform.origin) /
+        _transform.scale;
     position.setValues(local.dx, local.dy);
   }
 
@@ -41,10 +46,15 @@ class FALayoutAttr extends LayoutAttr {
     if (pin != null) _setDisplayPosition(pin);
   }
 
-  FALayoutAttr({required this.size, required this.id, double x = double.nan, double y = double.nan, this.mass = 1.0})
-    : position = Vector2(x, y),
-      force = Vector2(0, 0),
-      oldForce = Vector2(0, 0);
+  FALayoutAttr({
+    required this.size,
+    required this.id,
+    double x = double.nan,
+    double y = double.nan,
+    this.mass = 1.0,
+  }) : position = Vector2(x, y),
+       force = Vector2(0, 0),
+       oldForce = Vector2(0, 0);
 
   @override
   RectBoundary createBoundary(MarkView view) => RectBoundary.fromCenter(
@@ -56,20 +66,41 @@ class FALayoutAttr extends LayoutAttr {
   @override
   bool updateShapePosition(MarkView view, MarkElement element) {
     final shape = element.shape;
-    if (shape.runtimeType != CircleShape || element.generateShapeType().runtimeType != CircleShapeSpec) return false;
-    (shape as CircleShape).updateGeometry(_displayPosition, size.shortestSide * _transform.scale / 2);
+    if (shape.runtimeType != CircleShape ||
+        element.generateShapeType().runtimeType != CircleShapeSpec) {
+      return false;
+    }
+    (shape as CircleShape).updateGeometry(
+      _displayPosition,
+      size.shortestSide * _transform.scale / 2,
+    );
     return true;
   }
 
   @override
-  Future<Shape> toShape(view, element, shapeType, lineStyle, List<double> dash) async {
+  Future<Shape> toShape(
+    view,
+    element,
+    shapeType,
+    lineStyle,
+    List<double> dash,
+  ) async {
     final boundary = createBoundary(view);
     var s = await chartFactory.createShape(
       view,
       shapeType,
-      ShapeDesc(element: element, boundary: boundary, dash: dash, lineStyle: lineStyle),
+      ShapeDesc(
+        element: element,
+        boundary: boundary,
+        dash: dash,
+        lineStyle: lineStyle,
+      ),
     );
-    s ??= CircleShape(center: boundary.boxCenter, radius: boundary.size.shortestSide / 2, dash: dash);
+    s ??= CircleShape(
+      center: boundary.boxCenter,
+      radius: boundary.size.shortestSide / 2,
+      dash: dash,
+    );
     return s;
   }
 }
@@ -117,7 +148,8 @@ class _FACache<V, E> {
 }
 
 /// ForceAtlas2，力与自适应步长参照 AntV Layout v5 的 force-atlas2/simulation.ts。
-class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAttr, LineLayoutAttr> {
+class ForceAtlas2Layout<V, E>
+    extends DynamicGraphLayout<Size, V, E, FALayoutAttr, LineLayoutAttr> {
   /// 指向画布中心的重力系数 (kg)。
   final double gravity;
 
@@ -196,16 +228,23 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
     super.nodeSpaceFun,
     Fun2<Vertex<V>, Size>? nodeSizeFun,
   }) : _autoIterations = maxIterations == null,
-       super(maxIterations: maxIterations ?? 1200, nodeSizeFun: nodeSizeFun ?? sizeFun);
+       super(
+         maxIterations: maxIterations ?? 1200,
+         nodeSizeFun: nodeSizeFun ?? sizeFun,
+       );
 
   @override
   LineLayoutAttr buildEdgeAttr(Edge<E> edge) => EdgeLineAttr<V, E>();
 
   @override
-  FALayoutAttr buildVertexAttr(ele, Vertex<V> vertex) => FALayoutAttr(id: vertex.id, size: getNodeSize(ele, vertex));
+  FALayoutAttr buildVertexAttr(ele, Vertex<V> vertex) =>
+      FALayoutAttr(id: vertex.id, size: getNodeSize(ele, vertex));
 
   @override
-  Offset? nodeDragPosition(GraphLayoutRuntime<V, E, FALayoutAttr, LineLayoutAttr> runtime, Vertex<V> node) {
+  Offset? nodeDragPosition(
+    GraphLayoutRuntime<V, E, FALayoutAttr, LineLayoutAttr> runtime,
+    Vertex<V> node,
+  ) {
     final point = runtime[node]._displayPosition;
     return point.isFinite ? point : null;
   }
@@ -221,7 +260,9 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
     attr._setDisplayPosition(position);
     attr.force.setZero();
     attr.oldForce.setZero();
-    if (runtime.pinnedPositions.containsKey(node.id)) runtime.pinnedPositions[node.id] = position;
+    if (runtime.pinnedPositions.containsKey(node.id)) {
+      runtime.pinnedPositions[node.id] = position;
+    }
   }
 
   @override
@@ -241,11 +282,16 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
   }
 
   @override
-  Size onBuildTickData(CoreMarkView view, GraphLayoutRuntime<V, E, FALayoutAttr, LineLayoutAttr> layout) {
+  Size onBuildTickData(
+    CoreMarkView view,
+    GraphLayoutRuntime<V, E, FALayoutAttr, LineLayoutAttr> layout,
+  ) {
     final size = view.size;
     final validSize = size.isFinite && !size.isEmpty;
     final center = validSize ? size.center(Offset.zero) : Offset.zero;
-    final maxStep = validSize ? min(maxDisplacement, size.shortestSide * maxDisplacementRatio) : maxDisplacement;
+    final maxStep = validSize
+        ? min(maxDisplacement, size.shortestSide * maxDisplacementRatio)
+        : maxDisplacement;
     final nodes = layout.vertexNodeMap.keys;
     final n = nodes.length;
     final useTree = (barnesHut ?? n > 250) && preventOverlap != true;
@@ -265,7 +311,9 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
       final i = attrs.length;
       attr._index = i;
       attr.mass = 1;
-      attr._radius = avoidOverlap ? attr.size.longestSide / 2 + getNodeSpace(node) : 0;
+      attr._radius = avoidOverlap
+          ? attr.size.longestSide / 2 + getNodeSpace(node)
+          : 0;
       attr.force.setZero();
       attr.oldForce.setZero();
       if (n == 1) {
@@ -273,7 +321,10 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
       } else if (!attr.position.x.isFinite || !attr.position.y.isFinite) {
         final r = step * sqrt(i + 0.5);
         final angle = i * _goldenAngle;
-        attr.position.setValues(center.dx + r * cos(angle), center.dy + r * sin(angle));
+        attr.position.setValues(
+          center.dx + r * cos(angle),
+          center.dy + r * sin(angle),
+        );
       }
       attrs.add(attr);
       byId[node.id] = attr;
@@ -312,11 +363,16 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
       a._transform = cache.transform;
       a._syncPin(layout.pinnedPositions[a.id]);
     }
-    if ((prune ?? n > 100) && iterations > 1 && layout.pinnedPositions.isEmpty && maxLayoutDuration == null) {
+    if ((prune ?? n > 100) &&
+        iterations > 1 &&
+        layout.pinnedPositions.isEmpty &&
+        maxLayoutDuration == null) {
       final core = attrs.where((a) => a.mass > 2).toList();
       if (core.isNotEmpty && core.length < n) {
         cache.active = core;
-        cache.activeLinks = links.where((link) => link.$1.mass > 2 && link.$2.mass > 2).toList();
+        cache.activeLinks = links
+            .where((link) => link.$1.mass > 2 && link.$2.mass > 2)
+            .toList();
         // 恢复叶节点的迭代也计入调用方指定的总预算。
         cache.restoreAt = iterations - min(100, iterations ~/ 2);
       }
@@ -331,7 +387,10 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
       if (leaf._pinned) continue;
       final angle = leaf._index * _goldenAngle;
       final r = 1 + leaf._radius + parent._radius;
-      leaf.position.setValues(parent.position.x + r * cos(angle), parent.position.y + r * sin(angle));
+      leaf.position.setValues(
+        parent.position.x + r * cos(angle),
+        parent.position.y + r * sin(angle),
+      );
     }
     cache.active = cache.attrs;
     cache.activeLinks = cache.links;
@@ -352,9 +411,14 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
   ) {
     if (!identical(view.renderData, layout)) return HandleResult.stopped;
     final cache = _cache;
-    if (cache == null || !identical(cache.runtime, layout) || cache.attrs.length < 2) return HandleResult.stopped;
+    if (cache == null ||
+        !identical(cache.runtime, layout) ||
+        cache.attrs.length < 2) {
+      return HandleResult.stopped;
+    }
 
-    if (cache.restoreAt > 0 && (tickIndex >= cache.restoreAt || layout.pinnedPositions.isNotEmpty)) {
+    if (cache.restoreAt > 0 &&
+        (tickIndex >= cache.restoreAt || layout.pinnedPositions.isNotEmpty)) {
       _restoreLeaves(cache);
     }
     final attrs = cache.active;
@@ -384,14 +448,19 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
       for (final a in attrs) {
         final dx = a.position.x - cache.center.dx;
         final dy = a.position.y - cache.center.dy;
-        final factor = gravity * a.mass / max(_epsilon, sqrt(dx * dx + dy * dy));
+        final factor =
+            gravity * a.mass / max(_epsilon, sqrt(dx * dx + dy * dy));
         a.force.x -= dx * factor;
         a.force.y -= dy * factor;
       }
     }
 
     final movement = _move(cache);
-    if (fitView && layout.pinnedPositions.isEmpty && cache.center != Offset.zero) _fitView(cache);
+    if (fitView &&
+        layout.pinnedPositions.isEmpty &&
+        cache.center != Offset.zero) {
+      _fitView(cache);
+    }
     if (tickIndex + 1 >= cache.iterations) return HandleResult.stopped;
     if (movement <= minMovement) {
       if (cache.restoreAt == 0) return HandleResult.stopped;
@@ -421,7 +490,8 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
       if (avoidOverlap || useLinLogMode) {
         final distance = max(_epsilon, sqrt(dx * dx + dy * dy));
         final gap = max(0.0, distance - a._radius - b._radius);
-        factor = (useLinLogMode && !dissuadeHubs ? log(1 + gap) : gap) / distance;
+        factor =
+            (useLinLogMode && !dissuadeHubs ? log(1 + gap) : gap) / distance;
       }
       final fa = dissuadeHubs ? factor / (a.mass - 1) : factor;
       final fb = dissuadeHubs ? factor / (b.mass - 1) : factor;
@@ -432,7 +502,12 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
     }
   }
 
-  void _repel(FALayoutAttr a, FALayoutAttr b, bool avoidOverlap, {bool symmetric = true}) {
+  void _repel(
+    FALayoutAttr a,
+    FALayoutAttr b,
+    bool avoidOverlap, {
+    bool symmetric = true,
+  }) {
     var dx = a.position.x - b.position.x;
     var dy = a.position.y - b.position.y;
     var d2 = dx * dx + dy * dy;
@@ -449,7 +524,8 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
       final distance = sqrt(d2);
       final gap = distance - a._radius - b._radius;
       if (gap == 0) return;
-      factor = (gap < 0 ? 100.0 : scalingRatio / gap) * a.mass * b.mass / distance;
+      factor =
+          (gap < 0 ? 100.0 : scalingRatio / gap) * a.mass * b.mass / distance;
     } else {
       factor = scalingRatio * a.mass * b.mass / d2;
     }
@@ -501,10 +577,20 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
   static double _getX(FALayoutAttr n) => n.position.x;
   static double _getY(FALayoutAttr n) => n.position.y;
 
-  VisitResult _visitBH(QuadNode<FALayoutAttr> quad, double x0, double y0, double x1, double y1) {
+  VisitResult _visitBH(
+    QuadNode<FALayoutAttr> quad,
+    double x0,
+    double y0,
+    double x1,
+    double y1,
+  ) {
     final a = _bhNode;
     if (!quad.isInternal) {
-      for (QuadNode<FALayoutAttr>? leaf = quad; leaf != null; leaf = leaf.next) {
+      for (
+        QuadNode<FALayoutAttr>? leaf = quad;
+        leaf != null;
+        leaf = leaf.next
+      ) {
         final b = leaf.data!;
         if (!identical(a, b)) _repel(a, b, false, symmetric: false);
       }
@@ -512,13 +598,16 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
     }
     final x = a.position.x;
     final y = a.position.y;
-    if (x >= x0 && x < x1 && y >= y0 && y < y1) return VisitResult.continueVisit;
+    if (x >= x0 && x < x1 && y >= y0 && y < y1) {
+      return VisitResult.continueVisit;
+    }
     final dx = x - quad.x;
     final dy = y - quad.y;
     final distSq = dx * dx + dy * dy;
     final width = x1 - x0;
     if (width * width < _theta2 * distSq) {
-      final factor = scalingRatio * a.mass * quad.value / max(_epsilon * _epsilon, distSq);
+      final factor =
+          scalingRatio * a.mass * quad.value / max(_epsilon * _epsilon, distSq);
       a.force.x += dx * factor;
       a.force.y += dy * factor;
       return VisitResult.skipChildren;
@@ -526,7 +615,13 @@ class ForceAtlas2Layout<V, E> extends DynamicGraphLayout<Size, V, E, FALayoutAtt
     return VisitResult.continueVisit;
   }
 
-  static VisitResult _prepareBH(QuadNode<FALayoutAttr> quad, double x0, double y0, double x1, double y1) {
+  static VisitResult _prepareBH(
+    QuadNode<FALayoutAttr> quad,
+    double x0,
+    double y0,
+    double x1,
+    double y1,
+  ) {
     double mass = 0;
     double cx = 0;
     double cy = 0;

@@ -1,18 +1,18 @@
 # graviz_geo
 
-**简体中文** · [English](README_en.md) · [Graviz](../../README.md) · [公开 API](lib/graviz_geo.dart)
+[简体中文](README_zh.md) · **English** · [Graviz](../../README_en.md) · [Public API](lib/graviz_geo.dart)
 
-用 `GeoMark` 在 Flutter 画布上绘制 GeoJSON 和 TopoJSON。通过共享坐标系叠加底图、边界、路线和数据点。可从[世界分级设色地图](../../examples/lib/src/examples/maps/choropleth_world.dart)、[气泡地图](../../examples/lib/src/examples/maps/bubble_map.dart)和[投影对比](../../examples/lib/src/examples/maps/projection_comparison.dart)开始。
+Draw GeoJSON and TopoJSON with `GeoMark` on a Flutter canvas. Share coordinates to overlay basemaps, borders, routes and data points. Start with a [world choropleth](../../examples/lib/src/examples/maps/choropleth_world.dart), [bubble map](../../examples/lib/src/examples/maps/bubble_map.dart) or [projection comparison](../../examples/lib/src/examples/maps/projection_comparison.dart).
 
 <p align="center">
-  <a href="../../examples/lib/src/examples/maps/choropleth_world.dart"><img src="../../examples/assets/previews/maps/choropleth_world.png" width="31%" alt="世界分级设色地图" title="世界分级设色地图 · 查看源码"></a>
-  <a href="../../examples/lib/src/examples/maps/bubble_map.dart"><img src="../../examples/assets/previews/maps/bubble_map.png" width="31%" alt="气泡地图" title="气泡地图 · 查看源码"></a>
-  <a href="../../examples/lib/src/examples/maps/hexbin_map.dart"><img src="../../examples/assets/previews/maps/hexbin_map.png" width="31%" alt="六边形分箱地图" title="六边形分箱地图 · 查看源码"></a>
+  <a href="../../examples/lib/src/examples/maps/choropleth_world.dart"><img src="../../examples/assets/previews/maps/choropleth_world.png" width="31%" alt="World choropleth" title="World choropleth · View source"></a>
+  <a href="../../examples/lib/src/examples/maps/bubble_map.dart"><img src="../../examples/assets/previews/maps/bubble_map.png" width="31%" alt="Bubble map" title="Bubble map · View source"></a>
+  <a href="../../examples/lib/src/examples/maps/hexbin_map.dart"><img src="../../examples/assets/previews/maps/hexbin_map.png" width="31%" alt="Hexbin map" title="Hexbin map · View source"></a>
 </p>
 
-## 安装
+## Installation
 
-将下列依赖合并到应用的 `pubspec.yaml`，再运行 `flutter pub get`。SDK 要求和本地开发步骤见[工作区说明](../../README.md#依赖配置)。
+Add the packages used below to `pubspec.yaml` and run `flutter pub get`. See the [workspace guide](../../README_en.md#dependencies) for SDK requirements and local development.
 
 ```yaml
 dependencies:
@@ -20,24 +20,24 @@ dependencies:
   graviz_geo: ^0.0.1
 ```
 
-## 能力
+## Capabilities
 
-投影使用 d3-geo 的 Dart 移植库 `d4_geo`，默认投影为 `equalEarth`。路径经过球面旋转、日期变更线切割、投影裁剪和大圆线自适应重采样，再等比适配画布。
+Projection uses `d4_geo`, a Dart port of d3-geo. The default is Equal Earth. Spherical paths go through rotation, antimeridian cutting, clipping and adaptive great-circle resampling before fitting the canvas.
 
-- 支持 FeatureCollection、Feature、Point、MultiPoint、LineString、MultiLineString、Polygon、MultiPolygon 和 GeometryCollection
-- 支持 TopoJSON 的命名对象、量化坐标、差分弧段和反向弧段
-- 支持 16 种投影，包括 Mercator、Equal Earth、Equirectangular、Natural Earth、Albers、Albers USA、圆锥投影和二维正射投影
-- 支持投影中心、三轴球面旋转、平面旋转、反射、标准纬线、精度、缩放、平移和裁剪
-- 支持自动等比适配、仅适配宽度、显式适配轮廓和多图层共享范围
-- 支持孔洞、跨日期变更线的点线面、地球轮廓和经纬网
-- 支持分层样式、数据驱动点半径、虚线和 `zIndex`
-- 复用 Graviz 的 Encoder、Tooltip、标签、交互状态、运行时筛选、数据更新、动画和瓦片缓存
+- GeoJSON FeatureCollection, Feature, Point, MultiPoint, LineString, MultiLineString, Polygon, MultiPolygon and GeometryCollection
+- Named TopoJSON objects, quantized coordinates, delta-encoded arcs and reversed arcs
+- Sixteen projection types including Mercator, Equal Earth, Equirectangular, Natural Earth, Albers, Albers USA, conic projections and orthographic projection
+- Projection center, three-axis rotation, planar rotation, reflection, standard parallels, precision, scale, translation and clipping
+- Extent fitting, width fitting, explicit outlines and shared extents across layers
+- Holes, antimeridian crossings, globe outlines and graticules
+- Layer styles, data-driven point radii, dashed strokes and `zIndex`
+- Graviz encoders, tooltips, labels, interactions, filters, updates, animation and tile caching
 
-正射投影在二维画布上绘制球面轮廓。
+Orthographic projection draws a globe on the same 2D canvas.
 
-## 绘制一条跨洲路线
+## Draw an intercontinental route
 
-GeoJSON 坐标按经度、纬度排列。下面的路线经过纽约、伦敦和北京。两个图层使用同一个 `CustomCoord`，地球轮廓限定适配范围。把 `Chart(option)` 放入有界容器后即可拖动或缩放地图。后续代码沿用这里的导入。
+GeoJSON uses longitude followed by latitude. This route passes through New York, London and Beijing. Both layers share a `CustomCoord` so the globe sets the extent. Place `Chart(option)` in a bounded parent and drag or zoom the map. Later snippets reuse these imports.
 
 ```dart
 import 'package:flutter/painting.dart';
@@ -74,17 +74,17 @@ final option = ChartOption(
 );
 ```
 
-字符串用 `GeoMark.fromJson`，已解析的 Map 用 `GeoMark.fromMap`，已有地理对象用 `GeoMark.fromGeoObject`。直接构造 `GeoMark` 时，`features` 和 `dataProvider` 必须且只能提供一个。
+Use `GeoMark.fromJson` for text, `GeoMark.fromMap` for decoded maps and `GeoMark.fromGeoObject` for geometry objects. The direct `GeoMark` constructor requires exactly one of `features` and `dataProvider`.
 
-## 漫游和定位
+## Navigation and positioning
 
-- `GeoRoamInteraction` 支持拖动、惯性平移、滚轮缩放、双指缩放和双击缩放。用 `coordId` 指定地图，`minZoom` 和 `maxZoom` 限制倍率。正射投影可用 `GeoGlobeRotateInteraction` 拖动旋转，避免在同一视图同时启用拖动平移。
-- 将 `ChartController` 传给 `Chart(option, controller: controller)`，再创建 `GeoController(controller, coordId: map.id)`。布局完成后，用 `projectToScreen` 和 `screenToGeo` 在经纬度与图表局部坐标之间换算。`visibleGeoBounds` 估算可见范围。`flyTo`、`fitBounds`、`fitFeature` 和 `resetCamera` 控制视口。页面销毁时释放自行创建的两个控制器。
-- `strokeScaleMode`、`pointScaleMode` 和 `labelScaleMode` 默认取 `GeoScaleMode.screen`，保持屏幕尺寸。`world` 随地图等比缩放，`dampened` 按缩放倍率的平方根变化。
+- `GeoRoamInteraction` supports dragging, inertial panning, wheel, pinch and double-tap zoom. Target a map with `coordId` and limit scale with `minZoom` and `maxZoom`. For orthographic maps, use `GeoGlobeRotateInteraction` to rotate with a drag. Disable drag panning on that view to avoid competing gestures.
+- Pass a `ChartController` to `Chart(option, controller: controller)` and create `GeoController(controller, coordId: map.id)`. After layout, use `projectToScreen` and `screenToGeo` to convert between geographic and chart-local coordinates. `visibleGeoBounds` estimates the visible extent. Move the camera with `flyTo`, `fitBounds`, `fitFeature` and `resetCamera`. Dispose of both caller-owned controllers with the page.
+- `strokeScaleMode`, `pointScaleMode` and `labelScaleMode` default to `GeoScaleMode.screen` for constant screen size. `world` scales linearly with the map and `dampened` follows the square root of the zoom factor.
 
-## 大数据与瓦片缓存
+## Large datasets and tile caching
 
-地图默认缓存可见瓦片。加载较大的 JSON 字符串可以使用异步入口。
+Visible tiles are cached by default. Load large JSON strings through the async entry point.
 
 ```dart
 Future<GeoMark> loadCountries(String topoJson) => GeoMark.fromJsonAsync(
@@ -96,14 +96,14 @@ Future<GeoMark> loadCountries(String topoJson) => GeoMark.fromJsonAsync(
 );
 ```
 
-- 原生平台在后台解析异步输入。内置投影达到 `workerVertexThreshold` 时，布局也会在后台执行适配、投影、线段抽稀预处理及几何块索引构建。自定义投影工厂在当前 isolate 中执行。Web 使用 Flutter `compute` 的同线程实现。
-- `simplifyTolerance` 以逻辑像素计，折线随缩放级别选择 Douglas–Peucker 顶点。普通纯填充微小面可在缩小时略过。面边界按环和瓦片范围裁剪，保留可见孔洞及共享边界。设为零可显示完整细节。
-- 静态图层按世界坐标录制 `Picture`，默认将可见瓦片栅格化为 `Image`。每个 Mark 的纹理预算默认 32 MiB，条目数受 `EngineConfig.maxCacheMarkTiles` 限制。设 `useImageTileCache: false` 使用矢量瓦片，设 `tileCache: false` 直接绘制。
-- 开启瓦片时，标签在本图层的几何之上单独绘制。动画使用逐要素绘制。局部重绘更新相交瓦片，重新布局会重建该图层的缓存。
+- On native platforms, parsing can run in the background. At `workerVertexThreshold`, built-in projections can also offload fitting, projection, simplification preparation and geometry indexing. Custom projection factories run on the current isolate. On the web, Flutter’s `compute` runs on the same thread.
+- `simplifyTolerance` is measured in logical pixels. Lines select Douglas–Peucker vertices by zoom level. Tiny plain filled polygons may be skipped when zoomed out. Ring clipping preserves visible holes and shared borders. Set the tolerance to zero for full detail.
+- Static layers record pictures in world coordinates and rasterize visible tiles by default. The per-mark texture budget defaults to 32 MiB. `EngineConfig.maxCacheMarkTiles` caps the tile count. Use `useImageTileCache: false` for vector tiles or `tileCache: false` for direct drawing.
+- Labels draw above each layer’s tiled geometry. Animation draws individual features. Partial repaints refresh intersecting tiles and relayout rebuilds the layer cache.
 
-## TopoJSON 数据
+## TopoJSON objects
 
-`GeoFeatureParser.parseString/parseMap` 和 `GeoMark.fromJson/fromMap` 自动识别 `type: 'Topology'`，通过 `object` 选择 `objects` 中的地图对象。可用[示例数据](../../examples/assets/data/geo/d3_maps/countries-50m.json)尝试下列函数。TopoJSON 必须指定对象名称，未指定或对象不存在时抛出 `FormatException`。
+`GeoFeatureParser.parseString`, `parseMap`, `GeoMark.fromJson` and `fromMap` recognize `type: 'Topology'`. Choose a named entry from `objects` with `object`. Missing or unknown names throw `FormatException`. Try the [sample data](../../examples/assets/data/geo/d3_maps/countries-50m.json).
 
 ```dart
 List<GeoFeature> readCountries(String topoJson) =>
@@ -113,11 +113,11 @@ GeoMark countryLayer(Map<String, dynamic> topology) =>
     GeoMark.fromMap(topology, object: 'countries');
 ```
 
-选中的顶层 GeometryCollection 会转换为 Feature 列表，其内部嵌套的 GeometryCollection 保留为单个 Feature 的几何集合。转换保留 ID、属性和包围盒，并忽略空 geometry。点坐标应用缩放和平移，弧段还会执行差分解码、反向引用和共享端点拼接。没有 `transform` 时按绝对坐标读取。
+A top-level GeometryCollection becomes a feature list. Nested collections stay together as one feature. Decoding retains IDs, properties and bounding boxes and skips null geometries. When a transform is present, points use scale and translation and arcs use delta decoding. Without it, coordinates are absolute. Arcs support reversed references and shared endpoints.
 
-## 叠加图层
+## Layer maps
 
-为各图层指定同一个 `CustomCoord.id`。图层会合并该坐标系内全部 GeoMark 的完整数据作为适配轮廓，运行时筛选不会改变地图范围。底图数据变化时，依赖它的叠加层也会重新布局。隐式适配的图层共用首个隐式图层的 `projection`、`padding` 和绕序配置。显式 `fitFeatures` 图层使用自己的配置。`zIndex` 为 0 时使用 Mark 的声明顺序，其他值作为显式绘制层级。
+Give every layer the same `CustomCoord.id`. Implicit fitting combines the full data of all map layers on that coordinate system. Runtime filters leave the extent stable. Changing the basemap triggers relayout of dependent overlays. The first implicitly fitted layer supplies projection, padding and winding settings. Explicit `fitFeatures` layers use their own settings. A zero `zIndex` uses declaration order. Other values specify a drawing level.
 
 ```dart
 ChartOption buildMap(List<GeoFeature> regions, List<GeoFeature> locations) {
@@ -163,11 +163,11 @@ ChartOption buildMap(List<GeoFeature> regions, List<GeoFeature> locations) {
 }
 ```
 
-可以通过 `fitFeatures` 显式固定适配范围，例如所有图层都设置 `fitFeatures: regions`。如果没有指定 `coordId`，Graviz 会为每个自定义 Mark 创建独立坐标系。
+To fix the extent, set `fitFeatures: regions` on every layer. Without a `coordId`, each custom mark gets its own coordinate system.
 
-## 编码、标签与 Tooltip
+## Encodings, labels and tooltips
 
-`encoders` 接收 `Encoder<GeoFeature>`，从 `feature.properties` 提取业务字段。`Dim.style`、`Dim.opacity`、`Dim.label` 和 `Dim.width` 等视觉通道使用 Graviz 的比例尺。`Dim.width` 编码后的像素值作为点的直径，优先于 `pointRadiusMapper` 和 `pointRadius`。地图位置始终来自 GeoJSON 几何坐标。
+Use `Encoder<GeoFeature>` to read `feature.properties`. Scales apply to `Dim.style`, `Dim.opacity`, `Dim.label` and `Dim.width`. Encoded width is the point diameter in pixels and takes precedence over `pointRadiusMapper` and `pointRadius`. Geometry determines position.
 
 ```dart
 GeoMark namedRegions(List<GeoFeature> regions) => GeoMark(
@@ -190,15 +190,15 @@ GeoMark namedRegions(List<GeoFeature> regions) => GeoMark(
 );
 ```
 
-每个 Feature 对应一个 `LeafElement`，原始对象保存在 `element.datum.origin`。MultiPolygon 和 GeometryCollection 的各部分共用同一个交互节点，标签和 Tooltip 不会因为几何拆分而重复。居中标签默认使用投影后的几何质心。上例的 `GeoLabelAnchor.visualCenter` 可将面标签放在主要区域的视觉中心。装饰图层可用 `interactive: false` 排除命中。
+Each feature has one `LeafElement` and is available as `element.datum.origin`. Parts of a MultiPolygon or GeometryCollection share a hit target, label and tooltip. Centered labels use the projected centroid by default. `GeoLabelAnchor.visualCenter` places polygon labels in the main region. Exclude decorations from hit testing with `interactive: false`.
 
-地图悬停先按要素包围盒查询 R 树。复杂多边形在投影时为边段建立空间索引，按指针位置筛选可能影响绕数的边段，因此连续移动和跳到其他区域都能复用同一份索引。大型几何集合也会按子图形的包围盒筛选候选项。
+Hover queries an R-tree of feature bounds. Complex polygons index edges during projection to narrow the winding calculation. Large geometry collections also filter candidates by part bounds.
 
-`layerStyle` 可分别配置点、线、面。`style` 为所有几何类型提供统一回调。`Dim.style` 的编码结果覆盖图层样式。绘制空心区域时使用 `PaintStyle.stroke`。
+Use `layerStyle` for separate point, line and polygon styles or `style` for a common callback. A `Dim.style` encoding overrides layer styling. For outlines only, use `PaintStyle.stroke`.
 
-## 投影与坐标工具
+## Projection utilities
 
-将非空区域列表传给 `mercator`，使用返回对象的 `buildFeature(feature)` 获取路径，用 `centroid(feature)` 获取质心。
+Pass a nonempty region list to `mercator`. Call `buildFeature(feature)` on the builder for a path or `centroid(feature)` for its center.
 
 ```dart
 GeoPathBuilder mercator(List<GeoFeature> regions) => GeoPathBuilder(
@@ -213,25 +213,23 @@ GeoPathBuilder mercator(List<GeoFeature> regions) => GeoPathBuilder(
 );
 ```
 
-- `GeoFit.extent`：按画布和内边距等比居中适配
-- `GeoFit.width`：仅适配宽度，高度允许溢出并保持居中
-- `GeoFit.none`：保留投影自身默认尺寸，可用 `scale` 和 `translate` 显式设置
-- `scale` 和 `translate` 在自动适配之后覆盖尺寸结果
-- `project` 直接投影坐标，`projectVisible` 同时应用路径的裁剪规则，`unproject` 反算经纬度
-- `GeoProjectionType.identity` 用于已投影的平面数据，不执行球面切割或重采样
-- `GeoProjection.factory` 可创建自定义的 `d4_geo.GeoProjection`
+- `GeoFit.extent` centers and fits the padded canvas proportionally.
+- `GeoFit.width` fits the width and allows vertical overflow while keeping the map centered.
+- `GeoFit.none` keeps the original projection size. Explicit `scale` and `translate` override the fit result in any mode.
+- `project` maps a point directly. `projectVisible` also applies path clipping. `unproject` recovers geographic coordinates.
+- `GeoProjectionType.identity` accepts planar coordinates without spherical cutting or resampling.
+- `GeoProjection.factory` supplies a custom `d4_geo.GeoProjection`.
 
-角度单位为度，平移、点半径、裁剪范围和精度单位为像素。`center` 控制投影中心，`rotate` 控制球面旋转。圆锥投影可配置 `parallels`。Albers USA 是复合投影，支持尺寸、精度、缩放和平移配置。
+Angles are in degrees. Translation, point radii, clip extents and precision use pixels. `center` sets the projection center and `rotate` controls spherical rotation. Conic projections accept `parallels`. Albers USA is a composite projection with size, precision, scale and translation controls.
 
-## 数据约定
+## Data conventions
 
-`normalizeWinding` 默认为 `true`，将普通区域的外环和孔洞转换为 d3-geo 的球面绕序，兼容常见 GeoJSON 与 TopoJSON 转换结果。环绕极点的边界保留原始绕序，以维持球面补集语义。表示海洋等大于半球的球面区域时，设置 `normalizeWinding: false` 并提供符合 d3-geo 绕序的数据。
+`normalizeWinding` defaults to true. It converts typical outer rings and holes to d3-geo’s spherical winding convention. Rings around a pole keep their original order to preserve spherical complement semantics. For areas larger than a hemisphere, such as oceans, supply d3-geo winding and set `normalizeWinding: false`.
 
-`GeoSphere` 是专门表示地球轮廓的 Feature，也可以从 `{"type": "Sphere"}` 解析得到。普通 Feature 的空 geometry 会被解析器忽略。
+`GeoSphere` represents the globe outline and can be decoded from `{"type": "Sphere"}`. Features with null geometry are ignored.
 
-动态数据可以通过 `dataProvider: DataProvider<GeoFeature>` 提供。建议使用稳定且唯一的 Feature id 或配置 `DataProvider.idGetter`，以便数据更新与动画正确匹配。
+For dynamic layers, supply a `DataProvider<GeoFeature>`. Use unique, stable feature IDs or a provider `idGetter` to match features across updates and animations.
 
-## 许可证
+## License
 
 [BSD-3-Clause](LICENSE)
-

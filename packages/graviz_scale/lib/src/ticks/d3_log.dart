@@ -62,8 +62,13 @@ class D3LogTickMethod implements TickMethod {
         ticks = const D3LinearTickMethod().ticks(min, max, count);
       }
     } else {
-      final target = count == -1 ? (j - i).round() : math.min((j - i).round(), count);
-      ticks = const D3LinearTickMethod().ticks(i, j, target).map<num>((value) => pow(value)).toList();
+      final target = count == -1
+          ? (j - i).round()
+          : math.min((j - i).round(), count);
+      ticks = const D3LinearTickMethod()
+          .ticks(i, j, target)
+          .map<num>((value) => pow(value))
+          .toList();
     }
     return reverse ? ticks.reversed.toList() : ticks;
   }
@@ -112,7 +117,8 @@ abstract final class LogTransforms {
 
   static num Function(num x) pows(num base, bool shouldReflect) {
     final b = base.toDouble();
-    num pow(num value) => b == math.e ? math.exp(value) : math.pow(b, value).toDouble();
+    num pow(num value) =>
+        b == math.e ? math.exp(value) : math.pow(b, value).toDouble();
 
     return shouldReflect ? (x) => -pow(-x) : pow;
   }

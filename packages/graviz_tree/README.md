@@ -1,18 +1,18 @@
 # graviz_tree
 
-**简体中文** · [English](README_en.md) · [Graviz](../../README.md) · [公开 API](lib/graviz_tree.dart)
+[简体中文](README_zh.md) · **English** · [Graviz](../../README_en.md) · [Public API](lib/graviz_tree.dart)
 
-将 `Tree<D>` 映射成节点连线图或按面积划分的层级图。数据源负责读取树，布局决定节点的位置与大小，选择、展开和下钻由各自的控制器管理。
+Visualize a `Tree<D>` with node-link diagrams or space-filling layouts. The provider reads the tree. The layout places and sizes nodes. Separate controllers track selection, expansion and drill-down.
 
 <p align="center">
-  <a href="../../examples/lib/src/examples/relationships/tree/tidy_tree.dart"><img src="../../examples/assets/previews/relationships/tree/tidy_tree.png" width="31%" alt="树形布局" title="树形布局 · 查看源码"></a>
-  <a href="../../examples/lib/src/examples/relationships/tree/mind_map.dart"><img src="../../examples/assets/previews/relationships/tree/mind_map.png" width="31%" alt="思维导图" title="思维导图 · 查看源码"></a>
-  <a href="../../examples/lib/src/examples/relationships/tree/radial_tree.dart"><img src="../../examples/assets/previews/relationships/tree/radial_tree.png" width="31%" alt="径向树图" title="径向树图 · 查看源码"></a>
+  <a href="../../examples/lib/src/examples/relationships/tree/tidy_tree.dart"><img src="../../examples/assets/previews/relationships/tree/tidy_tree.png" width="31%" alt="Tidy tree" title="Tidy tree · View source"></a>
+  <a href="../../examples/lib/src/examples/relationships/tree/mind_map.dart"><img src="../../examples/assets/previews/relationships/tree/mind_map.png" width="31%" alt="Mind map" title="Mind map · View source"></a>
+  <a href="../../examples/lib/src/examples/relationships/tree/radial_tree.dart"><img src="../../examples/assets/previews/relationships/tree/radial_tree.png" width="31%" alt="Radial tree" title="Radial tree · View source"></a>
 </p>
 
-## 安装
+## Installation
 
-将下列依赖合并到应用的 `pubspec.yaml`，再运行 `flutter pub get`。SDK 要求和本地开发步骤见[工作区说明](../../README.md#依赖配置)。
+Add the packages used below to `pubspec.yaml` and run `flutter pub get`. See the [workspace guide](../../README_en.md#dependencies) for SDK requirements and local development.
 
 ```yaml
 dependencies:
@@ -20,19 +20,19 @@ dependencies:
   graviz_tree: ^0.0.1
 ```
 
-## 选择图形
+## Choose a representation
 
-| 标记 | 布局 | 示例与实现 |
+| Mark | Layout | Examples and source |
 | --- | --- | --- |
-| `TreeMark` | `TidyTreeLayout` · `ClusterLayout` | [看清父子关系和分支](../../examples/lib/src/examples/relationships/tree/tree_layouts.dart) |
-| `TreeMapMark` | `RectTreeMapLayout` | [比较矩形面积并逐级下钻](../../examples/lib/src/examples/relationships/treemap/treemap_drill_down.dart) |
-| `TreeMapMark` | `SunburstLayout` | [按同心圆环显示层级](../../examples/lib/src/examples/relationships/sunburst/sunburst.dart) |
-| `TreeMapMark` | `FlameLayout` | [火焰图与冰柱图的布局实现](lib/src/layout/treemap/flame_layout.dart) |
-| `TreeMapMark` | `PackLayout` | [用嵌套圆表示分组](../../examples/lib/src/examples/relationships/packing/circle_packing.dart) |
+| `TreeMark` | `TidyTreeLayout` · `ClusterLayout` | [Trace parent-child relationships](../../examples/lib/src/examples/relationships/tree/tree_layouts.dart) |
+| `TreeMapMark` | `RectTreeMapLayout` | [Compare rectangle areas and drill into groups](../../examples/lib/src/examples/relationships/treemap/treemap_drill_down.dart) |
+| `TreeMapMark` | `SunburstLayout` | [Show levels in concentric rings](../../examples/lib/src/examples/relationships/sunburst/sunburst.dart) |
+| `TreeMapMark` | `FlameLayout` | [Flame and icicle layout implementation](lib/src/layout/treemap/flame_layout.dart) |
+| `TreeMapMark` | `PackLayout` | [Show groups as nested circles](../../examples/lib/src/examples/relationships/packing/circle_packing.dart) |
 
-## 构建可交互的树图
+## Build an interactive tree
 
-将 `Chart(option)` 放在有界容器中。单击选择分支，长按展开或折叠，双击聚焦，悬停时高亮祖先链。长按和双击需要在 `gestureConfig` 中启用。后面的示例复用这里的导入、树和控制器。
+Place `Chart(option)` in a bounded parent. Tap to select a branch, long-press to expand or collapse it, double-tap to focus and hover to highlight ancestors. Enable long presses and double taps in `gestureConfig`. Later snippets reuse the imports, tree and controllers below.
 
 ```dart
 import 'dart:ui' show Size;
@@ -41,11 +41,11 @@ import 'package:graviz/graviz.dart';
 import 'package:graviz_tree/graviz_tree.dart';
 
 final tree = Tree<String>()
-  ..add(null, '公司')
-  ..add('公司', '研发')
-  ..add('研发', '客户端')
-  ..add('研发', '服务端')
-  ..add('公司', '设计');
+  ..add(null, 'Company')
+  ..add('Company', 'Engineering')
+  ..add('Engineering', 'Client')
+  ..add('Engineering', 'Server')
+  ..add('Company', 'Design');
 
 String nodeId(TreeNode<String> node) => node.data;
 
@@ -85,81 +85,55 @@ final option = ChartOption(
 );
 ```
 
-`TreeRelationScope` 还支持 `descendants` 和 `siblings`。
-持久选择使用 `selected / unselected`。关系高亮默认使用 `active / inactive`。
-开启 `dimOthers` 且使用默认状态和样式解析器时，超过 256 个图元的视图改用叠加层，仅重绘高亮部分。
-业务代码若需要读取每个图元的持久高亮状态，可设置 `overlayThreshold: null`。
-指针经过节点间隙时默认等待 36 毫秒再清除高亮，设置 `hoverGapDelay: Duration.zero` 可立即清除。
-层级交互会分别记录自己添加的状态，清理高亮不会清除其他层级交互持有的状态。
+`TreeRelationScope` also supports `descendants` and `siblings`. Selection uses `selected` and `unselected`. Relation highlighting defaults to `active` and `inactive`. With `dimOthers` and the default states and resolver, views with more than 256 elements use an overlay to repaint just the highlight. Set `overlayThreshold: null` to read per-element highlight states. The default delay before clearing across gaps is 36 ms. Set `hoverGapDelay: Duration.zero` to clear immediately. Each interaction releases only its own states.
 
-`TreeSelectInteraction` 支持 `multiSelect`、`toggleOnHit` 和 `clearOnMiss`。
-默认可以用 Ctrl 或 Command 追加选择，设置 `additiveOnModifier: false` 可关闭此行为。
+`TreeSelectInteraction` accepts `multiSelect`, `toggleOnHit` and `clearOnMiss`. Holding Ctrl or Command adds to the selection by default. Set `additiveOnModifier: false` to disable this.
 
-所有内置节点连线布局都支持折叠，自定义布局通过 `supportExpandCollapse` 声明能力。
-折叠只影响可见拓扑，不删除或改写原始树的父子关系。
-控制器提供 `expand`、`collapse`、`toggle`、`reveal`、`expandAll`、`collapseAll` 和 `reset`。
-也可以通过 `TreeExpandCollapseInteraction.toggleNode(node)` 连接业务中的展开按钮。
+All built-in node-link layouts can collapse branches. Custom layouts opt in with `supportExpandCollapse`. Collapsing changes visible topology and preserves the original tree. The controller provides `expand`, `collapse`, `toggle`, `reveal`, `expandAll`, `collapseAll` and `reset`. A custom button can call `TreeExpandCollapseInteraction.toggleNode(node)`.
 
-## 命中检测与选择
+## Hit testing and selection
 
-所有层级交互从 `package:graviz_tree/graviz_tree.dart` 导入，使用图表事件坐标，并支持 `markId` 定位目标图。
+Import interactions from `package:graviz_tree/graviz_tree.dart`. They take chart event coordinates and can target a `markId`.
 
-`TreeHitTester<D>` 返回带有视图、运行时、节点、元素、全局坐标与局部坐标的命中快照。
-`TreeNodeHitResult.isCurrent` 会在布局重建、下钻、折叠、节点移除或视图销毁后失效。
-节点优先于连线，高层视图优先于低层视图，坐标换算包含相机平移与缩放。
+`TreeHitTester<D>` returns a snapshot with the view, runtime, node, element and global and local coordinates. Check `TreeNodeHitResult.isCurrent` after relayout, drilling, collapsing, node removal or view disposal. Nodes take priority over edges and higher views over lower views. Conversion accounts for camera pan and zoom.
 
-| `TreeHitStrategy` | 行为 |
+| `TreeHitStrategy` | Target |
 | --- | --- |
-| `topmost` | 按绘制层级命中最上方节点 |
-| `deepest` | 优先命中层级最深的节点，默认策略 |
-| `directChild` | 将命中目标提升到当前显示根的直接子分组 |
+| `topmost` | Last painted node |
+| `deepest` | Deepest node, the default |
+| `directChild` | The branch directly beneath the displayed root containing the hit |
 
-`onlyDrawLeaf` 和 `maxVisibleDepth` 同时作用于绘制及交互筛选。
-隐藏的父区域不会直接命中，`directChild` 可以从可见叶节点解析出其所属分组。
-设置 `includeEdges: true` 可取得 `TreeEdgeHitResult`。
+`onlyDrawLeaf` and `maxVisibleDepth` affect both drawing and hit testing. Hidden parents cannot be hit directly, but `directChild` can recover a group from a visible leaf. Enable `includeEdges` for `TreeEdgeHitResult`.
 
-`TreeSelectionModel<D>` 使用 `nodeIdGetter` 保存稳定标识。标识必须在单棵树内唯一，并与数据提供器保持一致。
-`selectedRoots` 是用户选择的分支入口，`selectedNodes` 和 `selectedIds` 是根据范围展开后的有效选择。
-这些集合都是只读快照。
+`TreeSelectionModel<D>` uses `nodeIdGetter`. IDs must be unique within the tree and consistent with the provider. `selectedRoots` contains the branches the user picked. `selectedNodes` and `selectedIds` include all nodes covered by the scope. These are read-only snapshots.
 
-| `TreeSelectionScope` | 有效选择 |
+| `TreeSelectionScope` | Included nodes |
 | --- | --- |
-| `node` | 当前节点 |
-| `subtree` | 当前节点及其所有后代 |
-| `leaves` | 当前分支下的数据叶节点 |
+| `node` | The hit node |
+| `subtree` | The node and all descendants |
+| `leaves` | Data leaves in the branch |
 
-模型支持 `replace`、`add`、`remove`、`toggle`、`clear`、`synchronize` 和 `bindTree`。
-修改原树后可调用 `synchronize()`，替换整棵树时可调用 `bindTree(newTree)`。
-已绑定交互会在目标视图布局完成后同步数据引用、移除已删除的选择并重新应用图元状态。
+Use `replace`, `add`, `remove`, `toggle` and `clear` to edit a selection. Call `synchronize()` after in-place changes or `bindTree(newTree)` after replacement. Bound interactions refresh references, remove missing selections and restore element states after layout.
 
-## 布局、节点和连线
+## Layouts, nodes and links
 
-`TidyTreeLayout` 通过 `mode` 选择布局。默认的 `layered` 按节点大小分层，支持 `levelAlign`。
-`uniform` 按点间距排列，`nonLayered` 允许高度不同的相邻分支跨层紧凑排列。
-三种模式都接受 `nodeSize`、`sizeFun`、`nodeGap` 和 `levelGap`。前两种支持 `splitFun`。
-`uniform` 默认按 `contain` 等比缩放节点中心坐标，`stretch` 分别缩放两个方向，节点尺寸保持不变。
-如需按 `nodeGap` 和 `levelGap` 固定步长排列，使用 `fitMode: TreeFitMode.none`。
-`ClusterLayout` 默认将叶节点对齐到最外层，设置 `alignLeaves: false` 可以按深度排列。
+`TidyTreeLayout` defaults to `TidyTreeMode.layered`, which groups levels by node size and supports `levelAlign`. `uniform` uses point spacing. `nonLayered` packs adjacent branches with unequal heights across levels. All three accept `nodeSize`, `sizeFun`, `nodeGap` and `levelGap`. The first two accept `splitFun`.
 
-节点连线布局根据最终节点位置、尺寸和生长方向选择默认连线。
+Uniform mode defaults to `contain`, scaling center positions proportionally. `stretch` scales each axis independently. Both preserve node dimensions. For fixed steps set `fitMode: TreeFitMode.none`. `ClusterLayout` aligns leaves at the outer level by default. Use `alignLeaves: false` to place them by depth.
 
-| 布局 | 默认连线 |
+| Layout | Default links |
 | --- | --- |
-| `TreeIndentedLayout` | 从父节点向下，再折向左侧或右侧的子节点。默认圆角半径为 4，使用 `cornerRadius: 0` 可切换到直角。 |
-| `ClusterLayout`、`TidyTreeLayout.uniform` | 节点中心之间的三次贝塞尔曲线，两端切线沿层级方向。共线时直接绘制直线。 |
-| `TidyTreeLayout.layered` | 从节点侧边引出圆角折线，兄弟节点在最近的子节点边界前共用分叉位置。 |
-| `TidyTreeLayout.nonLayered` | 在父子节点相向的侧边之间绘制三次贝塞尔曲线。 |
-| `TreeMindMapLayout` | 沿水平方向向左右两侧展开，曲线连接节点侧边。 |
-| `TreeRadialLayout` | 从圆心向第一层放射，后续曲线的两端沿各自半径方向延伸。 |
-| `TreeFishboneLayout` | 主干水平延伸，斜接上下两侧的一级分支，分支内沿竖向折线展开。 |
+| `TreeIndentedLayout` | Down from the parent and then toward the child. Corner radius defaults to 4. Use `cornerRadius: 0` for square corners |
+| `ClusterLayout`, `TidyTreeLayout.uniform` | Cubic curves between centers, tangent to the growth direction, or straight lines when aligned |
+| `TidyTreeLayout.layered` | Rounded elbows from node sides. Siblings share a fork before the nearest child boundary |
+| `TidyTreeLayout.nonLayered` | Cubic curves between facing sides |
+| `TreeMindMapLayout` | Curves between node sides as branches grow left and right |
+| `TreeRadialLayout` | Radial lines from the center, then curves with radial tangents at each end |
+| `TreeFishboneLayout` | Horizontal spine with angled branches above and below and vertical elbows within branches |
 
-缩进树可直接设置 `TreeIndentedLayout<String>(cornerRadius: 8)`。圆角会随相邻线段缩短而收小。
-指定布局的 `lineStyle` 后，转角、曲率等参数由该样式控制。`TreeMark.lineStyle` 可以再覆盖布局设置。
-例如，使用 `const TreeLinkStyle(TreeLink.cubic, curvature: 0.35)` 调整曲率，
-使用 `const NormalLineStyle()` 恢复中心到中心的直线。
+Set `TreeIndentedLayout<String>(cornerRadius: 8)` to round turns. Radii shrink to fit short segments. A layout’s `lineStyle` controls routing and `TreeMark.lineStyle` can override it. Try `const TreeLinkStyle(TreeLink.cubic, curvature: 0.35)` for a curve or `const NormalLineStyle()` for a straight center-to-center line.
 
-下面用卡片与圆角肘线展示同一棵树。将 `TreeExpandCollapseInteraction<String>.badge(markId: 'cards')`
-加入图表交互后，点击折叠卡片上的数字徽章即可展开该分支。
+To show cards, use the following mark in a separate chart. Add `TreeExpandCollapseInteraction<String>.badge(markId: 'cards')` to expand a branch by tapping the count on a collapsed card.
 
 ```dart
 final cards = TreeMark<String>(
@@ -180,29 +154,19 @@ final cards = TreeMark<String>(
 );
 ```
 
-`TreeNodeKind.header` 将标题放在标题栏，副标题放在下方正文区。
-节点默认根据所在区域的底色选择黑字或白字，可用 `foreground` 指定统一的文字颜色。
+`TreeNodeKind.header` puts the title in a header and the subtitle in the body. Text defaults to black or white based on the local background. Set `foreground` to override both.
 
-`TreeLinkStyle` 支持直线、三次或二次贝塞尔、肘线、径向曲线、
-径向肘线、渐细分支及鱼骨线。`EdgeAnchorMode` 支持中心、方向侧边、圆形或矩形边界裁剪和自定义端口。
-虚线用 `TreeMark.dash` 设置。`TreeEdge.pointAt(t)` 和 `tangentAt(t)` 分别返回沿边的位置和单位切向量，`t` 从 0 到 1。
-通过 `TreePathHighlightInteraction.pathStyle` 开启连续路径绘制，
-用 `pathDecoration` 设置光晕或端点标记，动画回调可调用 `setDashOffset` 更新虚线相位。
+`TreeLinkStyle` supports straight, cubic, quadratic, elbow, radial curve, radial elbow, tapered and fishbone links. `EdgeAnchorMode` supports centers, direction-facing sides, boundary clipping and custom ports. Use `TreeMark.dash` for dashes. `TreeEdge.pointAt(t)` and `tangentAt(t)` sample a position and tangent for t from 0 to 1. Set `TreePathHighlightInteraction.pathStyle` for a continuous path, `pathDecoration` for glow and markers, and call `setDashOffset` to animate a dash pattern.
 
-## 大树与数据更新
+## Large trees and updates
 
-`VisibleTreeDataProvider` 为节点连线图按展开范围创建数据行和图元，保留完整的逻辑树。
-在数据提供器上指定 `expansionController` 和可选的 `maxVisibleDepth`，图表会自动沿用这些设置。
-`maxVisibleDepth` 从当前显示根算起，根为第 0 层。多个视图共享数据源时，数据行覆盖各视图的可见节点并集。
-原地增删节点后请调用 `refreshTree()`。需要随时访问隐藏节点图元的场景可继续使用 `ConstTreeDataProvider`。
-直接使用选择模型时，原地修改树后调用 `synchronize()`，或向 `bindTree` 传入新的 `revision`。
+`VisibleTreeDataProvider` builds rows and elements only for expanded parts of node-link diagrams while retaining the logical tree. Supply `expansionController` and optionally `maxVisibleDepth` on the provider. Views inherit them. The displayed root is depth 0. Shared providers include the union of visible nodes across views.
 
-平铺 JSON 的数字 ID 与同值字符串 ID 视为相同标识。使用 `jsonTreeData(json, idKey: 'id')`
-可解析含 `id` 和 `parentId` 的记录。在支持 Isolate 的平台上，超过 `isolateThreshold` 的内置 Map
-解析会在后台解码并建树。自定义 `builder` 仍在调用线程执行，后台只负责解码。
-HTTP 请求失败时数据提供器会抛出异常，调用方可以捕获并决定是否重试。
+Call `refreshTree()` after adding or removing nodes in place. Use `ConstTreeDataProvider` if you need element access to hidden nodes. For a standalone selection model, call `synchronize()` or pass a new `revision` to `bindTree`.
 
-## 矩形树图下钻
+For flat JSON, `jsonTreeData(json, idKey: 'id')` reads `id` and `parentId`. A number and its string representation identify the same node. Above `isolateThreshold`, supported platforms can decode and build trees in a background isolate with the built-in map parser. With a custom `builder`, only decoding runs in the background. Catch HTTP errors in the caller to decide when to retry.
+
+## Drill into a treemap
 
 ```dart
 final drillController = TreeDrillController<String>();
@@ -231,31 +195,21 @@ final drillOption = ChartOption(
 );
 ```
 
-使用 `Chart(drillOption)`，双击节点进入下一级。
-矩形 TreeMap、Sunburst、Flame 和 Pack 支持下钻，其他布局由 `canDrillDown` 判断。
+Render `Chart(drillOption)` and double-tap a node to descend. Rectangular treemaps, sunbursts, flame charts and packing support drilling. For other layouts check `canDrillDown`.
 
-- `maxVisibleDepth` 从当前显示根开始计算，根节点深度为零
-- 到达显示深度上限的分支按显示末端处理，仍保留原始子节点与聚合值
-- `TreeLeafDrillBehavior.ignore` 忽略叶节点，`parent` 从叶节点进入其父分组
-- `onBeforeDrillDown` 可异步取消下钻，过期或销毁后的请求不会提交
-- `onAfterDrillDown` 在下钻状态更新后调用，视图的 `layoutChanges` 在布局与动画完成后通知
-- `drillUp(context)` 返回上一条访问记录，`reset(context)` 返回初始显示根
-- 配置 `TriggerEvent.keyDown` 后，Escape 或 Backspace 可以返回上一条访问记录
+- `maxVisibleDepth` counts from zero at the displayed root. A branch at the limit acts as a visual leaf and retains its children and aggregate.
+- `TreeLeafDrillBehavior.ignore` skips leaves. `parent` enters the parent group of a leaf.
+- `onBeforeDrillDown` can cancel asynchronously. Stale or disposed requests never commit.
+- `onAfterDrillDown` runs after the state changes. The view’s `layoutChanges` fires after layout and animation finish.
+- `drillUp(context)` goes back one visit. `reset(context)` restores the initial root. With `TriggerEvent.keyDown`, Escape or Backspace goes back.
 
-`drillController.breadcrumb` 提供真实祖先路径，`drillStack` 提供访问历史。
-通过监听 `drillController` 构建面包屑，点击祖先时调用 `drillController.drillToAncestor(node)`。
-数据更新后，下钻控制器会按稳定标识恢复仍存在的路径，已删除的分支退回到有效历史节点。
+`drillController.breadcrumb` contains the actual ancestry. `drillStack` contains visit history. Listen to the controller for breadcrumb updates and call `drillController.drillToAncestor(node)` when a user chooses an ancestor. After data changes, stable IDs restore surviving paths and deleted branches fall back to a valid history entry.
 
-## 聚焦、路径与框选
+## Focus, paths and brushing
 
-`TreeFocusInteraction` 默认在双击时聚焦节点，双击空白时适配当前可见内容。
-它也提供 `focusNode(node)`、`focusSubtree(node)`、`focusSelection()` 和 `fitAll()`。
-聚焦只改变相机，不改变下钻根、布局或选择。设置 `focusSubtreeOnHit: true` 可聚焦整个分支。
-传入 `selection` 并设置 `focusOnSelectionChange: true` 可以跟随选择。
+`TreeFocusInteraction` defaults to double-tapping a node to focus and double-tapping empty space to fit visible content. Methods include `focusNode(node)`, `focusSubtree(node)`, `focusSelection()` and `fitAll()`. Focus changes only the camera. Enable `focusSubtreeOnHit` to include the branch or pass `selection` with `focusOnSelectionChange: true` to follow selection.
 
-`TreePathHighlightInteraction` 默认用连续两次单击确定起点和终点，高亮经过最近公共祖先的路径。
-也可以调用 `showPath(view, start, end)`，通过只读 `path` 获取结果，通过 `clear()` 清理。
-原始节点不要求数据值唯一，路径计算使用节点身份。
+`TreePathHighlightInteraction` takes two consecutive taps and highlights the path through the lowest common ancestor. Alternatively call `showPath(view, start, end)`, read the immutable `path` and call `clear()` to reset. Path computation uses node identity, so payloads may repeat.
 
 ```dart
 final brush = TreeBrushSelectInteraction<String>(
@@ -267,22 +221,14 @@ final brush = TreeBrushSelectInteraction<String>(
 );
 ```
 
-框选复用 Graviz 的选区显示、移动、调整和清除流程，默认仅命中当前显示的末端节点。
-`mergeBranches` 会合并父子同时命中的分支入口。
-`hitStrategy: TreeHitStrategy.directChild` 配合 `scope: TreeSelectionScope.subtree` 可以按分组框选。
-框选的 `intersect / contain / center` 沿用 `BrushHitStrategy` 的包围盒语义，圆形与扇形也使用其包围盒。
-设置 `brush.emitChangeDuringUpdate: true` 可以在拖动过程中更新选择，默认在结束时提交。
+Brushing reuses the Graviz brush for display, movement, resizing and clearing. It targets visible terminal nodes by default. `mergeBranches` consolidates overlapping parent and child selections. Combine `TreeHitStrategy.directChild` and `TreeSelectionScope.subtree` to select groups. `BrushHitStrategy` uses bounding boxes for `intersect`, `contain` and `center`, including circles and sectors. Use `emitChangeDuringUpdate: true` on the brush to update during a drag. The default commits at the end.
 
-同一手势注册多个交互会同时执行，应根据业务分配触发事件。
-路径分析和普通选择都默认使用单击，建议在不同模式下启用。
-框选和平移都使用拖动，也应在不同模式下启用。
-业务持有的选择模型与控制器应在所属 Widget 销毁时调用 `dispose()`。
+Interactions sharing a gesture can fire together. Assign separate gestures or modes for path selection and ordinary selection, and for brushing and panning. Dispose of caller-owned models and controllers with the widget.
 
-## 性能基准
+## Benchmarks
 
-[macOS Release 实测与复现步骤](benchmark/RESULTS.md) 记录了早期 `TreeD3Layout` 在 1 万及 10 万节点时的布局、内存、缩放、悬停和展开折叠。
-这些历史数据仅供参考。大型树建议先设置 `initialDepth`，配合 `VisibleTreeDataProvider` 按需创建图元。
+The [macOS release report](benchmark/RESULTS.md) records historical layout time, memory, zoom, hover and expansion measurements for 10,000 and 100,000 nodes with an earlier `TreeD3Layout`. For large trees, start with `initialDepth` and `VisibleTreeDataProvider` to materialize visible elements on demand.
 
-## 许可证
+## License
 
 [BSD-3-Clause](LICENSE)

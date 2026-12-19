@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' as fw;
 import 'package:graviz/graviz.dart';
 
-
 /// 通过拖动图元或折线、面积图的顶点编辑原始数据，共享数据源的视图会一起重排
 ///
 /// 默认按布局时的比例尺反推连续数值轴的值，可用 [axis] 限定一个数据轴

@@ -9,7 +9,7 @@ import 'package:graviz_graph/graviz_graph.dart';
 ///碰撞力将节点视为具有给定半径的圆，使得节点a 和 b 之间的距离至少为 radius(a) + radius(b)。
 ///为了减少抖动，默认情况下这是一个具有可配置强度和迭代的“软”约束
 class CollideForce<V, E> extends GForce<V, E> {
-  ///强度值，范围为[0,1] 默认为1。
+  /// 强度值，范围为`[0,1]` 默认为1
   ///重叠节点通过迭代松弛来解决。
   ///对于每个节点，先找出在下一个刻于该点重叠的其他节点（使用预期位置 ⟨x + vx,y + vy⟩）；
   ///对每个节点，修改节点的速度以将节点推出重叠区域。
@@ -92,7 +92,8 @@ class CollideForce<V, E> extends GForce<V, E> {
     final radii = _radii;
     final radiiSq = _radiiSq;
     for (int k = 0; k < iterations; ++k) {
-      final tree = QuadTree.fromList<GForceVertexAttr>(_predX, _predY, attrs)..visitAfter(_prepare);
+      final tree = QuadTree.fromList<GForceVertexAttr>(_predX, _predY, attrs)
+        ..visitAfter(_prepare);
 
       for (var i = 0; i < n; ++i) {
         final nodeLR = attrs[i];
@@ -271,7 +272,8 @@ class RectCollideForce<V, E> extends GForce<V, E> {
     final heights = _heights;
     final masses = _masses;
     for (int iter = 0; iter < _iterations; iter++) {
-      final tree = QuadTree.fromList<GForceVertexAttr>(_predX, _predY, attrs)..visitAfter(_prepare);
+      final tree = QuadTree.fromList<GForceVertexAttr>(_predX, _predY, attrs)
+        ..visitAfter(_prepare);
 
       for (int j = 0; j < n; j++) {
         final attr = attrs[j];

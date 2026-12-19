@@ -23,12 +23,19 @@ class PowScale extends ContinuousScale<num, num> {
     final power = _validateExponent(exponent);
     final inverse = 1 / power;
     if (power == 1) return [ContinuousScale.identity, ContinuousScale.identity];
-    return [(x) => ScaleUtils.signedPow(x as num, power), (x) => ScaleUtils.signedPow(x as num, inverse)];
+    return [
+      (x) => ScaleUtils.signedPow(x as num, power),
+      (x) => ScaleUtils.signedPow(x as num, inverse),
+    ];
   }
 
   static num _validateExponent(num value) {
     if (!value.isFinite || value == 0) {
-      throw ArgumentError.value(value, 'exponent', 'Expected a finite nonzero exponent');
+      throw ArgumentError.value(
+        value,
+        'exponent',
+        'Expected a finite nonzero exponent',
+      );
     }
     return value;
   }

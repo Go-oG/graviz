@@ -18,38 +18,52 @@ class TreeSelectionModel<D> extends ChangeNotifier {
   Set<TreeNode<D>>? _selectedNodesCache;
   Set<TreeNode<D>>? _selectedRootsCache;
 
-  TreeSelectionModel(Tree<D> tree, {required this.nodeIdGetter}) : _tree = tree {
+  TreeSelectionModel(Tree<D> tree, {required this.nodeIdGetter})
+    : _tree = tree {
     _index = _buildIndex(tree);
     _root = tree.root;
   }
 
   Tree<D> get tree => _tree;
 
-  Set<String> get selectedIds => _selectedIdsCache ??= Set.unmodifiable(_nodes.keys);
+  Set<String> get selectedIds =>
+      _selectedIdsCache ??= Set.unmodifiable(_nodes.keys);
 
-  Set<TreeNode<D>> get selectedNodes => _selectedNodesCache ??= Set.unmodifiable(_nodes.values);
+  Set<TreeNode<D>> get selectedNodes =>
+      _selectedNodesCache ??= Set.unmodifiable(_nodes.values);
 
-  Set<TreeNode<D>> get selectedRoots =>
-      _selectedRootsCache ??= Set.unmodifiable(_anchors.keys.map((id) => _index[id]!));
+  Set<TreeNode<D>> get selectedRoots => _selectedRootsCache ??=
+      Set.unmodifiable(_anchors.keys.map((id) => _index[id]!));
 
   bool get isEmpty => _nodes.isEmpty;
 
   bool get isNotEmpty => _nodes.isNotEmpty;
 
   bool containsNode(TreeNode<D> node) =>
-      _nodes.isNotEmpty && identical(node.tree, tree) && _nodes.containsKey(nodeIdGetter(node));
+      _nodes.isNotEmpty &&
+      identical(node.tree, tree) &&
+      _nodes.containsKey(nodeIdGetter(node));
 
   TreeNode<D>? nodeOf(String id) => _index[id];
 
-  bool replace({Iterable<TreeNode<D>> nodes = const [], TreeSelectionScope scope = TreeSelectionScope.node}) {
+  bool replace({
+    Iterable<TreeNode<D>> nodes = const [],
+    TreeSelectionScope scope = TreeSelectionScope.node,
+  }) {
     return _update(_resolve(nodes, scope));
   }
 
-  bool add({Iterable<TreeNode<D>> nodes = const [], TreeSelectionScope scope = TreeSelectionScope.node}) {
+  bool add({
+    Iterable<TreeNode<D>> nodes = const [],
+    TreeSelectionScope scope = TreeSelectionScope.node,
+  }) {
     return _update({..._anchors, ..._resolve(nodes, scope)});
   }
 
-  bool toggle({Iterable<TreeNode<D>> nodes = const [], TreeSelectionScope scope = TreeSelectionScope.node}) {
+  bool toggle({
+    Iterable<TreeNode<D>> nodes = const [],
+    TreeSelectionScope scope = TreeSelectionScope.node,
+  }) {
     final next = Map<String, TreeSelectionScope>.of(_anchors);
     for (final entry in _resolve(nodes, scope).entries) {
       if (next[entry.key] == entry.value) {
@@ -75,7 +89,9 @@ class TreeSelectionModel<D> extends ChangeNotifier {
     bool additive = false,
   }) {
     if (!hit.isCurrent || !identical(hit.runtime.data, tree)) return false;
-    return additive ? add(nodes: [hit.node], scope: scope) : replace(nodes: [hit.node], scope: scope);
+    return additive
+        ? add(nodes: [hit.node], scope: scope)
+        : replace(nodes: [hit.node], scope: scope);
   }
 
   bool clear() => _update({});
@@ -121,7 +137,9 @@ class TreeSelectionModel<D> extends ChangeNotifier {
     while (stack.isNotEmpty) {
       final node = stack.removeLast();
       final id = idGetter(node);
-      if (index.containsKey(id)) throw ArgumentError.value(id, 'nodeIdGetter', '节点标识不能重复');
+      if (index.containsKey(id)) {
+        throw ArgumentError.value(id, 'nodeIdGetter', '节点标识不能重复');
+      }
       index[id] = node;
       final children = node.children;
       for (var i = children.length - 1; i >= 0; i--) {
@@ -131,7 +149,10 @@ class TreeSelectionModel<D> extends ChangeNotifier {
     return index;
   }
 
-  Map<String, TreeSelectionScope> _resolve(Iterable<TreeNode<D>> nodes, TreeSelectionScope scope) {
+  Map<String, TreeSelectionScope> _resolve(
+    Iterable<TreeNode<D>> nodes,
+    TreeSelectionScope scope,
+  ) {
     final result = <String, TreeSelectionScope>{};
     for (final node in nodes) {
       final id = nodeIdGetter(node);

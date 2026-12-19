@@ -7,7 +7,8 @@ class ImageRotation {
 
   static BitmapImage rotate90(BitmapImage image) => rotate(image, math.pi / 2);
 
-  static BitmapImage rotateMinus90(BitmapImage image) => rotate(image, -math.pi / 2);
+  static BitmapImage rotateMinus90(BitmapImage image) =>
+      rotate(image, -math.pi / 2);
 
   static BitmapImage rotate(BitmapImage image, double theta) {
     if (theta == 0.0) return image;

@@ -1,12 +1,18 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:graviz/graviz.dart';
 import 'package:graviz_lottie/graviz_lottie.dart';
 import 'package:lottie/lottie.dart';
 
-Future<Shape?> lottieShapeBuilder(MarkView view, ShapeSpec type, ShapeDesc desc) async {
+import 'lottie_file_loader_io.dart'
+    if (dart.library.js_interop) 'lottie_file_loader_stub.dart';
+
+Future<Shape?> lottieShapeBuilder(
+  MarkView view,
+  ShapeSpec type,
+  ShapeDesc desc,
+) async {
   if (type is! LottieShapeSpec) {
     return null;
   }
@@ -32,6 +38,7 @@ class LottieShapeSpec extends ShapeSpec {
   late final LottieSrcType sourceType;
   late final Object value;
 
+  /// 从本地文件读取动画，Web 端请使用 [LottieShapeSpec.memory]、[LottieShapeSpec.assets] 或 [LottieShapeSpec.network]
   LottieShapeSpec.file(File file) : super("lottie") {
     sourceType = LottieSrcType.file;
     value = file;
@@ -80,7 +87,7 @@ class LottieShapeSpec extends ShapeSpec {
 
   Future<LottieComposition?> _loadComposition() async {
     if (sourceType == LottieSrcType.file) {
-      return await FileLottie(value as File).load();
+      return await loadLottieFile(value);
     }
     if (sourceType == LottieSrcType.bytes) {
       return LottieComposition.fromByteData(value as ByteData);

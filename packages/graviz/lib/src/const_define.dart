@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/animation.dart';
@@ -12,9 +11,10 @@ const kAccuracy = 1e-9;
 
 bool isWeb = kIsWeb;
 
-bool isPhone = !kIsWeb && (Platform.isIOS || Platform.isAndroid);
+bool isPhone =
+    !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android);
 
-bool isDesktop = kIsWeb || Platform.isMacOS || Platform.isWindows || Platform.isFuchsia || Platform.isLinux;
+bool isDesktop = !isPhone;
 
 void kNoActionFun() {}
 
@@ -79,5 +79,3 @@ const Map<String, AnimationTransform> animationAliasMap = {
   "lineWidthIn": LineWidthAnimation(0, 1.5),
   "lineWidthOut": LineWidthAnimation(1.5, 0),
 };
-
-

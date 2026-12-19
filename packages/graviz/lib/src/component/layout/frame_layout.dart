@@ -150,8 +150,7 @@ class FrameLayout extends ViewGroupNode {
       final lp = child.layoutParams;
       maxWidth = math.max(maxWidth, child.width + lp.hMargin);
       maxHeight = math.max(maxHeight, child.height + lp.vMargin);
-      if ((widthNotExact && lp.width.isMatch) ||
-          (heightNotExact && lp.height.isMatch)) {
+      if ((widthNotExact && lp.width.isMatch) || (heightNotExact && lp.height.isMatch)) {
         (matchParentChildren ??= <ViewNode>[]).add(child);
       }
     }
@@ -253,12 +252,10 @@ class FrameLayout extends ViewGroupNode {
       final lp = child.layoutParams;
       final offset = lp is FrameLayoutParams ? lp.offset : Offset.zero;
       final childLeft =
-          _resolveChildLeft(parentLeft, parentRight, child.width, lp) +
-          (offset.dx.isFinite ? offset.dx : 0.0);
+          _resolveChildLeft(parentLeft, parentRight, child.width, lp) + (offset.dx.isFinite ? offset.dx : 0.0);
 
       final childTop =
-          _resolveChildTop(parentTop, parentBottom, child.height, lp) +
-          (offset.dy.isFinite ? offset.dy : 0.0);
+          _resolveChildTop(parentTop, parentBottom, child.height, lp) + (offset.dy.isFinite ? offset.dy : 0.0);
 
       child.layout(
         reason,
@@ -278,8 +275,7 @@ class FrameLayout extends ViewGroupNode {
   ) {
     final gravity = lp.gravity;
     if (gravity.x == 0) {
-      return parentLeft +
-          (parentRight - parentLeft - childWidth + lp.leftMargin - lp.rightMargin) / 2;
+      return parentLeft + (parentRight - parentLeft - childWidth + lp.leftMargin - lp.rightMargin) / 2;
     }
     if (gravity.x == 1) {
       return parentRight - childWidth - lp.rightMargin;
@@ -295,8 +291,7 @@ class FrameLayout extends ViewGroupNode {
   ) {
     final gravity = lp.gravity;
     if (gravity.y == 0) {
-      return parentTop +
-          (parentBottom - parentTop - childHeight + lp.topMargin - lp.bottomMargin) / 2;
+      return parentTop + (parentBottom - parentTop - childHeight + lp.topMargin - lp.bottomMargin) / 2;
     }
     if (gravity.y == 1) {
       return parentBottom - childHeight - lp.bottomMargin;

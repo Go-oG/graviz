@@ -10,13 +10,22 @@ const double _sqrt3 = 1.7320508075688772;
 
 Offset _hexCenter(Hex hex, double radius, bool flat) {
   if (flat) {
-    return Offset((1.5 * hex.q) * radius, (_sqrt3 / 2 * hex.q + _sqrt3 * hex.r) * radius);
+    return Offset(
+      (1.5 * hex.q) * radius,
+      (_sqrt3 / 2 * hex.q + _sqrt3 * hex.r) * radius,
+    );
   }
-  return Offset((_sqrt3 * hex.q + _sqrt3 / 2 * hex.r) * radius, (1.5 * hex.r) * radius);
+  return Offset(
+    (_sqrt3 * hex.q + _sqrt3 / 2 * hex.r) * radius,
+    (1.5 * hex.r) * radius,
+  );
 }
 
 Offset _computeZeroCenterForHexes(Iterable<Hex> hexes, HexbinParams params) {
-  final target = Offset(params.center.dx * params.width, params.center.dy * params.height);
+  final target = Offset(
+    params.center.dx * params.width,
+    params.center.dy * params.height,
+  );
   final iterator = hexes.iterator;
   if (!iterator.moveNext()) {
     return target;
@@ -41,10 +50,10 @@ Offset _computeZeroCenterForHexes(Iterable<Hex> hexes, HexbinParams params) {
   return Offset(target.dx - (minX + maxX) / 2, target.dy - (minY + maxY) / 2);
 }
 
-int _capacityOfHexagons(int level) => level <= 0 ? 1 : 1 + 3 * level * (level + 1);
+int _capacityOfHexagons(int level) =>
+    level <= 0 ? 1 : 1 + 3 * level * (level + 1);
 
 int _capacityOfTriangle(int level) => level <= 0 ? 0 : level * (level + 1) ~/ 2;
-
 
 class HexagonsLayout<D> extends HexBinLayout<D> {
   final int ringStartIndex;
@@ -60,7 +69,11 @@ class HexagonsLayout<D> extends HexBinLayout<D> {
   }) : assert(ringStartIndex >= 0 && ringStartIndex < 6);
 
   @override
-  Map<Vertex<D>, Hex> onLayoutPosition(HexbinRuntime<D> layout, AnimationType type, HexbinParams params) {
+  Map<Vertex<D>, Hex> onLayoutPosition(
+    HexbinRuntime<D> layout,
+    AnimationType type,
+    HexbinParams params,
+  ) {
     final List<Vertex<D>> data = layout.data.vertexIterator.toList();
     int level = computeMinLevel(data.length);
     List<Hex> hexList = hexagons(level);
@@ -112,11 +125,20 @@ class HexParallelLayout<D> extends HexBinLayout<D> {
   int _col = 0;
   List<Hex> _lastHexes = const [];
 
-  HexParallelLayout({this.type = typeQR, super.center, super.flat, super.ignoreNull, super.radius})
-      : assert(type >= typeQR && type <= typeRS);
+  HexParallelLayout({
+    this.type = typeQR,
+    super.center,
+    super.flat,
+    super.ignoreNull,
+    super.radius,
+  }) : assert(type >= typeQR && type <= typeRS);
 
   @override
-  Map<Vertex<D>, Hex> onLayoutPosition(HexbinRuntime<D> layout, AnimationType type, HexbinParams params) {
+  Map<Vertex<D>, Hex> onLayoutPosition(
+    HexbinRuntime<D> layout,
+    AnimationType type,
+    HexbinParams params,
+  ) {
     final List<Vertex<D>> data = layout.data.vertexIterator.toList();
     if (data.isEmpty) {
       _row = 1;
@@ -200,14 +222,23 @@ class HexRectLayout<D> extends HexBinLayout<D> {
   int _col = 0;
   List<Hex> _lastHexes = const [];
 
-  HexRectLayout({this.rowFirst = false, this.evenLineIndent = true, this.maxCount, this.minCount,
+  HexRectLayout({
+    this.rowFirst = false,
+    this.evenLineIndent = true,
+    this.maxCount,
+    this.minCount,
     super.center,
     super.flat,
     super.ignoreNull,
-    super.radius,});
+    super.radius,
+  });
 
   @override
-  Map<Vertex<D>, Hex> onLayoutPosition(HexbinRuntime<D> layout, AnimationType type, HexbinParams params) {
+  Map<Vertex<D>, Hex> onLayoutPosition(
+    HexbinRuntime<D> layout,
+    AnimationType type,
+    HexbinParams params,
+  ) {
     final List<Vertex<D>> data = layout.data.vertexIterator.toList();
     final Map<Vertex<D>, Hex> resultMap = {};
     var width = params.width;
@@ -234,7 +265,13 @@ class HexRectLayout<D> extends HexBinLayout<D> {
     return _computeZeroCenterForHexes(_lastHexes, params);
   }
 
-  List<int> computeRowAndCol(int nodeCount, num width, num height, num radius, bool flat) {
+  List<int> computeRowAndCol(
+    int nodeCount,
+    num width,
+    num height,
+    num radius,
+    bool flat,
+  ) {
     int row;
     int col;
     final safeRadius = radius <= 0 ? 1 : radius;
@@ -292,7 +329,12 @@ class HexRectLayout<D> extends HexBinLayout<D> {
     if (rowFirst) {
       for (int i = 0; i < row; i++) {
         for (int j = 0; j < col; j++) {
-          yield Hex.offsetCoordToHexCoord(i, j, flat: flat, evenLineIndent: evenLineIndent);
+          yield Hex.offsetCoordToHexCoord(
+            i,
+            j,
+            flat: flat,
+            evenLineIndent: evenLineIndent,
+          );
         }
       }
       return;
@@ -300,7 +342,12 @@ class HexRectLayout<D> extends HexBinLayout<D> {
 
     for (int i = 0; i < col; i++) {
       for (int j = 0; j < row; j++) {
-        yield Hex.offsetCoordToHexCoord(j, i, flat: flat, evenLineIndent: evenLineIndent);
+        yield Hex.offsetCoordToHexCoord(
+          j,
+          i,
+          flat: flat,
+          evenLineIndent: evenLineIndent,
+        );
       }
     }
   }
@@ -311,10 +358,13 @@ class HexRectLayout<D> extends HexBinLayout<D> {
 class HexTriangleLayout<D> extends HexBinLayout<D> {
   final Direction direction;
 
-  HexTriangleLayout({this.direction = Direction.ttb, super.center,
+  HexTriangleLayout({
+    this.direction = Direction.ttb,
+    super.center,
     super.flat,
     super.ignoreNull,
-    super.radius,});
+    super.radius,
+  });
 
   int _level = 0;
   List<Hex> _lastHexes = const [];
@@ -325,7 +375,11 @@ class HexTriangleLayout<D> extends HexBinLayout<D> {
   }
 
   @override
-  Map<Vertex<D>, Hex> onLayoutPosition(HexbinRuntime<D> layout, AnimationType type, HexbinParams params) {
+  Map<Vertex<D>, Hex> onLayoutPosition(
+    HexbinRuntime<D> layout,
+    AnimationType type,
+    HexbinParams params,
+  ) {
     final List<Vertex<D>> data = layout.data.vertexIterator.toList();
     params.flat = checkFlat();
     final direction = _normalizeDir();

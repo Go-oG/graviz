@@ -19,12 +19,20 @@ final class ChainBuilder {
   List<double>? _weights;
   double _bias = 0.5;
 
-  ChainBuilder(List<String> nodes, {this.axis = AxisDir.horizontal, required this.id})
-    : _nodes = List<String>.from(nodes),
-      _startSide = axis == AxisDir.horizontal ? Anchor.left : Anchor.top,
-      _endSide = axis == AxisDir.horizontal ? Anchor.right : Anchor.bottom;
+  ChainBuilder(
+    List<String> nodes, {
+    this.axis = AxisDir.horizontal,
+    required this.id,
+  }) : _nodes = List<String>.from(nodes),
+       _startSide = axis == AxisDir.horizontal ? Anchor.left : Anchor.top,
+       _endSide = axis == AxisDir.horizontal ? Anchor.right : Anchor.bottom;
 
-  ChainBuilder between(String startAnchor, Anchor startSide, String endAnchor, Anchor endSide) {
+  ChainBuilder between(
+    String startAnchor,
+    Anchor startSide,
+    String endAnchor,
+    Anchor endSide,
+  ) {
     _startAnchor = startAnchor;
     _startSide = startSide;
     _endAnchor = endAnchor;
@@ -34,13 +42,15 @@ final class ChainBuilder {
 
   ChainBuilder fromStart(String anchor, {Anchor? side}) {
     _startAnchor = anchor;
-    _startSide = side ?? (axis == AxisDir.horizontal ? Anchor.left : Anchor.top);
+    _startSide =
+        side ?? (axis == AxisDir.horizontal ? Anchor.left : Anchor.top);
     return this;
   }
 
   ChainBuilder toEnd(String anchor, {Anchor? side}) {
     _endAnchor = anchor;
-    _endSide = side ?? (axis == AxisDir.horizontal ? Anchor.right : Anchor.bottom);
+    _endSide =
+        side ?? (axis == AxisDir.horizontal ? Anchor.right : Anchor.bottom);
     return this;
   }
 
@@ -106,7 +116,12 @@ final class ChainNode extends ConstraintNode {
     required this.style,
     this.weights,
     this.biasValue = 0.5,
-  }) : super(isVirtual: true, intrinsicSize: Size.zero, widthMode: SizeMode.fixed, heightMode: SizeMode.fixed) {
+  }) : super(
+         isVirtual: true,
+         intrinsicSize: Size.zero,
+         widthMode: SizeMode.fixed,
+         heightMode: SizeMode.fixed,
+       ) {
     if (nodes.isEmpty) {
       throw ArgumentError('Chain nodes must not be empty');
     }

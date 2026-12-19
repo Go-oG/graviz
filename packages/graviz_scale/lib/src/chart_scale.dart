@@ -5,7 +5,8 @@ abstract final class ScaleAdapter {
   ScaleAdapter._();
 
   /// 将 domain 值映射成位置数值
-  static double? mapPosition(Scale scale, Object? value) => scale.mapDomainPosition(value);
+  static double? mapPosition(Scale scale, Object? value) =>
+      scale.mapDomainPosition(value);
 
   /// 获取 band 轴的位置语义
   static BandMode bandModeOf(Scale scale) {
@@ -63,7 +64,11 @@ abstract final class ScaleAdapter {
   static ScaleBand bandAt(BandScale scale, int index) => scale.bandAt(index);
 
   /// 读取指定位置范围内可见的 band
-  static List<ScaleBand> bandsOf(Scale scale, [double start = 0, double end = 1]) {
+  static List<ScaleBand> bandsOf(
+    Scale scale, [
+    double start = 0,
+    double end = 1,
+  ]) {
     return scale is BandScale ? scale.visibleBands(start, end) : const [];
   }
 

@@ -18,7 +18,9 @@ class GFocusInteraction<V, E> extends GraphInteraction<V, E> {
     this.padding = 24,
     this.focusOnSelectionChange = false,
   }) {
-    if (!padding.isFinite || padding < 0) throw ArgumentError.value(padding, 'padding');
+    if (!padding.isFinite || padding < 0) {
+      throw ArgumentError.value(padding, 'padding');
+    }
   }
 
   @override
@@ -43,7 +45,11 @@ class GFocusInteraction<V, E> extends GraphInteraction<V, E> {
   /// 根据当前几何重新适配全图，不改变布局与选择
   bool fitAll() => _focus(all: true);
 
-  bool _focus({Iterable<Vertex<V>> nodes = const [], Iterable<Edge<E>> edges = const [], bool all = false}) {
+  bool _focus({
+    Iterable<Vertex<V>> nodes = const [],
+    Iterable<Edge<E>> edges = const [],
+    bool all = false,
+  }) {
     final c = contextOrNull;
     if (!enable || c == null || c.isDisposed) return false;
     final requestedNodes = nodes.toList();
@@ -59,16 +65,19 @@ class GFocusInteraction<V, E> extends GraphInteraction<V, E> {
           ...runtime.vertexElementList
         else
           for (final node in requestedNodes)
-            if (identical(runtime.data.vertexOfNull(node.id), node) && runtime.element(node) != null)
+            if (identical(runtime.data.vertexOfNull(node.id), node) &&
+                runtime.element(node) != null)
               runtime.element(node)!,
         if (all)
           ...runtime.edgeElementList
         else
           for (final edge in requestedEdges)
-            if (identical(runtime.data.edgeOfNull(edge.id), edge) && runtime.edgeMap[edge] != null)
+            if (identical(runtime.data.edgeOfNull(edge.id), edge) &&
+                runtime.edgeMap[edge] != null)
               runtime.edgeMap[edge]!,
       ];
-      final offset = view.globalOffset - coord!.globalOffset - coord.windowBox.topLeft;
+      final offset =
+          view.globalOffset - coord!.globalOffset - coord.windowBox.topLeft;
       for (final element in elements) {
         if (element.removed || element.shape is EmptyShape) continue;
         final rect = element.boundary.asRect.shift(offset);
@@ -76,7 +85,9 @@ class GFocusInteraction<V, E> extends GraphInteraction<V, E> {
         bounds[coord] = bounds[coord]?.expandToInclude(rect) ?? rect;
         for (final label in element.labels) {
           final labelRect = label.boundary.shift(offset);
-          if (labelRect.isFinite) bounds[coord] = bounds[coord]!.expandToInclude(labelRect);
+          if (labelRect.isFinite) {
+            bounds[coord] = bounds[coord]!.expandToInclude(labelRect);
+          }
         }
       }
     }
@@ -95,9 +106,17 @@ class GFocusInteraction<V, E> extends GraphInteraction<V, E> {
       final maxZoom = math.min(camera.x.maxZoom, camera.y.maxZoom);
       if (minZoom > maxZoom) continue;
       camera.batch(() {
-        changed = camera.zoomAtView(zoom.clamp(minZoom, maxZoom), Offset.zero) || changed;
         changed =
-            camera.scrollTo(rect.center - Offset(width / (2 * camera.x.zoom), height / (2 * camera.y.zoom)),) ||
+            camera.zoomAtView(zoom.clamp(minZoom, maxZoom), Offset.zero) ||
+            changed;
+        changed =
+            camera.scrollTo(
+              rect.center -
+                  Offset(
+                    width / (2 * camera.x.zoom),
+                    height / (2 * camera.y.zoom),
+                  ),
+            ) ||
             changed;
       });
       entry.key.repaint();

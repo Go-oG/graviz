@@ -82,7 +82,10 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
 
   @override
   Rect2LayoutAttr buildVertexAttr(LeafElement ele, Vertex<V> vertex) {
-    if (nodeSizeFun == null && ele.datum.size == null && ele.datum.width == null && ele.datum.height == null) {
+    if (nodeSizeFun == null &&
+        ele.datum.size == null &&
+        ele.datum.width == null &&
+        ele.datum.height == null) {
       return _AutoRadialAttr();
     }
     return super.buildVertexAttr(ele, vertex);
@@ -93,7 +96,9 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
     final nodes = dr.vertexNodeMap.keys.toList(growable: false);
     final n = nodes.length;
     final attrs = List.generate(n, (i) => dr[nodes[i]], growable: false);
-    final focus = n == 0 ? -1 : max(0, nodes.indexWhere((v) => v.id == focusNode?.id));
+    final focus = n == 0
+        ? -1
+        : max(0, nodes.indexWhere((v) => v.id == focusNode?.id));
     final width = view.width.isFinite ? max(0.0, view.width) : 0.0;
     final height = view.height.isFinite ? max(0.0, view.height) : 0.0;
     final pin = focus < 0 ? null : dr.pinnedPositions[nodes[focus].id];
@@ -104,11 +109,20 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
     final adjacency = buildUndirectedAdjacency(dr.data, nodes);
     final levels = _levels(adjacency, focus);
     final maxHop = levels.fold(0, max);
-    final edge = min(_semiExtent(width, origin.dx), _semiExtent(height, origin.dy));
+    final edge = min(
+      _semiExtent(width, origin.dx),
+      _semiExtent(height, origin.dy),
+    );
     final padding = preventOverlap
-        ? attrs.fold(0.0, (r, attr) => max(r, attr is _AutoRadialAttr ? 12.0 : attr.maxSide / 2))
+        ? attrs.fold(
+            0.0,
+            (r, attr) =>
+                max(r, attr is _AutoRadialAttr ? 12.0 : attr.maxSide / 2),
+          )
         : 0.0;
-    final link = linkDistance.isFinite && linkDistance > 0 ? linkDistance : 50.0;
+    final link = linkDistance.isFinite && linkDistance > 0
+        ? linkDistance
+        : 50.0;
     final gap = radiusGap != null && radiusGap!.isFinite && radiusGap! > 0
         ? radiusGap!
         : edge > 0 && maxHop > 0
@@ -134,7 +148,9 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
     final positions = List.generate(n, (i) {
       final attr = attrs[i];
       if (attr is _AutoRadialAttr) attr.width = attr.height = diameter;
-      final space = nodeGap?.call(nodes[i]) ?? getNodeSpace(nodes[i], min(4.0, attr.maxSide * 0.15));
+      final space =
+          nodeGap?.call(nodes[i]) ??
+          getNodeSpace(nodes[i], min(4.0, attr.maxSide * 0.15));
       return GRadialPoint(0, 0).._extent = (attr.maxSide + max(0.0, space)) / 2;
     }, growable: false);
     final data = GRadialData<V>(
@@ -156,7 +172,9 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
     } else if (n > 1) {
       // 大图仍保留完整跳数与分量层次，按排序值或输入顺序沿环排列。
       for (final ring in data._rings.values) {
-        if (keys != null) ring.sort((a, b) => keys[a.index].compareTo(keys[b.index]));
+        if (keys != null) {
+          ring.sort((a, b) => keys[a.index].compareTo(keys[b.index]));
+        }
         for (var i = 0; i < ring.length; i++) {
           ring[i]._setAngle(i * 2 * pi / ring.length);
         }
@@ -216,12 +234,20 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
         _ => throw ArgumentError.value(by, 'sortBy'),
       };
       if (key is num && key.isFinite) keys[i] = key.toDouble();
-      if (key is String && key.isNotEmpty) keys[i] = key.codeUnitAt(0).toDouble();
+      if (key is String && key.isNotEmpty) {
+        keys[i] = key.codeUnitAt(0).toDouble();
+      }
     }
     return keys;
   }
 
-  void _idealDistances(Float64List matrix, Int32List levels, Float64List? keys, double gap, double link) {
+  void _idealDistances(
+    Float64List matrix,
+    Int32List levels,
+    Float64List? keys,
+    double gap,
+    double link,
+  ) {
     final n = levels.length;
     final base = (link + gap) / 2;
     for (var i = 0; i < n; i++) {
@@ -233,7 +259,9 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
         }
         var unit = base;
         if (levels[i] == levels[j]) {
-          final sameRing = keys == null ? link : (keys[i] - keys[j]).abs() * sortStrength;
+          final sameRing = keys == null
+              ? link
+              : (keys[i] - keys[j]).abs() * sortStrength;
           unit = sameRing / levels[i];
         }
         matrix[i * n + j] = matrix[j * n + i] = hops * unit;
@@ -244,7 +272,11 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
   void _initializeMds(GRadialData<V> data, Float64List ideal) {
     final points = data.positions;
     final n = points.length;
-    final rows = List.generate(n, (i) => Float64List.sublistView(ideal, i * n, (i + 1) * n), growable: false);
+    final rows = List.generate(
+      n,
+      (i) => Float64List.sublistView(ideal, i * n, (i + 1) * n),
+      growable: false,
+    );
     final projected = GraphMDSLayout<V, E>().runMDS(rows);
     final origin = projected[data.rootIndex];
     for (var i = 0; i < n; i++) {
@@ -271,7 +303,9 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
     double deltaTime,
     GRadialData<V> data,
   ) {
-    if (!identical(view.renderData, dr) || data.nodes.length < 2) return HandleResult.stopped;
+    if (!identical(view.renderData, dr) || data.nodes.length < 2) {
+      return HandleResult.stopped;
+    }
     _syncPins(dr, data);
     final steps = max(1, maxIterations);
     final finalStep = tickIndex + 1 >= steps || data._inverseDistances == null;
@@ -282,7 +316,9 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
       for (final p in data.positions) {
         if (!p._fixed) p._project();
       }
-      if (preventOverlap && maxPreventOverlapIteration > 0 && repulsionStrength > 0) {
+      if (preventOverlap &&
+          maxPreventOverlapIteration > 0 &&
+          repulsionStrength > 0) {
         _resolveOverlaps(data, view.width);
       }
     }
@@ -291,7 +327,9 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
   }
 
   void _syncPins(GRectRuntime<V, E> dr, GRadialData<V> data) {
-    if (data._attrs.isEmpty) data._attrs = [for (final node in data.nodes) dr[node]];
+    if (data._attrs.isEmpty) {
+      data._attrs = [for (final node in data.nodes) dr[node]];
+    }
     final pins = dr.pinnedPositions;
     if (pins.isEmpty && !data._hadPins) return;
     data._hadPins = pins.isNotEmpty;
@@ -364,11 +402,17 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
       final canPack = strictRadial && !ring.any((p) => p._fixed);
       // 周长不足时切向斥力无法消除全部重叠，直接按所需间距等比例分配。
       if (data._inverseDistances == null ||
-          (canPack && ring.fold(0.0, (sum, p) => sum + p._extent) >= pi * ring.first._radius)) {
+          (canPack &&
+              ring.fold(0.0, (sum, p) => sum + p._extent) >=
+                  pi * ring.first._radius)) {
         if (canPack) _packRing(ring);
         continue;
       }
-      for (var iteration = 0; iteration < maxPreventOverlapIteration; iteration++) {
+      for (
+        var iteration = 0;
+        iteration < maxPreventOverlapIteration;
+        iteration++
+      ) {
         for (final p in ring) {
           p.resetVelocity();
         }
@@ -444,7 +488,10 @@ class GRadialLayout<V, E> extends RectDynamicGraphLayout<GRadialData<V>, V, E> {
     for (var pass = 0; pass < 2; pass++) {
       var previous = forward.last - 2 * pi;
       for (var i = 0; i < n; i++) {
-        forward[i] = max(forward[i], previous + gaps[i == 0 ? n - 1 : i - 1] * scale);
+        forward[i] = max(
+          forward[i],
+          previous + gaps[i == 0 ? n - 1 : i - 1] * scale,
+        );
         previous = forward[i];
       }
       var next = backward.first + 2 * pi;

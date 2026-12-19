@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:graviz/graviz.dart';
-import 'package:graviz/src/interaction/tooltip/tooltip_util.dart';
 import 'package:material_ui/material_ui.dart' hide Tooltip;
 
 /// 提示框定位容器，根据锚点、固定位置及边界约束（confine）计算并放置浮层子节点

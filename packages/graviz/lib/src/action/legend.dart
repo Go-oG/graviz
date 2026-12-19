@@ -3,8 +3,7 @@ import 'package:graviz/graviz.dart';
 sealed class LegendEvent extends ChartEvent {
   final List<LegendItem> legends;
 
-  LegendEvent({required this.legends, super.bubbles, super.cancelable})
-    : super(source: EventSource.internal);
+  LegendEvent({required this.legends, super.bubbles, super.cancelable}) : super(source: EventSource.internal);
 }
 
 class LegendHoverEvent extends LegendEvent {

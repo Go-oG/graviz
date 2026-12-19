@@ -27,15 +27,24 @@ class LottieShape extends AnimShape {
     this.alignment,
     super.fps,
   }) {
-    _destRect = Rect.fromCenter(center: Offset(centerX, centerY), width: width, height: height);
+    _destRect = Rect.fromCenter(
+      center: Offset(centerX, centerY),
+      width: width,
+      height: height,
+    );
     _drawable = LottieDrawable(composition);
   }
 
   @override
-  bool contains(Offset point, {double accuracy = 1e-9}) => boundary.contains(point,accuracy: accuracy);
+  bool contains(Offset point, {double accuracy = 1e-9}) =>
+      boundary.contains(point, accuracy: accuracy);
 
   @override
-  Boundary onBoundary() => RectBoundary.fromCenter(center: Offset(centerX, centerY), width: width, height: height);
+  Boundary onBoundary() => RectBoundary.fromCenter(
+    center: Offset(centerX, centerY),
+    width: width,
+    height: height,
+  );
 
   @override
   void onDraw(Canvas2 canvas, Boundary? viewport, PaintStyle style, _) {

@@ -19,7 +19,7 @@ class Tooltip extends Equatable {
   final EdgeInsets boundaryMargin;
 
   /// 固定位置，不跟随鼠标
-  /// 约定为 [x, y]，通过 Num.resolve(parentDimension) 解析
+  /// 约定为 `[x, y]`，通过 Num.resolve(parentDimension) 解析
   final List<Num>? fixPosition;
 
   /// 提示框浮层的移动动画过渡时间
@@ -230,7 +230,8 @@ final class _DimFormatTooltipItemSpec extends TooltipItemSpec {
   TooltipItem? resolve(Context context, MarkView view, MarkElement ele, Tooltip tooltip) {
     if (ele is! LeafElement) return null;
     final valueRaw = ele.datum.rowDimData(valueDim);
-    final resolvedTitle = title ??
+    final resolvedTitle =
+        title ??
         (titleDim != null
             ? FieldTooltipItemSpec._stringify(ele.datum.rowDimData(titleDim))
             : view.mark.encoders.where((e) => e.dim == valueDim).firstOrNull?.fieldName ?? valueDim.name);

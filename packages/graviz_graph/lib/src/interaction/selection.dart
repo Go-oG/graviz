@@ -22,15 +22,27 @@ class GSelectionModel<V, E> extends ChangeNotifier {
 
   /// 一次替换节点和边的选择，未指定的集合会清空
   /// 输入按标识解析为当前图中的数据，不存在的标识会抛出参数异常
-  bool replace({Iterable<Vertex<V>> nodes = const [], Iterable<Edge<E>> edges = const []}) {
+  bool replace({
+    Iterable<Vertex<V>> nodes = const [],
+    Iterable<Edge<E>> edges = const [],
+  }) {
     return _update(_resolveNodes(nodes), _resolveEdges(edges));
   }
 
-  bool add({Iterable<Vertex<V>> nodes = const [], Iterable<Edge<E>> edges = const []}) {
-    return _update({..._nodes, ..._resolveNodes(nodes)}, {..._edges, ..._resolveEdges(edges)});
+  bool add({
+    Iterable<Vertex<V>> nodes = const [],
+    Iterable<Edge<E>> edges = const [],
+  }) {
+    return _update(
+      {..._nodes, ..._resolveNodes(nodes)},
+      {..._edges, ..._resolveEdges(edges)},
+    );
   }
 
-  bool remove({Iterable<Vertex<V>> nodes = const [], Iterable<Edge<E>> edges = const []}) {
+  bool remove({
+    Iterable<Vertex<V>> nodes = const [],
+    Iterable<Edge<E>> edges = const [],
+  }) {
     final nextNodes = Map<String, Vertex<V>>.of(_nodes);
     final nextEdges = Map<String, Edge<E>>.of(_edges);
     for (final node in nodes) {
@@ -43,7 +55,10 @@ class GSelectionModel<V, E> extends ChangeNotifier {
   }
 
   /// 同一批输入中的重复标识只切换一次
-  bool toggle({Iterable<Vertex<V>> nodes = const [], Iterable<Edge<E>> edges = const []}) {
+  bool toggle({
+    Iterable<Vertex<V>> nodes = const [],
+    Iterable<Edge<E>> edges = const [],
+  }) {
     final toggledNodes = _resolveNodes(nodes);
     final toggledEdges = _resolveEdges(edges);
     final nextNodes = Map<String, Vertex<V>>.of(_nodes);
@@ -61,8 +76,10 @@ class GSelectionModel<V, E> extends ChangeNotifier {
   bool selectHit(GraphHitResult<V, E> hit, {bool additive = false}) {
     if (!hit.isCurrent || !identical(hit.runtime.data, graph)) return false;
     return switch (hit) {
-      GraphNodeHitResult<V, E>(:final node) => additive ? add(nodes: [node]) : replace(nodes: [node]),
-      GraphEdgeHitResult<V, E>(:final edge) => additive ? add(edges: [edge]) : replace(edges: [edge]),
+      GraphNodeHitResult<V, E>(:final node) =>
+        additive ? add(nodes: [node]) : replace(nodes: [node]),
+      GraphEdgeHitResult<V, E>(:final edge) =>
+        additive ? add(edges: [edge]) : replace(edges: [edge]),
     };
   }
 
@@ -85,16 +102,22 @@ class GSelectionModel<V, E> extends ChangeNotifier {
 
   Map<String, Vertex<V>> _resolveNodes(Iterable<Vertex<V>> nodes) => {
     for (final node in nodes)
-      node.id: graph.vertexOfNull(node.id) ?? (throw ArgumentError.value(node.id, 'nodes', '节点不属于当前图')),
+      node.id:
+          graph.vertexOfNull(node.id) ??
+          (throw ArgumentError.value(node.id, 'nodes', '节点不属于当前图')),
   };
 
   Map<String, Edge<E>> _resolveEdges(Iterable<Edge<E>> edges) => {
     for (final edge in edges)
-      edge.id: graph.edgeOfNull(edge.id) ?? (throw ArgumentError.value(edge.id, 'edges', '边不属于当前图')),
+      edge.id:
+          graph.edgeOfNull(edge.id) ??
+          (throw ArgumentError.value(edge.id, 'edges', '边不属于当前图')),
   };
 
   bool _update(Map<String, Vertex<V>> nodes, Map<String, Edge<E>> edges) {
-    if (_sameEntries(_nodes, nodes) && _sameEntries(_edges, edges)) return false;
+    if (_sameEntries(_nodes, nodes) && _sameEntries(_edges, edges)) {
+      return false;
+    }
     _nodes = nodes;
     _edges = edges;
     notifyListeners();

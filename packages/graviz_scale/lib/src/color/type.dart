@@ -66,7 +66,9 @@ class LABColor {
   /// 将线性 RGB 通道转换回显示空间
   static double _pivotRgbInverse(double n) {
     final v = n.clamp(0.0, 1.0);
-    return v <= 0.0031308 ? 12.92 * v : 1.055 * pow(v, 1 / 2.4).toDouble() - 0.055;
+    return v <= 0.0031308
+        ? 12.92 * v
+        : 1.055 * pow(v, 1 / 2.4).toDouble() - 0.055;
   }
 
   /// 将 XYZ 分量转换到 LAB 空间
@@ -81,11 +83,20 @@ class LABColor {
 
   /// 直接将插值分量转换为输出颜色，省去中间 LAB 对象。
   static Color lerpColor(LABColor a, LABColor b, double t, double alpha) =>
-      _rgb(a.l + (b.l - a.l) * t, a.a + (b.a - a.a) * t, a.b + (b.b - a.b) * t, alpha);
+      _rgb(
+        a.l + (b.l - a.l) * t,
+        a.a + (b.a - a.a) * t,
+        a.b + (b.b - a.b) * t,
+        alpha,
+      );
 
   /// 在两个 LAB 颜色之间线性插值
   static LABColor lerp(LABColor a, LABColor b, double t) {
-    return LABColor(a.l + (b.l - a.l) * t, a.a + (b.a - a.a) * t, a.b + (b.b - a.b) * t);
+    return LABColor(
+      a.l + (b.l - a.l) * t,
+      a.a + (b.a - a.a) * t,
+      a.b + (b.b - a.b) * t,
+    );
   }
 }
 
@@ -117,8 +128,18 @@ class HClColor {
     return LABColor._rgb(l, aa, bb, alpha);
   }
 
-  static Color lerpColor(HClColor a, HClColor b, double t, double alpha, {required bool useLong}) =>
-      _rgb(_lerpHue(a, b, t, useLong: useLong), a.c + (b.c - a.c) * t, a.l + (b.l - a.l) * t, alpha);
+  static Color lerpColor(
+    HClColor a,
+    HClColor b,
+    double t,
+    double alpha, {
+    required bool useLong,
+  }) => _rgb(
+    _lerpHue(a, b, t, useLong: useLong),
+    a.c + (b.c - a.c) * t,
+    a.l + (b.l - a.l) * t,
+    alpha,
+  );
 
   /// 在两个 HCL 颜色之间按短色相路径插值
   static HClColor lerp(HClColor a, HClColor b, double t) {
@@ -136,7 +157,12 @@ class HClColor {
     return HClColor(h, c, l);
   }
 
-  static double _lerpHue(HClColor a, HClColor b, double t, {required bool useLong}) {
+  static double _lerpHue(
+    HClColor a,
+    HClColor b,
+    double t, {
+    required bool useLong,
+  }) {
     if (a.c <= _epsilon) {
       return b.h;
     }
@@ -173,7 +199,9 @@ class CubeHelixColor {
     final l = (_bcad * b + _ed * r - _eb * g) / (_bcad + _ed - _eb);
     final bl = b - l;
     final k = (_e * (g - l) - _c * bl) / _d;
-    final s = l == 0 || l == 1 ? double.nan : sqrt(k * k + bl * bl) / (_e * l * (1 - l));
+    final s = l == 0 || l == 1
+        ? double.nan
+        : sqrt(k * k + bl * bl) / (_e * l * (1 - l));
     var h = s.isNaN ? double.nan : atan2(k, bl) * 180 / pi - 120;
     if (!h.isNaN && h < 0) {
       h += 360;

@@ -3,7 +3,8 @@ import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:collection/collection.dart' show IdentityEquality, IterableEquality;
+import 'package:collection/collection.dart'
+    show IdentityEquality, IterableEquality;
 import 'package:graviz/graviz.dart';
 import 'package:quiver/collection.dart';
 
@@ -20,12 +21,14 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
   final Fun2<TreeNode<RD>, String> nodeIdGetter;
   final TreeExpansionController<RD>? expansionController;
   final Map<TreeNode<RD>, LeafElement> _vertexMap;
-  late final BiMap<TreeNode<RD>, LeafElement> vertexNodeMap = _LazyIdentityBiMap<TreeNode<RD>, LeafElement>(
-    _vertexMap,
-    _invalidateVertices,
-  );
+  late final BiMap<TreeNode<RD>, LeafElement> vertexNodeMap =
+      _LazyIdentityBiMap<TreeNode<RD>, LeafElement>(
+        _vertexMap,
+        _invalidateVertices,
+      );
   // Preserve parent traversal order so adjacent edge groups stay spatially local.
-  final Map<TreeNode<RD>, Map<TreeNode<RD>, TreeEdge<RD, EL>>> edgeMap = LinkedHashMap.identity();
+  final Map<TreeNode<RD>, Map<TreeNode<RD>, TreeEdge<RD, EL>>> edgeMap =
+      LinkedHashMap.identity();
   final List<TreeEdge<RD, EL>> _crossEdgeList = [];
   int _edgeCount = 0;
 
@@ -38,7 +41,8 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
     required super.data,
     required super.context,
     required super.mark,
-  }) : _vertexMap = LinkedHashMap<TreeNode<RD>, LeafElement>.identity()..addAll(vertexNodeMap) {
+  }) : _vertexMap = LinkedHashMap<TreeNode<RD>, LeafElement>.identity()
+         ..addAll(vertexNodeMap) {
     _sourceVersion = _currentVersion;
   }
 
@@ -63,7 +67,9 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
         identical(previous.data, data) &&
         previous._sourceVersion == _sourceVersion &&
         previous.nodeIdGetter == nodeIdGetter &&
-        const IterableEquality(IdentityEquality()).equals(previous._vertexMap.keys, _vertexMap.keys)) {
+        const IterableEquality(
+          IdentityEquality(),
+        ).equals(previous._vertexMap.keys, _vertexMap.keys)) {
       _nodesById = previous._nodesById;
       if (identical(previous.expansionController, expansionController)) {
         _resolvedVersion = previous._resolvedVersion;
@@ -75,19 +81,28 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
   late (int, int?) _sourceVersion;
   (int, int?) get _currentVersion {
     final provider = _treeMark?.dataProvider;
-    return (data.childrenCount, provider is TreeDataProvider<RD> ? provider.revision : null);
+    return (
+      data.childrenCount,
+      provider is TreeDataProvider<RD> ? provider.revision : null,
+    );
   }
 
   int _resolvedVersion = -1;
   bool Function(TreeNode<RD>)? _isExpanded;
 
-  late final _treeMark = mark is BaseTreeMark<RD> ? mark as BaseTreeMark<RD> : null;
+  late final _treeMark = mark is BaseTreeMark<RD>
+      ? mark as BaseTreeMark<RD>
+      : null;
 
   /// The same subtree must drive node placement, links and visibility.
   TreeNode<RD>? get layoutRoot {
     if (data.root == null) return null;
     final requested = _treeMark?.drillController.currentRoot;
-    if (requested != null && identical(requested.tree, data) && _vertexMap.containsKey(requested)) return requested;
+    if (requested != null &&
+        identical(requested.tree, data) &&
+        _vertexMap.containsKey(requested)) {
+      return requested;
+    }
     return data.root;
   }
 
@@ -100,7 +115,9 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
           ? null
           : controller.resolveFor(data, (id) {
               if (controller.nodeIdGetter == nodeIdGetter) return nodeOfId(id);
-              alternate ??= {for (final n in _vertexMap.keys) controller.nodeIdGetter(n): n};
+              alternate ??= {
+                for (final n in _vertexMap.keys) controller.nodeIdGetter(n): n,
+              };
               return alternate![id];
             });
       _resolvedVersion = controller.version;
@@ -114,7 +131,10 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
     if (root == null) return false;
     final limit = layoutDepthLimit;
     if (limit != null && node.depth - root.depth > limit) return false;
-    if (identical(root, data.root) && (expansionController?.isAllExpanded ?? true)) return true;
+    if (identical(root, data.root) &&
+        (expansionController?.isAllExpanded ?? true)) {
+      return true;
+    }
     var current = node;
     while (!identical(current, root)) {
       final parent = current.parent;
@@ -124,7 +144,8 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
     return true;
   }
 
-  late final int? layoutDepthLimit = _treeMark?.transformLayout.supportExpandCollapse == true
+  late final int? layoutDepthLimit =
+      _treeMark?.transformLayout.supportExpandCollapse == true
       ? _treeMark?.maxVisibleDepth
       : null;
 
@@ -146,7 +167,9 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
 
   TreeNode<RD>? nodeOfId(String id) {
     if (data.root == null) return null;
-    final node = (_nodesById ??= {for (final n in _vertexMap.keys) nodeIdGetter(n): n})[id];
+    final node = (_nodesById ??= {
+      for (final n in _vertexMap.keys) nodeIdGetter(n): n,
+    })[id];
     return identical(node?.tree, data) ? node : null;
   }
 
@@ -211,7 +234,9 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
   UnmodifiableListView<TreeNode<RD>>? _nodeView;
 
   UnmodifiableListView<TreeNode<RD>> get unmodifiedVertices {
-    return _nodeView ??= UnmodifiableListView(_vertexMap.keys.toList(growable: false));
+    return _nodeView ??= UnmodifiableListView(
+      _vertexMap.keys.toList(growable: false),
+    );
   }
 
   UnmodifiableListView<TreeEdge<RD, EL>>? _linkView;
@@ -241,7 +266,9 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
     }
     if (_crossEdgeList.isNotEmpty) {
       for (final edge in _crossEdgeList) {
-        if (nodes.contains(edge.from) && nodes.contains(edge.to)) result.add(edge);
+        if (nodes.contains(edge.from) && nodes.contains(edge.to)) {
+          result.add(edge);
+        }
       }
     }
     return result;
@@ -270,7 +297,8 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
   @override
   EL edgeAttr(TreeEdge<RD, EL> e) => e.attr as EL;
 
-  EL edgeOf(TreeNode<RD> from, TreeNode<RD> to) => _ensureEdge(from, to, ensureEdgeMapFor(from));
+  EL edgeOf(TreeNode<RD> from, TreeNode<RD> to) =>
+      _ensureEdge(from, to, ensureEdgeMapFor(from));
 
   /// 内部批量边获取：同一父节点复用子边表与父节点 ID，减少哈希查找和 ID 计算
   EL edgeOfWithParent(
@@ -280,14 +308,27 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
     String fromId,
   ) => _ensureEdge(from, to, childMap, fromId);
 
-  EL _ensureEdge(TreeNode<RD> from, TreeNode<RD> to, Map<TreeNode<RD>, TreeEdge<RD, EL>> childMap, [String? fromId]) {
+  EL _ensureEdge(
+    TreeNode<RD> from,
+    TreeNode<RD> to,
+    Map<TreeNode<RD>, TreeEdge<RD, EL>> childMap, [
+    String? fromId,
+  ]) {
     final existing = childMap[to];
     if (existing != null) {
       return existing.attr as EL;
     }
     final attr = edgeBuilder(from, to);
-    final String id = "edge:${fromId ?? nodeIdGetter(from)}_${nodeIdGetter(to)}";
-    final edge = TreeEdge<RD, EL>(context, mark: mark, attr, id, from: from, to: to);
+    final String id =
+        "edge:${fromId ?? nodeIdGetter(from)}_${nodeIdGetter(to)}";
+    final edge = TreeEdge<RD, EL>(
+      context,
+      mark: mark,
+      attr,
+      id,
+      from: from,
+      to: to,
+    );
     childMap[to] = edge;
     _edgeCount++;
     if (!identical(from, to.parent)) {
@@ -300,7 +341,8 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
 
   /// 保持同一父节点的连线按插入顺序绘制，避免重叠处的混色随哈希顺序变化。
   Map<TreeNode<RD>, TreeEdge<RD, EL>> ensureEdgeMapFor(TreeNode<RD> from) {
-    return edgeMap[from] ??= LinkedHashMap<TreeNode<RD>, TreeEdge<RD, EL>>.identity();
+    return edgeMap[from] ??=
+        LinkedHashMap<TreeNode<RD>, TreeEdge<RD, EL>>.identity();
   }
 
   @override
@@ -333,7 +375,8 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
       final node = stack.last;
       final i = indices.last;
       final children = childrenOf(node);
-      if (i >= children.length || (_depthLimit != null && node.depth >= _depthLimit!)) {
+      if (i >= children.length ||
+          (_depthLimit != null && node.depth >= _depthLimit!)) {
         stack.removeLast();
         indices.removeLast();
         visit(node);
@@ -347,7 +390,9 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
 
   bool isDisplayLeaf(TreeNode<RD> node) {
     renderNodes;
-    return node.isLeaf || (_depthLimit != null && node.depth >= _depthLimit!) || !isExpanded(node);
+    return node.isLeaf ||
+        (_depthLimit != null && node.depth >= _depthLimit!) ||
+        !isExpanded(node);
   }
 
   Set<TreeNode<RD>> get renderNodes {
@@ -362,7 +407,9 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
     }
     final visible = LinkedHashSet<TreeNode<RD>>.identity();
     final onlyLeaf = treeMark?.onlyDrawLeaf == true;
-    final drawable = onlyLeaf ? LinkedHashSet<TreeNode<RD>>.identity() : visible;
+    final drawable = onlyLeaf
+        ? LinkedHashSet<TreeNode<RD>>.identity()
+        : visible;
     final elements = <LeafElement>[];
     final stack = <TreeNode<RD>>[?root];
     final depth = treeMark?.maxVisibleDepth;
@@ -371,7 +418,8 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
       final node = stack.removeLast();
       visible.add(node);
       final children = childrenOf(node);
-      final terminal = children.isEmpty || (limit != null && node.depth >= limit);
+      final terminal =
+          children.isEmpty || (limit != null && node.depth >= limit);
       if (!onlyLeaf || terminal) {
         if (onlyLeaf) drawable.add(node);
         final element = _vertexMap[node];
@@ -396,7 +444,10 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
 
   @override
   Iterable<MarkElement> get edgeElementList {
-    if (_edgeCount == 0 || (mark is BaseTreeMark && !(mark as BaseTreeMark).drawEdge)) return const [];
+    if (_edgeCount == 0 ||
+        (mark is BaseTreeMark && !(mark as BaseTreeMark).drawEdge)) {
+      return const [];
+    }
     final visible = topology;
     if (_allTreeNodesRendered) return unmodifiedEdges;
     return _filteredEdges ??= List.unmodifiable(edgesWithin(visible));
@@ -413,13 +464,19 @@ class TreeLayoutRuntime<RD, VL extends LayoutAttr, EL extends LayoutAttr>
 }
 
 /// 延迟构建反向索引的 identity BiMap，避免在初始化阶段双倍建表与拷贝
-final class _LazyIdentityBiMap<K, V> extends MapBase<K, V> implements BiMap<K, V> {
+final class _LazyIdentityBiMap<K, V> extends MapBase<K, V>
+    implements BiMap<K, V> {
   final Map<K, V> _forward;
   final void Function() _onChange;
   Map<V, K>? _backward;
   _LazyIdentityBiMap<V, K>? _inverseView;
 
-  _LazyIdentityBiMap(this._forward, this._onChange, [this._backward, this._inverseView]);
+  _LazyIdentityBiMap(
+    this._forward,
+    this._onChange, [
+    this._backward,
+    this._inverseView,
+  ]);
 
   Map<V, K> _ensureBackward() {
     var back = _backward;
@@ -432,7 +489,12 @@ final class _LazyIdentityBiMap<K, V> extends MapBase<K, V> implements BiMap<K, V
   }
 
   @override
-  BiMap<V, K> get inverse => _inverseView ??= _LazyIdentityBiMap<V, K>(_ensureBackward(), _onChange, _forward, this);
+  BiMap<V, K> get inverse => _inverseView ??= _LazyIdentityBiMap<V, K>(
+    _ensureBackward(),
+    _onChange,
+    _forward,
+    this,
+  );
 
   @override
   V? operator [](Object? key) => _forward[key];
@@ -495,8 +557,9 @@ final class _LazyIdentityBiMap<K, V> extends MapBase<K, V> implements BiMap<K, V
   bool containsKey(Object? key) => _forward.containsKey(key);
 
   @override
-  bool containsValue(Object? value) =>
-      _backward != null ? _backward!.containsKey(value) : _forward.containsValue(value);
+  bool containsValue(Object? value) => _backward != null
+      ? _backward!.containsKey(value)
+      : _forward.containsValue(value);
 
   @override
   V? remove(Object? key) {
@@ -509,7 +572,8 @@ final class _LazyIdentityBiMap<K, V> extends MapBase<K, V> implements BiMap<K, V
   }
 
   @override
-  void forEach(void Function(K key, V value) action) => _forward.forEach(action);
+  void forEach(void Function(K key, V value) action) =>
+      _forward.forEach(action);
 }
 
 class TreeEdge<D, EL extends LayoutAttr> extends MarkElement {
@@ -523,7 +587,14 @@ class TreeEdge<D, EL extends LayoutAttr> extends MarkElement {
 
   final TreeNode<D> to;
 
-  TreeEdge(super.context, EL attr, this.id, {required this.from, required this.to, required this.mark}) {
+  TreeEdge(
+    super.context,
+    EL attr,
+    this.id, {
+    required this.from,
+    required this.to,
+    required this.mark,
+  }) {
     this.attr = attr;
   }
 
@@ -532,7 +603,8 @@ class TreeEdge<D, EL extends LayoutAttr> extends MarkElement {
     final geometry = shape;
     if (geometry is TreeEdgeShape) return geometry.pointAt(t);
     if (geometry is LineShape) {
-      return geometry.start + (geometry.end - geometry.start) * t.clamp(0.0, 1.0);
+      return geometry.start +
+          (geometry.end - geometry.start) * t.clamp(0.0, 1.0);
     }
     return geometry.boundary.boxCenter;
   }
@@ -549,20 +621,26 @@ class TreeEdge<D, EL extends LayoutAttr> extends MarkElement {
   }
 
   @override
-  FutureOr<Shape> onSyncShape(MarkView view, {List<double>? dash, ShapeSpec? type, LineStyle? lineStyle}) =>
-      super.onSyncShape(
-        view,
-        dash: dash == null || dash.isEmpty ? mark.dash : dash,
-        type: type,
-        lineStyle: lineStyle ?? mark.lineStyle,
-      );
+  FutureOr<Shape> onSyncShape(
+    MarkView view, {
+    List<double>? dash,
+    ShapeSpec? type,
+    LineStyle? lineStyle,
+  }) => super.onSyncShape(
+    view,
+    dash: dash == null || dash.isEmpty ? mark.dash : dash,
+    type: type,
+    lineStyle: lineStyle ?? mark.lineStyle,
+  );
 
   @override
   Rect get paintBounds {
     final bounds = super.paintBounds;
     final line = mark.lineStyle;
     // The spatial index probes four pixels around the pointer.
-    return line is TreeLinkStyle && line.hitSlop > 4 ? bounds.inflate(line.hitSlop - 4) : bounds;
+    return line is TreeLinkStyle && line.hitSlop > 4
+        ? bounds.inflate(line.hitSlop - 4)
+        : bounds;
   }
 
   @override
@@ -571,11 +649,15 @@ class TreeEdge<D, EL extends LayoutAttr> extends MarkElement {
     final slop = line is TreeLinkStyle ? line.hitSlop : 3.0;
     final tolerance = math.max(accuracy, slop + style.strokeWidth * 0.5);
     final geometry = shape;
-    if (geometry is! LineShape) return geometry.contains(offset, accuracy: tolerance);
+    if (geometry is! LineShape) {
+      return geometry.contains(offset, accuracy: tolerance);
+    }
     final a = geometry.start;
     final v = geometry.end - a;
     final w = offset - a;
-    final t = v.distanceSquared == 0 ? 0.0 : ((w.dx * v.dx + w.dy * v.dy) / v.distanceSquared).clamp(0.0, 1.0);
+    final t = v.distanceSquared == 0
+        ? 0.0
+        : ((w.dx * v.dx + w.dy * v.dy) / v.distanceSquared).clamp(0.0, 1.0);
     return (w - v * t).distanceSquared <= tolerance * tolerance;
   }
 

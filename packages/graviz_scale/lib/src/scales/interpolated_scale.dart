@@ -34,7 +34,8 @@ class InterpolatedScale<V> extends Scale<num, V, num?> {
   }
 
   @override
-  num? invert(V x) => throw UnsupportedError('InterpolatedScale does not support invert');
+  num? invert(V x) =>
+      throw UnsupportedError('InterpolatedScale does not support invert');
 }
 
 /// 使用多个 stops 和 range 值进行分段插值的尺度
@@ -60,8 +61,14 @@ class PiecewiseScale<V> extends Scale<num, V, num?> {
        super(domain: [domainMin, domainMax], range: ranges) {
     checkArgs(domainMax > domainMin, 'domainMax must > domainMin');
     checkArgs(ranges.length >= 2, 'ranges length must >= 2');
-    checkArgs(stops.length == ranges.length, 'stops length must equal ranges length');
-    checkArgs(stops.first == 0 && stops.last == 1, 'stops must start with 0 and end with 1');
+    checkArgs(
+      stops.length == ranges.length,
+      'stops length must equal ranges length',
+    );
+    checkArgs(
+      stops.first == 0 && stops.last == 1,
+      'stops must start with 0 and end with 1',
+    );
     _invSpans = List.generate(stops.length - 1, (i) {
       final span = stops[i + 1] - stops[i];
       checkArgs(span >= 0, 'stops must be ascending');
@@ -81,7 +88,8 @@ class PiecewiseScale<V> extends Scale<num, V, num?> {
   }
 
   @override
-  num? invert(V x) => throw UnsupportedError('PiecewiseScale does not support invert');
+  num? invert(V x) =>
+      throw UnsupportedError('PiecewiseScale does not support invert');
 }
 
 /// 根据归一化位置查找所在分段索引

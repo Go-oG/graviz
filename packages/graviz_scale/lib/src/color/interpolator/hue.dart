@@ -2,7 +2,12 @@
 class HueInterpolator {
   const HueInterpolator();
 
-  double lerp(double startHue, double endHue, double t, {bool useLong = false}) {
+  double lerp(
+    double startHue,
+    double endHue,
+    double t, {
+    bool useLong = false,
+  }) {
     var d = endHue - startHue;
     if (d == 0 || d.isNaN) {
       return normalize(startHue.isNaN ? endHue : startHue);

@@ -17,17 +17,22 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
   Map<TreeNode<V>, ui.Rect>? _subtreeBounds;
   int? _lodLevel;
   double _minimumBranchExtent = double.infinity;
-  final LinkedHashMap<int, ({Set<TreeNode<V>> nodes, ElementStore? store})> _lodCache = LinkedHashMap();
+  final LinkedHashMap<int, ({Set<TreeNode<V>> nodes, ElementStore? store})>
+  _lodCache = LinkedHashMap();
   static const int _maxLodCacheEntries = 6;
 
   @override
-  void setElementSets({required Iterable<MarkElement> vertices, required Iterable<MarkElement> edges}) {
+  void setElementSets({
+    required Iterable<MarkElement> vertices,
+    required Iterable<MarkElement> edges,
+  }) {
     // A size change already proves that the prior set cannot be reused.
     // Retire it before the generic manager copies it for an identity comparison.
     if (vertices is List &&
         edges is List &&
         (vertexElementSet.isNotEmpty || edgeElementSet.isNotEmpty) &&
-        vertexElementSet.length + edgeElementSet.length != vertices.length + edges.length) {
+        vertexElementSet.length + edgeElementSet.length !=
+            vertices.length + edges.length) {
       clearNodeSet();
     }
     super.setElementSets(vertices: vertices, edges: edges);
@@ -57,7 +62,9 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
     return math.max(scale.dx.abs(), scale.dy.abs());
   }
 
-  Map<TreeNode<V>, ui.Rect> _buildSubtreeBounds(TreeLayoutRuntime<V, LayoutAttr, LayoutAttr> data) {
+  Map<TreeNode<V>, ui.Rect> _buildSubtreeBounds(
+    TreeLayoutRuntime<V, LayoutAttr, LayoutAttr> data,
+  ) {
     final bounds = HashMap<TreeNode<V>, ui.Rect>.identity();
     _minimumBranchExtent = double.infinity;
     final rendered = data.renderNodes;
@@ -100,7 +107,9 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
       }
       final rect = expanded ? ui.Rect.fromLTRB(left, top, right, bottom) : self;
       bounds[node] = rect;
-      if (children.isNotEmpty) _minimumBranchExtent = math.min(_minimumBranchExtent, rect.longestSide);
+      if (children.isNotEmpty) {
+        _minimumBranchExtent = math.min(_minimumBranchExtent, rect.longestSide);
+      }
     });
     return bounds;
   }
@@ -122,7 +131,10 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
     }
     final previous = _lodLevel;
     final zoom = math.log(scale) / math.ln2;
-    final level = previous != null && zoom > previous - 1.06 && zoom <= previous + 0.06 ? previous : zoom.ceil();
+    final level =
+        previous != null && zoom > previous - 1.06 && zoom <= previous + 0.06
+        ? previous
+        : zoom.ceil();
     if (_lodLevel == level && _subtreeBounds != null) return _lodStore;
 
     final data = renderData;
@@ -135,7 +147,8 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
     if (cached != null) {
       _lodCache[level] = cached;
       _lodLevel = level;
-      if (!identical(cached.nodes, _lodNodes) && !_sameNodeSet(cached.nodes, _lodNodes)) {
+      if (!identical(cached.nodes, _lodNodes) &&
+          !_sameNodeSet(cached.nodes, _lodNodes)) {
         _lodNodes = cached.nodes;
         _releasePicture();
       }
@@ -160,7 +173,9 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
       final rect = bounds[node];
       if (rect == null) continue;
       selected.add(node);
-      if (rect.longestSide > extent || !rendered.contains(node) || data.element(node) == null) {
+      if (rect.longestSide > extent ||
+          !rendered.contains(node) ||
+          data.element(node) == null) {
         final children = data.childrenOf(node);
         if (children.isNotEmpty) {
           stack.addAll(children);
@@ -177,7 +192,9 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
     final ElementStore? store;
     if (selected.length == bounds.length) {
       store = null;
-    } else if (!onlyDrawLeaves && selected.length > 256 && selected.length * 8 >= bounds.length) {
+    } else if (!onlyDrawLeaves &&
+        selected.length > 256 &&
+        selected.length * 8 >= bounds.length) {
       // A dense level needs no second index. Filter the viewport's candidates
       // on demand. Sparse levels still benefit from their own small index.
       store = elementStore;
@@ -218,17 +235,25 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
   }
 
   @override
-  Set<TreeNode<V>> activeRenderNodes(TreeLayoutRuntime<V, LayoutAttr, LayoutAttr> data) {
+  Set<TreeNode<V>> activeRenderNodes(
+    TreeLayoutRuntime<V, LayoutAttr, LayoutAttr> data,
+  ) {
     if (mark.minSubtreeExtent <= 0) return super.activeRenderNodes(data);
-    if (isDrawingTreeElements && isKeyframeReady && _lodNodes != null) return _lodNodes!;
+    if (isDrawingTreeElements && isKeyframeReady && _lodNodes != null) {
+      return _lodNodes!;
+    }
     return _prepareLod() == null ? super.activeRenderNodes(data) : _lodNodes!;
   }
 
   @override
   bool isRenderNode(TreeNode<V> node) {
     if (mark.minSubtreeExtent <= 0) return super.isRenderNode(node);
-    if (isDrawingTreeElements && isKeyframeReady && _lodNodes != null) return _lodNodes!.contains(node);
-    return _prepareLod() == null ? super.isRenderNode(node) : _lodNodes!.contains(node);
+    if (isDrawingTreeElements && isKeyframeReady && _lodNodes != null) {
+      return _lodNodes!.contains(node);
+    }
+    return _prepareLod() == null
+        ? super.isRenderNode(node)
+        : _lodNodes!.contains(node);
   }
 
   ui.Picture? _picture;
@@ -255,7 +280,8 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
         canvas,
         viewport.asRect,
         _scale,
-        (recording, rect) => super.onDrawElements(recording, RectBoundary.fromRect(rect)),
+        (recording, rect) =>
+            super.onDrawElements(recording, RectBoundary.fromRect(rect)),
       );
     }
     if (_picture == null) {
@@ -273,11 +299,17 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
       }
       if (!left.isFinite) return PaintResult.none;
       final recorder = ui.PictureRecorder();
-      final recordingCanvas = Canvas2.from(canvas.repaintCall, ui.Canvas(recorder), counter: canvas.counter);
+      final recordingCanvas = Canvas2.from(
+        canvas.repaintCall,
+        ui.Canvas(recorder),
+        counter: canvas.counter,
+      );
       // 记录完整内容，平移与缩放由坐标系在回放时应用
       _pictureResult = super.onDrawElements(
         recordingCanvas,
-        RectBoundary.fromRect(ui.Rect.fromLTRB(left - 1, top - 1, right + 1, bottom + 1)),
+        RectBoundary.fromRect(
+          ui.Rect.fromLTRB(left - 1, top - 1, right + 1, bottom + 1),
+        ),
       );
       _picture = recorder.endRecording();
     }
@@ -299,7 +331,9 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
 
   @override
   int incrementPaintVersion() {
-    if (_pictureChange == _PictureChange.none) _pictureChange = _PictureChange.paint;
+    if (_pictureChange == _PictureChange.none) {
+      _pictureChange = _PictureChange.paint;
+    }
     return super.incrementPaintVersion();
   }
 
@@ -334,8 +368,12 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
 
   @override
   ElementStore createElementStore() {
-    final packed = !transformLayout.isDynamicLayout && (renderData?.vertexNodeMap.length ?? 0) >= 512;
-    if (mark.minSubtreeExtent <= 0) return packed ? TreeElementStore() : super.createElementStore();
+    final packed =
+        !transformLayout.isDynamicLayout &&
+        (renderData?.vertexNodeMap.length ?? 0) >= 512;
+    if (mark.minSubtreeExtent <= 0) {
+      return packed ? TreeElementStore() : super.createElementStore();
+    }
     final _LodBoundsUpdates store = transformLayout.isDynamicLayout
         ? _TreeGridStore()
         : packed
@@ -349,7 +387,8 @@ class TreeView<V> extends BaseTreeView<V, TreeMark<V>> {
       } else if (_lodCache.isNotEmpty) {
         _lodCache.clear();
       }
-      if (!identical(_lodStore, store) && _lodStore?.getBounds(element) != null) {
+      if (!identical(_lodStore, store) &&
+          _lodStore?.getBounds(element) != null) {
         _lodStore!.update(element);
       }
     };
@@ -402,7 +441,9 @@ mixin _LodBoundsUpdates on ElementStore {
 
   @override
   void update(Element value) {
-    if (value is MarkElement && getBounds(value) != value.paintBounds) onBoundsChanged(value);
+    if (value is MarkElement && getBounds(value) != value.paintBounds) {
+      onBoundsChanged(value);
+    }
     super.update(value);
   }
 }

@@ -4,9 +4,20 @@ class Interval {
   final int duration;
   final DateTime Function(DateTime date, [num? step]) floor;
   final DateTime Function(DateTime date, [num? step]) ceil;
-  final List<DateTime> Function(DateTime start, DateTime stop, num step, [bool shouldAdjust]) range;
+  final List<DateTime> Function(
+    DateTime start,
+    DateTime stop,
+    num step, [
+    bool shouldAdjust,
+  ])
+  range;
 
-  const Interval({required this.duration, required this.floor, required this.ceil, required this.range});
+  const Interval({
+    required this.duration,
+    required this.floor,
+    required this.ceil,
+    required this.range,
+  });
 }
 
 abstract class Intervals {
@@ -33,7 +44,9 @@ abstract class Intervals {
   static Interval _millisecond([bool utc = false]) => createInterval(
     utc: utc,
     duration: 1,
-    floorish: (d) => d.microsecond == 0 ? d : d.subtract(Duration(microseconds: d.microsecond)),
+    floorish: (d) => d.microsecond == 0
+        ? d
+        : d.subtract(Duration(microseconds: d.microsecond)),
     offset: (d, step) => d.add(Duration(milliseconds: step)),
     field: (d) => d.millisecondsSinceEpoch,
   );
@@ -41,7 +54,9 @@ abstract class Intervals {
   static Interval _second([bool utc = false]) => createInterval(
     utc: utc,
     duration: durationSecond,
-    floorish: (d) => d.subtract(Duration(milliseconds: d.millisecond, microseconds: d.microsecond)),
+    floorish: (d) => d.subtract(
+      Duration(milliseconds: d.millisecond, microseconds: d.microsecond),
+    ),
     offset: (d, step) => d.add(Duration(seconds: step)),
     field: (d) => d.second,
   );
@@ -49,7 +64,13 @@ abstract class Intervals {
   static Interval _minute([bool utc = false]) => createInterval(
     utc: utc,
     duration: durationMinute,
-    floorish: (d) => d.subtract(Duration(seconds: d.second, milliseconds: d.millisecond, microseconds: d.microsecond)),
+    floorish: (d) => d.subtract(
+      Duration(
+        seconds: d.second,
+        milliseconds: d.millisecond,
+        microseconds: d.microsecond,
+      ),
+    ),
     offset: (d, step) => d.add(Duration(minutes: step)),
     field: (d) => d.minute,
   );
@@ -58,7 +79,12 @@ abstract class Intervals {
     utc: utc,
     duration: durationHour,
     floorish: (d) => d.subtract(
-      Duration(minutes: d.minute, seconds: d.second, milliseconds: d.millisecond, microseconds: d.microsecond),
+      Duration(
+        minutes: d.minute,
+        seconds: d.second,
+        milliseconds: d.millisecond,
+        microseconds: d.microsecond,
+      ),
     ),
     offset: (d, step) => d.add(Duration(hours: step)),
     field: (d) => d.hour,
@@ -108,7 +134,9 @@ abstract class Intervals {
     bool? utc,
   }) {
     int stride(num step) {
-      if (!step.isFinite || step < 1) throw ArgumentError.value(step, 'step', 'Expected a positive step');
+      if (!step.isFinite || step < 1) {
+        throw ArgumentError.value(step, 'step', 'Expected a positive step');
+      }
       return step.floor();
     }
 
@@ -136,7 +164,12 @@ abstract class Intervals {
       return d.isBefore(date) ? advance(d, stride(step ?? 1)) : d;
     }
 
-    List<DateTime> range(DateTime start, DateTime stop, num step, [bool shouldAdjust = false]) {
+    List<DateTime> range(
+      DateTime start,
+      DateTime stop,
+      num step, [
+      bool shouldAdjust = false,
+    ]) {
       final ticks = <DateTime>[];
       final increment = stride(step);
       var t = ceil(start, shouldAdjust ? increment : null);

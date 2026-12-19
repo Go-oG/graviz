@@ -25,16 +25,23 @@ final class ConstraintEngine {
 
   Size get parentSize => parent.rect.size;
 
-  bool get widthMeasuredTooSmall => _isMeasuredTooSmall(AxisDir.horizontal, parentSize.width);
+  bool get widthMeasuredTooSmall =>
+      _isMeasuredTooSmall(AxisDir.horizontal, parentSize.width);
 
-  bool get heightMeasuredTooSmall => _isMeasuredTooSmall(AxisDir.vertical, parentSize.height);
+  bool get heightMeasuredTooSmall =>
+      _isMeasuredTooSmall(AxisDir.vertical, parentSize.height);
 
   bool _isMeasuredTooSmall(AxisDir axis, double value) {
     final maximum = _cappedParentSizes[axis];
     return maximum != null && value >= maximum - 1e-7;
   }
 
-  ConstraintEngine(this.solver, this.parent, List<ConstraintNode> nodes, {this.textDirection = TextDirection.ltr}) {
+  ConstraintEngine(
+    this.solver,
+    this.parent,
+    List<ConstraintNode> nodes, {
+    this.textDirection = TextDirection.ltr,
+  }) {
     for (final node in [parent, ...nodes]) {
       if (_idMap.containsKey(node.id)) {
         throw ArgumentError("Duplicate constraint id '${node.id}'");
@@ -49,7 +56,8 @@ final class ConstraintEngine {
   }
 
   String get parentId => parent.id;
-  ConstraintNode get(String id) => _idMap[id] ?? (throw ArgumentError("Constraint ID not found: '$id'"));
+  ConstraintNode get(String id) =>
+      _idMap[id] ?? (throw ArgumentError("Constraint ID not found: '$id'"));
   List<ConstraintNode> get allNodes => List.unmodifiable(_idMap.values);
   Map<String, ConstraintNode> get nodeMap => Map.unmodifiable(_idMap);
 
@@ -82,8 +90,10 @@ final class ConstraintEngine {
   }
 
   Anchor _physical(Anchor anchor) => switch (anchor) {
-    Anchor.start => textDirection == TextDirection.ltr ? Anchor.left : Anchor.right,
-    Anchor.end => textDirection == TextDirection.ltr ? Anchor.right : Anchor.left,
+    Anchor.start =>
+      textDirection == TextDirection.ltr ? Anchor.left : Anchor.right,
+    Anchor.end =>
+      textDirection == TextDirection.ltr ? Anchor.right : Anchor.left,
     _ => anchor,
   };
 
@@ -92,7 +102,8 @@ final class ConstraintEngine {
     _ => false,
   };
 
-  Expression _anchor(String id, Anchor side) => get(id).getAnchor(_physical(side));
+  Expression _anchor(String id, Anchor side) =>
+      get(id).getAnchor(_physical(side));
 
   void connect(
     String source,
@@ -122,9 +133,13 @@ final class ConstraintEngine {
       Anchor.centerX => targetPhysical == Anchor.centerX,
       Anchor.centerY => targetPhysical == Anchor.centerY,
       Anchor.baseline =>
-        targetPhysical == Anchor.baseline || targetPhysical == Anchor.top || targetPhysical == Anchor.bottom,
-      Anchor.top || Anchor.bottom => targetPhysical == Anchor.top || targetPhysical == Anchor.bottom,
-      Anchor.left || Anchor.right => targetPhysical == Anchor.left || targetPhysical == Anchor.right,
+        targetPhysical == Anchor.baseline ||
+            targetPhysical == Anchor.top ||
+            targetPhysical == Anchor.bottom,
+      Anchor.top || Anchor.bottom =>
+        targetPhysical == Anchor.top || targetPhysical == Anchor.bottom,
+      Anchor.left || Anchor.right =>
+        targetPhysical == Anchor.left || targetPhysical == Anchor.right,
       Anchor.start || Anchor.end => false,
     };
     if (!valid) {
@@ -133,7 +148,8 @@ final class ConstraintEngine {
     if (!margin.isFinite || (goneMargin != null && !goneMargin.isFinite)) {
       throw ArgumentError('Margins must be finite');
     }
-    if (strength != null && (!strength.isFinite || strength < 0 || strength > Priority.required)) {
+    if (strength != null &&
+        (!strength.isFinite || strength < 0 || strength > Priority.required)) {
       throw ArgumentError.value(strength, 'strength');
     }
     _specs[source]!.links[sourceAnchor] = link;
@@ -145,11 +161,17 @@ final class ConstraintEngine {
       _dimension(nodeId, AxisDir.vertical, dimension, value);
 
   void _dimension(String id, AxisDir axis, SizeMode mode, double value) {
-    final intrinsic = axis == AxisDir.horizontal ? get(id).intrinsicWidth : get(id).intrinsicHeight;
+    final intrinsic = axis == AxisDir.horizontal
+        ? get(id).intrinsicWidth
+        : get(id).intrinsicHeight;
     final effectiveValue = mode == SizeMode.wrap ? intrinsic : value;
     if (_record(
       id,
-      DimensionConstraint(axis: axis, mode: mode, value: mode == SizeMode.wrap ? null : effectiveValue),
+      DimensionConstraint(
+        axis: axis,
+        mode: mode,
+        value: mode == SizeMode.wrap ? null : effectiveValue,
+      ),
     )) {
       return;
     }
@@ -165,8 +187,10 @@ final class ConstraintEngine {
     }
   }
 
-  void setHorizontalBias(String id, double bias) => _bias(id, AxisDir.horizontal, bias);
-  void setVerticalBias(String id, double bias) => _bias(id, AxisDir.vertical, bias);
+  void setHorizontalBias(String id, double bias) =>
+      _bias(id, AxisDir.horizontal, bias);
+  void setVerticalBias(String id, double bias) =>
+      _bias(id, AxisDir.vertical, bias);
   void _bias(String id, AxisDir axis, double bias) {
     if (_record(id, BiasConstraint(axis, bias))) return;
     _fraction(bias, 'bias');
@@ -211,7 +235,10 @@ final class ConstraintEngine {
   }
 
   void setSizeBound(String id, AxisDir axis, bool isMin, double value) {
-    if (_record(id, SizeBoundConstraint(axis: axis, isMin: isMin, value: value))) {
+    if (_record(
+      id,
+      SizeBoundConstraint(axis: axis, isMin: isMin, value: value),
+    )) {
       return;
     }
     _nonNegative(value, 'size bound');
@@ -253,10 +280,18 @@ final class ConstraintEngine {
     required double value,
     bool useRtl = true,
   }) {
-    if (_record(id, GuidelineConstraint(axis: axis, mode: mode, value: value, useRtl: useRtl))) {
+    if (_record(
+      id,
+      GuidelineConstraint(axis: axis, mode: mode, value: value, useRtl: useRtl),
+    )) {
       return;
     }
-    _specs[id]!.guideline = GuidelineConstraint(axis: axis, mode: mode, value: value, useRtl: useRtl);
+    _specs[id]!.guideline = GuidelineConstraint(
+      axis: axis,
+      mode: mode,
+      value: value,
+      useRtl: useRtl,
+    );
   }
 
   void _buildGuideline(String id, GuidelineConstraint guideline) {
@@ -266,7 +301,9 @@ final class ConstraintEngine {
     final useRtl = guideline.useRtl;
     final node = get(id);
     if (!node.isVirtual) throw ArgumentError('Guideline must be virtual: $id');
-    mode == GuidelineMode.percent ? _fraction(value, 'percent') : _nonNegative(value, 'offset');
+    mode == GuidelineMode.percent
+        ? _fraction(value, 'percent')
+        : _nonNegative(value, 'offset');
     final vertical = axis == AxisDir.vertical;
     final size = vertical ? parent.widthTerm : parent.heightTerm;
     final position = switch (mode) {
@@ -276,7 +313,9 @@ final class ConstraintEngine {
     };
     _add(
       (vertical ? node.left : node.top).equals(
-        vertical && useRtl && textDirection == TextDirection.rtl ? size - position : position,
+        vertical && useRtl && textDirection == TextDirection.rtl
+            ? size - position
+            : position,
       ),
     );
     _add((vertical ? node.top : node.left).equals(cm(0)));
@@ -289,7 +328,15 @@ final class ConstraintEngine {
     double margin = 0,
     bool allowsGone = true,
   }) {
-    if (_record(id, BarrierConstraint(nodes: nodes, direction: direction, margin: margin, allowsGone: allowsGone))) {
+    if (_record(
+      id,
+      BarrierConstraint(
+        nodes: nodes,
+        direction: direction,
+        margin: margin,
+        allowsGone: allowsGone,
+      ),
+    )) {
       return;
     }
     _specs[id]!.barrier = BarrierConstraint(
@@ -308,7 +355,12 @@ final class ConstraintEngine {
     if (nodes.isEmpty) throw ArgumentError('Barrier nodes must not be empty');
     _nonNegative(margin, 'barrier margin');
     final side = _physical(direction);
-    if (![Anchor.left, Anchor.right, Anchor.top, Anchor.bottom].contains(side)) {
+    if (![
+      Anchor.left,
+      Anchor.right,
+      Anchor.top,
+      Anchor.bottom,
+    ].contains(side)) {
       throw ArgumentError('Invalid barrier direction: $direction');
     }
     final barrier = get(id);
@@ -316,7 +368,10 @@ final class ConstraintEngine {
     final position = horizontal ? barrier.left : barrier.top;
     final minimum = side == Anchor.left || side == Anchor.top;
     _add((horizontal ? barrier.top : barrier.left).equals(cm(0)));
-    final targets = nodes.map(get).where((node) => allowsGone || !node.isGone).toList();
+    final targets = nodes
+        .map(get)
+        .where((node) => allowsGone || !node.isGone)
+        .toList();
     if (targets.isEmpty) _add(position.equals(cm(0)));
     for (final node in targets) {
       if (node.id == id) {
@@ -370,11 +425,16 @@ final class ConstraintEngine {
     )) {
       result[link.sourceAnchor] = link;
     }
-    final logical = spec.links.values.where((c) => c.sourceAnchor == Anchor.start || c.sourceAnchor == Anchor.end);
+    final logical = spec.links.values.where(
+      (c) => c.sourceAnchor == Anchor.start || c.sourceAnchor == Anchor.end,
+    );
     // Android 在同一轴存在 start/end 约束时会忽略 left/right 约束
     final links = logical.isNotEmpty
         ? logical
-        : spec.links.values.where((c) => c.sourceAnchor == Anchor.left || c.sourceAnchor == Anchor.right);
+        : spec.links.values.where(
+            (c) =>
+                c.sourceAnchor == Anchor.left || c.sourceAnchor == Anchor.right,
+          );
     for (final link in links) {
       result[_physical(link.sourceAnchor)] = link;
     }
@@ -383,8 +443,12 @@ final class ConstraintEngine {
 
   double _margin(ConstraintNode node, AnchorLinkConstraint? link) {
     if (link == null || node.isGone) return 0;
-    var value = get(link.targetId).isGone ? link.goneMargin ?? link.margin : link.margin;
-    if ((link.sourceAnchor == Anchor.start || link.sourceAnchor == Anchor.end) && textDirection == TextDirection.rtl) {
+    var value = get(link.targetId).isGone
+        ? link.goneMargin ?? link.margin
+        : link.margin;
+    if ((link.sourceAnchor == Anchor.start ||
+            link.sourceAnchor == Anchor.end) &&
+        textDirection == TextDirection.rtl) {
       value = -value;
     }
     return value;
@@ -411,7 +475,8 @@ final class ConstraintEngine {
       // 全局分阶段执行，确保引用后声明的 gone 节点也能正确解析
       final pending = <(ConstraintNode, NodeConstraint)>[
         for (final node in _idMap.values)
-          for (final c in [...node.constraintList, ...?_extra[node.id]]) (node, c),
+          for (final c in [...node.constraintList, ...?_extra[node.id]])
+            (node, c),
       ];
       final orders = pending.map((e) => e.$2.order).toSet().toList()..sort();
       for (final order in orders) {
@@ -428,7 +493,9 @@ final class ConstraintEngine {
   ConstraintNode _member(String owner, String id) {
     final member = get(id);
     if (member.isVirtual || owner == id) {
-      throw ArgumentError("Helper '$owner' requires a non-virtual member: '$id'");
+      throw ArgumentError(
+        "Helper '$owner' requires a non-virtual member: '$id'",
+      );
     }
     return member;
   }
@@ -452,7 +519,9 @@ final class ConstraintEngine {
         spec.flow,
       ].whereType<NodeConstraint>();
       if (helpers.length > 1 ||
-          (helpers.isNotEmpty && spec.barrier == null && (!get(id).isVirtual || id == parentId))) {
+          (helpers.isNotEmpty &&
+              spec.barrier == null &&
+              (!get(id).isVirtual || id == parentId))) {
         throw ArgumentError("Expected one helper on a virtual node: '$id'");
       }
       final group = spec.group;
@@ -478,7 +547,9 @@ final class ConstraintEngine {
       final child = _specs[content]!;
       spec.intrinsic = Size(
         child.widthMode == SizeMode.fixed ? child.width : member.intrinsicWidth,
-        child.heightMode == SizeMode.fixed ? child.height : member.intrinsicHeight,
+        child.heightMode == SizeMode.fixed
+            ? child.height
+            : member.intrinsicHeight,
       );
       spec.baseline = child.baseline;
     }
@@ -499,10 +570,14 @@ final class ConstraintEngine {
       for (final id in chain.nodes) {
         get(id);
         if (_arrangedBy.containsKey(id)) {
-          throw ArgumentError("Node '$id' cannot belong to both a helper and a chain");
+          throw ArgumentError(
+            "Node '$id' cannot belong to both a helper and a chain",
+          );
         }
         if (!_chained.add((id, chain.axis))) {
-          throw ArgumentError('Node $id belongs to multiple chains on ${chain.axis}');
+          throw ArgumentError(
+            'Node $id belongs to multiple chains on ${chain.axis}',
+          );
         }
       }
     }
@@ -517,7 +592,12 @@ final class ConstraintEngine {
         _add(node.top.equals(slot.top));
         _add(node.widthTerm.equals(slot.widthTerm));
         _add(node.heightTerm.equals(slot.heightTerm));
-        _add(Term(node.baselineOffsetVar, 1).equals(cm(node.isGone ? 0 : spec.baseline)));
+        _add(
+          Term(
+            node.baselineOffsetVar,
+            1,
+          ).equals(cm(node.isGone ? 0 : spec.baseline)),
+        );
         continue;
       }
       if (owner != null) {
@@ -527,15 +607,23 @@ final class ConstraintEngine {
       }
       _buildDimension(node, spec, AxisDir.horizontal);
       _buildDimension(node, spec, AxisDir.vertical);
-      _add(Term(node.baselineOffsetVar, 1).equals(cm(node.isGone ? 0 : spec.baseline)));
+      _add(
+        Term(
+          node.baselineOffsetVar,
+          1,
+        ).equals(cm(node.isGone ? 0 : spec.baseline)),
+      );
       if (!node.isGone &&
           spec.ratio != null &&
-          (spec.widthMode == SizeMode.matchConstraint || spec.heightMode == SizeMode.matchConstraint)) {
+          (spec.widthMode == SizeMode.matchConstraint ||
+              spec.heightMode == SizeMode.matchConstraint)) {
         _add(node.widthTerm.equals(node.heightTerm * cm(spec.ratio!)));
       }
     }
     for (final node in _idMap.values.where((n) => n != parent)) {
-      if (!_arrangedBy.containsKey(node.id)) _buildPosition(node, _specs[node.id]!);
+      if (!_arrangedBy.containsKey(node.id)) {
+        _buildPosition(node, _specs[node.id]!);
+      }
     }
     for (final chain in _chains) {
       _buildChain(chain);
@@ -545,7 +633,8 @@ final class ConstraintEngine {
 
   bool _parentWrap(AxisDir axis) {
     final spec = _specs[parentId]!;
-    return (axis == AxisDir.horizontal ? spec.widthMode : spec.heightMode) == SizeMode.wrap;
+    return (axis == AxisDir.horizontal ? spec.widthMode : spec.heightMode) ==
+        SizeMode.wrap;
   }
 
   bool _parentExtentKnown(AxisDir axis) {
@@ -587,19 +676,33 @@ final class ConstraintEngine {
       final endSide = axis == AxisDir.horizontal ? Anchor.right : Anchor.bottom;
       for (final node in _idMap.values) {
         final spec = _specs[node.id]!;
-        if (node == parent || node.isGone || _arrangedBy.containsKey(node.id)) continue;
-        if (node.isVirtual && !spec.isBoxHelper || !spec.includedInWrap(axis)) continue;
+        if (node == parent || node.isGone || _arrangedBy.containsKey(node.id)) {
+          continue;
+        }
+        if (node.isVirtual && !spec.isBoxHelper || !spec.includedInWrap(axis)) {
+          continue;
+        }
         final links = _links(spec);
         final startLink = links[startSide];
         final endLink = links[endSide];
-        final before = startLink?.targetId == parentId && _physical(startLink!.targetAnchor) == startSide
+        final before =
+            startLink?.targetId == parentId &&
+                _physical(startLink!.targetAnchor) == startSide
             ? _margin(node, startLink)
             : 0.0;
-        final after = endLink?.targetId == parentId && _physical(endLink!.targetAnchor) == endSide
+        final after =
+            endLink?.targetId == parentId &&
+                _physical(endLink!.targetAnchor) == endSide
             ? -_margin(node, endLink)
             : 0.0;
-        _add(node.getAnchor(startSide) >= parent.getAnchor(startSide) + cm(before), Priority.strong);
-        _add(parent.getAnchor(endSide) >= node.getAnchor(endSide) + cm(after), Priority.strong);
+        _add(
+          node.getAnchor(startSide) >= parent.getAnchor(startSide) + cm(before),
+          Priority.strong,
+        );
+        _add(
+          parent.getAnchor(endSide) >= node.getAnchor(endSide) + cm(after),
+          Priority.strong,
+        );
       }
     }
   }
@@ -625,8 +728,14 @@ final class ConstraintEngine {
         _add(term >= cm(intrinsic), Priority.medium);
       }
       final links = _links(spec);
-      final before = _margin(node, links[horizontal ? Anchor.left : Anchor.top]);
-      final after = _margin(node, links[horizontal ? Anchor.right : Anchor.bottom]);
+      final before = _margin(
+        node,
+        links[horizontal ? Anchor.left : Anchor.top],
+      );
+      final after = _margin(
+        node,
+        links[horizontal ? Anchor.right : Anchor.bottom],
+      );
       final parentTerm = horizontal ? parent.widthTerm : parent.heightTerm;
       // 边距总和可能超过可用空间。保持起始位置，用非负下界截断尺寸。
       _add(term.equals(parentTerm - cm(before - after)), Priority.strong);
@@ -641,16 +750,34 @@ final class ConstraintEngine {
     if (max != null) _add(term <= cm(max));
     final percent = spec.percent[axis];
     if (mode == SizeMode.constrainedWrap) {
-      final preferred = intrinsic.clamp(min ?? 0, max ?? double.infinity).toDouble();
+      final preferred = intrinsic
+          .clamp(min ?? 0, max ?? double.infinity)
+          .toDouble();
       _add(term <= cm(preferred));
       _add(term.equals(cm(preferred)), Priority.medium);
     } else if (percent != null) {
-      _add(term.equals((horizontal ? parent.widthTerm : parent.heightTerm) * cm(percent)), Priority.strong);
-    } else if (mode == SizeMode.matchConstraint && spec.ratio == null && !_chained.contains((node.id, axis))) {
+      _add(
+        term.equals(
+          (horizontal ? parent.widthTerm : parent.heightTerm) * cm(percent),
+        ),
+        Priority.strong,
+      );
+    } else if (mode == SizeMode.matchConstraint &&
+        spec.ratio == null &&
+        !_chained.contains((node.id, axis))) {
       final owner = _specs[_arrangedBy[node.id]];
       if (owner?.flow != null) {
-        final flex = owner!.flow!.axis == axis ? owner.plan?.flexSizes[node.id] : null;
-        _add(term.equals(cm(flex ?? intrinsic.clamp(min ?? 0, max ?? double.infinity).toDouble())));
+        final flex = owner!.flow!.axis == axis
+            ? owner.plan?.flexSizes[node.id]
+            : null;
+        _add(
+          term.equals(
+            cm(
+              flex ??
+                  intrinsic.clamp(min ?? 0, max ?? double.infinity).toDouble(),
+            ),
+          ),
+        );
         return;
       }
       final links = _links(spec);
@@ -659,7 +786,11 @@ final class ConstraintEngine {
       }
       if (!links.containsKey(horizontal ? Anchor.left : Anchor.top) ||
           !links.containsKey(horizontal ? Anchor.right : Anchor.bottom)) {
-        _add(term.equals(cm(intrinsic.clamp(min ?? 0, max ?? double.infinity).toDouble())));
+        _add(
+          term.equals(
+            cm(intrinsic.clamp(min ?? 0, max ?? double.infinity).toDouble()),
+          ),
+        );
       }
     }
   }
@@ -668,8 +799,16 @@ final class ConstraintEngine {
     final circle = spec.circle;
     if (circle != null) {
       final radians = circle.angle * math.pi / 180;
-      _add(node.centerX.equals(get(circle.targetId).centerX + cm(circle.radius * math.sin(radians))));
-      _add(node.centerY.equals(get(circle.targetId).centerY - cm(circle.radius * math.cos(radians))));
+      _add(
+        node.centerX.equals(
+          get(circle.targetId).centerX + cm(circle.radius * math.sin(radians)),
+        ),
+      );
+      _add(
+        node.centerY.equals(
+          get(circle.targetId).centerY - cm(circle.radius * math.cos(radians)),
+        ),
+      );
       return;
     }
     final links = _links(spec);
@@ -691,19 +830,34 @@ final class ConstraintEngine {
       if (mode == SizeMode.matchParent && !node.isGone) {
         _add(start.equals(parent.getAnchor(startSide) + cm(_margin(node, a))));
       } else if (a != null && b != null) {
-        final sameTarget = a.targetId == b.targetId && _physical(a.targetAnchor) == _physical(b.targetAnchor);
-        final targetStart = sameTarget ? _anchor(a.targetId, a.targetAnchor) : _target(node, a);
+        final sameTarget =
+            a.targetId == b.targetId &&
+            _physical(a.targetAnchor) == _physical(b.targetAnchor);
+        final targetStart = sameTarget
+            ? _anchor(a.targetId, a.targetAnchor)
+            : _target(node, a);
         final targetEnd = sameTarget ? targetStart : _target(node, b);
         var bias = spec.bias[axis] ?? 0.5;
         if (horizontal &&
             textDirection == TextDirection.rtl &&
-            (spec.links.containsKey(Anchor.start) || spec.links.containsKey(Anchor.end))) {
+            (spec.links.containsKey(Anchor.start) ||
+                spec.links.containsKey(Anchor.end))) {
           bias = 1 - bias;
         }
         if (sameTarget) bias = 0.5;
-        final priority = math.min(a.strength ?? Priority.required, b.strength ?? Priority.required);
-        _add(((start - targetStart) * cm(1 - bias)).equals((targetEnd - end) * cm(bias)), priority);
-        if ((mode == SizeMode.matchConstraint || mode == SizeMode.constrainedWrap) && !node.isGone) {
+        final priority = math.min(
+          a.strength ?? Priority.required,
+          b.strength ?? Priority.required,
+        );
+        _add(
+          ((start - targetStart) * cm(1 - bias)).equals(
+            (targetEnd - end) * cm(bias),
+          ),
+          priority,
+        );
+        if ((mode == SizeMode.matchConstraint ||
+                mode == SizeMode.constrainedWrap) &&
+            !node.isGone) {
           _add(start >= targetStart, Priority.strong);
           _add(end <= targetEnd, Priority.strong);
           if (mode == SizeMode.matchConstraint && spec.percent[axis] == null) {
@@ -720,7 +874,10 @@ final class ConstraintEngine {
       }
       final center = links[horizontal ? Anchor.centerX : Anchor.centerY];
       if (center != null) {
-        _add(node.getAnchor(center.sourceAnchor).equals(_target(node, center)), center.strength);
+        _add(
+          node.getAnchor(center.sourceAnchor).equals(_target(node, center)),
+          center.strength,
+        );
       }
     }
   }
@@ -729,8 +886,14 @@ final class ConstraintEngine {
     for (final axis in AxisDir.values) {
       final start = axis == AxisDir.horizontal ? Anchor.left : Anchor.top;
       final end = axis == AxisDir.horizontal ? Anchor.right : Anchor.bottom;
-      final used = {..._arrangedBy.keys, for (final chain in _chains.where((c) => c.axis == axis)) ...chain.nodes};
-      for (final node in _idMap.values.where((n) => n != parent && !n.isVirtual)) {
+      final used = {
+        ..._arrangedBy.keys,
+        for (final chain in _chains.where((c) => c.axis == axis))
+          ...chain.nodes,
+      };
+      for (final node in _idMap.values.where(
+        (n) => n != parent && !n.isVirtual,
+      )) {
         if (used.contains(node.id)) continue;
         final links = _links(_specs[node.id]!);
         final a = links[start];
@@ -744,12 +907,15 @@ final class ConstraintEngine {
         AnchorLinkConstraint? b;
         while (true) {
           b = _links(_specs[current.id]!)[end];
-          if (b == null || b.targetId == parentId || _physical(b.targetAnchor) != start) {
+          if (b == null ||
+              b.targetId == parentId ||
+              _physical(b.targetAnchor) != start) {
             break;
           }
           final next = get(b.targetId);
           final reverse = _links(_specs[next.id]!)[start];
-          if (reverse?.targetId != current.id || _physical(reverse!.targetAnchor) != end) {
+          if (reverse?.targetId != current.id ||
+              _physical(reverse!.targetAnchor) != end) {
             break;
           }
           if (members.contains(next.id)) {
@@ -762,10 +928,13 @@ final class ConstraintEngine {
           continue;
         }
         used.addAll(members);
-        final rtl = axis == AxisDir.horizontal && textDirection == TextDirection.rtl;
+        final rtl =
+            axis == AxisDir.horizontal && textDirection == TextDirection.rtl;
         final head = _specs[rtl ? members.last : members.first]!;
         var bias = head.bias[axis] ?? 0.5;
-        if (rtl && (head.links.containsKey(Anchor.start) || head.links.containsKey(Anchor.end))) {
+        if (rtl &&
+            (head.links.containsKey(Anchor.start) ||
+                head.links.containsKey(Anchor.end))) {
           bias = 1 - bias;
         }
         _chains.add(
@@ -791,7 +960,8 @@ final class ConstraintEngine {
     }
     _fraction(chain.bias, 'chain bias');
     final horizontal = chain.axis == AxisDir.horizontal;
-    if (_horizontal(chain.startSide) != horizontal || _horizontal(chain.endSide) != horizontal) {
+    if (_horizontal(chain.startSide) != horizontal ||
+        _horizontal(chain.endSide) != horizontal) {
       throw ArgumentError('Chain anchors must match its axis');
     }
     if (chain.weights != null) {
@@ -812,10 +982,16 @@ final class ConstraintEngine {
     final endSide = horizontal ? Anchor.right : Anchor.bottom;
     Expression start(ConstraintNode n) => n.getAnchor(startSide);
     Expression end(ConstraintNode n) => n.getAnchor(endSide);
-    double before(ConstraintNode n) => _margin(n, _links(_specs[n.id]!)[startSide]);
-    double after(ConstraintNode n) => -_margin(n, _links(_specs[n.id]!)[endSide]);
-    final outerStart = reverse ? _anchor(chain.endAnchor, chain.endSide) : _anchor(chain.startAnchor, chain.startSide);
-    final outerEnd = reverse ? _anchor(chain.startAnchor, chain.startSide) : _anchor(chain.endAnchor, chain.endSide);
+    double before(ConstraintNode n) =>
+        _margin(n, _links(_specs[n.id]!)[startSide]);
+    double after(ConstraintNode n) =>
+        -_margin(n, _links(_specs[n.id]!)[endSide]);
+    final outerStart = reverse
+        ? _anchor(chain.endAnchor, chain.endSide)
+        : _anchor(chain.startAnchor, chain.startSide);
+    final outerEnd = reverse
+        ? _anchor(chain.startAnchor, chain.startSide)
+        : _anchor(chain.endAnchor, chain.endSide);
     final visible = members.where((n) => !n.isGone).toList();
     final gaps = <Expression>[];
     Expression cursor = outerStart;
@@ -838,12 +1014,16 @@ final class ConstraintEngine {
     }
     final flexible = visible.where((n) {
       final s = _specs[n.id]!;
-      return (horizontal ? s.widthMode : s.heightMode) == SizeMode.matchConstraint &&
+      return (horizontal ? s.widthMode : s.heightMode) ==
+              SizeMode.matchConstraint &&
           s.ratio == null &&
           s.percent[chain.axis] == null;
     }).toList();
     if (flexible.isNotEmpty) {
-      double weight(ConstraintNode n) => chain.weights?[ids.indexOf(n.id)] ?? _specs[n.id]!.weight[chain.axis] ?? 1;
+      double weight(ConstraintNode n) =>
+          chain.weights?[ids.indexOf(n.id)] ??
+          _specs[n.id]!.weight[chain.axis] ??
+          1;
       final positive = flexible.where((n) => weight(n) > 0).toList();
       for (final node in flexible.where((n) => weight(n) == 0)) {
         _add((horizontal ? node.widthTerm : node.heightTerm).equals(cm(0)));
@@ -851,7 +1031,12 @@ final class ConstraintEngine {
       for (var i = 1; i < positive.length; i++) {
         final a = positive[i - 1];
         final b = positive[i];
-        _add(((end(a) - start(a)) * cm(weight(b))).equals((end(b) - start(b)) * cm(weight(a))), Priority.strong);
+        _add(
+          ((end(a) - start(a)) * cm(weight(b))).equals(
+            (end(b) - start(b)) * cm(weight(a)),
+          ),
+          Priority.strong,
+        );
       }
       if (positive.isNotEmpty) {
         for (final gap in gaps) {
@@ -927,7 +1112,9 @@ final class ConstraintEngine {
           continue;
         }
         final max = _specs[parentId]!.maximum[axis];
-        final value = axis == AxisDir.horizontal ? parentSize.width : parentSize.height;
+        final value = axis == AxisDir.horizontal
+            ? parentSize.width
+            : parentSize.height;
         if (max != null && value > max + 1e-7) {
           _cappedParentSizes[axis] = max;
           needsLayout = true;
@@ -935,7 +1122,9 @@ final class ConstraintEngine {
       }
       if (!needsLayout) return changed;
     }
-    throw StateError('Flow did not converge. Check circular dependencies between dimensions and available space.');
+    throw StateError(
+      'Flow did not converge. Check circular dependencies between dimensions and available space.',
+    );
   }
 
   Rect rectOf(String id) {
@@ -951,7 +1140,8 @@ final class _Spec {
   double height;
   double baseline;
   Size intrinsic;
-  SizeMode mode(AxisDir axis) => axis == AxisDir.horizontal ? widthMode : heightMode;
+  SizeMode mode(AxisDir axis) =>
+      axis == AxisDir.horizontal ? widthMode : heightMode;
   WrapBehavior wrapBehavior = WrapBehavior.included;
   bool includedInWrap(AxisDir axis) => switch (wrapBehavior) {
     WrapBehavior.included => true,

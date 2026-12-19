@@ -1,26 +1,26 @@
 # graviz_constraint
 
-**简体中文** · [English](README_en.md) · [Graviz](../../README.md) · [公开 API](lib/graviz_constraint.dart)
+[简体中文](README_zh.md) · **English** · [Graviz](../../README_en.md) · [Public API](lib/graviz_constraint.dart)
 
-`graviz_constraint` 提供约束布局策略，通过 `layoutTransform` 接入 Graviz 的 `PointMark`、`RectMark` 等已有 Mark。布局负责创建和求解节点，原 Mark 负责图形、编码、样式、交互及渲染生命周期。
+Apply constraints to existing marks such as `PointMark` or `RectMark` through `layoutTransform`. The layout creates and solves nodes. Each mark retains its shape, encodings, styling, interactions and rendering lifecycle.
 
 <p align="center">
-  <a href="../../examples/lib/src/examples/views/space/constraint_layout.dart"><img src="../../examples/assets/previews/views/space/constraint_layout.png" width="46%" alt="约束布局与关键帧" title="约束布局与关键帧 · 查看源码"></a>
-  <a href="../../examples/lib/src/examples/views/space/motion_layout.dart"><img src="../../examples/assets/previews/views/space/motion_layout.png" width="46%" alt="布局过渡动画" title="布局过渡动画 · 查看源码"></a>
+  <a href="../../examples/lib/src/examples/views/space/constraint_layout.dart"><img src="../../examples/assets/previews/views/space/constraint_layout.png" width="46%" alt="Constraints and keyframes" title="Constraints and keyframes · View source"></a>
+  <a href="../../examples/lib/src/examples/views/space/motion_layout.dart"><img src="../../examples/assets/previews/views/space/motion_layout.png" width="46%" alt="MotionLayout transitions" title="MotionLayout transitions · View source"></a>
 </p>
 
-| 使用场景 | 入口 |
+| Task | Entry point |
 | --- | --- |
-| 普通 Mark | `PointMark(layoutTransform: ConstraintLayout<Item>(...))` |
-| 关系图 | `GraphMark(layout: GraphConstraintLayout(...))` |
-| 独立求解坐标或测量容器 | `ConstraintLayout.solve`、`ConstraintLayout.measure` |
-| 约束集过渡与关键帧 | `MotionLayout`、`MotionController`、`MotionScene` |
-| 自动测量多个 Flutter 子组件 | `ConstraintPanel` 和 `ConstraintChild` |
-| 按数据测量单个 Chart 的外层尺寸 | `ConstraintBox` |
+| Place ordinary marks | `PointMark(layoutTransform: ConstraintLayout<Item>(...))` |
+| Position graph vertices | `GraphMark(layout: GraphConstraintLayout(...))` |
+| Solve positions or measure a container independently | `ConstraintLayout.solve`, `ConstraintLayout.measure` |
+| Animate constraint sets and keyframes | `MotionLayout`, `MotionController`, `MotionScene` |
+| Measure multiple Flutter children | `ConstraintPanel` and `ConstraintChild` |
+| Size a single chart from data | `ConstraintBox` |
 
-## 安装
+## Installation
 
-将下列依赖合并到应用的 `pubspec.yaml`，再运行 `flutter pub get`。SDK 要求和本地开发步骤见[工作区说明](../../README.md#依赖配置)。
+Add the packages used below to `pubspec.yaml` and run `flutter pub get`. See the [workspace guide](../../README_en.md#dependencies) for SDK requirements and local development.
 
 ```yaml
 dependencies:
@@ -28,20 +28,20 @@ dependencies:
   graviz_constraint: ^0.0.1
 ```
 
-## 定义布局数据
+## Define layout data
 
-`ConstraintLayout<D extends ConstraintData>` 只接受 `D` 及其子类。业务数据继承 `ConstraintData` 并提供以下信息。
+`ConstraintLayout<D extends ConstraintData>` accepts instances of `D` and its subtypes. Extend `ConstraintData` and supply the following members.
 
-- `id`：唯一节点标识
-- `intrinsicSize`：固有尺寸，默认 `Size.zero`
-- `isVirtual`：是否仅参与计算，默认 `false`
-- `configure(ConstraintNode node)`：配置布局创建的节点
+- `id` uniquely identifies a node.
+- `intrinsicSize` defaults to `Size.zero`.
+- `isVirtual` defaults to false. Virtual nodes only participate in layout.
+- `configure(ConstraintNode node)` sets constraints on a newly created node.
 
-布局先根据数据创建新节点，设置 `rawNode` 为原始业务对象，再调用 `configure`。每轮测量和布局都拥有独立的节点与求解变量，编码器和运行时查询继续使用原始业务数据。
+The layout sets `rawNode` to the source object before calling `configure`. Every measurement and layout pass gets fresh nodes and solver variables. Encoders and runtime queries continue to use the original data.
 
-## 将标题和内容上下排列
+## Place content below a title
 
-下面的标题距离左上角 16 个逻辑像素。内容位于标题下方，间隔 12，两侧各留 16。后面独立求解和动画示例复用本节的 `Item` 和导入。
+The title starts 16 logical pixels from the top and leading edges. The content sits 12 pixels below it and stretches between 16-pixel margins. The measurement and animation snippets reuse `Item` and these imports.
 
 ```dart
 import 'dart:ui' show Size;
@@ -91,11 +91,11 @@ final mark = PointMark<Item>(
 final chart = Chart(ChartOption(marks: [mark], interactions: const []));
 ```
 
-把 `chart` 放入宽高有界的父组件。形状由 Mark 决定，`PointMark` 默认绘制圆形，也可以指定 `ShapeSpec.rect` 或使用 `RectMark<Item>`。
+Place `chart` in a bounded parent. `PointMark` draws circles by default. Choose `ShapeSpec.rect` or use `RectMark<Item>` to render rectangles.
 
-## 测量内容与父容器
+## Measure children and their parent
 
-`solve(Size, Iterable<D>)` 返回子节点几何，`measure(Iterable<D>)` 同时返回父容器尺寸、子节点和测量不足标记。两者都只接受业务数据。
+`solve(Size, Iterable<D>)` returns a map of nodes with resolved geometry. `measure(Iterable<D>)` also returns the parent size and flags for insufficient space. Both accept source data.
 
 ```dart
 const layout = ConstraintLayout<Item>(
@@ -110,9 +110,9 @@ final measuredSize = result.size;
 final contentRect = result.nodes['content']!.rect;
 ```
 
-父容器宽高独立支持 `SizeMode.fixed` 或 `SizeMode.wrap`，默认均为 fixed。fixed 轴使用有限的可用上限。wrap 轴可以无界测量，并遵守 `BoxConstraints` 的 min/max。内容超过上限后重新求解，另一轴随 ratio 或百分比尺寸重新计算。`widthMeasuredTooSmall` / `heightMeasuredTooSmall` 表示相应轴的测量不足。
+Each parent axis defaults to `SizeMode.fixed` and uses the finite upper limit. `SizeMode.wrap` accepts an unbounded axis and respects the supplied `BoxConstraints`. When content exceeds a limit, the solver runs again, recomputing ratio and percentage sizes on the other axis. Check `widthMeasuredTooSmall` and `heightMeasuredTooSmall` for overflow.
 
-要使 Flutter 外层也收缩，用 `ConstraintBox<D>` 包住图表。它的 `data` 与布局具有相同的类型限制。
+Wrap the chart in `ConstraintBox<D>` to size the outer Flutter widget as well. Its data follows the same type constraints.
 
 ```dart
 import 'package:flutter/widgets.dart' as fw;
@@ -126,13 +126,13 @@ final widget = fw.Align(
 );
 ```
 
-`ConstraintBox` 默认双轴包裹，内部 Mark 的约束布局使用默认固定父尺寸，消费外层确定的最终宽高。Flutter 紧约束必须被遵守。`Align`、`Center` 等可提供允许收缩的松约束。数据变化后重新构建外层，内部图表通过数据源更新或 `requestLayout` 触发布局。
+The box wraps both axes by default. The mark’s default fixed parent consumes the final size. Flutter tight constraints still apply. `Align` and `Center` can loosen them. After a data change, rebuild the outer box and update the chart provider or request layout.
 
-已有固定画布上的约束布局可以单独开启逻辑父容器 wrap，测量尺寸从 `ConstraintLayoutRuntime<D>.parentSize` 读取。原始数据对应的元素仍通过 `runtime.element(data)`、`runtime[data]` 查询。
+For a fixed canvas with a wrapping logical parent, read `ConstraintLayoutRuntime<D>.parentSize`. Look up original elements with `runtime.element(data)` or `runtime[data]`.
 
-## 辅助数据
+## Virtual helpers
 
-用 `ConstraintHelper` 可以直接声明虚拟节点。业务节点通过 `node.leftToLeftOf('guide')` 引用下面的辅助线。也可自定义 `ConstraintData` 子类并将 `isVirtual` 设为 `true`。
+Use `ConstraintHelper` to declare a virtual node. Reference this guideline with `node.leftToLeftOf('guide')`. A custom `ConstraintData` subclass can also override `isVirtual`.
 
 ```dart
 const layoutWithGuide = ConstraintLayout<Item>(helpers: [
@@ -143,9 +143,9 @@ const layoutWithGuide = ConstraintLayout<Item>(helpers: [
 ]);
 ```
 
-## Flow 自动换行
+## Wrap items with Flow
 
-下面的标签行占满可用宽度，两端各留 12。缩小画布时标签自动换行，后面的内容可以直接连接到 `tags` 的底部。
+The following tag row leaves 12 pixels at either end. As the canvas narrows, tags wrap. Subsequent items can anchor to the bottom of `tags`.
 
 ```dart
 final tags = ConstraintHelper(
@@ -174,21 +174,21 @@ const labels = [
 final positions = tagLayout.solve(const Size(200, 160), labels);
 ```
 
-示例中可用宽度为 176。`a` 和 `b` 排在第一行，`c` 换到第二行。两行加上行间距，`tags` 的高度为 54。
+The available width is 176. Tags `a` and `b` occupy the first row and `c` wraps to the second. The two rows and the gap make `tags` 54 pixels high.
 
-| `FlowWrapMode` | 排布方式 |
+| `FlowWrapMode` | Arrangement |
 | --- | --- |
-| `none` | 单行或单列，默认模式 |
-| `chain` | 空间不足或达到 `maxElementsWrap` 时换行或换列，每行独立分配空间 |
-| `aligned` | 所有行共用列宽，所有列共用行高，按最大成员尺寸对齐 |
+| `none` | One row or column, the default |
+| `chain` | Wrap at the available space or `maxElementsWrap` and distribute each line independently |
+| `aligned` | Share column widths and row heights across the grid using the largest member in each |
 
-- `axis: AxisDir.vertical` 从上向下排列，RTL 镜像水平位置。可分别指定两轴的 `ChainStyle`、偏移比例、间隔和对齐方式。内边距用 Flutter 的 `EdgeInsets`。
-- 主轴尺寸确定时，`none` 和 `chain` 按成员权重为该轴的 `matchConstraint` 分配剩余空间，并遵守 min/max。网格和主轴包裹场景按内容测量这类成员。百分比以外层父容器为基准。
-- `gone` 不占单元格，`invisible` 保留单元格。Flow 接管成员的定位，其他节点仍可引用成员或 Flow 本身。一个成员只能交给一个 Flow 或 Placeholder 管理，也不能再加入显式链。
+- `axis: AxisDir.vertical` lays out from top to bottom. RTL mirrors horizontal positions. Configure `ChainStyle`, bias, gaps and alignment separately on each axis and use Flutter `EdgeInsets` for padding.
+- With a fixed main axis, `none` and `chain` distribute remaining space among `matchConstraint` children by weight within min/max limits. Grid and wrapping modes measure these children from content. Percentages refer to the outer parent.
+- A `gone` member occupies no cell. An `invisible` one keeps its cell. Flow positions members, which remain available as anchors along with the Flow itself. Each member can belong to one Flow or Placeholder and cannot also join an explicit chain.
 
-## 切换约束、分组和占位
+## Switch sets, group nodes and reserve space
 
-`ConstraintSet` 按节点 ID 提供覆盖配置。布局依次执行数据的 `configure`、基础集和当前集。可以把同一套配置传给 `ConstraintLayout`、`GraphConstraintLayout` 和 `ConstraintPanel`。
+`ConstraintSet` overrides nodes by ID. The data’s `configure` runs first, followed by the base set and the current set. Reuse sets across `ConstraintLayout`, `GraphConstraintLayout` and `ConstraintPanel`.
 
 ```dart
 final expanded = ConstraintSet({
@@ -205,14 +205,14 @@ final compactLayout = ConstraintLayout<Item>(constraintSet: compact);
 final compactNodes = compactLayout.solve(const Size(320, 120), data);
 ```
 
-- 同一源锚点后声明的连接覆盖先前连接。改用另一类定位时可用 `clearAnchor`、`clearPosition(axis: AxisDir.horizontal)` 或 `clearPosition()`。圆形定位同时影响两轴，清除任一轴时会一起移除。`clearConstraints()` 重置全部约束。
-- `GroupConstraint` 把组的可见性传给成员。多个组命中同一节点时最后声明的组生效。隐藏的节点和关联边不进入 Graviz 的绘制列表。`goneMargin` 根据组处理后的可见性计算。
-- `PlaceholderConstraint(contentId: 'content')` 把内容移到占位符，默认按内容的固定尺寸或固有尺寸包裹。可在占位符上指定宽高、锚点和偏移。引用内容 ID 或占位符 ID 均可得到最终位置。省略 `contentId` 时默认 `invisible`，可用 `emptyVisibility: Visibility.gone` 收起。
-- 约束集里没有匹配节点的覆盖项会被跳过。辅助对象的成员和锚点必须存在，且业务节点和辅助节点的 ID 必须全局唯一。继承基础集后，用覆盖项修改原辅助对象，避免重复定义同名节点。
+- The last connection from a given anchor wins. To change positioning schemes, use `clearAnchor`, `clearPosition(axis: AxisDir.horizontal)` or `clearPosition()`. Clearing either axis removes a circular constraint. `clearConstraints()` resets all constraints.
+- `GroupConstraint` passes group visibility to members. The last group wins when membership overlaps. Hidden nodes and incident edges leave the drawing list. `goneMargin` uses the resulting visibility.
+- `PlaceholderConstraint(contentId: 'content')` moves content into a slot that wraps its fixed or intrinsic size by default. Set the slot’s size, anchors and offsets as needed. Both IDs refer to the final position. An empty slot defaults to `invisible`. Use `emptyVisibility: Visibility.gone` to collapse it.
+- Unmatched set overrides are skipped. Helper members and anchor targets must exist. Data and helper IDs share a namespace. When inheriting helpers, override their settings without redeclaring their IDs.
 
-## Flutter 子组件自动测量
+## Measure Flutter children
 
-`ConstraintPanel` 用 Flutter 子组件的测量结果作为固有尺寸。它会按求解后的宽度复测换行文本，并读取字母基线。可调用 `baselineOffset` 覆盖测量值。面板默认双轴包裹并继承 `Directionality`。
+`ConstraintPanel` measures intrinsic sizes, remeasures wrapping text at the solved width and reads alphabetic baselines. Override the measured baseline with `baselineOffset`. The panel wraps both axes by default and inherits `Directionality`.
 
 ```dart
 import 'package:flutter/widgets.dart' as fw;
@@ -226,7 +226,7 @@ fw.Widget summary(bool collapsed) => ConstraintPanel(
     ConstraintHelper('details', GroupConstraint(nodes: ['description'])),
   ],
   children: [
-    const ConstraintChild(id: 'title', child: fw.Text('本月营收')),
+    const ConstraintChild(id: 'title', child: fw.Text('Monthly revenue')),
     ConstraintChild(
       id: 'value',
       configure: (n) => n.startToEndOf('title', margin: 8).baselineToBaselineOf('title'),
@@ -235,31 +235,31 @@ fw.Widget summary(bool collapsed) => ConstraintPanel(
     ConstraintChild(
       id: 'description',
       configure: (n) => n.topToBottomOf('value', margin: 8).startToStartOf('title'),
-      child: const fw.Text('较上月增长 8%'),
+      child: const fw.Text('Up 8% from last month'),
     ),
   ],
 );
 ```
 
-子组件按声明顺序绘制，点击从最上层开始检测。`invisible` 和 `gone` 都不绘制、不接收点击、不进入语义树。面板支持 `getDryLayout`，此时子组件也需要支持干布局。使用 `ConstraintBox` 包裹单个 Chart 的原有方式保持不变。
+Children paint in declaration order and hit testing starts at the top. Both `invisible` and `gone` exclude children from painting, input and semantics. For `getDryLayout`, children must support dry measurement. Use `ConstraintBox` for a single chart.
 
-## MotionLayout 关键帧与过渡动画
+## MotionLayout transitions and keyframes
 
-在 `examples` 应用的「视图与布局 → 容器布局」下可以打开两个独立示例。
+The gallery includes two standalone examples under the layout section.
 
-- [MotionLayout 过渡动画](../../examples/lib/src/examples/views/space/motion_layout.dart) 用 `MotionScene` 定义横排、竖排和环形。点击「50% 关键帧」查看横排与竖排之间的路径偏移、旋转、缩放和透明度变化，也可以拖动进度条、暂停和反放。
-- [约束布局与关键帧](../../examples/lib/src/examples/views/space/constraint_layout.dart) 展示六套约束，还可以观察 Graviz 图形、关系图连线和 Flutter 标签如何共用一个控制器。
+- [MotionLayout transitions](../../examples/lib/src/examples/views/space/motion_layout.dart) defines row, column and circular states in a `MotionScene`. Stop at the 50% keyframe to inspect path offsets, rotation, scale and opacity. Scrub, pause or reverse the transition.
+- [Constraints and keyframes](../../examples/lib/src/examples/views/space/constraint_layout.dart) shares a controller across six layouts, Graviz shapes, graph links and Flutter labels.
 
-在仓库根目录运行 `flutter pub get` 后，可从本包目录启动 MotionLayout 示例。要启动另一个示例，将入口文件名换成 `constraint_layout.dart`。
+After `flutter pub get` at the repository root, run these commands from this package directory. Substitute `constraint_layout.dart` for the second example.
 
 ```sh
 cd ../../examples
 flutter run -t lib/src/examples/views/space/motion_layout.dart
 ```
 
-### 切换 ConstraintSet 自动播放
+### Animate on a change of ConstraintSet
 
-把 `ConstraintSet` 实例保存在 `State` 或其他可复用的位置。初次挂载直接显示指定状态。后续改换实例时，`MotionLayout` 自动从当前画面过渡到新布局。中途再次切换时，会保留当时的位置、尺寸和视觉属性。只有完成的过渡会触发 `onEnd`。
+Keep stable `ConstraintSet` instances in `State` or another reusable location. The initial layout appears immediately. Changing the instance animates from the current frame. Interruptions preserve current geometry and visual attributes. Only completed transitions fire `onEnd`.
 
 ```dart
 import 'package:flutter/widgets.dart' as fw;
@@ -293,9 +293,9 @@ fw.Widget buildBadge(bool expanded) => fw.SizedBox(
 );
 ```
 
-### 控制播放和多状态场景
+### Control playback and multiple states
 
-在带 `SingleTickerProviderStateMixin` 的 State 中创建控制器，销毁时调用 `controller.dispose()`。一个控制器可以同步多个视图，各自按自己的尺寸求解。受控面板使用 `MotionLayout.controlled(controller: controller, children: ...)`，也可直接给 `ConstraintPanel` 传入 `motion`。
+Create the controller in a `State` with `SingleTickerProviderStateMixin` and call `controller.dispose()` when finished. Views sharing a controller solve their own sizes. Use `MotionLayout.controlled(controller: controller, children: ...)` or pass `motion` directly to `ConstraintPanel`.
 
 ```dart
 final slide = MotionTransition(
@@ -319,30 +319,30 @@ MotionController createController(fw.TickerProvider vsync) =>
     MotionController.forScene(vsync: vsync, scene: scene, initialState: 'left');
 ```
 
-| 调用 | 行为 |
+| Call | Behavior |
 | --- | --- |
-| `controller.transitionToState('center')` | 优先播放显式配置的方向，其次反放相反方向，未配置时使用场景默认时长和曲线 |
-| `controller.transitionTo(nextSet)` | 从当前帧切换到任意新约束集，可同时传入时长、曲线和关键帧 |
-| `controller.play(slide)` | 从指定过渡的起点重新播放 |
-| `controller.progress = 0.4` | 停止当前播放，立即定位到 40% |
-| `controller.animateTo(0.8)` | 从当前位置播放至 80% |
-| `controller.stop()`、`forward()`、`reverse()` | 停住、沿当前轨道继续正放或反放 |
-| `controller.animation` | 监听进度或播放状态，播放方法返回 Flutter 的 `TickerFuture` |
+| `controller.transitionToState('center')` | Prefer a direct transition, then the reverse of an opposite transition, then scene defaults |
+| `controller.transitionTo(nextSet)` | Start from the current frame with optional duration, curve and keyframes |
+| `controller.play(slide)` | Restart a transition at its beginning |
+| `controller.progress = 0.4` | Stop and seek to 40% |
+| `controller.animateTo(0.8)` | Play from the current position to 80% |
+| `controller.stop()`, `forward()`, `reverse()` | Pause or resume in either direction |
+| `controller.animation` | Observe progress and status. Playback methods return a Flutter `TickerFuture` |
 
-例如，按钮回调可以调用 `controller.transitionToState('right')`。场景里的过渡要引用 `states` 中相同的约束集实例。只用一组起终点时可直接创建 `MotionController(vsync: this, transition: slide)`，初始进度为 0。使用 `MotionController.at(vsync: this, constraintSet: left)` 可以从任意静止布局开始。
+For example, call `controller.transitionToState('right')` in a button callback. Scene transitions must use the same set instances as `states`. For a single transition, `MotionController(vsync: this, transition: slide)` starts at progress zero. `MotionController.at(vsync: this, constraintSet: left)` starts at a stationary layout.
 
-### 关键帧规则
+### Keyframe rules
 
-- `MotionKeyframe` 的进度取值在 0 和 1 之间，起点和终点由过渡提供。时间点必须唯一，同一时间的多个节点写入同一个 `targets`。关键帧可以乱序声明。
-- `MotionKeyframe(.4, constraintSet: middle)` 会独立求解完整中间布局，可以使用 Flow、Group、Placeholder、链和屏障。该帧还可用 `targets` 调整单个节点的轨迹或属性。辅助对象只参与约束求解，动画目标用实际内容的 ID。
-- `MotionKey` 支持绝对位置 `left/top`、`width/height`、`translationX/Y`、顺时针角度 `rotation`、`scaleX/Y` 和 `opacity`。坐标和尺寸使用逻辑像素。位置按中心插值，旋转与缩放围绕中心。仅设置透明度的关键帧不会打断位置轨道。
-- `percentX/Y` 可配合 `MotionPosition.deltaRelative` 分别按起终点的水平和垂直位移定位。`parentRelative` 以容器扣除节点尺寸后的可用距离定位。`pathRelative` 的 X 沿运动方向，Y 沿垂直方向，正 Y 对应屏幕坐标中的 `(-dy, dx)`。同一节点同一帧的百分比和绝对位置只能选一种。
-- 每段使用抵达该关键帧的 `curve`，未设置时使用过渡曲线。透明度为零或缩放为零时隐藏内容。`invisible` 保留布局尺寸并淡出，`gone` 同时过渡到求解所得的零尺寸。
-- 播放期间只在已求解的关键帧之间插值。锚点、基线和屏障等关系在求解帧成立。若途中也要经过某组精确约束，可增加中间 `constraintSet`。尺寸、内容或布局配置变化会重新测量。
+- `MotionKeyframe` positions are strictly between 0 and 1. The transition supplies both endpoints. Positions must be unique, but declaration order is flexible. Put simultaneous targets in one `targets` map.
+- `MotionKeyframe(.4, constraintSet: middle)` solves an intermediate layout with Flow, Group, Placeholder, chains or barriers. Use `targets` in the same frame for individual attributes or paths. Target real content IDs. Helpers participate only in solving.
+- `MotionKey` supports `left`, `top`, `width`, `height`, `translationX`, `translationY`, clockwise `rotation` in degrees, `scaleX`, `scaleY` and `opacity`. Measurements use logical pixels. Positions interpolate by center. Scaling and rotation pivot around the center. Opacity-only keys leave the position track intact.
+- For `percentX` and `percentY`, `MotionPosition.deltaRelative` uses the horizontal and vertical displacement between endpoints. `parentRelative` uses the space left after subtracting the node size. In `pathRelative`, X follows the path and positive Y points along `(-dy, dx)` in screen coordinates. Choose percentage or absolute positioning per node and frame.
+- Segments use the incoming keyframe’s `curve` or the transition curve. Zero opacity or scale hides the content. `invisible` fades out while preserving size. `gone` also animates to zero size.
+- Playback interpolates between solved frames. Anchors, baselines and barriers hold at those frames. Supply an intermediate `constraintSet` for an exact waypoint. Size, content and layout changes trigger measurement again.
 
-### 在 Graviz 中使用
+### Animate Graviz marks
 
-普通 Mark 的 `layoutTransform` 和关系图的 `layout` 都可以使用 `.animated(controller)`。每个 Mark 创建一个适配器，控制器可复用。切换状态无需重建 Chart。动画中的关系图会同步连线端点，并过滤隐藏顶点的关联边。
+Use `.animated(controller)` for a mark’s `layoutTransform` or a graph’s `layout`. Create one adapter per mark and share the controller. State changes preserve the chart. Graphs update link endpoints and hide edges incident to hidden vertices.
 
 ```dart
 PointMark<Item> badgeMark(MotionController controller) => PointMark<Item>(
@@ -363,36 +363,36 @@ final timeline = const ConstraintLayout<Item>().resolveMotion(
 final halfway = timeline.sample(.5)['badge'];
 ```
 
-上例的 `resolveMotion` 先求解时间轴，之后可反复调用 `sample`。`halfway` 是进度到 50% 时的徽章状态。
+`resolveMotion` precomputes the timeline for repeated sampling. `halfway` is the badge at 50% progress.
 
-数据的 `configure` 和基础布局配置先执行，再叠加各状态的约束。若已有定位与状态冲突，在状态中先调用 `clearPosition()`。保持业务 ID 稳定，使用 `gone()` 或 `invisible()` 表示进出场。节点数据和绘制样式由原 Mark 管理。外层 `ConstraintBox` 仍按静态数据测量，需要 Flutter 容器自身随进度变化时使用 `MotionLayout`。
+States apply after data and base layout configuration. Call `clearPosition()` before applying conflicting anchors. Keep IDs stable and use `gone()` or `invisible()` for entering and leaving. Marks own data and painting. `ConstraintBox` measures static input. Use `MotionLayout` if the Flutter container itself needs to animate.
 
-## 布局能力
+## Layout reference
 
-- 相对定位：left/right、top/bottom、start/end、center、baseline 和 circular positioning
-- 尺寸：fixed、wrap、constrained wrap、match constraint、match parent、百分比、min/max 和 ratio
-- 可见性：visible、invisible、gone 和 gone margin
-- 辅助对象包括 Guideline、Barrier、Chain、Flow、Group 和 Placeholder
-- 链：spread、spreadInside、packed、节点权重及 RTL 链头解析
+- Position relative to left, right, top, bottom, start, end, center, baseline or a circular anchor.
+- Size using fixed, wrap, constrained wrap, match constraint, match parent, percentage, min/max and aspect ratio.
+- Use visible, invisible, gone and gone margins.
+- Helpers include Guideline, Barrier, Chain, Flow, Group and Placeholder.
+- Chains support spread, spreadInside, packed, member weights and RTL head resolution.
 
-`wrap` 使用数据的固有尺寸。`wrapWidth(constrained: true)` / `wrapHeight(constrained: true)` 在空间不足时允许收缩。缺少双侧锚点的 matchConstraint 在没有 ratio、百分比和链分配时使用固有尺寸并应用 min/max。
+`wrap` uses intrinsic size. `wrapWidth(constrained: true)` and `wrapHeight(constrained: true)` permit shrinking. A match-constraint axis missing an opposing anchor falls back to intrinsic size within min/max bounds unless a ratio, percentage or chain supplies size.
 
-`gone` 不占尺寸，`invisible` 保留尺寸。Flow 和 Placeholder 以自身边界参与包裹，其他虚拟节点本身不撑大父容器。引用辅助线、屏障和链的实际内容仍参与测量。`node.wrapBehaviorInParent(WrapBehavior.skipped)` 适合不应撑大图表的浮层，也可设置 `horizontalOnly`、`verticalOnly` 或默认的 `included`。其他内容仍可引用这些节点。只有百分比或无固有尺寸的 matchConstraint 时，缺少独立尺寸来源的轴可能收缩为零，可设置父容器最小尺寸或子节点 min/max。
+`gone` consumes no size. `invisible` reserves it. Flow and Placeholder contribute their own bounds to wrap measurements. Other virtual nodes contribute through the content anchored to them. Use `node.wrapBehaviorInParent(WrapBehavior.skipped)` for overlays that should remain available as anchors without enlarging the parent. Other choices are `horizontalOnly`, `verticalOnly` and the default `included`. An axis with only percentages or match constraints and no intrinsic size can collapse to zero. Set an independent minimum size.
 
-通过 `textDirection: TextDirection.rtl` 设置 RTL。竖向 Guideline 默认镜像，可在 `GuidelineConstraint` 中配置 `useRtl: false`。自动链可在链头配置 `horizontalChainStyle()` / `verticalChainStyle()`，在成员上配置 `horizontalWeight()` / `verticalWeight()`。
+Set `textDirection: TextDirection.rtl` for RTL. Vertical guidelines mirror by default. Disable mirroring with `useRtl: false` in `GuidelineConstraint`. Set `horizontalChainStyle()` or `verticalChainStyle()` on the chain head and `horizontalWeight()` or `verticalWeight()` on members.
 
-## 图布局与底层引擎
+## Graphs and the underlying engine
 
-关系图在 `GraphMark(layout: GraphConstraintLayout(...))` 中使用 `configure(vertex, node)` 配置顶点。图布局的 `helpers` 参数接受底层节点模板，使用 `constraintSet.helpers` 可复用声明式辅助数据。图运行时父尺寸从 `ConstraintGraphLayoutRuntime.parentSize` 获取。
+In `GraphMark(layout: GraphConstraintLayout(...))`, configure vertices with `configure(vertex, node)`. Graph `helpers` accepts low-level node templates. Use `constraintSet.helpers` for declarative helpers. Read parent size from `ConstraintGraphLayoutRuntime.parentSize`.
 
-底层可直接使用 `ConstraintEngine`、`ConstraintNode.virtual('id').constrain(...)` 和已有的辅助对象构造器。节点原地更新后调用 `flush()` 重新求解。业务数据入口仍然要求 `ConstraintData`。
+Use `ConstraintEngine`, `ConstraintNode.virtual('id').constrain(...)` and helper constructors directly for low-level control. After editing nodes in place, call `flush()` to solve again. The data-oriented entry point requires `ConstraintData`.
 
-## 适用边界
+## Limits
 
-本包使用 Dart 声明约束、关键帧和过渡。尚未实现 Android XML 解析、KeyCycle、KeyTimeCycle、KeyTrigger、OnSwipe 手势配置或 Group 的 elevation。可将 Flutter 的手势回调映射到控制器进度。Flow 的分行与 Flutter 内容复测需要迭代，避免让容器尺寸和成员尺寸循环依赖。无法稳定时会抛出 `StateError`，可为相关轴指定确定尺寸。
+Declare constraints, keyframes and transitions in Dart. Android XML parsing, KeyCycle, KeyTimeCycle, KeyTrigger, OnSwipe configuration and Group elevation are unsupported. Flutter gestures can set controller progress. Flow wrapping and child remeasurement are iterative. Avoid circular dependencies between container and child dimensions. If the solver throws `StateError` because measurement does not stabilize, give the affected axis a definite size.
 
-语义参考 Android 的 [ConstraintLayout](https://developer.android.com/reference/androidx/constraintlayout/widget/ConstraintLayout)、[Flow](https://developer.android.com/reference/androidx/constraintlayout/helper/widget/Flow)、[Group](https://developer.android.com/reference/androidx/constraintlayout/widget/Group)、[Placeholder](https://developer.android.com/reference/androidx/constraintlayout/widget/Placeholder)、[ConstraintSet](https://developer.android.com/reference/androidx/constraintlayout/widget/ConstraintSet) 和 [KeyPosition](https://developer.android.com/training/constraint-layout/motionlayout/ref/keyposition)。
+Related Android concepts include [ConstraintLayout](https://developer.android.com/reference/androidx/constraintlayout/widget/ConstraintLayout), [Flow](https://developer.android.com/reference/androidx/constraintlayout/helper/widget/Flow), [Group](https://developer.android.com/reference/androidx/constraintlayout/widget/Group), [Placeholder](https://developer.android.com/reference/androidx/constraintlayout/widget/Placeholder), [ConstraintSet](https://developer.android.com/reference/androidx/constraintlayout/widget/ConstraintSet) and [KeyPosition](https://developer.android.com/training/constraint-layout/motionlayout/ref/keyposition).
 
-## 许可证
+## License
 
 [BSD-3-Clause](LICENSE)

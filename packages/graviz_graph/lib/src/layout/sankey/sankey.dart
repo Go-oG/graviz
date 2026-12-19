@@ -6,10 +6,12 @@ import 'package:graviz_graph/graviz_graph.dart';
 
 import 'sankey_refinement.dart';
 
-typedef SankeyRuntime<V, E> = GraphLayoutRuntime<V, E, SankeyVAttr<V, E>, SankeyEAttr<V, E>>;
+typedef SankeyRuntime<V, E> =
+    GraphLayoutRuntime<V, E, SankeyVAttr<V, E>, SankeyEAttr<V, E>>;
 
 ///桑基图布局参考：https://github.com/d3/d3-sankey/blob/master/src/sankey.js
-class SankeyLayout<V, E> extends StaticGraphLayout<V, E, SankeyVAttr<V, E>, SankeyEAttr<V, E>> {
+class SankeyLayout<V, E>
+    extends StaticGraphLayout<V, E, SankeyVAttr<V, E>, SankeyEAttr<V, E>> {
   final int iteratorCount;
   final Num nodeWidth;
   final SankeySorter<V, E>? nodeSort;
@@ -201,7 +203,10 @@ class SankeyLayout<V, E> extends StaticGraphLayout<V, E, SankeyVAttr<V, E>, Sank
   }
 
   ///计算节点层次结构用于确定横向坐标
-  List<List<Vertex<V>>> _computeNodeLayers(SankeyRuntime<V, E> dr, List<Vertex<V>> nodes) {
+  List<List<Vertex<V>>> _computeNodeLayers(
+    SankeyRuntime<V, E> dr,
+    List<Vertex<V>> nodes,
+  ) {
     final nodeWidth = _resolvedNodeWidth();
     final maxNode = nodes.maxBy((a, b) => dr[a].depth.compareTo(dr[b].depth))!;
     final int x = dr[maxNode].depth + 1;
@@ -283,7 +288,10 @@ class SankeyLayout<V, E> extends StaticGraphLayout<V, E, SankeyVAttr<V, E>, Sank
   }
 
   ///计算节点高度(多次迭代)
-  List<List<Vertex<V>>> _computeNodeBreadths(SankeyRuntime<V, E> dr, List<SankeyVAttr<V, E>> nodeAttrs) {
+  List<List<Vertex<V>>> _computeNodeBreadths(
+    SankeyRuntime<V, E> dr,
+    List<SankeyVAttr<V, E>> nodeAttrs,
+  ) {
     final columns = _computeNodeLayers(dr, dr.vertexList);
     final keepOrder = nodeSort?.sort(dr, columns) ?? false;
     var maxLen = 0;
@@ -358,7 +366,12 @@ class SankeyLayout<V, E> extends StaticGraphLayout<V, E, SankeyVAttr<V, E>, Sank
   }
 
   /// 根据传入目标链接重新定位每个节点
-  void _relaxLeftToRight(List<List<SankeyVAttr<V, E>>> columns, double alpha, double beta, bool keepOrder) {
+  void _relaxLeftToRight(
+    List<List<SankeyVAttr<V, E>>> columns,
+    double alpha,
+    double beta,
+    bool keepOrder,
+  ) {
     for (var c = 0; c < columns.length; c++) {
       final column = columns[c];
       for (var i = 0; i < column.length; i++) {
@@ -394,7 +407,12 @@ class SankeyLayout<V, E> extends StaticGraphLayout<V, E, SankeyVAttr<V, E>, Sank
   }
 
   ///根据传入目标链接重新定位每个节点
-  void _relaxRightToLeft(List<List<SankeyVAttr<V, E>>> columns, double alpha, double beta, bool keepOrder) {
+  void _relaxRightToLeft(
+    List<List<SankeyVAttr<V, E>>> columns,
+    double alpha,
+    double beta,
+    bool keepOrder,
+  ) {
     for (int i = columns.length - 2; i >= 0; --i) {
       final column = columns[i];
       for (var k = 0; k < column.length; k++) {
@@ -432,15 +450,30 @@ class SankeyLayout<V, E> extends StaticGraphLayout<V, E, SankeyVAttr<V, E>, Sank
     if (nodes.isEmpty) return;
     final i = nodes.length >> 1;
     final subject = nodes[i];
-    _resolveCollisionsBottomToTopAttrs(nodes, subject.y0 - _nodeGap, i - 1, alpha);
-    _resolveCollisionsTopToBottomAttrs(nodes, subject.y1 + _nodeGap, i + 1, alpha);
+    _resolveCollisionsBottomToTopAttrs(
+      nodes,
+      subject.y0 - _nodeGap,
+      i - 1,
+      alpha,
+    );
+    _resolveCollisionsTopToBottomAttrs(
+      nodes,
+      subject.y1 + _nodeGap,
+      i + 1,
+      alpha,
+    );
     _resolveCollisionsBottomToTopAttrs(nodes, _bottom, nodes.length - 1, alpha);
     _resolveCollisionsTopToBottomAttrs(nodes, _top, 0, alpha);
     _clampColumnToBoundsAttrs(nodes);
   }
 
   ///向下推任何重叠的节点
-  void _resolveCollisionsTopToBottomAttrs(List<SankeyVAttr<V, E>> nodes, double y, int arrayIndex, double alpha) {
+  void _resolveCollisionsTopToBottomAttrs(
+    List<SankeyVAttr<V, E>> nodes,
+    double y,
+    int arrayIndex,
+    double alpha,
+  ) {
     for (; arrayIndex < nodes.length; ++arrayIndex) {
       final lr = nodes[arrayIndex];
       final dy = (y - lr.y0) * alpha;
@@ -453,7 +486,12 @@ class SankeyLayout<V, E> extends StaticGraphLayout<V, E, SankeyVAttr<V, E>, Sank
   }
 
   ///向上推任何重叠的节点。
-  void _resolveCollisionsBottomToTopAttrs(List<SankeyVAttr<V, E>> nodes, double y, int arrayIndex, double alpha) {
+  void _resolveCollisionsBottomToTopAttrs(
+    List<SankeyVAttr<V, E>> nodes,
+    double y,
+    int arrayIndex,
+    double alpha,
+  ) {
     for (; arrayIndex >= 0; --arrayIndex) {
       final lr = nodes[arrayIndex];
       final dy = (lr.y1 - y) * alpha;
@@ -523,7 +561,8 @@ class SankeyLayout<V, E> extends StaticGraphLayout<V, E, SankeyVAttr<V, E>, Sank
   SankeyEAttr<V, E> buildEdgeAttr(Edge<E> edge) => SankeyEAttr(edge, value: 0);
 
   @override
-  SankeyVAttr<V, E> buildVertexAttr(ele, Vertex<V> vertex) => SankeyVAttr(vertex);
+  SankeyVAttr<V, E> buildVertexAttr(ele, Vertex<V> vertex) =>
+      SankeyVAttr(vertex);
 }
 
 int _ascSourceAttrBreadth<V, E>(SankeyEAttr<V, E> a, SankeyEAttr<V, E> b) {

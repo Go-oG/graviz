@@ -27,8 +27,14 @@ class Word implements Collidable {
   static final Map<Object, BitmapImage> _glyphCache = {};
   static const int _maxGlyphCacheEntries = 128;
 
-  Word(this.word, this.frequency, this.fontSize, this.collisionChecker, this.theta, [this.sourceIndex = -1])
-    : bufferedImage = _render(word, fontSize, theta) {
+  Word(
+    this.word,
+    this.frequency,
+    this.fontSize,
+    this.collisionChecker,
+    this.theta, [
+    this.sourceIndex = -1,
+  ]) : bufferedImage = _render(word, fontSize, theta) {
     collisionRaster = CollisionRaster.fromImage(bufferedImage);
   }
 
@@ -57,7 +63,15 @@ class Word implements Collidable {
     int maxHeight = 100000,
   }) async {
     final glyph = await _glyphBitmap(text, size, style, maxWidth, maxHeight);
-    return Word._glyph(text, frequency, size, checker, angle, sourceIndex, ImageRotation.rotate(glyph, angle));
+    return Word._glyph(
+      text,
+      frequency,
+      size,
+      checker,
+      angle,
+      sourceIndex,
+      ImageRotation.rotate(glyph, angle),
+    );
   }
 
   static Future<BitmapImage> _glyphBitmap(
@@ -88,9 +102,17 @@ class Word implements Collidable {
     try {
       final image = await picture.toImage(width, height);
       try {
-        final bytes = (await image.toByteData(format: ImageByteFormat.rawRgba))!;
+        final bytes = (await image.toByteData(
+          format: ImageByteFormat.rawRgba,
+        ))!;
         final bitmap = BitmapImage(width, height);
-        bitmap.setAlphaMaskFromRgba(Uint8List.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes));
+        bitmap.setAlphaMaskFromRgba(
+          Uint8List.view(
+            bytes.buffer,
+            bytes.offsetInBytes,
+            bytes.lengthInBytes,
+          ),
+        );
         if (_glyphCache.length >= _maxGlyphCacheEntries) {
           _glyphCache.remove(_glyphCache.keys.first);
         }
@@ -127,7 +149,8 @@ class Word implements Collidable {
   }
 
   @override
-  bool collide(Collidable collidable) => collisionChecker.collide(this, collidable);
+  bool collide(Collidable collidable) =>
+      collisionChecker.collide(this, collidable);
 
   @override
   CanvasSize getCanvasSize() => collisionRaster.canvasSize;
